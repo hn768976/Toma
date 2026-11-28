@@ -750,13 +750,19 @@ Each ZIP was extracted into a new empty folder, installed with `npm ci` from its
 | step | result |
 |---|---|
 | conveyor-parcels | npm-ci exit=0 seconds=8 files=300 — pass |
+| conveyor-parcels | V1-conveyor-parcels still exit=0 seconds=268 size=3840 2160 — pass |
+| conveyor-parcels | V2-conveyor-parcels still exit=0 seconds=263 size=3840 2160 — pass |
+| mars-dome | npm-ci exit=0 seconds=8 files=300 — pass |
+| mars-dome | V1-mars-dome still exit=0 seconds=231 size=3840 2160 — pass |
+| mars-dome | V2-mars-dome still exit=0 seconds=220 size=3840 2160 — pass |
 
 ## 7. Render times
 
 Machine: 4-core Intel Xeon 2.1 GHz cloud container, 15 GB RAM, **no GPU** (software WebGL through
 ANGLE/SwiftShader), `--concurrency=1`. 1080p times are the measured wall-clock times of the final
-renders (run one after another, nothing else on the machine), including PNG frame capture and H.264 encoding. 4K is estimated: one 4K frame and a run of
-four consecutive 4K frames were rendered per project, and the difference gives the per-frame cost.
+renders (run one after another, nothing else on the machine), including PNG frame capture and
+H.264 encoding. 4K is estimated: one 4K frame and a run of four consecutive 4K frames were
+rendered per project, and the difference gives the per-frame cost.
 
 | video | 1080p, whole clip (measured) | 1080p per frame | 4K per frame (estimated) | 4K whole clip (estimated) |
 |---|---|---|---|---|

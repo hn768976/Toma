@@ -3,3 +3,4 @@ conveyor-parcels V1-conveyor-parcels still exit=0 seconds=268 size=3840 2160
 conveyor-parcels V2-conveyor-parcels still exit=0 seconds=263 size=3840 2160
 mars-dome npm-ci exit=0 seconds=8 files=300
 mars-dome V1-mars-dome still exit=0 seconds=231 size=3840 2160
+mars-dome V2-mars-dome still exit=0 seconds=220 size=3840 2160
