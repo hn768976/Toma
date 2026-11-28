@@ -51,13 +51,28 @@ npx remotion still V2-conveyor-parcels out/v2-frame.png --frame=156 --scale=1 --
 
 Preview: `npm run dev`.
 
+`remotion.config.ts` sets what the commands above leave out: ANGLE (WebGL 2), lossless PNG frames
+between the browser and the encoder, the BT.709 colour matrix (the stream is tagged BT.709,
+limited range, like the reference), and a long first-frame timeout.
+
 The drawing buffer follows `--scale`, so `--scale=0.5` renders 1920x1080 buffers and `--scale=1`
 renders 3840x2160. Every blur radius, glow size and grain size is defined relative to frame height,
 so the two look the same.
 
 ## Render time
 
-__RENDER_TIME__
+Measured on a 4-core cloud server **without a GPU** (Chrome falls back to software WebGL), one
+render tab (`--concurrency=1`):
+
+| | per frame | whole clip (313 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`), measured | 5.9 s | 31 min |
+| 4K (`--scale=1`), estimated from a 4-frame 4K sample | about 21-24 s | about 2 h |
+
+The very first frame is slower because every shader is compiled then: about 55 s at 1080p and
+about 4 minutes at 4K on that machine. `remotion.config.ts` raises Remotion's frame timeout to
+15 minutes to allow for it. With a GPU both figures drop by an order of magnitude or more; the
+frames themselves are the same.
 
 ## What Version 2 changes, and why
 

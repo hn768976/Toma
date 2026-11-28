@@ -1,4 +1,48 @@
 {
+ "01-V1-conveyor-parcels": {
+  "brightness_range": [
+   77.9945297241211,
+   96.44745635986328
+  ],
+  "brightness_pop_max": 1.4228668212890625,
+  "contrast_range": [
+   41.18517303466797,
+   61.06666946411133
+  ],
+  "contrast_pop_max": 1.3965721130371094,
+  "far_band_brightness_range": [
+   54.784576416015625,
+   59.9425048828125
+  ],
+  "far_band_pop_max": 0.37972259521484375,
+  "detail_range": [
+   92.10496520996094,
+   233.66482543945312
+  ],
+  "detail_pop_max_pct": 15.038529396057129
+ },
+ "02-V2-conveyor-parcels": {
+  "brightness_range": [
+   75.72230529785156,
+   94.0406494140625
+  ],
+  "brightness_pop_max": 1.424713134765625,
+  "contrast_range": [
+   39.51620101928711,
+   60.22504425048828
+  ],
+  "contrast_pop_max": 1.4133567810058594,
+  "far_band_brightness_range": [
+   53.505409240722656,
+   58.37133026123047
+  ],
+  "far_band_pop_max": 0.3771171569824219,
+  "detail_range": [
+   87.68292999267578,
+   230.54071044921875
+  ],
+  "detail_pop_max_pct": 14.2353515625
+ },
  "03-V1-mars-dome": {
   "brightness_range": [
    109.14479064941406,

@@ -34,7 +34,7 @@ w("`scripts/measure-look.py` on five frames of each final 1080p video and the sa
   "(0.0, 2.6, 5.2, 7.8 and 10.3 s). Each cell is *reference / video*. Target: within ±10% (hue ±10°), "
   "with a small absolute floor for near-zero values (2 luminance points, 1 percentage point, 0.02 saturation, "
   "1% of frame height for glow radii, 0.25 code values of grain, 1.5 of detail, 0.05 of vignette ratio). "
-  "**Bold** cells are outside the target; `skip` marks measures the Version 2 change affects. "
+  "The bracket is the difference (percent; degrees for hue; absolute for values under 10). **Bold** cells are outside the target; `skip` marks measures the Version 2 change affects. "
   "The watermark area of the reference is masked out of both frames.\n")
 for name, proj, comp, _ in VIDEOS:
     d = load(os.path.join(R, f"look-{name}.json"))
@@ -49,14 +49,24 @@ for name, proj, comp, _ in VIDEOS:
         for f in d["frames"]:
             r = f["rows"][i]
             c = f"{r['ref']:.1f} / {r['mine']:.1f}" if abs(r["ref"]) >= 10 else f"{r['ref']:.2f} / {r['mine']:.2f}"
+            # difference: percent for sizeable values, absolute for hues (degrees) and near-zero values
+            if r["measure"].startswith("hue") or abs(r["ref"]) < 10:
+                c += f" ({r['diff']:+.2f})" if abs(r["ref"]) < 10 else f" ({r['diff']:+.1f}°)"
+            else:
+                c += f" ({r['diff_pct']:+.0f}%)"
             if r["status"] == "FAIL":
                 c = f"**{c}**"
             elif r["status"] == "skip":
                 c = f"{c} `skip`"
             cells.append(c)
         w(f"| {row['measure']} | " + " | ".join(cells) + " |")
-w("\nLook-development side-by-sides (reference | attempt | difference ×2) are in each project's `lookdev/` folder: "
-  "`compare-start.png`, `compare-middle.png`, `compare-peak.png`.\n")
+w("\n### Look-development side-by-sides (reference | final Version 1 video | difference)\n")
+w("Made by `measure-look.py compare --out` from the final 1080p videos at the three look-development moments. "
+  "The files are in each project's `lookdev/` folder.\n")
+w("| moment | conveyor-parcels | mars-dome |")
+w("|---|---|---|")
+for m in ("start", "middle", "peak"):
+    w(f"| {m} | ![](conveyor-parcels/lookdev/compare-{m}.png) | ![](mars-dome/lookdev/compare-{m}.png) |")
 w(open(os.path.join(ROOT, "qc", "report-static-look-notes.md")).read())
 
 # ------------------------------------------------------------------ technical checks
@@ -94,11 +104,12 @@ row("5. loop: frame N vs frame 0 (lossless PNG)", lambda n: ((f"{C[n]['loop_diff
     else "n/a — the reference does not loop") if C[n] else "–")
 row("5. loop: last→first step in the MP4 vs largest normal step", lambda n: (f"{V[n]['last_to_first_diff']:.2f} vs {V[n]['frame_diff_max']:.2f}"
     + (f" — {pf(V[n]['checks']['5_loop_step_normal'])}" if LOOPS[n] else " (n/a)")) if V[n] else "–")
+row("6. determinism: cold middle frame vs sequential render", lambda n: (("byte-identical" if C[n]["determinism_bytes_identical"] else f"max diff {C[n]['determinism_max_abs_diff']}") + f" — {pf(C[n]['pass_determinism'])}") if C[n] else "–")
 ST = load(os.path.join(R, "stability.json")) or {}
 row("7. steadiness: largest single-frame pop in contrast / far-band brightness / fine detail", lambda n: (
     f"{ST[n]['contrast_pop_max']:.2f} / {ST[n]['far_band_pop_max']:.2f} / {ST[n]['detail_pop_max_pct']:.1f}%") if n in ST else "–")
-row("6. determinism: cold middle frame vs sequential render", lambda n: (("byte-identical" if C[n]["determinism_bytes_identical"] else f"max diff {C[n]['determinism_max_abs_diff']}") + f" — {pf(C[n]['pass_determinism'])}") if C[n] else "–")
-row("7. look over time", lambda n: (lambda d: f"{d['summary']['within']} / {d['summary']['within'] + d['summary']['outside']} within target" if d else "–")(load(os.path.join(R, f"look-{n}.json"))))
+row("7. look over time", lambda n: (lambda d: (f"{d['summary']['within']} / {d['summary']['within'] + d['summary']['outside']} within target — "
+    + ("pass" if d['summary']['outside'] == 0 else "**not met**")) if d else "–")(load(os.path.join(R, f"look-{n}.json"))))
 row("8. banding / artefacts (levels ×4)", lambda n: f"none seen — [crops](qc/images/banding-{n}.png)")
 row("4. contact sheet", lambda n: f"[sheet](qc/images/sheet-{n}.jpg)")
 w("\nItem 9 (ZIP test) is in section 6; items 10 and 11 (visual checks) are in sections 4 and 5.\n")
