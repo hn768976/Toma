@@ -64,7 +64,7 @@ render tab (`--concurrency=1`):
 
 | | per frame | whole clip (311 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | 3.4 s | 18 min |
+| 1080p (`--scale=0.5`), measured | 3.6 s | 19 min |
 | 4K (`--scale=1`), estimated from a 4-frame 4K sample | about 6-8 s | about 35-40 min |
 
 The very first frame is slower because every shader is compiled then: about 50 s at 1080p and

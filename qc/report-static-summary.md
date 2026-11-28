@@ -17,7 +17,7 @@ generators, no stock material, no MCP servers.
   Item 7 (look within target throughout) is not met; see the next point. The Mars
   videos loop pixel-for-pixel. The conveyor videos do not loop, because reference A does not.
 - **Look measures:** not all within ±10%. Across five moments per video, 67 of 110 measures are
-  within target for the conveyor Version 1 and 70 of 110 for the Mars Version 1. The misses are
+  within target for the conveyor Version 1 and 69 of 110 for the Mars Version 1 (about 60%). The misses are
   the same few measures each time (glow falloff, contrast by thirds, the extreme percentiles) and
   are explained in sections 2 and 8.
 - **Independent visual checks:** every reviewer confirmed concept, composition, palette and timing,

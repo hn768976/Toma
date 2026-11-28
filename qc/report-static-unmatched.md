@@ -6,7 +6,7 @@ from it), B is a detailed offline 3D render. Both videos here are built from cod
 image, model or scan assets, as the brief requires. That sets the ceiling, and every reviewer's
 closing verdict ("clean CG next to a photographic original") comes back to it.
 
-**Look measures.** The ±10% target was met on roughly two thirds of the measures across the five
+**Look measures.** The ±10% target was met on about 60% of the measures across the five
 sampled moments, not on all of them (section 2). The ones that stay outside:
 
 - *Glow radii* (both references). The measure follows the falloff around the brightest point of the

@@ -3,7 +3,7 @@ Notes on the table:
 
 - **Item 5 for the conveyor videos.** Reference A does not loop (section 1), so the pixel-for-pixel
   loop check does not apply. For comparison, the reference's own last-to-first step is 8.5 grey
-  levels against a normal step of 3.6; the video's is 8.9 against 3.5. The belt, the parcels and
+  levels against a normal step of 3.6; the video's is 8.8 against 3.4. The belt, the parcels and
   the light are periodic in the composition; only the background drifts. As a cross-check of the
   periodic part, the `LoopCheck` composition was rendered once with `CONFIG.backdrop.parallax = 1`
   (the background then repeats per clip): frame 313 and frame 0 had 0 differing pixels.
