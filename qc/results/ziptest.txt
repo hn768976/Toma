@@ -1,1 +1,1 @@
-conveyor-parcels npm-ci exit=0 seconds=6 files=300
+conveyor-parcels npm-ci exit=0 seconds=8 files=300
