@@ -56,5 +56,10 @@ Version 2 shares with Version 1. The items that were specific to Version 2 were 
   are otherwise used unchanged, and do not need that flag on a normal machine.
 - Renders were run with `--concurrency=1`; two software-GL tabs at once exceeded the frame timeout
   on this machine.
+- Remotion 4 by default converts frames to H.264 with the BT.601 matrix and leaves the stream
+  untagged, which most players decode as BT.709 (about 1% colour error). This was caught when the
+  encoded frames were compared with the lossless ones; both projects now set
+  `Config.setColorSpace("bt709")` and all four videos were re-rendered with it. The render
+  command itself is the one from the brief.
 - No MCP servers, no AI image or video generators, and no stock footage or images were used. The
   two reference clips are not in the repository or in the ZIPs.

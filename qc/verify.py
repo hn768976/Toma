@@ -36,6 +36,8 @@ def main():
         "frames": int(v["nb_read_frames"]), "audio_streams": len(aus),
         "duration": float(v["duration"]), "ref_duration": float(rv["duration"]),
         "size_bytes": int(info["format"]["size"]),
+        "color_space": v.get("color_space", "untagged"), "color_range": v.get("color_range", "untagged"),
+        "ref_color_space": rv.get("color_space", "untagged"), "ref_color_range": rv.get("color_range", "untagged"),
     }
     res["duration_diff"] = res["duration"] - res["ref_duration"]
     checks = {}

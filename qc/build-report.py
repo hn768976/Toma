@@ -87,6 +87,7 @@ def pf(b):
 
 row("1. resolution", lambda n: f"{V[n]['width']}×{V[n]['height']}" if V[n] else "–")
 row("1. codec / pixel format", lambda n: f"{V[n]['codec']} / {V[n]['pix_fmt']}" if V[n] else "–")
+row("1. colour matrix / range (both references: bt709 / tv)", lambda n: f"{V[n].get('color_space', '–')} / {V[n].get('color_range', '–')}" if V[n] else "–")
 row("1. frame rate (r / avg)", lambda n: f"{V[n]['r_frame_rate']} / {V[n]['avg_frame_rate']}" if V[n] else "–")
 row("1. frame count", lambda n: str(V[n]["frames"]) if V[n] else "–")
 row("1. audio streams", lambda n: str(V[n]["audio_streams"]) if V[n] else "–")
