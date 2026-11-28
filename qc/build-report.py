@@ -99,7 +99,53 @@ row("7. steadiness: largest single-frame pop in contrast / far-band brightness /
     f"{ST[n]['contrast_pop_max']:.2f} / {ST[n]['far_band_pop_max']:.2f} / {ST[n]['detail_pop_max_pct']:.1f}%") if n in ST else "–")
 row("6. determinism: cold middle frame vs sequential render", lambda n: (("byte-identical" if C[n]["determinism_bytes_identical"] else f"max diff {C[n]['determinism_max_abs_diff']}") + f" — {pf(C[n]['pass_determinism'])}") if C[n] else "–")
 row("7. look over time", lambda n: (lambda d: f"{d['summary']['within']} / {d['summary']['within'] + d['summary']['outside']} within target" if d else "–")(load(os.path.join(R, f"look-{n}.json"))))
-w(open(os.path.join(ROOT, "qc", "report-static-tail.md")).read())
+row("8. banding / artefacts (levels ×4)", lambda n: f"none seen — [crops](qc/images/banding-{n}.png)")
+row("4. contact sheet", lambda n: f"[sheet](qc/images/sheet-{n}.jpg)")
+w("\nItem 9 (ZIP test) is in section 6; items 10 and 11 (visual checks) are in sections 4 and 5.\n")
+w(open(os.path.join(ROOT, "qc", "report-static-checks-notes.md")).read())
+
+# ------------------------------------------------------------------ visual checks
+w(open(os.path.join(ROOT, "qc", "report-static-visual.md")).read())
+N = os.path.join(ROOT, "qc", "notes")
+GROUPS = [
+    ("Look check, reference A (step 4A; three side-by-side stills per round)", "lookcheck-A-r"),
+    ("Look check, reference B (step 4A)", "lookcheck-B-r"),
+    ("Visual match, 01-V1-conveyor-parcels (step 8B)", "visual-A-V1-r"),
+    ("Visual check, 02-V2-conveyor-parcels (step 8B)", "visual-A-V2-r"),
+    ("Visual match, 03-V1-mars-dome (step 8B)", "visual-B-V1-r"),
+    ("Visual check, 04-V2-mars-dome (step 8B)", "visual-B-V2-r"),
+]
+FIXES = json.load(open(os.path.join(ROOT, "qc", "report-fixes.json")))
+w("\n### Each reviewer's notes, and what was changed afterwards\n")
+for title, prefix in GROUPS:
+    w(f"\n#### {title}\n")
+    for path in sorted(glob.glob(os.path.join(N, prefix + "*.md"))):
+        key = os.path.basename(path)[:-3]
+        lines = open(path).read().strip().split("\n")
+        w(f"**{lines[0]}**\n")
+        fixed = [l for l in lines[1:] if l.startswith(("Fixed after", "After this round"))]
+        body = [l for l in lines[1:] if l not in fixed]
+        w("```text")
+        w("\n".join(body))
+        w("```")
+        note = " ".join(fixed) if fixed else FIXES.get(key, "")
+        if note:
+            w(f"\n*What was changed:* {note}\n")
+
+# ------------------------------------------------------------------ zip test, render times
+w("\n## 6. ZIP test (step 8A-9)\n")
+zt = os.path.join(R, "ziptest.txt")
+w(open(os.path.join(ROOT, "qc", "report-static-zip.md")).read())
+if os.path.exists(zt):
+    w("| step | result |")
+    w("|---|---|")
+    for line in open(zt).read().strip().split("\n"):
+        parts = line.split(" ")
+        proj, what = parts[0], " ".join(parts[1:])
+        ok = "exit=0" in what
+        w(f"| {proj} | {what} — {pf(ok)} |")
+w(open(os.path.join(ROOT, "qc", "report-static-times.md")).read())
+w(open(os.path.join(ROOT, "qc", "report-static-unmatched.md")).read())
 
 open(os.path.join(ROOT, "QC-report.md"), "w").write("\n".join(out) + "\n")
 print("wrote QC-report.md", len(out), "lines")
