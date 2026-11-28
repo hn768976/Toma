@@ -13,5 +13,5 @@ Config.setChromiumOpenGlRenderer("angle");
 // PNG frames: lossless intermediates, and the H.264 output is tagged yuv420p (JPEG frames would give full-range yuvj420p)
 Config.setVideoImageFormat("png");
 // The first frame compiles every shader. On a machine without a GPU (software WebGL)
-// that can take longer than Remotion's default 30 s, so allow it some room.
-Config.setDelayRenderTimeoutInMilliseconds(240000);
+// that takes minutes at 4K (about 4 minutes on a 4-core server), far over Remotion's default 30 s.
+Config.setDelayRenderTimeoutInMilliseconds(900000);

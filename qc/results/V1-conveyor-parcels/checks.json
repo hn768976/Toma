@@ -1,0 +1,14 @@
+{
+ "loop_max_abs_diff": 100,
+ "loop_differing_pixels": 531575,
+ "loop_md5": [
+  "14d0604509144ba644b7e8b5b840c63a",
+  "e40f4d339d7afda4fc7ae9b4b896ff68"
+ ],
+ "determinism_cold_md5": "0cd23e2fbc957b26ab1be1cf0820bd26",
+ "determinism_sequence_md5": "0cd23e2fbc957b26ab1be1cf0820bd26",
+ "determinism_bytes_identical": true,
+ "determinism_max_abs_diff": 0,
+ "pass_loop": false,
+ "pass_determinism": true
+}

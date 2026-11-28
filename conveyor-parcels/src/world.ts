@@ -778,7 +778,7 @@ export const makeWorld = (variant: Variant): World => {
 
       // warehouse slides past. It is built close to the belt but stands in for a hall `parallax` times larger and
       // further away, so it drifts that many times slower (and, like the reference, does not return to its start).
-      const drift = (frame * PITCHES_PER_FRAME) / CONFIG.backdrop.parallax;
+      const drift = ((frame * PITCHES_PER_FRAME) / CONFIG.backdrop.parallax) % PERIOD;
       backdrop.position.z = drift * P;
       // each lamp only shows while it passes through a band of distances, so one or two discs drift by at a time
       {

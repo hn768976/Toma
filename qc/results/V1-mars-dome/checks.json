@@ -2,11 +2,11 @@
  "loop_max_abs_diff": 0,
  "loop_differing_pixels": 0,
  "loop_md5": [
-  "36d46b5cdb8c56876f36fde9a2636b55",
-  "36d46b5cdb8c56876f36fde9a2636b55"
+  "26d88ea2a5bd59ccee2881903c637d9b",
+  "26d88ea2a5bd59ccee2881903c637d9b"
  ],
- "determinism_cold_md5": "9fe2a0c6b6d3c054849ed38d190313c9",
- "determinism_sequence_md5": "9fe2a0c6b6d3c054849ed38d190313c9",
+ "determinism_cold_md5": "08d74aab0fe6988b19c4288ad1aed5c7",
+ "determinism_sequence_md5": "08d74aab0fe6988b19c4288ad1aed5c7",
  "determinism_bytes_identical": true,
  "determinism_max_abs_diff": 0,
  "pass_loop": true,
