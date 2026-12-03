@@ -84,6 +84,7 @@ uniform float uGain;
 uniform float uWarp1;
 uniform float uWarp2;
 uniform float uTimeRadius;
+uniform vec2 uOffset;       // which part of the (infinite) noise field is framed
 out vec4 outColor;
 ${SIMPLEX4}
 
@@ -101,7 +102,7 @@ float fbm(vec2 p, vec2 tc, float seed) {
 }
 
 void main() {
-  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0) * uScale;
+  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0) * uScale + uOffset;
   vec2 tc = vec2(cos(uPhase), sin(uPhase)) * uTimeRadius;
   // two levels of domain warping give the curling, billowing cloud shapes
   vec2 q = vec2(fbm(p, tc, 1.0), fbm(p + vec2(5.2, 1.3), tc, 2.0));

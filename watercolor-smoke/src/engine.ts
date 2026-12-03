@@ -93,6 +93,7 @@ export const createEngine = (
   gl.uniform1f(u(fieldProg, "uWarp1"), FIELD.warp1);
   gl.uniform1f(u(fieldProg, "uWarp2"), FIELD.warp2);
   gl.uniform1f(u(fieldProg, "uTimeRadius"), FIELD.timeRadius);
+  gl.uniform2f(u(fieldProg, "uOffset"), ...FIELD.offset);
 
   gl.useProgram(finalProg);
   gl.uniform1i(u(finalProg, "tField"), 0);
