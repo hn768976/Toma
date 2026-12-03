@@ -142,6 +142,7 @@ uniform float uGrain;
 uniform float uGrainCell;   // drawing-buffer px
 uniform float uSoften;      // field-texel radius of the final softening
 uniform float uVignette;
+uniform vec2 uBreath;       // mid-loop change of character: (+contrast, +softness) at the loop midpoint
 uniform float uFrame;
 uniform float uPhase;
 out vec4 outColor;
@@ -185,7 +186,9 @@ vec3 ramp(float t) {
 
 void main() {
   // soft 5-tap read of the field (bilinear upsampling + slight softening)
-  vec2 o = uFieldTexel * uSoften;
+  // 0 at the loop start/end, 1 at the midpoint (periodic, so the loop stays seamless)
+  float breathe = 0.5 - 0.5 * cos(uPhase);
+  vec2 o = uFieldTexel * uSoften * (1.0 + uBreath.y * breathe);
   vec4 F = 0.4 * texture(tField, vUv)
          + 0.15 * (texture(tField, vUv + vec2(o.x, 0.0)) + texture(tField, vUv - vec2(o.x, 0.0))
                  + texture(tField, vUv + vec2(0.0, o.y)) + texture(tField, vUv - vec2(0.0, o.y)));
@@ -200,7 +203,7 @@ void main() {
   d += uMottle * mott;
   // the wash is a little heavier towards the lower right, as in the reference sheet
   d += uTilt.x * (vUv.x - 0.5) + uTilt.y * (0.5 - vUv.y);
-  d = clamp(0.5 + (d - 0.5) * uContrast, 0.0, 1.0);
+  d = clamp(0.5 + (d - 0.5) * uContrast * (1.0 + uBreath.x * breathe), 0.0, 1.0);
 
   // dark pigment gathers where the slow field is high
   float t = d + 0.3 * smoothstep(0.15, 0.55, pool) * smoothstep(0.5, 0.75, d);
@@ -236,7 +239,7 @@ void main() {
   vec2 gp = px / uGrainCell;
   float g = (gnoise(gp, 0.0) - 0.5) * 0.65 + (gnoise(gp * 2.1 + 3.1, 57.0) - 0.5) * 0.35;
   // grain gathers in the pigment (paper-like), lighter on bare paper
-  s += uGrain * g * 2.0 * mix(0.55, 1.35, pigment);
+  s += uGrain * g * 2.0 * mix(0.5, 1.5, pigment);
   s += (hash(vec3(px, uFrame + 7.0)) - 0.5) / 255.0;   // +-0.5 LSB dither
   outColor = vec4(s, 1.0);
 }

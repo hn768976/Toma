@@ -119,6 +119,7 @@ export const createEngine = (
   // softening radius in field texels: softenPx is given in 4K px
   gl.uniform1f(u(finalProg, "uSoften"), LOOK.softenPx * pxScale * FIELD.fieldResolution);
   gl.uniform1f(u(finalProg, "uVignette"), LOOK.vignette);
+  gl.uniform2f(u(finalProg, "uBreath"), LOOK.midpointContrast, LOOK.midpointSoftness);
 
   const render = (frame: number) => {
     const f = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
