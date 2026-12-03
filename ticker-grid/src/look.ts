@@ -8,7 +8,7 @@ export const LOOK = {
   // halo radius around the digits (px at 4K)
   textGlowRadius: 12,
   // thins the digit strokes (outline width in px at 4K, traced in the cell colour)
-  textThin: 1.2,
+  textThin: 0,
   // softness: blend towards a small blur (lens/LED softness)
   softRadius: 1.6, // px at 4K
   softAmount: -0.6, // negative = mild unsharp mask (the reference has thin sharpening outlines)
@@ -23,10 +23,10 @@ export const LOOK = {
   lightCenter: [0.5, 0.6] as [number, number],
   vignette: 0.58,
   bottomFalloff: 0.12,
-  exposure: 0.96,
+  exposure: 0.9,
   shoulder: 0.8, // highlight roll-off start (keeps digit cores off pure white)
   // LED screen texture: dot mask depth and pitch (px at 4K)
-  ledMask: 0.08,
+  ledMask: 0.06,
   ledPitch: 10,
   // texture
   grain: 0.012,

@@ -55,7 +55,7 @@ export const PALETTES: Record<'v1' | 'v2', Palette> = {
     negCellLit: '#3f1c0d',
     textDim: '#dc9468',
     textLit: '#ffc08c',
-    textNeg: '#ff4a3c',
+    textNeg: '#ff6252',
     textGlow: '#c8622a',
     textNegGlow: '#e8281a',
     gapDots: '#2a1208',

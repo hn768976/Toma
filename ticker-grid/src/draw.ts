@@ -84,11 +84,11 @@ export const drawTable = (
     const x0 = colEdges[c];
     const x1 = colEdges[c + 1];
     const light = LAYOUT.colLight[c];
-    const textGain = 0.8 + 0.2 * light;
+    const textGain = 0.92 + 0.08 * light; // digits stay bright even in the dim outer columns
     for (let r = 0; r < rows; r++) {
       const cell = state.cells[c][r];
       const y = top + (r + 0.5) * rowH + capH / 2;
-      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, LAYOUT.colSat[c] * LAYOUT.colSat[c]);
+      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, LAYOUT.colSat[c]);
       // emissive digits: a coloured halo around each glyph
       ctx.shadowColor = cell.neg ? pal.textNegGlow : pal.textGlow;
       ctx.shadowBlur = LOOK.textGlowRadius * s;

@@ -146,7 +146,7 @@ in vec2 vUv;
 uniform sampler2D uScene; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;
 uniform vec3 uBloom; uniform float uExposure; uniform float uVignette; uniform float uGrain;
 uniform float uDither; uniform float uShoulder; uniform float uFrame; uniform vec2 uRes;
-uniform vec3 uHaze; uniform float uHazeGlow;
+uniform vec3 uHaze; uniform float uHazeGlow; uniform vec2 uVigShape;
 out vec4 outColor;
 float hash(vec3 p){ p = fract(p * vec3(443.897, 441.423, 437.195)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
 vec3 shoulder(vec3 c){
@@ -159,7 +159,7 @@ void main(){
   c += texture(uB1, vUv).rgb * uBloom.x + texture(uB2, vUv).rgb * uBloom.y + texture(uB3, vUv).rgb * uBloom.z;
   c *= uExposure;
   vec2 q = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-  float vig = 1.0 - uVignette * smoothstep(0.35, 1.15, length(q));
+  float vig = 1.0 - uVignette * smoothstep(0.35, 1.15, length(q * uVigShape));
   // faint navy atmosphere: brighter where the wide glow is, fading to the corners
   vec3 wide = texture(uB3, vUv).rgb;
   float wl = dot(wide, vec3(0.2126, 0.7152, 0.0722));
@@ -276,6 +276,7 @@ export class ChartRenderer {
       uBloom: {value: [LOOK.bloomCore, LOOK.bloomMid, LOOK.bloomWide]},
       uExposure: {value: LOOK.exposure},
       uVignette: {value: LOOK.vignette},
+      uVigShape: {value: new Vector2(LOOK.vignetteShape[0], LOOK.vignetteShape[1])},
       uGrain: {value: LOOK.grain},
       uDither: {value: LOOK.dither},
       uShoulder: {value: LOOK.softClip},

@@ -44,14 +44,15 @@ sandbox path it names exists. Elsewhere Remotion downloads its own browser as us
 **V2 changes the camera movement only.** Colours, data, timing, look and grid are identical
 to V1.
 
-V1 is a locked-off camera, as in the reference. In V2 the camera does a slow looping dolly
-arc along the chart (`V2_MOVE` in `src/config.ts`):
-- it trucks sideways up to 9 units with a yaw swing of 0.16 rad;
-- it bobs up and down 1.6 units;
-- it pushes 4 units closer in the middle of the move;
+V1 is a locked-off camera, as in the reference. In V2 the camera flies one continuous orbit
+along the chart every 10 s (`V2_MOVE` in `src/config.ts`). It is never parked at the V1
+position:
+- it trucks sideways ±9 units with a yaw swing of ±0.16 rad, so it looks down the chart from
+  one end and then from the other;
+- a quarter cycle later it rises and sinks ±1.6 units, and it dollies in up to 4 units;
 - the focus point slides along the blue line with the camera.
 
-The move is a whole number of sine cycles per 10 s, so V2 still loops seamlessly.
+Every part of the move is one sine/cosine cycle per 10 s, so V2 still loops seamlessly.
 
 Why: the reference is a static shot, so the depth of field and the 3D grid are its strongest
 features. A moving camera shows them off (parallax on the grid, bokeh shifting, the focus
@@ -87,11 +88,13 @@ Measured in a 4-vCPU cloud container with software WebGL (SwiftShader), no GPU:
 
 | | per frame | 300 frames |
 | --- | --- | --- |
-| 1080p (`--scale=0.5`) | __A1080__ | __A1080T__ |
-| 4K (`--scale=1`), estimated | __A4K__ | __A4KT__ |
+| 1080p (`--scale=0.5`) | 0.20 s (V1 59.5 s, V2 55.7 s measured for 300 frames) | ≈ 1 min |
+| 4K (`--scale=1`), estimated | ≈ 0.86 s | ≈ 4.3 min |
 
-The 4K estimate comes from timing single 4K frames. On a machine with a GPU, expect it to be
-much faster.
+The 4K estimate: 30 and 60 frames were rendered at both sizes from the fresh ZIP install, and
+the difference gives the cost per extra frame without start-up (1080p 0.178 s, 4K 0.772 s, ×4.3).
+The measured 1080p render time was then scaled by that ratio. On a machine with a GPU, expect
+it to be much faster.
 
 ## Credits
 

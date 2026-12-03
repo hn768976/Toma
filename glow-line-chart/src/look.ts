@@ -2,7 +2,7 @@
 // Pixel values are for a 3840 px wide frame (scaled automatically).
 
 export const LOOK = {
-  exposure: 0.6,
+  exposure: 0.5,
   // depth of field: circle of confusion (radius px) = aperture * |d - f| / d
   aperture: 190,
   nearBias: 0.8, // >0 blurs the near side more than the far side (as in the reference)
@@ -12,33 +12,34 @@ export const LOOK = {
   blurKeepFar: 0.3, // far side: blurred lines fade and deepen (as in the reference)
   gridBlurKeep: 0.35, // grid fades into the dark when defocused
   // line + node sizes (world units, so they shrink with distance)
-  lineHalfWidth: 0.05,
+  lineHalfWidth: 0.032,
   ringRadius: 0.12,
-  ringHalfWidth: 0.015,
-  gridHalfWidth: 0.028,
+  ringHalfWidth: 0.011,
+  gridHalfWidth: 0.036,
   gridDotPeriod: 0.05,
   particleRadius: 0.045,
   // intensities (multipliers on the config colours)
-  lineGain: 1.15,
-  nodeGain: 1.2,
-  nodeFill: 0.18, // faint fill inside a sharp ring
-  gridGain: 0.8,
+  lineGain: 1.4,
+  nodeGain: 1.5,
+  nodeFill: 0.08, // faint fill inside a sharp ring
+  gridGain: 0.95,
   particleGain: 2.3,
   sparkleGain: 2.2, // extra gain on the white pinpoint sparkles
-  bokehGain: 0.8, // how bright a fully defocused hexagon stays
+  bokehGain: 0.65, // how bright a fully defocused hexagon stays
   bokehEdge: 10.0,
   // px softness of the hexagon edge (above) and largest hexagon radius (px at 4K)
-  maxBokeh: 100,
+  maxBokeh: 140,
   // bloom (tight core + wide halo)
   bloomCore: 0.24,
   bloomMid: 0.26,
   bloomWide: 0.15,
   // atmosphere: faint navy haze (the reference is not pure black: ~90% of
   // its pixels carry a dim navy tint), modulated by the wide glow
-  haze: [0.0036, 0.0046, 0.013],
+  haze: [0.003, 0.0038, 0.011],
   hazeGlow: 0.8,
   // finish
   vignette: 1.0, // 0 = none
+  vignetteShape: [0.85, 1.3] as [number, number], // x, y weights: the corners and top/bottom darken, the line ends stay bright
   grain: 0.009, // luma grain (faded to 0 in pure black)
   dither: 1 / 255,
   softClip: 0.74, // highlight shoulder start

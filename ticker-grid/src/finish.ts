@@ -34,7 +34,7 @@ void main(){
   // LED screen texture: a fine dot mask (each lit pixel reads as beaded LEDs)
   vec2 lp = fract(gl_FragCoord.xy / uLedPitch) - 0.5;
   float lumIn = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  float led = 1.0 - uLed * (0.2 + 2.4 * lumIn) * smoothstep(0.18, 0.5, length(lp)); // dots show most in bright strokes
+  float led = 1.0 - uLed * (2.4 * lumIn) * smoothstep(0.18, 0.5, length(lp)); // dots show most in bright strokes
   c *= led;
   // light: soft hotspot slightly above centre, darker edges and bottom
   vec2 q = (vUv - uCenter) * vec2(uRes.x / uRes.y, 0.75); // gentler top/bottom

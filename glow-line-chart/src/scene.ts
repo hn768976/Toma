@@ -88,7 +88,7 @@ const PARTS: Particle[] = (() => {
       tw: rnd() * Math.PI * 2,
       twK: 1 + Math.floor(rnd() * 3), // whole cycles per loop -> seamless
       col: rnd(),
-      size: sharp ? 1.6 + rnd() * 1.0 : 0.6 + rnd() * 0.8,
+      size: sharp ? 0.8 + rnd() * 0.7 : 0.6 + rnd() * 0.8,
       sharp,
     });
   }
@@ -269,9 +269,9 @@ export const buildFrame = (
       );
     }
     if (pl.rows) for (
-      let y = pl.y0 - Math.ceil((pl.y0 - GRID.yMin) / GRID.rowStep) * GRID.rowStep;
+      let y = pl.y0 - Math.ceil((pl.y0 - GRID.yMin) / pl.rowStep) * pl.rowStep;
       y <= GRID.yMax;
-      y += GRID.rowStep
+      y += pl.rowStep
     ) {
       segment(
         [GRID.xMin, y, pl.z],
@@ -306,6 +306,11 @@ export const buildFrame = (
       const x = CHART.xStart + i * cfg.step + cfg.xPhase;
       return [x, cfg.y + (v + cfg.bias) * progress(x), cfg.z];
     });
+    // flat lead-in nodes so the lines always run off the left edge (the V2
+    // orbit swings far enough to see past the first data node)
+    for (let i = 1; i <= CHART.leadIn; i++) {
+      pts.unshift([CHART.xStart + cfg.xPhase - i * cfg.step, cfg.y, cfg.z]);
+    }
     for (let i = 0; i < pts.length - 1; i++) {
       const a = toCam(pts[i]);
       const b = toCam(pts[i + 1]);
