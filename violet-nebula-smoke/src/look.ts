@@ -17,9 +17,9 @@ export const LOOK = {
     /** whole-loop sway of the smoke body, frame-height units */
     drift: [0.15, -0.1] as [number, number],
     /** density contrast: higher = more separation of dense billows and gaps */
-    contrast: 2.244,
+    contrast: 2.962,
     /** fraction of the light that shows even where the smoke is thin */
-    floor: 0.4646,
+    floor: 0.5111,
     /** brightness of the fine filaments/wisps */
     wisp: 0.726,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
@@ -30,10 +30,10 @@ export const LOOK = {
     detailWarp: 0.35,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.55, 0.22, 0.45] as [number, number, number],
-    hotAmount: 0.5544,
+    hotAmount: 0.7318,
   },
   /** light envelope contrast: gamma > 0 concentrates the hot spots around the pivot luminance */
-  lightGamma: { gamma: 0.1209, pivot: 0.0288 },
+  lightGamma: { gamma: 0.1088, pivot: 0.02074 },
   /** right-side shadow mass: light fades out past `edge` (x 0..1), edge wobbles organically */
   shadow: { edge: 0.9072, softness: 0.07, strength: 1.0, wobble: 0.06 },
   /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
