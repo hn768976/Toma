@@ -15,18 +15,18 @@
  "audio_streams": 0,
  "decode_errors": "none",
  "mean_luma_min_max": [
-  130.17,
-  131.21
+  127.12,
+  128.68
  ],
  "black_frames": 0,
  "frozen_pairs(diff<0.02)": 0,
  "adjacent_diff_min_med_max": [
-  1.969,
-  2.06,
-  2.323
+  2.282,
+  2.405,
+  2.8
  ],
- "mean_luma_step_max": 0.099,
- "mean_luma_step_med": 0.04,
+ "mean_luma_step_max": 0.107,
+ "mean_luma_step_med": 0.041,
  "flicker_frames(step>4*med+0.5)": 0,
- "wrap_diff_last_to_first": 2.123
+ "wrap_diff_last_to_first": 2.617
 }

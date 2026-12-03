@@ -1,2 +1,3 @@
 LoopCheck frame 300 (time wraps) vs V1 frame 0: IDENTICAL pixels
-SeamCheck frame 300 (time NOT wrapped: turntable turned exactly 90 deg) vs frame 0: max 17/255, mean 0.0874/255, pixels differing 7.840%
+SeamCheck frame 300 (time NOT wrapped: turntable turned exactly 90 deg) vs frame 0: max 17/255, mean 0.0974/255, pixels differing 8.524%
+V2 LoopCheck frame 300 vs V2 frame 0: IDENTICAL pixels

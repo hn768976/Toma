@@ -1,2 +1,3 @@
 LoopCheck frame 301 (time wraps) vs V1 frame 0: IDENTICAL pixels
 SeamCheck frame 301 (time NOT wrapped: rock turned exactly 120 deg) vs frame 0: max 21/255, mean 0.0002/255, pixels differing 0.020%
+V2 LoopCheck frame 301 vs V2 frame 0: IDENTICAL pixels

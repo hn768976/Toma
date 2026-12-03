@@ -79,6 +79,6 @@ A machine with a GPU will be much faster.
 
 | | Per frame | Whole clip |
 |---|---|---|
-| 1080p (measured, V1) | RT_A1 | RT_A1_TOTAL |
-| 1080p (measured, V2) | RT_A2 | RT_A2_TOTAL |
-| 4K (estimated, about 4× the pixels) | RT_A4K | RT_A4K_TOTAL |
+| 1080p (measured, V1) | 1.08 s | 323.5 s (5 min 24 s) for 300 frames |
+| 1080p (measured, V2) | 1.07 s | 320.7 s (5 min 21 s) for 300 frames |
+| 4K (estimated, about 4× the pixels) | about 4.3 s | about 21–22 min for 300 frames |

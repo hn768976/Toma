@@ -1,0 +1,5 @@
+V1-glass-chip 314.672208560
+V2-glass-chip 316.651552907
+V1-asteroid-tumble 228.155957578
+V2-asteroid-tumble 231.924754870
+DONE

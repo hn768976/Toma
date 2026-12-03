@@ -1,9 +1,9 @@
 == glass-chip: npm ci
-npm ci exit 0 (5s)
-V1-glass-chip 4K still exit 0 (3840, 2160) time 8.274247871s
-V2-glass-chip 4K still exit 0 (3840, 2160) time 7.759970539s
+npm ci exit 0 (6s)
+V1-glass-chip 4K still exit 0 (3840, 2160) time 7.966263568s
+V2-glass-chip 4K still exit 0 (3840, 2160) time 7.909656986s
 == asteroid-tumble: npm ci
-npm ci exit 0 (5s)
-V1-asteroid-tumble 4K still exit 0 (3840, 2160) time 8.457900554s
-V2-asteroid-tumble 4K still exit 0 (3840, 2160) time 8.622273962s
+npm ci exit 0 (6s)
+V1-asteroid-tumble 4K still exit 0 (3840, 2160) time 8.427863948s
+V2-asteroid-tumble 4K still exit 0 (3840, 2160) time 8.027397928s
 DONE

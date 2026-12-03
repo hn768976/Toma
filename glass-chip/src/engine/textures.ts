@@ -117,7 +117,7 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
     const spacing = range(r, 0.05, 0.066);
     const span = (m - 1) * spacing;
     const centre = t + span / 2;
-    bundle([centre, 0.82], [0, 1], m, spacing, range(r, 0.019, 0.025), range(r, 2.5, 4.6), centre > 0 ? -1 : 1); // fan outwards
+    bundle([centre, 0.82], [0, 1], m, spacing, range(r, 0.019, 0.025), range(r, 1.4, 2.8), centre > 0 ? -1 : 1); // fan outwards
     t += span + range(r, 0.08, 0.28);
   }
   sectorOps.push(...ops.splice(sideStart));
@@ -140,7 +140,7 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
   // sparse background runs in one quadrant (+x), clipped to that 90° sector so the
   // rotated copies never overlap (overlapping 45° jogs read as a honeycomb lattice)
   const bgStart = ops.length;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 14; i++) {
     const ang = pick(r, [0, Math.PI / 2, Math.PI, -Math.PI / 2]);
     const start: P = [range(r, 1.3, 4.6), range(r, -4.6, 4.6)];
     bundle(start, [Math.cos(ang), Math.sin(ang)], Math.floor(range(r, 1, 5)), range(r, 0.05, 0.07), range(r, 0.008, 0.011), range(r, 0.6, 2.0));

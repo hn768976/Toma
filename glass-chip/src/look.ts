@@ -46,7 +46,7 @@ export const LOOK = {
     density: 0.06,
     sideFalloff: 0.32, // haze/back light dims towards the frame sides
     lightCentre: 0.6, // screen x of the hidden back light
-    farTraceFade: [3.0, 6.5] as [number, number], // far traces melt into the haze
+    farTraceFade: [1.9, 4.2] as [number, number], // far traces melt into the haze
   },
 
   // --- glow
