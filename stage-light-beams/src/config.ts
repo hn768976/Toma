@@ -73,13 +73,17 @@ export const FLARES = [
   { start: 11.12, end: 12.15 },
   { start: 19.55, end: 21 },
 ];
-export const FLARE_RAMP_SECONDS = 0.13; // fast swing into / out of a flare
+export const FLARE_RAMP_SECONDS = 0.45; // swing into / out of a flare (about 13 frames, as in the reference)
 export const FLARE_POSE = {
   // screen angle for the LEFT fixture of each pair (+ = toward screen centre)
   alphaDeg: { purple: 95, orange: -96, blue: 92 } as Record<BeamColorName, number>,
   // tilt toward the lens: orange swings out and toward the camera, which throws
   // its glow into the upper corners; purple and blue stay close to the rig plane
   tiltDeg: { purple: 6, orange: 55, blue: 6 } as Record<BeamColorName, number>,
+  // the heads keep moving while they flare: a slow sway around the pose
+  swayDeg: { purple: 8, orange: 10, blue: 7 } as Record<BeamColorName, number>,
+  swayTiltDeg: { purple: 5, orange: 10, blue: 5 } as Record<BeamColorName, number>,
+  swayPeriodSeconds: 1.3,
   glare: 0.85, // how much the fixtures glare into the lens during a flare (0..1)
 };
 

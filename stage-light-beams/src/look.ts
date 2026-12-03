@@ -12,7 +12,7 @@ export const LOOK = {
   hazeDrift: [0.05, 0.004, 0.02] as [number, number, number], // m/s
   hazeBox: [4.0, -12.0, 3.0, -1.0] as [number, number, number, number], // z front, z back, fade (m), floor y
   hazeCeiling: [5.7, 0.9] as [number, number], // haze thins out from this height (m) over this distance: dark above the rig
-  flareCeilingLift: 0.6, // m the haze ceiling rises during the flare moments
+  flareCeilingLift: 0.35, // m the haze ceiling rises during the flare moments
   phaseG: 0.45,
   falloff: 0.7, // distance falloff exponent on r^2 (1 = inverse-square)
   beamGain: 7,

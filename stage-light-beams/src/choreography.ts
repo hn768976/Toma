@@ -64,12 +64,16 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 // 0..1: how far into a "flare" (all fixtures aimed at the lens) we are.
+const SWAY_PHASE: Record<BeamColorName, number> = { purple: 0.0, orange: 2.1, blue: 4.2 };
+
 export const flareAmount = (frame: number) => {
   const t = frame / FPS;
   let f = 0;
   for (const { start, end } of FLARES) {
-    const up = smoothstep(start - FLARE_RAMP_SECONDS, start, t);
-    const down = 1 - smoothstep(end, end + FLARE_RAMP_SECONDS, t);
+    // ramps are centred on the measured start / end times
+    const h = FLARE_RAMP_SECONDS / 2;
+    const up = smoothstep(start - h, start + h, t);
+    const down = 1 - smoothstep(end - h, end + h, t);
     f = Math.max(f, Math.min(up, down));
   }
   return f;
@@ -134,9 +138,12 @@ export const beamDirections = (frame: number): Vector3[] => {
     const swing = Math.min(1, Math.abs(tracked) / 80);
     const tiltDeg =
       TILT.minDeg + (TILT.maxDeg - TILT.minDeg) * Math.pow(swing, TILT.curve);
-    const measured = tracked + (FLARE_POSE.alphaDeg[fx.color] - tracked) * flare;
+    const sway = Math.sin((2 * Math.PI * frame) / (FPS * FLARE_POSE.swayPeriodSeconds) + SWAY_PHASE[fx.color]);
+    const poseAlpha = FLARE_POSE.alphaDeg[fx.color] + FLARE_POSE.swayDeg[fx.color] * sway;
+    const poseTilt = FLARE_POSE.tiltDeg[fx.color] + FLARE_POSE.swayTiltDeg[fx.color] * sway;
+    const measured = tracked + (poseAlpha - tracked) * flare;
     const alpha = ((fx.side < 0 ? measured : -measured) * Math.PI) / 180;
-    const phi = ((tiltDeg + (FLARE_POSE.tiltDeg[fx.color] - tiltDeg) * flare) * Math.PI) / 180;
+    const phi = ((tiltDeg + (poseTilt - tiltDeg) * flare) * Math.PI) / 180;
     // In-picture direction at screen angle alpha (0 = straight down) ...
     const inPlane = camRight
       .clone()
