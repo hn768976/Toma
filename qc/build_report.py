@@ -49,7 +49,7 @@ def ref_measures(video_json):
 
 def main():
     narrative = open(f"{ROOT}/qc/report-narrative.md").read()
-    analysis = open(f"{D}/analysis-draft.md").read()
+    analysis = open(f"{ROOT}/qc/analysis.md").read()
     parts = {}
     parts["ANALYSIS"] = analysis.replace("## Step 2 — Reference analysis\n", "")
     parts["REF_A_MEASURES"] = ref_measures(f"{Q}/01-V1-magenta-stage-glow-look.json")

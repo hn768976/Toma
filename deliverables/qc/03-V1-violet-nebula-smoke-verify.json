@@ -1,0 +1,43 @@
+{
+ "file": "03-V1-violet-nebula-smoke.mp4",
+ "specs": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "frames": 541,
+  "audio_streams": 0
+ },
+ "specs_pass": true,
+ "duration": {
+  "video_s": 18.0333,
+  "ref_s": 18.018,
+  "diff_s": 0.0153,
+  "pass": true
+ },
+ "decode": {
+  "errors": "",
+  "pass": true
+ },
+ "frames": {
+  "mean_brightness_min": 44.78,
+  "mean_brightness_max": 82.97,
+  "black_frames": [],
+  "frozen_runs_start": [],
+  "motion_mean": 0.675,
+  "motion_min": 0.365,
+  "motion_max": 4.775,
+  "brightness_step_median": 0.148,
+  "brightness_step_max": 1.391,
+  "ref_brightness_step_max": 1.362,
+  "flicker_frames": [],
+  "pass": true
+ },
+ "banding": {
+  "frame": 222,
+  "max_step_in_smooth_rows": 7.0,
+  "levels_x4": "qc/03-V1-violet-nebula-smoke-levels-x4.png"
+ },
+ "pass": true
+}

@@ -192,7 +192,7 @@ frame, levels ×4) were inspected and are smooth in all four videos. Contact she
 | Check | 01-V1 A | 02-V2 A | 03-V1 B | 04-V2 B |
 |---|---|---|---|---|
 | Loop: frame N (after last) = frame 0, pixel for pixel | PASS (max diff 0) | PASS (max diff 0) | PASS (max diff 0) | PASS (max diff 0) |
-| Determinism: cold `remotion still` of the middle frame vs the same frame in a sequence render (sha256 of pixels) | PASS `2f7f1c6514d35505` = `2f7f1c6514d35505` | PASS `3797c624c39f54c8` = `3797c624c39f54c8` | PASS {{DET_B1}} | PASS {{DET_B2}} |
+| Determinism: cold `remotion still` of the middle frame vs the same frame in a sequence render (sha256 of pixels) | PASS `2f7f1c6514d35505` = `2f7f1c6514d35505` | PASS `3797c624c39f54c8` = `3797c624c39f54c8` | PASS `79dfe394081fe4d0` = `79dfe394081fe4d0` | PASS `74843859765f0a0e` = `74843859765f0a0e` |
 | Look stability (light / haze / grain flicker) | PASS | PASS | PASS | PASS |
 | Duration within 1 frame of the reference | PASS (−0.012 s) | PASS (−0.012 s) | PASS (+0.015 s) | PASS (+0.015 s) |
 
@@ -300,8 +300,8 @@ frame (3840×2160) of **every** composition with the README's `remotion still �
 
 | Project | npm ci | typecheck | V1 | V2 | LookDev | LoopCheck-V1 | LoopCheck-V2 |
 |---|---|---|---|---|---|---|---|
-| magenta-stage-glow | OK (5 s) | OK | 3840×2160, 3.0 s | 3840×2160, 3.2 s | 3840×2160, 3.2 s | 3840×2160, 2.8 s | 3840×2160, 2.8 s |
-| violet-nebula-smoke | {{ZIP_B}} |
+| magenta-stage-glow | OK (6 s) | OK | 3840×2160, 2.4 s | 3840×2160, 2.4 s | 3840×2160, 2.3 s | 3840×2160, 2.4 s | 3840×2160, 2.4 s |
+| violet-nebula-smoke | OK (6 s) | OK | 3840×2160, 5.8 s | 3840×2160, 5.6 s | 3840×2160, 5.7 s | 3840×2160, 5.7 s | 3840×2160, 5.4 s |
 
 No missing files. As an extra check, the ZIP-built 4K V1 frame 180 of A is pixel-identical to
 the same frame rendered from the working project.
@@ -319,9 +319,9 @@ folders (`.agents/`, `.claude/`; reinstall with `npx remotion skills add`).
 | Video | 1080p, measured (whole video) | Per frame | 4K, estimated |
 |---|---|---|---|
 | A V1 / V2 (360 frames) | 57–61 s | 0.15 s | ~0.83 s/frame → ~5 min (from a measured 30-frame 4K render: 28.8 s) |
-| B V1 / V2 (541 frames) | {{RT_B}} | 0.88 s | ~4.0 s/frame → ~36 min (from a measured 30-frame 4K render: 123 s) |
+| B V1 / V2 (541 frames) | V1 461 s, V2 460 s (7.7 min) | 0.88 s | ~4.0 s/frame → ~36 min (from a measured 30-frame 4K render: 123 s) |
 
-A single 4K still takes ~3 s (A) / ~6 s (B) including browser startup. A machine with a GPU will
+A single 4K still takes ~2.5 s (A) / ~6 s (B) including browser startup. A machine with a GPU will
 be much faster.
 
 ---
