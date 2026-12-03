@@ -259,9 +259,10 @@ export const createEngine = (
 
   const render = (frame: number) => {
     const f = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
-    // The loop phase is taken from the raw frame: every time term is periodic in it, so frame
-    // DURATION_IN_FRAMES reproduces frame 0 (checked by the LoopCheck composition).
-    pointsMat.uniforms.uPhase.value = (2 * Math.PI * frame) / DURATION_IN_FRAMES;
+    // Every time term advances by whole cycles per loop, so the loop phase is computed from the
+    // wrapped frame: frame DURATION_IN_FRAMES is then exactly frame 0 (checked by LoopCheck). With an
+    // unwrapped phase, float32 rounding of e.g. 47 * 2pi flips a few hundred sprite-edge pixels.
+    pointsMat.uniforms.uPhase.value = (2 * Math.PI * f) / DURATION_IN_FRAMES;
     renderer.setRenderTarget(hdr);
     renderer.setClearColor(0x000000, 1);
     renderer.clear();
