@@ -1,0 +1,63 @@
+/**
+ * Look settings shared by Version 1 and Version 2 (tuned in look development against the
+ * reference with scripts/measure-look.py). Colours are LINEAR light RGB.
+ */
+export const LOOK = {
+  /** overall exposure multiplier (linear) applied before the sRGB encode */
+  exposure: 1.15,
+  /** ambient light everywhere (the deep indigo of the darkest smoke) */
+  base: [0.0021, 0.0, 0.0137] as [number, number, number],
+  smoke: {
+    /** base noise frequency per frame height: higher = smaller billows */
+    scale: 1.7,
+    /** domain-warp strength: higher = more curling, swirly smoke */
+    warp: 0.5,
+    /** how far the smoke morphs over one loop (radius of the time circle in noise space) */
+    evolve: 0.35,
+    /** whole-loop sway of the smoke body, frame-height units */
+    drift: [0.15, -0.1] as [number, number],
+    /** density contrast: higher = more separation of dense billows and gaps */
+    contrast: 1.3,
+    /** fraction of the light that shows even where the smoke is thin */
+    floor: 0.4,
+    /** brightness of the fine filaments/wisps */
+    wisp: 0.3,
+    /** fBm gain per octave: higher = fluffier smoke with more fine detail */
+    rough: 0.55,
+    /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
+    billow: 0.75,
+    /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
+    detailWarp: 1.0,
+    /** dense, brightly lit smoke shifts toward this colour (linear) */
+    hotTint: [0.55, 0.22, 0.45] as [number, number, number],
+    hotAmount: 0.7,
+  },
+  /** right-side shadow mass: light fades out past `edge` (x 0..1), edge wobbles organically */
+  shadow: { edge: 0.84, softness: 0.07, strength: 0.9, wobble: 0.06 },
+  /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
+  shaft: {
+    color: [0.03, 0.026, 0.055] as [number, number, number],
+    x: 0.462,
+    width: 0.018,
+    top: 0.68,
+    lean: 0.012,
+  },
+  dust: {
+    /** grid cell in composition pixels (3840-wide); one mote at most per cell */
+    cell: 60,
+    /** chance that a cell holds a mote */
+    probability: 0.1,
+    /** gaussian sigma of a mote, composition pixels */
+    size: 2.2,
+    /** brightness that follows the local light / that is always there */
+    gain: 9,
+    ambient: 0.03,
+    color: [1.0, 0.55, 1.0] as [number, number, number],
+    /** V2 camera: dust zooms as zoom^parallax (nearer than the smoke) */
+    parallax: 1.8,
+  },
+  /** triangular dither amplitude, 1/255 units (prevents banding) */
+  dither: 1.0,
+  /** fixed film grain std-dev, 1/255 units */
+  grain: 0.6,
+};
