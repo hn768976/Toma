@@ -120,6 +120,8 @@ export const createEngine = (
   gl.uniform1f(u(finalProg, "uSoften"), LOOK.softenPx * pxScale * FIELD.fieldResolution);
   gl.uniform1f(u(finalProg, "uVignette"), LOOK.vignette);
   gl.uniform2f(u(finalProg, "uBreath"), LOOK.midpointContrast, LOOK.midpointSoftness);
+  gl.uniform1f(u(finalProg, "uMidLift"), LOOK.midpointLighten);
+  gl.uniform1f(u(finalProg, "uSpecks"), LOOK.specks);
 
   const render = (frame: number) => {
     const f = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;

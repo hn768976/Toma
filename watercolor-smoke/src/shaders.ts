@@ -142,6 +142,8 @@ uniform float uGrain;
 uniform float uGrainCell;   // drawing-buffer px
 uniform float uSoften;      // field-texel radius of the final softening
 uniform float uVignette;
+uniform float uMidLift;     // how much lighter the washes get at the loop midpoint (field units)
+uniform float uSpecks;      // density of tiny dark pigment specks in the washes
 uniform vec2 uBreath;       // mid-loop change of character: (+contrast, +softness) at the loop midpoint
 uniform float uFrame;
 uniform float uPhase;
@@ -204,6 +206,8 @@ void main() {
   // the wash is a little heavier towards the lower right, as in the reference sheet
   d += uTilt.x * (vUv.x - 0.5) + uTilt.y * (0.5 - vUv.y);
   d = clamp(0.5 + (d - 0.5) * uContrast * (1.0 + uBreath.x * breathe), 0.0, 1.0);
+  // ...and at the midpoint the pigment thins out into lighter, whiter smoke
+  d -= uMidLift * breathe;
 
   // dark pigment gathers where the slow field is high
   float t = d + 0.3 * smoothstep(0.15, 0.55, pool) * smoothstep(0.5, 0.75, d);
@@ -228,6 +232,11 @@ void main() {
   float tooth = vnoise(pc) * 0.55 + vnoise(pc * 2.3 + 7.0) * 0.3 + vnoise(pc * 0.37 + 3.0) * 0.15 - 0.5;
   float pigment = smoothstep(uStops[0], uStops[3], t);
   col *= 1.0 + uPaperTooth * tooth * 2.0 - uGranulation * pigment * (tooth + 0.15) * 2.0;
+
+  // tiny dark pigment specks that settled in the paper (static, only where there is pigment)
+  vec2 sc = floor(px / max(uPaperCell * 0.7, 1.0));
+  float speck = step(1.0 - uSpecks, hash(vec3(sc, 91.0))) * smoothstep(0.3, 0.8, pigment);
+  col *= 1.0 - 0.22 * speck;
 
   // very slight vignette
   vec2 vq = (vUv - 0.5) * 2.0;

@@ -9,7 +9,7 @@ export const HEIGHT = 2160;
 // Pigment field: fractal noise, domain-warped twice, sampled on a time circle so it loops.
 export const FIELD = {
   // size of the largest cloud masses, in screen heights (smaller = bigger clouds)
-  scale: 1.05,
+  scale: 1.4,
   octaves: 5,
   lacunarity: 2.03,
   gain: 0.48,
