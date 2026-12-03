@@ -110,7 +110,7 @@ void main() {
   float hz = terrain(vec2(aData.x, zl + e), uPhase) - h;
   vec3 n = normalize(vec3(-hx, e, -hz));
   float lit = clamp(dot(n, normalize(uLightDir)), 0.0, 1.0);
-  float shade = mix(1.0, 0.12 + 1.7 * lit * lit, uShade);
+  float shade = max(mix(1.0, 0.12 + 1.7 * lit * lit, uShade), 0.12); // never negative light
   vec3 base = mix(uColA, uColB, crest * crest) * (0.6 + 0.7 * crest * crest);
   float sharpBand = 1.0 - smoothstep(0.0, 0.2, abs(1.0 / d - 1.0 / uFocus) * uFocus);
   base += uSparkleCol * pow(crest, 6.0) * sharpBand * uSparkle;
@@ -122,7 +122,7 @@ void main() {
   float r4k = sqrt(coc * coc + r0 * r0);
   float intensity = (r0 * r0) / (r4k * r4k) * near * near;
   // artistic: blurred dots give up some energy so the fabric reads crisp, not milky
-  intensity *= pow(r0 / r4k, 0.6);
+  intensity *= pow(r0 / r4k, 0.2); // blurred near fabric keeps most of its light
   float rpxFull = r4k * uPxScale;
   float wSoft = smoothstep(uSplit * 0.75, uSplit * 1.25, rpxFull);
   float layerW = uLayer < 0.5 ? 1.0 - wSoft : wSoft;
@@ -143,7 +143,7 @@ void main() {
   float tr = fract(aData2.x * 13.37);
   col = mix(col, uTintPink * dot(col, vec3(0.33)) * 1.6, step(0.8, tr) * 0.55);
   col = mix(col, uTintCyan * dot(col, vec3(0.33)) * 1.6, step(tr, 0.12) * 0.5);
-  vCol = col * intensity * bright * shade * uEnergy * fog * nearFade;
+  vCol = max(col * intensity * bright * shade * uEnergy * fog * nearFade, vec3(0.0));
 }
 `;
 
@@ -236,10 +236,10 @@ void main() {
     // thin out distant nodes so the horizon keeps a scattered bokeh, not a band
     float keep = mix(1.0, 0.04, smoothstep(uFocus * 1.3, uFocus * 3.0, d));
     // and thin the nearest ones, so foreground bokeh stay few and large
-    keep *= mix(1.0, 0.15, smoothstep(uFocus * 0.75, uFocus * 0.45, d));
+    keep *= mix(1.0, 0.07, smoothstep(uFocus * 0.75, uFocus * 0.45, d));
     nearFade *= smoothstep(keep, keep - 0.08, fract(aData2.w * 7.31 + aData2.y * 3.17));
   }
-  vCol = col * intensity * bright * shade * uEnergy * fogAmount(d, zw) * nearFade;
+  vCol = max(col * intensity * bright * shade * uEnergy * fogAmount(d, zw) * nearFade, vec3(0.0));
   // white-hot core for sharp nodes (fades out as the node blurs)
   vCore = vec3(uCore * intensity * intensity * bright * fogAmount(d, zw) * nearFade);
 }
@@ -341,7 +341,7 @@ void main() {
   vec3 col = mix(uColA, uColC, far * 0.35);
   float nearFade = smoothstep(uNearFade * 0.5, uNearFade, min(da, db));
   float bright = 0.5 * (aA2.y + aB2.y);
-  vCol = col * intensity * uEnergy * fogAmount(d, zw) * nearFade * bright;
+  vCol = max(col * intensity * uEnergy * fogAmount(d, zw) * nearFade * bright, vec3(0.0));
 }
 `;
 

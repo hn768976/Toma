@@ -39,13 +39,13 @@ export const DOTS = {
   radius: 1.6, // in-focus radius, px at 4K
   energy: 1.0,
   // slope shading: dot rows catch light on ripple faces (light from upper back-left)
-  shade: 1.7,
+  shade: 1.0,
   lightDir: [-0.25, 0.7, 0.65] as [number, number, number],
 };
 
 export const PLEXUS = {
-  spacingX: 0.38,
-  spacingZ: 0.5, // must divide TERRAIN.period
+  spacingX: 0.3,
+  spacingZ: 0.4, // must divide TERRAIN.period
   jitter: 0.42, // fraction of spacing
   lift: 0.14, // plexus floats this far above the dotted surface
   liftRandom: 0.25,
@@ -54,14 +54,14 @@ export const PLEXUS = {
   edgeKeep: 0.78, // fraction of triangulation edges drawn
   nodeRadius: 12, // in-focus radius, px at 4K
   lineWidth: 0.9, // in-focus half width, px at 4K
-  magentaShare: 0.3,
+  magentaShare: 0.45,
 };
 
 // Camera (world units). V1 is static; V2 flies forward one terrain PERIOD per loop.
 export const CAMERA = {
   fov: 30,
   position: [0, 1.6, 5.5] as [number, number, number],
-  target: [1.2, -0.25, -4] as [number, number, number],
+  target: [1.2, -0.85, -4] as [number, number, number],
   roll: -17, // degrees, negative tilts the horizon up to the right
   near: 0.1,
   far: 200,
@@ -77,8 +77,8 @@ export const PALETTE_V1 = {
   bgTopRight: '#2a1070',
   bgBottomLeft: '#140c78',
   bgBottomRight: '#081470',
-  dotLow: '#2238f2',
-  dotHigh: '#c4b4ff',
+  dotLow: '#4636e6',
+  dotHigh: '#a68aff',
   dotFar: '#7a3ee0',
   line: '#c8d0ff',
   nodeA: '#22b4ff', // cyan
