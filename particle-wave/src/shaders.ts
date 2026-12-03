@@ -160,7 +160,7 @@ void main() {
     float zc = uRidgeA.x + uRidgeA.y * p.x + uRidgeA.z * sin(0.35 * p.x + uPhase);
     float u = (p.y - zc) / uRidgeA.w;
     float vx = (p.x - uRidgeB.x) / uRidgeB.y;
-    float crest = pow(0.5 + 0.5 * cos(uPhase), uRidgeB.w) * exp(-16.0 * u * u) * exp(-vx * vx);
+    float crest = pow(0.5 + 0.5 * cos(uPhase), uRidgeB.w) * exp(-60.0 * u * u) * exp(-vx * vx);
     col = mix(col, uRidgeGlowColor, clamp(crest * 1.5, 0.0, 1.0));
     bright *= 1.0 + uRidgeGlow * crest;
     extraCoc = uRidgeBlur * crest;
@@ -193,6 +193,8 @@ void main() {
   coc += extraCoc * uPxScale;
   // glitter only reads where it is in focus; defocused glitter melts into the haze
   if (sparkle > 0.0) bright *= mix(1.0, sparkle, exp(-coc / (35.0 * uPxScale)));
+  // ...and its cyan-white colour melts back into the dot blue (no grey-white bokeh discs)
+  if (sparkle > 0.0) col = mix(uDotColor, col, exp(-coc / (20.0 * uPxScale)));
   if (aKind < 0.5) bright *= 1.0 + uFocusBoost.x * exp(-coc / (uFocusBoost.y * uPxScale));
   float minPx = uMinDot * uPxScale;
   float diam = max(sqrt(corePx * corePx + coc * coc), minPx);
@@ -212,15 +214,13 @@ out vec4 outColor;
 void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
   float r = length(c);
-  // soft-edged disc; the edge is ~1.5 px wide whatever the sprite size, so small dots are round
-  // and large bokeh discs keep a defined (but anti-aliased) edge
-  float edge = clamp(3.0 / vSize, 0.04, 1.0);
+  // soft-edged disc; small dots get a ~1.5 px edge so they stay round, and large out-of-focus
+  // discs get a wide, soft falloff so they read as haze rather than hard lens bokeh
+  float edge = clamp(max(3.0 / vSize, 0.6 * smoothstep(6.0, 40.0, vSize)), 0.04, 1.0);
   float a = 1.0 - smoothstep(1.0 - edge, 1.0, r);
   if (a <= 0.0) discard;
-  // bokeh discs get a slightly brighter rim, like a real lens
-  float rimB = mix(1.0, mix(0.85, 1.12, smoothstep(0.35, 0.95, r)), smoothstep(8.0, 30.0, vSize));
-  // normalise so the disc's total energy is independent of the soft edge
-  outColor = vec4(vColor * a * rimB * 1.27, 1.0);
+  // normalise so the disc's total energy is roughly independent of the soft edge
+  outColor = vec4(vColor * a * mix(1.27, 1.9, smoothstep(6.0, 40.0, vSize)), 1.0);
 }
 `;
 

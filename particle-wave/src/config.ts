@@ -23,7 +23,7 @@ export const GRID = {
 
 // Brighter, larger "glitter" dots scattered over the surface.
 export const SPARKLE = {
-  fraction: 0.06,
+  fraction: 0.08,
   sizeMul: 1.0,
   brightnessMul: 4.0,
   twinkleCycles: 47, // whole twinkle cycles per loop (must be an integer to loop)
@@ -55,9 +55,9 @@ export type Wave = {
 
 export const WAVES: Wave[] = [
   // the big diagonal swell (rises at the start/end of the loop, flattens mid-loop)
-  { k: [0.42, 0.34], cycles: 1, amp: 0.5, phase: 0.13, swell: 0.85 },
+  { k: [0.42, 0.34], cycles: 1, amp: 0.38, phase: 0.13, swell: 0.85 },
   // cross swell: S-curves along the rows
-  { k: [-0.85, 0.3], cycles: -1, amp: 0.16, phase: 2.2, swell: 0.0 },
+  { k: [-0.85, 0.3], cycles: -1, amp: 0.12, phase: 2.2, swell: 0.0 },
   // medium ripples
   { k: [1.3, -0.5], cycles: 6, amp: 0.07, phase: 4.0, swell: 0.0 },
   { k: [-1.8, -1.2], cycles: -10, amp: 0.03, phase: 1.1, swell: 0.0 },
@@ -67,12 +67,12 @@ export const WAVES: Wave[] = [
 // streak at the top of frame. It is tallest at the loop start/end and subsides mid-loop.
 export const FAR_RIDGE = {
   z: -8.8, // centre line depth at x = 0
-  slant: -0.75, // dz/dx: the ridge runs further away towards the right (rises on screen)
+  slant: -1.5, // dz/dx: the ridge runs further away towards the right (rises on screen)
   curve: 0.4, // bend of the ridge line
   width: 0.9, // cross-section width (world units)
-  x0: -0.3, // centre of the visible stretch
-  xSpread: 3.2, // length of the visible stretch
-  amp: 0.55,
+  x0: 1.0, // centre of the visible stretch
+  xSpread: 3.0, // length of the visible stretch
+  amp: 0.8,
   breathePower: 4.0, // amplitude = amp * (0.5 + 0.5 cos(loop phase)) ^ breathePower
 };
 
