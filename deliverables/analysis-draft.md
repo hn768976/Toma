@@ -12,7 +12,7 @@
 | Light | Two light sources: the strips (hard-ish cores, ~8 % of frame height to 50 %, long soft halos) and the moving pools (very soft, Gaussian-like, no core). Colours are fully saturated (mean sat 0.96–0.97). No haze, dust or rays; depth fade is only the side darkening. |
 | Texture | Clean digital gradient: grain ≈ 0.0–0.1 (1/255), Laplacian detail 0.4–0.9. The only texture in the clip is H.264 banding/blocking (vertical stripes), which is not reproduced. |
 | Technology | **WebGL 2 fragment shader** (single full-frame pass, float maths, sRGB encode + dither). Light-pool motion is fitted to the reference's timing and replayed with a periodic Catmull-Rom spline, so it's deterministic and loops. |
-| Version 2 | **Colour palette** (teal / ice-blue / deep ocean). The piece is nothing but coloured light on a flat stage, so its palette *is* the design. A camera move or angle on a flat 2D gradient is barely readable. The palette swap is applied as a linear-light 3×3 matrix on the light, so motion, glow shapes and exposure stay identical. |
+| Version 2 | **Colour palette** (teal / ice-blue / deep ocean). The piece is nothing but coloured light on a flat stage, so its palette *is* the design. A camera move or angle on a flat 2D gradient is barely readable. The palette swap is applied as a linear-light 3×3 matrix on the light, so motion and glow shapes stay identical. The new keys are scaled so V2 *looks* as bright as V1 (perceived-lightness fit, see section 6). |
 
 ### Reference B → `violet-nebula-smoke`  (istockphoto-2287012925, 768×432)
 

@@ -84,7 +84,7 @@ through ANGLE/SwiftShader):
 
 | | Per frame | Whole composition (541 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | 0.88 s | 8 min (V1 479 s, V2 477 s) |
+| 1080p (`--scale=0.5`), measured | 0.85 s | 7.7 min (V1 465 s, V2 461 s) |
 | 4K (`--scale=1`), estimated from a measured 30-frame 4K render | 4.0 s | about 36 min |
 
 The shader evaluates about 24 octaves of 4D simplex noise per pixel, so cost scales with pixel count: 4K is

@@ -13,7 +13,7 @@ export const LOOK = {
     /** base noise frequency per frame height: higher = smaller billows */
     scale: 1.36,
     /** domain-warp strength: higher = more curling, swirly smoke */
-    warp: 0.4,
+    warp: 0.15,
     /** how far the smoke morphs over one loop (radius of the time circle in noise space) */
     evolve: 0.35,
     /** whole-loop sway of the smoke body, frame-height units */
@@ -25,11 +25,11 @@ export const LOOK = {
     /** brightness of the fine filaments/wisps */
     wisp: 0.72,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
-    rough: 0.7,
+    rough: 0.62,
     /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
-    billow: 0.6,
+    billow: 0.85,
     /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
-    detailWarp: 0.45,
+    detailWarp: 0.15,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.6, 0.05, 0.25] as [number, number, number],
     hotAmount: 7.0,

@@ -234,11 +234,52 @@ middle, end; 960×540) with the prescribed instruction. A new agent was used eve
 
 ### 03-V1-violet-nebula-smoke: 3 rounds
 
-{{VM_B1}}
+- *Round 1:* the smoke was softer, with fewer crisp curling wisps; the stars were uniform, too
+  bright, greyer and evenly spread (the reference's vary in brightness); the lower-centre blob was
+  a brighter lavender; the upper left emptier.
+  - *Measured:* the stars were about 2× too bright and uniform (peak 40–52 vs 19–24 codes above
+    their surroundings).
+  - *Fixed:* heavy-tailed mote brightness (median/p90 now 12–15 / 51–59 codes vs reference 14–16
+    / 40–54); more motes; crisper smoke detail (more curl, a stronger fine octave, more wisp).
+- *Round 2:* now too crisp, with "marbled procedural noise with thin dark veins"; mid-tones bluer;
+  missing the milky haze; fewer deep dark pockets; stars spread into the dark corners; the shaft
+  greyish.
+  - *Measured:* hue identical within 2° in every named region (bluer refuted). Mid-tones were 8–14 %
+    darker and slightly more saturated (G 13 vs 17); that is the "milky haze", confirmed.
+  - *Fixed:* the veins came from the billow noise's hard `abs()` creases, now a smooth
+    `sqrt(n² + 0.04)`; a new `haze` setting (4 % mix toward luminance); higher density contrast
+    for deeper pockets; motes follow the light (ambient 0.006 → 0.002, more motes); a bluer,
+    dimmer shaft; exposure rebalanced.
+- *Round 3:* still "marbled liquid with tight curls"; hue "redder" (the opposite of round 2;
+  measured within 2°); left side emptier; fewer stars (refuted: 228/234/287 vs 214/219/356 above 6
+  codes); the reference softer at mid-loop.
+  - *Seen in full frames:* the swirl was real. Domain warp 0.4 plus detail warp 0.45 stretched the
+    smoke into curls where the reference has puffy, cauliflower-like billows.
+  - *Fixed after round 3:* warp 0.4 → 0.15, detail warp 0.45 → 0.15, billow 0.6 → 0.85, finest
+    octave softened. The smoke now reads as soft billows. Look-dev p50 −5/−6/+8 %, highlight R/B
+    0.60/0.61/0.79 vs 0.63/0.62/0.80.
+  - This was the last of the three allowed rounds, so the final render was checked only by the
+    automated step-8 measurements.
 
 ### 04-V2-violet-nebula-smoke (camera movement): 3 rounds
 
-{{VM_B2}}
+- *Round 1:* the camera change is clearly visible, **yes**; same concept, **yes**; quality
+  "somewhat below": softer smoke (worse when zoomed), sparser and dimmer stars, a slight shift
+  to blue. The fixes are those of V1 round 1 (shared look).
+- *Round 2:* visible **yes**; concept **yes**; quality "a step below": marbled veins, no milky
+  haze, stars too few and growing to 3–4 px dots at mid-loop.
+  - Fixed with V1 round 2, plus less dust parallax in V2 (zoom^1.8 → zoom^1.5), so the motes
+    grow less during the push-in.
+- *Round 3:* visible **yes** (the push-in is clear at mid-loop; the drift can't be proven from
+  three stills); concept **yes**; quality "not the same": streaky marbled smoke, about half the
+  particles, and the reference softens at mid-loop.
+  - The particle count was refuted by measurement. The marbling was confirmed and fixed with the
+    shared warp change (see V1 round 3).
+  - The reference's mid-loop softening is a property of the stock clip (its fine band dips about
+    18 % at 9 s) and is not reproduced.
+- **Status:** the change is clearly visible and the concept matches. The quality issue the
+  reviewers agreed on (marbled smoke) is fixed in the final render. The three-round budget was
+  used up, so no fourth reviewer confirmed it.
 
 ### V1 / V2 distinctness (item 11)
 
