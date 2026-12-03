@@ -67,7 +67,8 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
   ctx.lineCap = "butt";
   const ops: Op[] = [];
 
-  const bundle = (start: P, dir: P, m: number, spacing: number, width: number, reach: number) => {
+  // jog: fixed jog direction (+1 / -1) so neighbouring bundles fan out instead of crossing; 0 = random
+  const bundle = (start: P, dir: P, m: number, spacing: number, width: number, reach: number, jog = 0) => {
     const pts: P[] = [start];
     let cur: P = start;
     let d = dir;
@@ -81,7 +82,8 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
       pts.push(cur);
       travelled += len;
       if (turned === 0) {
-        turned = r() < 0.5 ? 1 : -1;
+        const coin = r() < 0.5 ? 1 : -1; // always drawn, keeps the seeded sequence stable
+        turned = jog !== 0 ? jog : coin;
         d = rot(dir, (turned * Math.PI) / 4);
       } else {
         d = dir;
@@ -112,10 +114,10 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
   let t = -0.92;
   while (t < 0.85) {
     const m = Math.floor(range(r, 3, 9));
-    const spacing = range(r, 0.042, 0.058);
+    const spacing = range(r, 0.05, 0.066);
     const span = (m - 1) * spacing;
     const centre = t + span / 2;
-    bundle([centre, 0.82], [0, 1], m, spacing, range(r, 0.008, 0.012), range(r, 2.5, 4.6));
+    bundle([centre, 0.82], [0, 1], m, spacing, range(r, 0.019, 0.025), range(r, 2.5, 4.6), centre > 0 ? -1 : 1); // fan outwards
     t += span + range(r, 0.08, 0.28);
   }
   sectorOps.push(...ops.splice(sideStart));
@@ -124,20 +126,38 @@ export const makeTraceTexture = (): HTMLCanvasElement => {
   ops.push((g) => {
     g.save();
     g.beginPath();
-    g.moveTo(cx, cy);
-    g.lineTo(cx + far, cy + far);
-    g.lineTo(cx - far, cy + far);
+    // apex pulled back: a constant-width gap (2 x 0.07 units) along each diagonal keeps
+    // neighbouring sides' 45° jogs from meeting in a zig-zag (honeycomb) lattice
+    const gap = 0.07 * s * Math.SQRT2;
+    g.moveTo(cx, cy + gap);
+    g.lineTo(cx + far, cy + gap + far);
+    g.lineTo(cx - far, cy + gap + far);
     g.closePath();
     g.clip();
     sectorOps.forEach((op) => op(g));
     g.restore();
   });
-  // sparse background runs in one quadrant
+  // sparse background runs in one quadrant (+x), clipped to that 90° sector so the
+  // rotated copies never overlap (overlapping 45° jogs read as a honeycomb lattice)
+  const bgStart = ops.length;
   for (let i = 0; i < 26; i++) {
     const ang = pick(r, [0, Math.PI / 2, Math.PI, -Math.PI / 2]);
     const start: P = [range(r, 1.3, 4.6), range(r, -4.6, 4.6)];
     bundle(start, [Math.cos(ang), Math.sin(ang)], Math.floor(range(r, 1, 5)), range(r, 0.05, 0.07), range(r, 0.008, 0.011), range(r, 0.6, 2.0));
   }
+  const bgOps = ops.splice(bgStart);
+  ops.push((g) => {
+    g.save();
+    g.beginPath();
+    const gap = 0.07 * s * Math.SQRT2;
+    g.moveTo(cx + gap, cy);
+    g.lineTo(cx + gap + far, cy - far);
+    g.lineTo(cx + gap + far, cy + far);
+    g.closePath();
+    g.clip();
+    bgOps.forEach((op) => op(g));
+    g.restore();
+  });
   // via rings
   for (let i = 0; i < 24; i++) {
     const p: P = [range(r, 1.15, 4.6), range(r, -4.6, 4.6)];

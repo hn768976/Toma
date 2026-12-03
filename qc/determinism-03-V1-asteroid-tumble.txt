@@ -1,2 +1,2 @@
-cold vs in-sequence frame: IDENTICAL pixels  sha256(cold)=cb2b0bb845f6bb83 sha256(seq)=cb2b0bb845f6bb83
-cold vs MP4 frame PSNR average:45.617756
+cold vs in-sequence frame: IDENTICAL pixels  sha256(cold)=a8fde04e80d0fa3b sha256(seq)=a8fde04e80d0fa3b
+cold vs MP4 frame PSNR average:43.899055

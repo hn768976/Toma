@@ -36,17 +36,17 @@ export const LOOK = {
   },
   die: { darkSide: D(26), brightSide: D(140), print: D(215), side: D(185), leg: D(225) },
   pins: { core: 1.55, gap: D(60) },
-  particles: { color: D(28), blur: 9.0 }, // blur: defocus radius in px (1080p) per unit of distance from the focus band
+  particles: { color: D(28), blur: 20.0 }, // blur: defocus radius in px (1080p) per unit of distance from the focus band
 
   // --- atmosphere
   // haze starts `start` units from the camera (just behind the chip) and thickens with distance
   fog: {
     color: D(232),
     start: 6.0,
-    density: 0.08,
+    density: 0.06,
     sideFalloff: 0.32, // haze/back light dims towards the frame sides
     lightCentre: 0.6, // screen x of the hidden back light
-    farTraceFade: [2.2, 5.5] as [number, number], // far traces melt into the haze
+    farTraceFade: [3.0, 6.5] as [number, number], // far traces melt into the haze
   },
 
   // --- glow

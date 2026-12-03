@@ -6,7 +6,7 @@ export const RemotionRoot: React.FC = () => (
   <>
     {/* Version 1: matches the reference (locked-off camera). */}
     <Composition id="V1-asteroid-tumble" component={AsteroidVideo} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ variant: "v1" as const }} />
-    {/* Version 2: same rock and light, slow orbiting / pushing camera. */}
+    {/* Version 2: same rock and light; camera dollies from a wide shot into a close-up and back. */}
     <Composition id="V2-asteroid-tumble" component={AsteroidVideo} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ variant: "v2" as const }} />
     {/* Look development stills: frame i = LOOKDEV_SECONDS[i]. */}
     <Composition id="LookDev-asteroid-tumble" component={AsteroidVideo} durationInFrames={LOOKDEV_SECONDS.length} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ variant: "v1" as const, lookDev: true }} />

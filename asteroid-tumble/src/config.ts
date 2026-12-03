@@ -28,12 +28,15 @@ export const CAMERA = {
   centre: [0.48, 0.5] as [number, number],
 };
 
-// Version 2 changes only the camera movement: a slow loop-safe orbit and push-in.
+// Version 2 changes only the camera movement: a slow dolly from a wide shot into a
+// close-up (mid-loop) and back, with a small drift around the rock. The view angle
+// stays close to Version 1, so the light still rakes in from the right.
 export const CAMERA_MOVE_V2 = {
-  orbitDeg: 45, // swing left/right around the rock (one cycle per loop)
-  orbitBiasDeg: 28, // centre of the swing, turned towards the lit side so the rock never goes fully dark
-  liftDeg: 12, // gentle rise and fall
-  pushIn: 0.12, // distance change (fraction), twice per loop
+  distWide: 1.45, // camera distance at the start/end of the loop (x CAMERA.distance)
+  distClose: 0.8, // camera distance at mid-loop (x CAMERA.distance)
+  orbitDeg: 12, // drift around the rock, +-degrees (one cycle per loop)
+  liftDeg: 6, // gentle rise and fall
+  shiftX: 0.07, // the rock drifts this far right in frame (fraction of width) at the close-up
 };
 
 // ---------------------------------------------------------------- shape

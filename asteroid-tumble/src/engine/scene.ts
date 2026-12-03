@@ -131,19 +131,23 @@ export class AsteroidEngine {
     this.rock.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(this.axis, ang).multiply(this.baseQ));
     this.rock.updateMatrixWorld(true);
 
-    // camera: fixed for V1; V2 orbits/pushes in with whole-cycle sines (loop-safe)
-    let az = 0, el = 0, dist = CAMERA.distance;
+    // camera: fixed for V1; V2 dollies wide -> close -> wide with whole-cycle sines (loop-safe)
+    let az = 0, el = 0, dist = CAMERA.distance, shift = 0;
     if (this.variant === "v2") {
       const w = (2 * Math.PI * t) / LOOP_SECONDS;
-      // phased so the swing is at its extremes at the start, middle and end of the loop
-      az = (CAMERA_MOVE_V2.orbitBiasDeg + CAMERA_MOVE_V2.orbitDeg * Math.cos(w)) * deg;
-      el = CAMERA_MOVE_V2.liftDeg * Math.cos(w + Math.PI / 3) * deg;
-      dist = CAMERA.distance * (1 - CAMERA_MOVE_V2.pushIn * 0.5 * (1 + Math.cos(2 * w)));
+      // one whole cycle per loop: wide at the start/end, close-up at mid-loop
+      const m = CAMERA_MOVE_V2;
+      const close = 0.5 * (1 - Math.cos(w)); // 0 at start/end, 1 at mid-loop
+      az = m.orbitDeg * Math.cos(w) * deg;
+      el = m.liftDeg * Math.sin(w) * deg;
+      dist = CAMERA.distance * (m.distWide + (m.distClose - m.distWide) * close);
+      shift = m.shiftX * close;
     }
     this.camera.position.set(dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), dist * Math.cos(el) * Math.cos(az));
     this.camera.lookAt(0, 0, 0);
     // place the rock's centre at CAMERA.centre in the frame (lens shift, no rotation)
-    const [cx, cy] = CAMERA.centre;
+    const cx = CAMERA.centre[0] + shift;
+    const cy = CAMERA.centre[1];
     this.camera.setViewOffset(this.pxW, this.pxH, -(cx - 0.5) * this.pxW, -(cy - 0.5) * this.pxH, this.pxW, this.pxH);
     this.camera.updateMatrixWorld(true);
     this.post.grade.uniforms.get("uFrame")!.value = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;

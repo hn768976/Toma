@@ -44,22 +44,25 @@ the output size.
 
 ## What Version 2 changes, and why
 
-**The camera movement.** Version 1 has a locked-off camera, like the reference. In Version 2 the
-camera makes one slow orbit per loop: it swings ±62° around the rock, rises and falls ±12°, and
-pushes in by up to 20%, twice per loop. Every movement is a whole sine cycle, so the loop stays
-seamless.
+**The camera movement.** Version 1 has a locked-off camera, like the reference. Version 2 opens
+on a wide shot, with the rock small and plenty of black around it. The camera dollies in to a
+tight close-up at mid-loop (the rock fills and overflows the frame) and pulls back out by the end.
+During the move it drifts ±12° around the rock and rises and falls ±6°, and the rock slides
+slightly right in frame at the close-up. Every movement is one whole cosine/sine cycle per loop,
+so the loop stays seamless.
 
 The reference has one object, no palette to speak of (neutral grey on pure black) and a static
-camera. A palette change would only tint grey rock, and a new fixed angle would look like a
-different still. Moving the camera adds parallax and makes the terminator sweep across the
-craters, so the difference is obvious at a glance. Rock, light, spin and grade are identical in
-both versions.
+camera. A palette change would only tint grey rock. A large orbit was tried first, but it swings
+the camera round to the lit side and the rock turns flat and front-lit, which loses the
+half-shadow mood. A dolly keeps nearly the same view angle, so the hard raking light and the
+dark night side are unchanged. The difference is still obvious at a glance: scale, framing and
+parallax. Rock, light, spin and grade are identical in both versions.
 
 ## Where to change things
 
 | File | What lives there |
 |---|---|
-| `src/config.ts` | Frame rate, size and duration. Spin axis and degrees per loop. Camera framing (field of view, distance, where the rock sits in frame). **Version 2 camera move** (`CAMERA_MOVE_V2`). Rock shape (seed, proportions, lumps, crater counts, roughness, mesh resolution). |
+| `src/config.ts` | Frame rate, size and duration. Spin axis and degrees per loop. Camera framing (field of view, distance, where the rock sits in frame). **Version 2 camera move** (`CAMERA_MOVE_V2`: wide/close distances, drift, lift, frame shift). Rock shape (seed, proportions, lumps, crater counts, roughness, mesh resolution). |
 | `src/look.ts` | Every look setting: exposure, key, fill and bounce lights (direction, intensity, colour), shadow softness, surface albedo and bump, bloom, vignette and grain. |
 | `src/engine/rock.ts` | Procedural rock mesh: symmetrised noise lumps, power-law craters and grit. |
 | `src/engine/scene.ts` | Lights, material (fine bump in the shader), camera and the per-frame `setTime(t)`. |
