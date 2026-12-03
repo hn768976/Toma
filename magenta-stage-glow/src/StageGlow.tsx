@@ -11,7 +11,7 @@ export type Variant = "v1" | "v2";
 // Version 2 only swaps the palette; computed once at module level.
 const PAL: Record<Variant, number[]> = {
   v1: IDENTITY3,
-  v2: paletteMatrix(PALETTE_V1.keys, PALETTE_V2.keys),
+  v2: paletteMatrix(PALETTE_V1.keys, PALETTE_V2.keys, PALETTE_V2.keyScale),
 };
 
 /**

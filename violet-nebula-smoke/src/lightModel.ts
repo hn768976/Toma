@@ -95,14 +95,17 @@ const mul3 = (x: M3, y: M3): M3 => x.map((row) => [0, 1, 2].map((j) => row[0] * 
 /**
  * Linear-light palette matrix that maps the three `from` key colours onto the three `to` key
  * colours (M = To * From^-1). Every light in the scene is a linear mix of those keys, so the
- * whole design is recoloured consistently. Returned column-major for GLSL mat3.
+ * whole design is recoloured consistently. `scale` multiplies each `to` colour (linear), so the new
+ * palette can be brightness-matched to the old one (see PALETTE_V2.keyScale in config.ts).
+ * Returned column-major for GLSL mat3.
  */
-export function paletteMatrix(from: readonly string[], to: readonly string[]): number[] {
-  const cols = (hexes: readonly string[]): M3 => {
-    const c = hexes.map(hexToLinear);
-    return [0, 1, 2].map((r) => [c[0][r], c[1][r], c[2][r]]);
-  };
-  const m = mul3(cols(to), inv3(cols(from)));
+export function paletteMatrix(from: readonly string[], to: readonly string[], scale: readonly number[] = [1, 1, 1]): number[] {
+  const fromLin = from.map(hexToLinear);
+  const toLin = to.map((hex, i) => {
+    return hexToLinear(hex).map((v) => v * scale[i]);
+  });
+  const cols = (c: number[][]): M3 => [0, 1, 2].map((r) => [c[0][r], c[1][r], c[2][r]]);
+  const m = mul3(cols(toLin), inv3(cols(fromLin)));
   return [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]];
 }
 

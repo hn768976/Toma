@@ -32,6 +32,15 @@ export const PALETTE_V1 = {
 export const PALETTE_V2 = {
   name: "Teal / ice-blue / deep ocean",
   keys: ["#00E0B0", "#3FA8FF", "#00204A"],
+  /**
+   * Brightness of each V2 key (linear multiplier on its hex colour), so V2 *looks* as bright as
+   * V1. Saturated magenta looks much brighter than its luma suggests (Helmholtz-Kohlrausch
+   * effect), so matching luma made the teal look dull. The two light keys use the fit of
+   * scripts/fit-palette-scale.py (CIELAB L* with the Fairchild-Pirrotta H-K correction:
+   * 0.80, 1.11). The deep backdrop key sits between the luma fit and the H-K fit (1.10), because
+   * the H-K formula overstates near-black blues. Checked by eye and by a fresh reviewer.
+   */
+  keyScale: [0.8, 1.0, 1.1],
 } as const;
 
 /** The three look-development moments (composition frames): start, middle, peak. */

@@ -46,14 +46,22 @@ Version 2 changes **only the colour palette**: magenta / violet / indigo become
 the palette *is* the design. A camera angle or move on a flat 2D gradient would barely read.
 
 The swap is a 3×3 matrix applied in linear light, mapping the three key colours of V1 onto
-the three V2 colours. Every light in the scene is a mix of those keys, so motion, glow shapes,
-strip falloff and exposure stay identical between the versions.
+the three V2 colours. Every light in the scene is a mix of those keys, so motion, glow shapes
+and strip falloff stay identical between the versions.
+
+The V2 keys are brightness-matched by `PALETTE_V2.keyScale` in `src/config.ts`, so V2 looks as
+bright as V1. Saturated magenta looks much brighter than its luma suggests (the
+Helmholtz–Kohlrausch effect), so a luma match made the teal look dull and flat. The scales come
+from `scripts/fit-palette-scale.py`, which fits perceived lightness (CIELAB L* with the
+Fairchild–Pirrotta correction) pixel by pixel against a rendered V1. The deep backdrop key is
+set between that fit and a plain luma match, since the formula overstates near-black blues.
+Only hue and saturation change; the light's shape, motion and timing are identical.
 
 ## Where to change things
 
 | What | Where |
 |---|---|
-| Duration, FPS, size, palettes (V1 keys and V2 keys), speed, look-dev moments | `src/config.ts` |
+| Duration, FPS, size, palettes (V1 keys, V2 keys and V2 brightness match `keyScale`), speed, look-dev moments | `src/config.ts` |
 | Exposure, ambient colour, side darkening, top/bottom light strips (colour and size of core and halo), dither, grain | `src/look.ts` |
 | Light-pool motion: position, size, rotation and colour per keyframe (evenly spaced over the loop, periodic spline) | `src/data/lights.json` (`keys`: `[cx, cy, sx, sy, rotation, r, g, b] × K`, linear colour) |
 | The shader | `src/shaders/stage.ts` |
@@ -79,5 +87,7 @@ RENDER_TIMES_PLACEHOLDER
 
 - `scripts/measure-look.py`: look measurements (exposure percentiles, saturation, hue by tone,
   glow falloff, haze, grain, detail, vignette) for a frame or video; `--compare` for diffs.
+- `scripts/fit-palette-scale.py`: fits perceived-lightness scales for the V2 keys against a
+  rendered V1 video (keep its key colours in sync with `config.ts`).
 - `scripts/lookdev-compare.py`: reference | render | difference sheets plus the measurement
   table.

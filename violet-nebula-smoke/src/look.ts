@@ -4,38 +4,38 @@
  */
 export const LOOK = {
   /** overall exposure multiplier (linear) applied before the sRGB encode */
-  exposure: 1.04,
+  exposure: 1.498,
   /** ambient light everywhere (the deep indigo of the darkest smoke) */
   base: [0.0021, 0.0, 0.0137] as [number, number, number],
   smoke: {
     /** base noise frequency per frame height: higher = smaller billows */
-    scale: 1.7,
+    scale: 1.36,
     /** domain-warp strength: higher = more curling, swirly smoke */
-    warp: 0.5,
+    warp: 0.4,
     /** how far the smoke morphs over one loop (radius of the time circle in noise space) */
     evolve: 0.35,
     /** whole-loop sway of the smoke body, frame-height units */
     drift: [0.15, -0.1] as [number, number],
     /** density contrast: higher = more separation of dense billows and gaps */
-    contrast: 1.28,
+    contrast: 2.04,
     /** fraction of the light that shows even where the smoke is thin */
-    floor: 0.528,
+    floor: 0.352,
     /** brightness of the fine filaments/wisps */
-    wisp: 0.216,
+    wisp: 0.726,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
-    rough: 0.55,
+    rough: 0.66,
     /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
-    billow: 0.648,
+    billow: 0.75,
     /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
-    detailWarp: 1.0,
+    detailWarp: 0.35,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.55, 0.22, 0.45] as [number, number, number],
-    hotAmount: 0.504,
+    hotAmount: 0.5544,
   },
   /** light envelope contrast: gamma > 0 concentrates the hot spots around the pivot luminance */
-  lightGamma: { gamma: 0.324, pivot: 0.04 },
+  lightGamma: { gamma: 0.1679, pivot: 0.032 },
   /** right-side shadow mass: light fades out past `edge` (x 0..1), edge wobbles organically */
-  shadow: { edge: 0.9072, softness: 0.07, strength: 0.72, wobble: 0.06 },
+  shadow: { edge: 0.9072, softness: 0.07, strength: 0.9504, wobble: 0.06 },
   /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
   shaft: {
     color: [0.03, 0.026, 0.055] as [number, number, number],
