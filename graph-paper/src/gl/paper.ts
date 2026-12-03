@@ -24,7 +24,7 @@ uniform float uInkH;
 uniform float uPitch;
 uniform vec2 uOrigin;
 uniform float uWashScale, uWashWobble, uMottleL, uMottleM, uFibre, uGrain, uGrainSize;
-uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad, uDust, uMottleS, uEdge;
+uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad, uDust, uMottleS, uEdge, uWaver;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -95,6 +95,8 @@ void main() {
   vec2 g = (q - uOrigin) / uPitch;
   vec2 k = floor(g + 0.5);
   vec2 dist = abs(g - k) * uPitch;
+  dist.x = abs(dist.x + uWaver * (vnoise(vec2(q.y / 300.0, k.x * 5.1)) - 0.5) * 2.0);
+  dist.y = abs(dist.y + uWaver * (vnoise(vec2(q.x / 300.0, k.y * 4.3 + 60.0)) - 0.5) * 2.0);
   float profV = exp(-dist.x * dist.x / (2.0 * sigma * sigma));
   float profH = exp(-dist.y * dist.y / (2.0 * sigma * sigma));
   float aV = uInkV * profV * lineStrength(q.y, k.x, 0.0);
@@ -102,7 +104,7 @@ void main() {
   float a = 1.0 - (1.0 - aV) * (1.0 - aH);
 
   // paper texture at several scales (moves with the sheet)
-  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * fbm(q / 170.0 + 50.0) + uMottleS * fbm(q / 38.0 + 210.0);
+  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * mix(fbm(q / 170.0 + 50.0), fbm(q / 170.0 + uDrawing * 9.1), 0.45) + uMottleS * mix(fbm(q / 38.0 + 210.0), fbm(q / 38.0 + uDrawing * 5.3), 0.5);
   // a few dust specks that belong to the sheet
   vec2 cell = floor(q / 48.0);
   float hs = hash12(cell + 913.0);
@@ -126,11 +128,12 @@ void main() {
 
   // brighter paper reads slightly yellow, darker paper slightly red (measured hue shift)
   // thin dark strip along the bottom edge of the frame (present in the reference footage)
-  levels -= uEdge * smoothstep(uSize.y - 8.0, uSize.y - 1.0, p.y);
   vec3 col = mix(uPaper, uInk, a) + (levels + (levels - uExpo) * uWarm * vec3(0.0, 1.0, -1.0)) / 255.0;
   // colour temperature drifts across the sheet: cool lavender centre-left, warm cream toward the top right
   float temp = uv.x + 0.35 * (1.0 - uv.y) - 0.75;
   col += temp * uTempGrad * vec3(0.6, 0.35, -0.9) / 255.0;
+  // thin neutral dark strip along the bottom edge of the frame (present in the reference footage)
+  col -= uEdge * smoothstep(uSize.y - 8.0, uSize.y - 1.0, p.y) / 255.0;
   // +-1/255 triangular dither
   float d = hash12(gl_FragCoord.xy + uFrame * 13.7) + hash12(gl_FragCoord.xy * 1.31 + uFrame * 5.1) - 1.0;
   col += d * uDither / 255.0;
@@ -142,6 +145,31 @@ const hexToRgb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
+
+// Measured wash, softened with a 3x3 binomial blur (edges clamped) so no column or row structure shows.
+const SMOOTH_WASH = (() => {
+  const rows = WASH.length;
+  const cols = WASH[0].length;
+  const k = [1, 2, 1];
+  const out = new Float32Array(rows * cols);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      let s = 0;
+      let w = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const yy = Math.min(rows - 1, Math.max(0, y + dy));
+          const xx = Math.min(cols - 1, Math.max(0, x + dx));
+          const kw = k[dy + 1] * k[dx + 1];
+          s += WASH[yy][xx] * kw;
+          w += kw;
+        }
+      }
+      out[y * cols + x] = s / w;
+    }
+  }
+  return out;
+})();
 
 export type DrawingParams = { index: number; offset: [number, number]; rot: number; expo: number };
 
@@ -198,7 +226,7 @@ export class PaperRenderer {
     gl.uniform1f(this.u('uRot'), d.rot);
     gl.uniform1f(this.u('uExpo'), d.expo);
     gl.uniform1f(this.u('uDrawing'), d.index);
-    gl.uniform1fv(this.u('uWash'), new Float32Array(WASH.flat()));
+    gl.uniform1fv(this.u('uWash'), SMOOTH_WASH);
     gl.uniform3fv(this.u('uPaper'), hexToRgb(palette.paper));
     gl.uniform3fv(this.u('uInk'), hexToRgb(palette.ink));
     gl.uniform1f(this.u('uInkV'), palette.inkV);
@@ -222,6 +250,7 @@ export class PaperRenderer {
     gl.uniform1f(this.u('uDust'), look.dust);
     gl.uniform1f(this.u('uMottleS'), look.mottleSmall);
     gl.uniform1f(this.u('uEdge'), look.bottomEdge);
+    gl.uniform1f(this.u('uWaver'), look.lineWaver);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.finish();
   }

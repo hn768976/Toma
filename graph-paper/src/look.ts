@@ -17,21 +17,22 @@ export const WASH = [
 
 export const LOOK = {
   washScale: 1.0, // multiplies the measured wash
-  washWobble: 0.7, // extra per-drawing light variation, levels
+  washWobble: 1.1, // extra per-drawing light variation, levels
   mottleLarge: 2.0, // paper mottling ~ 600 px, changes a little per drawing, levels
   mottleMid: 1.8, // ~ 170 px, soft cloudy blotches
   fibre: 0.8, // fine anisotropic fibres
-  grain: 1.4, // per-drawing grain (re-rolled every drawing), levels at 4K
-  grainSize: 6.0, // px at 4K
-  lineWidth: 7.5, // grid line FWHM, px at 4K
-  lineVariation: 0.3, // how much line strength varies along its length
+  grain: 2.3, // per-drawing grain (re-rolled every drawing), levels at 4K
+  grainSize: 4.0, // px at 4K
+  lineWidth: 5.5, // grid line FWHM, px at 4K
+  lineVariation: 0.42, // how much line strength varies along its length
   lineBreaks: 0.025, // share of segments where a line nearly vanishes
   softness: 1.0, // overall optical softness (blur of the fine detail), px at 4K
-  warmShift: 0.35, // hue rises with brightness: about 6 deg in darker paper, 37 deg in the brightest
-  tempGradient: 1.6, // levels: cool centre-left to warm top-right
+  warmShift: 0.2, // hue rises with brightness: about 6 deg in darker paper, 37 deg in the brightest
+  tempGradient: 1.0, // levels: cool centre-left to warm top-right
   dust: 6, // levels, darkness of rare dust specks on the sheet
   mottleSmall: 0.9, // fine blotchy paper texture ~ 40 px
   bottomEdge: 58, // levels, dark strip on the last few rows of the frame
+  lineWaver: 1.2, // px at 4K, lines waver slightly along their length
   dither: 1.0,
 };
 
