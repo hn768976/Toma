@@ -6,14 +6,14 @@ export const LOOK = {
   exposure: 1.3,
   // Depth of field: blur radius (px at 4K) = aperture * |1/d - 1/focus|
   focus: 5.2,
-  aperture: 500,
-  cocMaxDots: 40,
-  cocMaxNodes: 48,
+  aperture: 280,
+  cocMaxDots: 24,
+  cocMaxNodes: 36,
   // Emissive energy of each layer (relative brightness)
   dotEnergy: 2.2,
   lineEnergy: 1.8,
   nodeEnergy: 3.0,
-  nodeCore: 2.0,
+  nodeCore: 1.2,
   crestSparkle: 1.5, // white sparkle on in-focus crests
   // Distance (world units) inside which elements fade out near the lens
   dotNearFade: 1.6,

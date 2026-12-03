@@ -2,74 +2,74 @@
 == start (t=0.5s)
 measure                   reference       ours       diff
 lum_p1                        0.066      0.054       -18% <
-lum_p5                        0.067      0.068        +1%
-lum_p50                       0.178      0.183        +3%
-lum_p95                       0.589      0.634        +8%
-lum_p99                       0.796      0.792        -1%
-pct_above_90                  0.269      0.087       -67% <
+lum_p5                        0.067      0.068        +0%
+lum_p50                       0.178      0.187        +5%
+lum_p95                       0.589      0.639        +8%
+lum_p99                       0.796      0.814        +2%
+pct_above_90                  0.269      0.145       -46% <
 pct_below_5                   0.085      0.293      +244% <
-mean_saturation               0.784      0.749        -4%
-hue_shadows                 264.658    258.571    -6.1deg
-hue_mids                    248.163    251.041    +2.9deg
-hue_highlights              253.505    259.422    +5.9deg
-glow_r50_px                   9.000     18.000      +100% <
-glow_r25_px                  28.000     49.000       +75% <
-glow_r10_px                  83.000    184.000      +122% <
-contrast_top                  0.446      0.638       +43% <
-contrast_mid                  0.602      0.575        -5%
-contrast_bottom               0.347      0.334        -3%
-detail_laplacian_var        190.852     71.538       -63% <
-grain_std                     0.000      0.581        +0%
-highfreq_energy              37.426     11.615       -69% <
-vignette_corner_centre        0.432      0.392        -9%
-mean_rgb_hex                #452a97    #4b2f9d
+mean_saturation               0.784      0.744        -5%
+hue_shadows                 264.658    260.230    -4.4deg
+hue_mids                    248.163    251.216    +3.1deg
+hue_highlights              253.505    259.495    +6.0deg
+glow_r50_px                   9.000     15.000       +67% <
+glow_r25_px                  28.000     43.000       +54% <
+glow_r10_px                  83.000    182.000      +119% <
+contrast_top                  0.446      0.647       +45% <
+contrast_mid                  0.602      0.564        -6%
+contrast_bottom               0.347      0.400       +15% <
+detail_laplacian_var        190.852    110.757       -42% <
+grain_std                     0.000      0.667        +0%
+highfreq_energy              37.426     19.117       -49% <
+vignette_corner_centre        0.432      0.418        -3%
+mean_rgb_hex                #452a97    #4d309e
 
 == middle (t=6.5s)
 measure                   reference       ours       diff
 lum_p1                        0.066      0.054       -18% <
-lum_p5                        0.067      0.068        +1%
-lum_p50                       0.172      0.203       +18% <
-lum_p95                       0.582      0.515       -12% <
-lum_p99                       0.809      0.690       -15% <
-pct_above_90                  0.310      0.030       -90% <
+lum_p5                        0.067      0.067        +0%
+lum_p50                       0.172      0.202       +17% <
+lum_p95                       0.582      0.527        -9%
+lum_p99                       0.809      0.715       -12% <
+pct_above_90                  0.310      0.044       -86% <
 pct_below_5                   0.036      0.294      +720% <
-mean_saturation               0.782      0.763        -2%
-hue_shadows                 264.314    260.344    -4.0deg
-hue_mids                    247.384    251.190    +3.8deg
-hue_highlights              255.387    257.464    +2.1deg
+mean_saturation               0.782      0.761        -3%
+hue_shadows                 264.314    261.577    -2.7deg
+hue_mids                    247.384    251.368    +4.0deg
+hue_highlights              255.387    257.247    +1.9deg
 glow_r50_px                   9.000      4.000       -56% <
-glow_r25_px                  59.000     10.000       -83% <
-glow_r10_px                 127.000    100.000       -21% <
-contrast_top                  0.532      0.380       -29% <
-contrast_mid                  0.557      0.491       -12% <
-contrast_bottom               0.393      0.384        -2%
-detail_laplacian_var        129.588    107.976       -17% <
-grain_std                     0.000      0.621        +0%
-highfreq_energy              29.008     20.716       -29% <
-vignette_corner_centre        0.384      0.468       +22% <
-mean_rgb_hex                #452a97    #492c9f
+glow_r25_px                  59.000      9.000       -85% <
+glow_r10_px                 127.000    105.000       -17% <
+contrast_top                  0.532      0.409       -23% <
+contrast_mid                  0.557      0.511        -8%
+contrast_bottom               0.393      0.398        +1%
+detail_laplacian_var        129.588    178.875       +38% <
+grain_std                     0.000      0.617        +0%
+highfreq_energy              29.008     33.269       +15% <
+vignette_corner_centre        0.384      0.479       +25% <
+mean_rgb_hex                #452a97    #4a2c9f
 
 == peak (t=9.0s)
 measure                   reference       ours       diff
 lum_p1                        0.066      0.053       -19% <
-lum_p5                        0.067      0.067        -0%
-lum_p50                       0.166      0.199       +20% <
-lum_p95                       0.567      0.473       -17% <
-lum_p99                       0.825      0.720       -13% <
-pct_above_90                  0.388      0.027       -93% <
+lum_p5                        0.067      0.067        -1%
+lum_p50                       0.166      0.201       +21% <
+lum_p95                       0.567      0.486       -14% <
+lum_p99                       0.825      0.724       -12% <
+pct_above_90                  0.388      0.047       -88% <
 pct_below_5                   0.022      0.291     +1203% <
-mean_saturation               0.788      0.769        -2%
-hue_shadows                 263.932    258.898    -5.0deg
-hue_mids                    248.130    253.367    +5.2deg
-hue_highlights              254.273    255.552    +1.3deg
+mean_saturation               0.788      0.764        -3%
+hue_shadows                 263.932    260.261    -3.7deg
+hue_mids                    248.130    253.368    +5.2deg
+hue_highlights              254.273    255.690    +1.4deg
 glow_r50_px                  14.000      4.000       -71% <
-glow_r25_px                  50.000     29.000       -42% <
-glow_r10_px                 104.000    132.000       +27% <
-contrast_top                  0.334      0.340        +2%
-contrast_mid                  0.617      0.454       -26% <
-contrast_bottom               0.439      0.385       -12% <
-detail_laplacian_var        146.634     55.115       -62% <
-grain_std                     0.000      0.659        +0%
-highfreq_energy              31.573     10.994       -65% <
-vignette_corner_centre        0.275      0.365       +33% <
-mean_rgb_hex                #432995    #472a9b
+glow_r25_px                  50.000     19.000       -62% <
+glow_r10_px                 104.000    142.000       +37% <
+contrast_top                  0.334      0.351        +5%
+contrast_mid                  0.617      0.430       -30% <
+contrast_bottom               0.439      0.430        -2%
+detail_laplacian_var        146.634     83.490       -43% <
+grain_std                     0.000      0.657        +0%
+highfreq_energy              31.573     16.446       -48% <
+vignette_corner_centre        0.275      0.385       +40% <
+mean_rgb_hex                #432995    #492b9b

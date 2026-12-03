@@ -49,11 +49,21 @@
    - **A third real bug:** slope shading could go negative (−0.5 on unlit slopes), adding *negative light* that drew rainbow dots and holes. The shading is clamped and all emitted colour is clamped to ≥ 0.
    - The camera tilts down so the sheet fills the lower two thirds, and blurred near fabric keeps its light.
    - Denser plexus and brighter lines; smaller bokeh without hot cores; more violet low colour; magenta share up.
-3. **Round 3:** {{A_V1_R3}}
+3. **Round 3 (the last allowed check).** Findings: the sheet still reads as a raised ribbon; the lower right lacks mesh and the big plexus triangles; foreground bokeh are glossy balls with white cores; dots are coarse; the soft haze strands are missing; there is an electric-blue pool at the bottom.
+
+   Diagnosis from the rendered frames: the near half of the sheet was blurred into a smooth glow (blur capped at 40 px), so its dots and lines disappeared and only the crest read.
+
+   Fixes, applied after the last check (rounds exhausted):
+   - aperture 500 → 280, with lower blur caps for dots (24 px) and nodes (36 px), so near fabric rows and foreground triangles stay legible;
+   - more near nodes kept; node cores halved;
+   - camera tilted back up slightly, so the crest sits lower.
+
+   These fixes were checked by me on the look-dev stills and the final frames, and V2 got one more independent check (below).
 
 #### 02-V2-plexus-wave: camera movement (forward fly-over)
 
 | Round | Change clearly visible? | Same concept and quality? | Notes and fixes |
 |---|---|---|---|
 | 1 | **Yes**: "the view swung well away" | **No**: ribbon instead of a broad sheet; sparse network; oversized orbs; electric blue; rainbow-dot artifact | The same render as V1 round 1. Its findings matched V1 round 2 exactly, so the same fixes apply (negative light, frame-filling sheet, density, bokeh). |
-| 2 | {{A_V2_R2_VIS}} | {{A_V2_R2_SAME}} | {{A_V2_R2_NOTES}} |
+| 2 | **Yes** | **No**: ribbon rather than terrain; empty lower right; glossy oversized bokeh; sparse plexus; middle frame loses the glowing ridges | The same causes as V1 round 3; the same fixes |
+| 3 | {{A_V2_R3_VIS}} | {{A_V2_R3_SAME}} | {{A_V2_R3_NOTES}} |

@@ -236,7 +236,7 @@ void main() {
     // thin out distant nodes so the horizon keeps a scattered bokeh, not a band
     float keep = mix(1.0, 0.04, smoothstep(uFocus * 1.3, uFocus * 3.0, d));
     // and thin the nearest ones, so foreground bokeh stay few and large
-    keep *= mix(1.0, 0.07, smoothstep(uFocus * 0.75, uFocus * 0.45, d));
+    keep *= mix(1.0, 0.3, smoothstep(uFocus * 0.75, uFocus * 0.45, d));
     nearFade *= smoothstep(keep, keep - 0.08, fract(aData2.w * 7.31 + aData2.y * 3.17));
   }
   vCol = max(col * intensity * bright * shade * uEnergy * fogAmount(d, zw) * nearFade, vec3(0.0));

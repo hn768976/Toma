@@ -61,7 +61,7 @@ export const PLEXUS = {
 export const CAMERA = {
   fov: 30,
   position: [0, 1.6, 5.5] as [number, number, number],
-  target: [1.2, -0.85, -4] as [number, number, number],
+  target: [1.2, -0.65, -4] as [number, number, number],
   roll: -17, // degrees, negative tilts the horizon up to the right
   near: 0.1,
   far: 200,
