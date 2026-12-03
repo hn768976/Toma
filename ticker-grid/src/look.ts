@@ -6,12 +6,12 @@ export const LOOK = {
   // cell backlight: how much darker a cell's top/bottom edge is than its middle
   cellGradient: 0.16,
   // halo radius around the digits (px at 4K)
-  textGlowRadius: 6,
+  textGlowRadius: 12,
   // thins the digit strokes (outline width in px at 4K, traced in the cell colour)
   textThin: 1.2,
   // softness: blend towards a small blur (lens/LED softness)
   softRadius: 1.6, // px at 4K
-  softAmount: -0.8, // negative = mild unsharp mask (the reference has thin sharpening outlines)
+  softAmount: -0.6, // negative = mild unsharp mask (the reference has thin sharpening outlines)
   // glow (tight core + wider halo)
   bloomCore: 0.26,
   bloomMid: 0.26,
@@ -26,7 +26,7 @@ export const LOOK = {
   exposure: 0.96,
   shoulder: 0.8, // highlight roll-off start (keeps digit cores off pure white)
   // LED screen texture: dot mask depth and pitch (px at 4K)
-  ledMask: 0.05,
+  ledMask: 0.08,
   ledPitch: 10,
   // texture
   grain: 0.012,

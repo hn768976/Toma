@@ -88,7 +88,7 @@ export const drawTable = (
     for (let r = 0; r < rows; r++) {
       const cell = state.cells[c][r];
       const y = top + (r + 0.5) * rowH + capH / 2;
-      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, 0.75 + 0.25 * LAYOUT.colSat[c]);
+      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, LAYOUT.colSat[c] * LAYOUT.colSat[c]);
       // emissive digits: a coloured halo around each glyph
       ctx.shadowColor = cell.neg ? pal.textNegGlow : pal.textGlow;
       ctx.shadowBlur = LOOK.textGlowRadius * s;
