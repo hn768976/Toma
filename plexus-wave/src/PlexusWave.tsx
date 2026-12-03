@@ -14,7 +14,9 @@ export type PlexusWaveProps = {
 
 export const PlexusWave: React.FC<PlexusWaveProps> = ({ flyover, palette = PALETTE_V1, frameOverride }) => {
   const currentFrame = useCurrentFrame();
-  const frame = frameOverride ?? currentFrame;
+  // The piece loops: frame N is frame 0. Wrapping here makes the loop exact to the pixel
+  // (frames 0..N-1 are unaffected).
+  const frame = (((frameOverride ?? currentFrame) % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
   const { width, height } = useVideoConfig();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<PlexusRenderer | null>(null);

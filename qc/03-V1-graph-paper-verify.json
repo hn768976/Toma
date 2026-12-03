@@ -1,0 +1,335 @@
+{
+ "luma_mean_range": [
+  214.7776641845703,
+  220.3195343017578
+ ],
+ "look_over_time": [
+  {
+   "t": 0.3,
+   "ours": {
+    "lum_p1": 0.8156862745098039,
+    "lum_p5": 0.8274509803921568,
+    "lum_p50": 0.8554525490196078,
+    "lum_p95": 0.8742109803921568,
+    "lum_p99": 0.8784156862745097,
+    "pct_above_90": 0.0,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.012478073576099794,
+    "hue_shadows": 343.43872781752515,
+    "hue_mids": 12.113026905787907,
+    "hue_highlights": 48.9003721922657,
+    "glow_r50_px": 6.0,
+    "glow_r25_px": 88.0,
+    "glow_r10_px": 200.0,
+    "contrast_top": 0.04510823529411756,
+    "contrast_mid": 0.04594666666666658,
+    "contrast_bottom": 0.04873098039215684,
+    "detail_laplacian_var": 1.4963509290211638,
+    "grain_std": 1.377419619723794,
+    "highfreq_energy": 0.9155364777136205,
+    "vignette_corner_centre": 0.9994900800716432,
+    "mean_rgb_hex": "#dbdad9"
+   },
+   "ref": {
+    "lum_p1": 0.8240643137254902,
+    "lum_p5": 0.8392156862745098,
+    "lum_p50": 0.8607741176470588,
+    "lum_p95": 0.8716894117647058,
+    "lum_p99": 0.8761929411764705,
+    "pct_above_90": 0.006630979938271605,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.011900825689642177,
+    "hue_shadows": 6.43179164571705,
+    "hue_mids": 25.286140879844638,
+    "hue_highlights": 30.662165819478933,
+    "glow_r50_px": 4.0,
+    "glow_r25_px": 5.0,
+    "glow_r10_px": 6.0,
+    "contrast_top": 0.03190745098039216,
+    "contrast_mid": 0.03249411764705867,
+    "contrast_bottom": 0.0352941176470587,
+    "detail_laplacian_var": 2.5147380360760754,
+    "grain_std": 1.4670572110196154,
+    "highfreq_energy": 0.9673871846104907,
+    "vignette_corner_centre": 0.9973747489424802,
+    "mean_rgb_hex": "#dcdada"
+   }
+  },
+  {
+   "t": 2.58,
+   "ours": {
+    "lum_p1": 0.8142815686274509,
+    "lum_p5": 0.8274509803921568,
+    "lum_p50": 0.8554525490196078,
+    "lum_p95": 0.8742109803921568,
+    "lum_p99": 0.8784156862745097,
+    "pct_above_90": 0.0,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.01230790416747836,
+    "hue_shadows": 341.8352837868897,
+    "hue_mids": 15.160216317748027,
+    "hue_highlights": 48.663882408483595,
+    "glow_r50_px": 4.0,
+    "glow_r25_px": 121.0,
+    "glow_r10_px": 159.0,
+    "contrast_top": 0.044809411764705875,
+    "contrast_mid": 0.04594666666666658,
+    "contrast_bottom": 0.04873098039215684,
+    "detail_laplacian_var": 1.5279124829686934,
+    "grain_std": 1.4141052246090224,
+    "highfreq_energy": 0.9316438634812643,
+    "vignette_corner_centre": 0.9991909527713051,
+    "mean_rgb_hex": "#dbdad9"
+   },
+   "ref": {
+    "lum_p1": 0.8207090196078431,
+    "lum_p5": 0.8352941176470589,
+    "lum_p50": 0.8607741176470588,
+    "lum_p95": 0.8725388235294117,
+    "lum_p99": 0.8781435294117647,
+    "pct_above_90": 0.012056327160493827,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.013392773409221253,
+    "hue_shadows": 17.541148767521936,
+    "hue_mids": 25.962721648680642,
+    "hue_highlights": 35.80387231396891,
+    "glow_r50_px": 5.0,
+    "glow_r25_px": 6.0,
+    "glow_r10_px": 7.0,
+    "contrast_top": 0.03639529411764697,
+    "contrast_mid": 0.0352941176470587,
+    "contrast_bottom": 0.03836627450980379,
+    "detail_laplacian_var": 2.8949749108183522,
+    "grain_std": 1.4714679738533292,
+    "highfreq_energy": 1.1786148782281622,
+    "vignette_corner_centre": 0.9981060437315302,
+    "mean_rgb_hex": "#dcdad9"
+   }
+  },
+  {
+   "t": 4.86,
+   "ours": {
+    "lum_p1": 0.8153874509803921,
+    "lum_p5": 0.8274509803921568,
+    "lum_p50": 0.8554525490196078,
+    "lum_p95": 0.8742109803921568,
+    "lum_p99": 0.8784156862745097,
+    "pct_above_90": 0.0,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.012343752432180237,
+    "hue_shadows": 341.57342562752257,
+    "hue_mids": 14.510301716197533,
+    "hue_highlights": 48.50405857011982,
+    "glow_r50_px": 4.0,
+    "glow_r25_px": 121.0,
+    "glow_r10_px": 159.0,
+    "contrast_top": 0.04510823529411756,
+    "contrast_mid": 0.04594666666666658,
+    "contrast_bottom": 0.04873098039215684,
+    "detail_laplacian_var": 1.5257316138606056,
+    "grain_std": 1.491358460177015,
+    "highfreq_energy": 0.9338212814634844,
+    "vignette_corner_centre": 0.9992858113580374,
+    "mean_rgb_hex": "#dbdad9"
+   },
+   "ref": {
+    "lum_p1": 0.8207090196078431,
+    "lum_p5": 0.8358290196078432,
+    "lum_p50": 0.8607741176470588,
+    "lum_p95": 0.8725388235294117,
+    "lum_p99": 0.8781435294117647,
+    "pct_above_90": 0.008138020833333332,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.013253402276979624,
+    "hue_shadows": 19.147890513947306,
+    "hue_mids": 27.751858083654906,
+    "hue_highlights": 36.18201726913123,
+    "glow_r50_px": 4.0,
+    "glow_r25_px": 5.0,
+    "glow_r10_px": 6.0,
+    "contrast_top": 0.03639529411764697,
+    "contrast_mid": 0.0352941176470587,
+    "contrast_bottom": 0.03836627450980379,
+    "detail_laplacian_var": 2.9317983786006883,
+    "grain_std": 1.427819044190287,
+    "highfreq_energy": 1.1590689820992994,
+    "vignette_corner_centre": 0.9970701008410496,
+    "mean_rgb_hex": "#dcdad9"
+   }
+  },
+  {
+   "t": 7.14,
+   "ours": {
+    "lum_p1": 0.8153874509803921,
+    "lum_p5": 0.8274509803921568,
+    "lum_p50": 0.8554525490196078,
+    "lum_p95": 0.8742109803921568,
+    "lum_p99": 0.8784156862745097,
+    "pct_above_90": 0.0,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.012308513060765414,
+    "hue_shadows": 341.59281918316105,
+    "hue_mids": 15.163292574720344,
+    "hue_highlights": 48.728162934103494,
+    "glow_r50_px": 55.0,
+    "glow_r25_px": 135.0,
+    "glow_r10_px": 167.0,
+    "contrast_top": 0.044809411764705875,
+    "contrast_mid": 0.04594666666666658,
+    "contrast_bottom": 0.04873098039215684,
+    "detail_laplacian_var": 1.5326187263503432,
+    "grain_std": 1.4624551481009758,
+    "highfreq_energy": 0.9323352538570985,
+    "vignette_corner_centre": 0.9992326114103137,
+    "mean_rgb_hex": "#dbdad9"
+   },
+   "ref": {
+    "lum_p1": 0.821558431372549,
+    "lum_p5": 0.8363952941176471,
+    "lum_p50": 0.8599247058823529,
+    "lum_p95": 0.8716894117647058,
+    "lum_p99": 0.8781435294117647,
+    "pct_above_90": 0.007535204475308642,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.013204220057373022,
+    "hue_shadows": 11.611223103549042,
+    "hue_mids": 26.132836495594326,
+    "hue_highlights": 31.091822962822146,
+    "glow_r50_px": 5.0,
+    "glow_r25_px": 6.0,
+    "glow_r10_px": 6.0,
+    "contrast_top": 0.03444470588235282,
+    "contrast_mid": 0.0352941176470587,
+    "contrast_bottom": 0.03836627450980379,
+    "detail_laplacian_var": 2.7530965355952444,
+    "grain_std": 1.4697675522206346,
+    "highfreq_energy": 1.1004245359681015,
+    "vignette_corner_centre": 0.996854013254086,
+    "mean_rgb_hex": "#dcdad9"
+   }
+  },
+  {
+   "t": 9.42,
+   "ours": {
+    "lum_p1": 0.8142815686274509,
+    "lum_p5": 0.8274509803921568,
+    "lum_p50": 0.8554525490196078,
+    "lum_p95": 0.8742109803921568,
+    "lum_p99": 0.8784156862745097,
+    "pct_above_90": 0.0,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.012328759496980875,
+    "hue_shadows": 341.6128240637162,
+    "hue_mids": 15.025900472369308,
+    "hue_highlights": 48.69067047908158,
+    "glow_r50_px": 20.0,
+    "glow_r25_px": 113.0,
+    "glow_r10_px": 160.0,
+    "contrast_top": 0.044809411764705875,
+    "contrast_mid": 0.04594666666666658,
+    "contrast_bottom": 0.04873098039215684,
+    "detail_laplacian_var": 1.529973244202534,
+    "grain_std": 1.4674944457704493,
+    "highfreq_energy": 0.9322313738710785,
+    "vignette_corner_centre": 0.9993582307121973,
+    "mean_rgb_hex": "#dbdad9"
+   },
+   "ref": {
+    "lum_p1": 0.8212909803921569,
+    "lum_p5": 0.8352941176470589,
+    "lum_p50": 0.8607741176470588,
+    "lum_p95": 0.8725388235294117,
+    "lum_p99": 0.8775819607843137,
+    "pct_above_90": 0.008138020833333332,
+    "pct_below_5": 0.0,
+    "mean_saturation": 0.013458978158099164,
+    "hue_shadows": 18.215758861877053,
+    "hue_mids": 27.177201675725,
+    "hue_highlights": 36.45453065297828,
+    "glow_r50_px": 4.0,
+    "glow_r25_px": 5.0,
+    "glow_r10_px": 6.0,
+    "contrast_top": 0.03582901960784313,
+    "contrast_mid": 0.0352941176470587,
+    "contrast_bottom": 0.03836627450980379,
+    "detail_laplacian_var": 2.8926990049262984,
+    "grain_std": 1.435218675905714,
+    "highfreq_energy": 1.1304405984545367,
+    "vignette_corner_centre": 0.9978176798866346,
+    "mean_rgb_hex": "#dcdad9"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "check": "resolution 1920x1080",
+   "pass": true,
+   "value": "1920x1080"
+  },
+  {
+   "check": "codec h264",
+   "pass": true,
+   "value": "h264"
+  },
+  {
+   "check": "pixel format yuv420p",
+   "pass": true,
+   "value": "yuv420p"
+  },
+  {
+   "check": "frame rate 30/1",
+   "pass": true,
+   "value": "30/1"
+  },
+  {
+   "check": "frame count 342",
+   "pass": true,
+   "value": "342"
+  },
+  {
+   "check": "no audio stream",
+   "pass": true,
+   "value": "0 audio streams"
+  },
+  {
+   "check": "duration within 1 frame of reference",
+   "pass": true,
+   "value": "11.400s vs ref 11.413s (diff -0.013s)"
+  },
+  {
+   "check": "full decode, no errors",
+   "pass": true,
+   "value": "clean"
+  },
+  {
+   "check": "no blank frames",
+   "pass": true,
+   "value": "0 frames with std<1"
+  },
+  {
+   "check": "no frozen runs (longest identical run <= 6)",
+   "pass": true,
+   "value": "longest run 6 frames"
+  },
+  {
+   "check": "no flicker (mean-luma jump <= 1.5x reference p99.5)",
+   "pass": true,
+   "value": "max jump 4.52 levels, limit 5.70 (ref max 3.87)"
+  },
+  {
+   "check": "loop seam (last->first diff no larger than a normal frame step)",
+   "pass": true,
+   "value": "seam 4.497, neighbour median 0.061, p95 2.035, max 4.525"
+  },
+  {
+   "check": "banding: no empty levels inside p0.5-p99.5",
+   "pass": true,
+   "value": "0 empty levels in 208..228; flat-pixel share 0.62"
+  },
+  {
+   "check": "V1 and V2 distinct at a glance (mean diff > 8 levels)",
+   "pass": true,
+   "value": "mean abs diff 129.4 levels"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { AbsoluteFill, useCurrentFrame, useDelayRender, useVideoConfig } from 'remotion';
 import { drawingForFrame } from './boil';
-import { PALETTE_V1, Palette } from './config';
+import { PALETTE_V1, Palette, DURATION_IN_FRAMES } from './config';
 import { PaperRenderer } from './gl/paper';
 import { LOOK } from './look';
 
@@ -13,7 +13,9 @@ export type GraphPaperProps = {
 
 export const GraphPaper: React.FC<GraphPaperProps> = ({ palette = PALETTE_V1, frameOverride }) => {
   const currentFrame = useCurrentFrame();
-  const frame = frameOverride ?? currentFrame;
+  // The piece loops: frame N is frame 0. Wrapping here makes the loop exact to the pixel
+  // (frames 0..N-1 are unaffected).
+  const frame = (((frameOverride ?? currentFrame) % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
   const { width, height } = useVideoConfig();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<PaperRenderer | null>(null);

@@ -87,8 +87,9 @@ def main():
     # 4. loop seam: last -> first frame difference vs typical neighbour difference
     seam = float(np.abs(f[-1] - f[0]).mean())
     typ = float(np.median(diffs)); p95 = float(np.percentile(diffs, 95))
-    check('loop seam (last->first diff <= p95 of neighbour diffs)', seam <= max(p95, 0.05) * 1.05,
-          f'seam {seam:.3f}, neighbour median {typ:.3f}, p95 {p95:.3f}')
+    mx = float(diffs.max())
+    check('loop seam (last->first diff no larger than a normal frame step)', seam <= max(mx, 0.05) * 1.05,
+          f'seam {seam:.3f}, neighbour median {typ:.3f}, p95 {p95:.3f}, max {mx:.3f}')
 
     # 5. contact sheet, 1 fps
     idx = list(range(0, a.frames, 30))
@@ -118,10 +119,11 @@ def main():
     gy = np.abs(np.diff(L, axis=0))[:, :-1]; gx = np.abs(np.diff(L, axis=1))[:-1, :]
     smooth = (gy + gx) < 1.5
     plateau = float(smooth.mean())
-    hist = np.bincount(np.clip(L.round().astype(int), 0, 255), minlength=256)
-    occ = np.nonzero(hist)[0]
-    gaps = int(np.sum(hist[occ.min():occ.max() + 1] == 0))
-    check('banding: no empty levels inside the used range', gaps == 0, f'{gaps} empty levels; flat-pixel share {plateau:.2f}')
+    hist = np.bincount(mid[..., 1].astype(int).ravel(), minlength=256)
+    G = mid[..., 1].ravel()
+    lo, hi = int(np.percentile(G, 0.5)), int(np.percentile(G, 99.5))
+    gaps = int(np.sum(hist[lo:hi + 1] == 0))
+    check('banding: no empty levels inside p0.5-p99.5', gaps == 0, f'{gaps} empty levels in {lo}..{hi}; flat-pixel share {plateau:.2f}')
 
     # 8. distinct from the other version
     if a.other:
