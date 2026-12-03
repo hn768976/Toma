@@ -30,9 +30,9 @@ export const GRID = {
 // Colours are display sRGB hex.
 export const PALETTE_V1 = {
   paper: '#dedcdb',
-  ink: '#6f7079', // grid line pigment (mixed in at low strength)
-  inkV: 0.062, // vertical line strength
-  inkH: 0.044, // horizontal line strength
+  ink: '#6c6f7c', // grid line pigment (mixed in at low strength)
+  inkV: 0.082, // vertical line strength
+  inkH: 0.06, // horizontal line strength
   tint: '#ffffff', // multiplied into the light wash (keeps the paper neutral-warm)
 };
 

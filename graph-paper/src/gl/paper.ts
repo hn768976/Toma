@@ -24,7 +24,7 @@ uniform float uInkH;
 uniform float uPitch;
 uniform vec2 uOrigin;
 uniform float uWashScale, uWashWobble, uMottleL, uMottleM, uFibre, uGrain, uGrainSize;
-uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad;
+uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad, uDust;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -51,18 +51,26 @@ float fbm(vec2 p) {
   }
   return s * 2.0;
 }
+float washTap(int x, int y) {
+  return uWash[clamp(y, 0, 8) * 12 + clamp(x, 0, 11)];
+}
+vec4 bspline(float t) {
+  float t2 = t * t, t3 = t2 * t;
+  return vec4((1.0 - t) * (1.0 - t) * (1.0 - t), 3.0 * t3 - 6.0 * t2 + 4.0, -3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0, t3) / 6.0;
+}
 float washAt(vec2 uv) {
-  // cell centres at (j + 0.5) / 12, (i + 0.5) / 9, smooth bilinear, clamped
+  // cell centres at (j + 0.5) / 12, (i + 0.5) / 9; cubic B-spline (smooth, no plateaus or panel edges)
   vec2 g = uv * vec2(12.0, 9.0) - 0.5;
-  vec2 i0 = clamp(floor(g), vec2(0.0), vec2(11.0, 8.0));
-  vec2 i1 = min(i0 + 1.0, vec2(11.0, 8.0));
-  vec2 f = clamp(g - i0, 0.0, 1.0);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = uWash[int(i0.y) * 12 + int(i0.x)];
-  float b = uWash[int(i0.y) * 12 + int(i1.x)];
-  float c = uWash[int(i1.y) * 12 + int(i0.x)];
-  float d = uWash[int(i1.y) * 12 + int(i1.x)];
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  vec2 i0 = floor(g);
+  vec2 f = g - i0;
+  vec4 wx = bspline(f.x), wy = bspline(f.y);
+  float s = 0.0;
+  for (int j = 0; j < 4; j++) {
+    float row = 0.0;
+    for (int i = 0; i < 4; i++) row += wx[i] * washTap(int(i0.x) + i - 1, int(i0.y) + j - 1);
+    s += wy[j] * row;
+  }
+  return s;
 }
 // strength of one grid line family at coordinate t along the line, line index k
 float lineStrength(float t, float k, float salt) {
@@ -94,7 +102,15 @@ void main() {
   float a = 1.0 - (1.0 - aV) * (1.0 - aH);
 
   // paper texture at several scales (moves with the sheet)
-  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * fbm(q / 90.0 + 50.0);
+  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * fbm(q / 170.0 + 50.0);
+  // a few dust specks that belong to the sheet
+  vec2 cell = floor(q / 48.0);
+  float hs = hash12(cell + 913.0);
+  if (hs < 0.0025) {
+    vec2 cpos = (cell + 0.2 + 0.6 * vec2(hash12(cell + 1.0), hash12(cell + 2.0))) * 48.0;
+    float rr = 1.5 + 2.0 * hash12(cell + 3.0);
+    tex -= uDust * smoothstep(rr + 1.0, rr - 1.0, length(q - cpos));
+  }
   float fib = vnoise(vec2(q.x / 26.0, q.y / 5.0) + 300.0) - 0.5;
   fib += vnoise(vec2(q.x / 7.0, q.y / 38.0) + 700.0) - 0.5;
   tex += uFibre * fib;
@@ -201,6 +217,7 @@ export class PaperRenderer {
     gl.uniform1f(this.u('uFrame'), frame);
     gl.uniform1f(this.u('uWarm'), look.warmShift);
     gl.uniform1f(this.u('uTempGrad'), look.tempGradient);
+    gl.uniform1f(this.u('uDust'), look.dust);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.finish();
   }
