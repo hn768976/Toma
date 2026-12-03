@@ -7,6 +7,9 @@ import { Config } from "@remotion/cli/config";
 Config.setRspack(true);
 Config.setVideoImageFormat("png");
 Config.setOverwriteOutput(true);
+// A 4K frame drawn in software WebGL (no GPU) can take longer than the
+// default 30 s per frame; allow up to 5 minutes.
+Config.setDelayRenderTimeoutInMilliseconds(300000);
 // WebGL2 needs a GL backend in headless Chrome. "angle" works on GPU and
 // GPU-less machines (falls back to SwiftShader). Same as --gl=angle.
 Config.setChromiumOpenGlRenderer("angle");

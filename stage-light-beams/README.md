@@ -84,8 +84,12 @@ software (SwiftShader), which is slow for raymarching.
 
 | | per frame | whole video (600 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | RENDER_1080_PER_FRAME | RENDER_1080_TOTAL |
-| 4K (`--scale=1`), estimated | RENDER_4K_PER_FRAME | RENDER_4K_TOTAL |
+| 1080p (`--scale=0.5`), measured | about 4.7 s | about 47 min (V1 2,807 s, V2 2,836 s), including encoding |
+| 4K (`--scale=1`), estimated | about 20 s | about 3.3 hours, plus encoding |
+
+The 4K figure was estimated from a short `--scale=1` run of a few frames, scaled up to
+the whole video. `remotion.config.ts` allows up to 5 minutes per frame, because a 4K
+frame in software WebGL can take longer than Remotion's default 30 s.
 
 On a machine with a GPU, expect it to be many times faster.
 

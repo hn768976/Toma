@@ -67,7 +67,11 @@ software (SwiftShader).
 | | per frame | whole video (360 frames) |
 |---|---|---|
 | 1080p (`--scale=0.5`), measured | about 0.17 s | about 60 s, including bundling and encoding |
-| 4K (`--scale=1`), estimated | RENDER_4K_PER_FRAME | RENDER_4K_TOTAL |
+| 4K (`--scale=1`), estimated | about 0.6 s | about 4–5 min, including encoding |
+
+The 4K figure was estimated from a short `--scale=1` run of a few frames, scaled up to
+the whole video. `remotion.config.ts` allows up to 5 minutes per frame, because a 4K
+frame in software WebGL can take longer than Remotion's default 30 s.
 
 On a machine with a GPU, expect it to be much faster.
 
