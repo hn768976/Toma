@@ -4,7 +4,7 @@
  */
 export const LOOK = {
   /** overall exposure multiplier (linear) applied before the sRGB encode */
-  exposure: 1.15,
+  exposure: 1.04,
   /** ambient light everywhere (the deep indigo of the darkest smoke) */
   base: [0.0021, 0.0, 0.0137] as [number, number, number],
   smoke: {
@@ -17,23 +17,25 @@ export const LOOK = {
     /** whole-loop sway of the smoke body, frame-height units */
     drift: [0.15, -0.1] as [number, number],
     /** density contrast: higher = more separation of dense billows and gaps */
-    contrast: 1.3,
+    contrast: 1.28,
     /** fraction of the light that shows even where the smoke is thin */
-    floor: 0.4,
+    floor: 0.528,
     /** brightness of the fine filaments/wisps */
-    wisp: 0.3,
+    wisp: 0.216,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
     rough: 0.55,
     /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
-    billow: 0.75,
+    billow: 0.648,
     /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
     detailWarp: 1.0,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.55, 0.22, 0.45] as [number, number, number],
-    hotAmount: 0.7,
+    hotAmount: 0.504,
   },
+  /** light envelope contrast: gamma > 0 concentrates the hot spots around the pivot luminance */
+  lightGamma: { gamma: 0.324, pivot: 0.04 },
   /** right-side shadow mass: light fades out past `edge` (x 0..1), edge wobbles organically */
-  shadow: { edge: 0.84, softness: 0.07, strength: 0.9, wobble: 0.06 },
+  shadow: { edge: 0.9072, softness: 0.07, strength: 0.72, wobble: 0.06 },
   /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
   shaft: {
     color: [0.03, 0.026, 0.055] as [number, number, number],
@@ -59,5 +61,5 @@ export const LOOK = {
   /** triangular dither amplitude, 1/255 units (prevents banding) */
   dither: 1.0,
   /** fixed film grain std-dev, 1/255 units */
-  grain: 0.6,
+  grain: 0.2,
 };

@@ -56,11 +56,17 @@ def main():
         if run == 3:
             frozen_runs.append(int(i - 1))
     med = float(np.median(dm))
-    flicker = [int(i) for i in np.where((dm > max(6 * med, 1.0)))[0]]
+    # flicker = a frame-to-frame brightness step larger than anything in the reference
+    # (1.5x the reference's own largest step, and at least 1/255)
+    R = frames(a.ref, 192, 108)
+    rm = R.mean(axis=(1, 2, 3))
+    ref_step = float(np.abs(np.diff(rm)).max())
+    flicker = [int(i) for i in np.where(dm > max(1.5 * ref_step, 1.0))[0]]
     out["frames"] = {"mean_brightness_min": round(float(m.min()), 2), "mean_brightness_max": round(float(m.max()), 2),
                      "black_frames": black, "frozen_runs_start": frozen_runs,
                      "motion_mean": round(float(d.mean()), 3), "motion_min": round(float(d.min()), 3), "motion_max": round(float(d.max()), 3),
                      "brightness_step_median": round(med, 3), "brightness_step_max": round(float(dm.max()), 3),
+                     "ref_brightness_step_max": round(ref_step, 3),
                      "flicker_frames": flicker,
                      "pass": not black and not frozen_runs and not flicker}
     if a.sheet:

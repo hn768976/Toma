@@ -14,3 +14,4 @@ Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
 // WebGL 2 through ANGLE (same as passing --gl=angle on the command line).
 Config.setChromiumOpenGlRenderer("angle");
+

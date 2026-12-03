@@ -15,12 +15,12 @@ export const LOOK = {
   sideDarkening: { amount: 0.87, exponent: 1.8399 },
   /** light strip on the top edge: a tight core plus a wide soft halo */
   topStrip: {
-    core: { color: [0.07859, 0.05129, 0.16176] as RGB, size: [0.14641, 0.0253] as Size },
+    core: { color: [0.0835, 0.0545, 0.1718] as RGB, size: [0.14641, 0.0253] as Size },
     halo: { color: [0.0816, 0.01068, 0.24978] as RGB, size: [0.24, 0.03937] as Size },
   },
   /** light strip on the bottom edge */
   bottomStrip: {
-    core: { color: [0.085, 0.0192, 0.226] as RGB, size: [0.30232, 0.03496] as Size },
+    core: { color: [0.095, 0.0215, 0.2525] as RGB, size: [0.30232, 0.03496] as Size },
     halo: { color: [0.00335, 6e-05, 0.0] as RGB, size: [2.5, 0.79999] as Size },
   },
   /** triangular dither amplitude, 1/255 units (prevents banding in the soft gradients) */

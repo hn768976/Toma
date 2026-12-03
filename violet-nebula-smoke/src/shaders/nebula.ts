@@ -40,6 +40,7 @@ uniform float uBillow;         // 0 = soft fBm detail, 1 = billowy puffs with da
 uniform float uDetailWarp;     // how strongly the fine detail is dragged by the big swirls
 uniform vec3 uHotTint;         // extra colour added in dense, bright smoke (linear)
 uniform float uHotAmount;
+uniform vec2 uLightGamma;      // envelope contrast: (gamma, pivot luminance) - concentrates hot spots
 uniform vec4 uShadow;          // right-side shadow mass: edge x, softness, strength, edge wobble
 // light shaft rising from the bottom edge
 uniform vec3 uShaftColor;      // linear
@@ -215,6 +216,8 @@ void main() {
   smoke = max(smoke, 0.0);
 
   vec3 light = lightAt(uvFar, aspect);
+  // envelope contrast: brighter pools get brighter, dim fill gets dimmer (around a pivot)
+  light *= pow(max(dot(light, vec3(0.2126, 0.7152, 0.0722)), 1e-6) / uLightGamma.y, uLightGamma.x);
   // right-side shadow mass with an organic, slowly moving edge
   float edge = uShadow.x + uShadow.w * fbm(vec2(uvFar.y * 2.2, 3.7), tw * 0.7 + 9.3, 3);
   float shade = 1.0 - uShadow.z * smoothstep(edge - uShadow.y, edge + uShadow.y, uvFar.x);
@@ -265,6 +268,15 @@ void main() {
   float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
   float keep = smoothstep(0.0, 2.0 / 255.0, lum) * (1.0 - smoothstep(253.0 / 255.0, 1.0, lum));
   s += keep * ((n1 + n2 - 1.0) * uDither + (n1 - 0.5) * 3.4641 * uGrain) / 255.0;
+  // chroma dither: ±1 chroma code (BT.709, 8-bit) per 4x4 output-pixel block, so it survives
+  // 4:2:0 chroma subsampling; without it dark saturated gradients band in the Cb/Cr planes.
+  vec2 blk = floor(gl_FragCoord.xy * 0.25);
+  float fr = mod(uFrame, 997.0);
+  float cb = hash13(vec3(blk, fr + 31.0)) + hash13(vec3(blk + 7.0, fr + 53.0)) - 1.0;
+  float cr = hash13(vec3(blk + 13.0, fr + 71.0)) + hash13(vec3(blk + 3.0, fr + 97.0)) - 1.0;
+  cb *= uDither / 224.0;
+  cr *= uDither / 224.0;
+  s += keep * vec3(1.5748 * cr, -0.1873 * cb - 0.4681 * cr, 1.8556 * cb);
   outColor = vec4(clamp(s, 0.0, 1.0), 1.0);
 }
 `;

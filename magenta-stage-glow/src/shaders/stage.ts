@@ -78,6 +78,15 @@ void main() {
   float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
   float keep = smoothstep(0.0, 2.0 / 255.0, lum) * (1.0 - smoothstep(253.0 / 255.0, 1.0, lum));
   s += keep * (tri * uDither + (n1 - 0.5) * 3.4641 * uGrain) / 255.0;
+  // chroma dither: ±1 chroma code (BT.709, 8-bit) per 4x4 output-pixel block, so it survives
+  // 4:2:0 chroma subsampling; without it dark saturated gradients band in the Cb/Cr planes.
+  vec2 blk = floor(gl_FragCoord.xy * 0.25);
+  float fr = mod(uFrame, 997.0);
+  float cb = hash13(vec3(blk, fr + 31.0)) + hash13(vec3(blk + 7.0, fr + 53.0)) - 1.0;
+  float cr = hash13(vec3(blk + 13.0, fr + 71.0)) + hash13(vec3(blk + 3.0, fr + 97.0)) - 1.0;
+  cb *= uDither / 224.0;
+  cr *= uDither / 224.0;
+  s += keep * vec3(1.5748 * cr, -0.1873 * cb - 0.4681 * cr, 1.8556 * cb);
   outColor = vec4(clamp(s, 0.0, 1.0), 1.0);
 }
 `;
