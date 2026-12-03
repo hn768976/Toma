@@ -79,9 +79,18 @@ Only hue and saturation change; the light's shape, motion and timing are identic
   frames are used (JPEG would add blocking to the gradients).
 - The canvas follows the render scale, so `--scale=1` renders the shader natively at 3840×2160.
 
-## Render times (this machine: 4 vCPU, software WebGL through ANGLE/SwiftShader, no GPU)
+## Render times
 
-RENDER_TIMES_PLACEHOLDER
+Measured on this machine (4 vCPU, 15 GB RAM, no GPU; Chrome renders WebGL in software
+through ANGLE/SwiftShader):
+
+| | Per frame | Whole composition (360 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`), measured | 0.15 s | 57 s (plus about 4 s startup) |
+| 4K (`--scale=1`), estimated from a measured 30-frame 4K render | 0.83 s | about 5 min |
+
+A single 4K still takes about 3 s including startup. With a GPU (`--gl=angle` on a machine
+with hardware OpenGL), expect it to be much faster.
 
 ## Tools
 

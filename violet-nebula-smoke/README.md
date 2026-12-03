@@ -77,9 +77,19 @@ are shared and identical.
   frames are used.
 - The canvas follows the render scale, so `--scale=1` renders the shader natively at 3840×2160.
 
-## Render times (this machine: 4 vCPU, software WebGL through ANGLE/SwiftShader, no GPU)
+## Render times
 
-RENDER_TIMES_PLACEHOLDER
+Measured on this machine (4 vCPU, 15 GB RAM, no GPU; Chrome renders WebGL in software
+through ANGLE/SwiftShader):
+
+| | Per frame | Whole composition (541 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`), measured | 0.88 s | 8 min (V1 480 s, V2 455 s) |
+| 4K (`--scale=1`), estimated from a measured 30-frame 4K render | 4.0 s | about 36 min |
+
+The shader evaluates about 24 octaves of 4D simplex noise per pixel, so cost scales with pixel count: 4K is
+about 4.5× the 1080p time. A single 4K still takes about 5 s including startup. With a GPU
+(`--gl=angle` on a machine with hardware OpenGL), expect it to be much faster.
 
 ## Credits
 

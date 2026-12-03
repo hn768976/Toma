@@ -257,7 +257,9 @@ void main() {
       vec2 dd = cpx - pos;
       float size = uDustSize * (0.6 + 0.9 * hash12(id + 3.1));
       float twk = 0.65 + 0.35 * sin(TAU * (floor(1.0 + 3.0 * hash12(id + 5.5)) * uPhase + o.x));
-      float b = exp(-0.5 * dot(dd, dd) / (size * size)) * twk * (0.3 + 0.7 * hash12(id + 9.9));
+      // heavy-tailed brightness: mostly faint motes, a few bright near-white ones
+      float hb = hash12(id + 9.9);
+      float b = exp(-0.5 * dot(dd, dd) / (size * size)) * twk * (0.12 + 2.4 * hb * hb * hb * hb);
       dust += b * uDustColor;
     }
   }

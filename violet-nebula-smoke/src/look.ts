@@ -21,13 +21,13 @@ export const LOOK = {
     /** fraction of the light that shows even where the smoke is thin */
     floor: 0.6746,
     /** brightness of the fine filaments/wisps */
-    wisp: 0.5,
+    wisp: 0.72,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
-    rough: 0.6,
+    rough: 0.7,
     /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
     billow: 0.75,
     /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
-    detailWarp: 0.2,
+    detailWarp: 0.6,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.6, 0.05, 0.25] as [number, number, number],
     hotAmount: 7.0,
@@ -50,7 +50,7 @@ export const LOOK = {
     /** grid cell in composition pixels (3840-wide); one mote at most per cell */
     cell: 60,
     /** chance that a cell holds a mote */
-    probability: 0.12,
+    probability: 0.14,
     /** gaussian sigma of a mote, composition pixels */
     size: 2.2,
     /** brightness that follows the local light / that is always there */

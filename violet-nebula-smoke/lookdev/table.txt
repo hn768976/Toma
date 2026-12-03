@@ -1,0 +1,73 @@
+start: mean abs diff 10.99
+middle: mean abs diff 10.57
+peak: mean abs diff 14.40
+== start
+  lum_p1           ref     3.871  mine     4.228      +9.2%  OK
+  lum_p5           ref     4.589  mine     4.585      -0.1%  OK
+  lum_p50          ref    22.972  mine    20.667     -10.0%  OFF
+  lum_p95          ref    56.702  mine    62.480     +10.2%  OFF
+  lum_p99          ref    87.715  mine    83.957      -4.3%  OK
+  pct_above_90     ref     0.000  mine     0.000      +0.0%  OK
+  pct_below_5      ref    27.247  mine    32.458     +19.1%  OFF
+  sat_mean         ref     0.912  mine     0.921      +1.0%  OK
+  hue_shadows      ref   255.088  mine   255.814    +0.7deg  OK
+  hue_mids         ref   256.255  mine   257.184    +0.9deg  OK
+  hue_highlights   ref   261.645  mine   261.586    -0.1deg  OK
+  glow_r50         ref    12.500  mine    14.120     +13.0%  OFF
+  glow_r25         ref    23.380  mine    34.491     +47.5%  OFF
+  glow_r10         ref    89.815  mine    89.815      +0.0%  OK
+  haze_top         ref    53.116  mine    57.186      +7.7%  OK
+  haze_mid         ref    39.099  mine    28.726     -26.5%  OFF
+  haze_bottom      ref    59.799  mine    65.696      +9.9%  OK
+  haze_center      ref    32.113  mine    29.424      -8.4%  OK
+  haze_edge        ref    55.274  mine    61.467     +11.2%  OFF
+  grain            ref     0.245  mine     0.338     +31.0%  OK
+  detail           ref    13.234  mine    11.792     -10.9%  OFF
+  vignette         ref     0.672  mine     0.718      +6.9%  OK
+== middle
+  lum_p1           ref     3.582  mine     4.156     +16.0%  OK
+  lum_p5           ref     3.871  mine     4.372     +13.0%  OK
+  lum_p50          ref    26.107  mine    23.099     -11.5%  OFF
+  lum_p95          ref    61.492  mine    60.815      -1.1%  OK
+  lum_p99          ref    77.236  mine    76.243      -1.3%  OK
+  pct_above_90     ref     0.000  mine     0.000      +0.0%  OK
+  pct_below_5      ref    27.944  mine    31.134     +11.4%  OFF
+  sat_mean         ref     0.910  mine     0.916      +0.6%  OK
+  hue_shadows      ref   255.153  mine   255.356    +0.2deg  OK
+  hue_mids         ref   257.502  mine   257.966    +0.5deg  OK
+  hue_highlights   ref   264.308  mine   264.046    -0.3deg  OK
+  glow_r50         ref    10.648  mine    23.380    +119.6%  OFF
+  glow_r25         ref    43.056  mine    44.213      +2.7%  OK
+  glow_r10         ref    89.815  mine    89.815      +0.0%  OK
+  haze_top         ref    62.178  mine    62.895      +1.2%  OK
+  haze_mid         ref    42.775  mine    35.554     -16.9%  OFF
+  haze_bottom      ref    58.865  mine    55.967      -4.9%  OK
+  haze_center      ref    28.440  mine    31.045      +9.2%  OK
+  haze_edge        ref    60.252  mine    58.471      -3.0%  OK
+  grain            ref     0.262  mine     0.341     +26.2%  OK
+  detail           ref     9.006  mine    11.750     +30.5%  OFF
+  vignette         ref     0.373  mine     0.485     +29.7%  OFF
+== peak
+  lum_p1           ref     3.582  mine     4.156     +16.0%  OK
+  lum_p5           ref     3.871  mine     4.440     +14.7%  OK
+  lum_p50          ref    42.373  mine    42.305      -0.2%  OK
+  lum_p95          ref    94.352  mine    95.551      +1.3%  OK
+  lum_p99          ref   120.608  mine   120.486      -0.1%  OK
+  pct_above_90     ref     0.000  mine     0.000      +0.0%  OK
+  pct_below_5      ref    19.950  mine    20.948      +5.0%  OK
+  sat_mean         ref     0.885  mine     0.882      -0.3%  OK
+  hue_shadows      ref   255.832  mine   258.972    +3.1deg  OK
+  hue_mids         ref   261.104  mine   263.421    +2.3deg  OK
+  hue_highlights   ref   270.635  mine   269.857    -0.8deg  OK
+  glow_r50         ref    16.667  mine    25.000     +50.0%  OFF
+  glow_r25         ref    37.269  mine    73.843     +98.1%  OFF
+  glow_r10         ref    89.815  mine    89.815      +0.0%  OK
+  haze_top         ref    90.051  mine    85.937      -4.6%  OK
+  haze_mid         ref    55.491  mine    49.710     -10.4%  OFF
+  haze_bottom      ref   104.469  mine   107.922      +3.3%  OK
+  haze_center      ref    36.814  mine    26.842     -27.1%  OFF
+  haze_edge        ref    95.357  mine    95.083      -0.3%  OK
+  grain            ref     0.407  mine     0.353     -13.3%  OK
+  detail           ref    19.071  mine    21.419     +12.3%  OFF
+  vignette         ref     0.564  mine     0.641     +13.6%  OFF
+SOME OFF TARGET
