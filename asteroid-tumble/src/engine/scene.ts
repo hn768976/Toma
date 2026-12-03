@@ -135,9 +135,10 @@ export class AsteroidEngine {
     let az = 0, el = 0, dist = CAMERA.distance;
     if (this.variant === "v2") {
       const w = (2 * Math.PI * t) / LOOP_SECONDS;
-      az = CAMERA_MOVE_V2.orbitDeg * Math.sin(w) * deg;
-      el = CAMERA_MOVE_V2.liftDeg * Math.sin(w + Math.PI / 3) * deg;
-      dist = CAMERA.distance * (1 - CAMERA_MOVE_V2.pushIn * 0.5 * (1 - Math.cos(2 * w)));
+      // phased so the swing is at its extremes at the start, middle and end of the loop
+      az = (CAMERA_MOVE_V2.orbitBiasDeg + CAMERA_MOVE_V2.orbitDeg * Math.cos(w)) * deg;
+      el = CAMERA_MOVE_V2.liftDeg * Math.cos(w + Math.PI / 3) * deg;
+      dist = CAMERA.distance * (1 - CAMERA_MOVE_V2.pushIn * 0.5 * (1 + Math.cos(2 * w)));
     }
     this.camera.position.set(dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), dist * Math.cos(el) * Math.cos(az));
     this.camera.lookAt(0, 0, 0);

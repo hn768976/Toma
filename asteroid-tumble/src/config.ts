@@ -30,20 +30,21 @@ export const CAMERA = {
 
 // Version 2 changes only the camera movement: a slow loop-safe orbit and push-in.
 export const CAMERA_MOVE_V2 = {
-  orbitDeg: 62, // swing left/right around the rock (one cycle per loop)
+  orbitDeg: 45, // swing left/right around the rock (one cycle per loop)
+  orbitBiasDeg: 28, // centre of the swing, turned towards the lit side so the rock never goes fully dark
   liftDeg: 12, // gentle rise and fall
-  pushIn: 0.2, // distance change (fraction), twice per loop
+  pushIn: 0.12, // distance change (fraction), twice per loop
 };
 
 // ---------------------------------------------------------------- shape
 export const ROCK = {
   seed: 1977,
   segments: 720, // mesh resolution (longitude segments, rounded to a multiple of 3)
-  scale: [1.24, 1.0, 1.24] as [number, number, number], // potato proportions
-  lumps: 0.21, // large-scale shape noise
+  scale: [1.15, 1.1, 1.15] as [number, number, number], // potato proportions
+  lumps: 0.28, // large-scale shape noise
   bigCraters: 5, // per symmetric third
   midCraters: 40,
-  smallCraters: 420,
+  smallCraters: 900,
   roughness: 0.034, // fine vertex noise
 };
 
