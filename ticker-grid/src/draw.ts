@@ -17,10 +17,6 @@ const mix = (a: string, b: string, t: number, gain = 1, sat = 1) => {
   const d = c.map((v) => Math.round(Math.max(0, Math.min(255, l + (v - l) * sat))));
   return `rgb(${d[0]},${d[1]},${d[2]})`;
 };
-const satFor = (light: number) => {
-  const k = (light - Math.min(...LAYOUT.colLight)) / (1 - Math.min(...LAYOUT.colLight));
-  return LAYOUT.edgeSaturation + (1 - LAYOUT.edgeSaturation) * k;
-};
 
 export const drawTable = (
   ctx: CanvasRenderingContext2D,
@@ -69,7 +65,7 @@ export const drawTable = (
       const fill = (g: number) =>
         cell.neg
           ? mix(pal.negCell, pal.negCellLit, cell.lit, light * g)
-          : mix(pal.cellDim, pal.cellLit, cell.lit, light * g, satFor(light));
+          : mix(pal.cellDim, pal.cellLit, cell.lit, light * g, LAYOUT.colSat[c]);
       const grad = ctx.createLinearGradient(0, y0, 0, y1);
       grad.addColorStop(0, fill(1 - LOOK.cellGradient));
       grad.addColorStop(0.5, fill(1));
@@ -92,24 +88,43 @@ export const drawTable = (
     for (let r = 0; r < rows; r++) {
       const cell = state.cells[c][r];
       const y = top + (r + 0.5) * rowH + capH / 2;
-      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, 0.75 + 0.25 * satFor(light));
+      ctx.fillStyle = cell.neg ? pal.textNeg : mix(pal.textDim, pal.textLit, cell.lit, textGain, 0.75 + 0.25 * LAYOUT.colSat[c]);
       // emissive digits: a coloured halo around each glyph
       ctx.shadowColor = cell.neg ? pal.textNegGlow : pal.textGlow;
       ctx.shadowBlur = LOOK.textGlowRadius * s;
+      const cellFill = cell.neg
+        ? mix(pal.negCell, pal.negCellLit, cell.lit, light)
+        : mix(pal.cellDim, pal.cellLit, cell.lit, light, LAYOUT.colSat[c]);
+      const textFill = ctx.fillStyle;
+      const glow = ctx.shadowColor;
+      // fill (with glow), then trace the outline in the cell colour to thin the strokes
+      const put = (str: string, x: number) => {
+        ctx.fillStyle = textFill;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = LOOK.textGlowRadius * s;
+        ctx.fillText(str, x, y);
+        if (LOOK.textThin > 0) {
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = cellFill;
+          ctx.lineWidth = LOOK.textThin;
+          ctx.strokeText(str, x, y);
+        }
+      };
       if (LAYOUT.align[c] === 'c') {
         ctx.textAlign = 'center';
-        ctx.fillText(cell.text, (x0 + x1) / 2, y);
+        put(cell.text, (x0 + x1) / 2);
       } else {
         ctx.textAlign = 'right';
         const xr = x1 - LAYOUT.padRight;
         if (cell.neg) {
           // the reference sets the minus sign apart from the digits
           const body = cell.text.slice(1);
-          ctx.fillText(body, xr, y);
+          put(body, xr);
           const w = ctx.measureText(body).width;
-          ctx.fillText('-', xr - w - LAYOUT.fontPx * 0.2, y);
+          put('-', xr - w - LAYOUT.fontPx * LAYOUT.minusGap);
         } else {
-          ctx.fillText(cell.text, xr, y);
+          put(cell.text, xr);
         }
       }
     }

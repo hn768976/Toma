@@ -16,16 +16,17 @@ export const LAYOUT = {
   rows: 10,
   gap: 10, // dark gap between cells
   fontPx: 134,
-  letterSpacing: 2,
-  padRight: 26, // right padding for right-aligned columns
+  letterSpacing: -1,
+  minusGap: 0.1, // extra space between the minus sign and the digits (em)
+  padRight: 40, // right padding for right-aligned columns
   // per-column alignment: r = right, c = centre
-  align: ['r', 'r', 'r', 'c', 'c', 'r', 'r'] as const,
+  align: ['r', 'r', 'r', 'c', 'c', 'r', 'c'] as const,
   // which value pool each column shows
   pool: ['small', 'small', 'neg', 'big', 'big', 'neg', 'big'] as const,
   // horizontal light: brightness multiplier on cell fills per column
-  colLight: [0.68, 0.82, 1.0, 1.0, 1.0, 1.0, 0.72],
-  // saturation of cell fills at the dimmest column light (edges look browner)
-  edgeSaturation: 0.6,
+  colLight: [0.8, 0.84, 1.0, 0.84, 0.8, 1.0, 0.82],
+  // saturation of cell fills per column (the outer columns look browner)
+  colSat: [0.72, 0.8, 1.0, 1.0, 1.0, 1.0, 0.78],
 };
 
 export type Palette = {
@@ -48,12 +49,12 @@ export const PALETTES: Record<'v1' | 'v2', Palette> = {
   v1: {
     background: '#000000',
     gap: '#0d0503',
-    cellDim: '#3a150a',
-    cellLit: '#7e4622',
-    negCell: '#3e1309',
-    negCellLit: '#4c1107',
-    textDim: '#b47a5c',
-    textLit: '#f6ad7c',
+    cellDim: '#3a180a',
+    cellLit: '#7e4c24',
+    negCell: '#331a10',
+    negCellLit: '#3f1c0d',
+    textDim: '#c29b91',
+    textLit: '#ffca94',
     textNeg: '#ff5a4a',
     textGlow: '#c8622a',
     textNegGlow: '#e8281a',
@@ -87,6 +88,10 @@ export const TIMING = {
 
 export const DATA = {
   seed: 1234,
-  litChance: [0.6, 0.6, 0.3, 0.5, 0.5, 0.3, 0.6], // per column
+  // which cells are lit (fixed for the whole clip, as in the reference), one
+  // string per column, rows top to bottom: 1 = lit, 0 = unlit, m = mid level
+  // (used for the change columns, which have no lit/unlit pattern)
+  litMap: ['1101101000', '1011000101', 'mmmmmmmmmm', '1011000101', '0011011100', 'mmmmmmmmmm', '0100110101'],
+  litLevel: {lit: 0.9, unlit: 0.06, mid: 0.5},
   changesPerTick: [0, 1, 2, 3, 4, 6], // picked at random each tick
 };

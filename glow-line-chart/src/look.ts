@@ -2,41 +2,43 @@
 // Pixel values are for a 3840 px wide frame (scaled automatically).
 
 export const LOOK = {
-  exposure: 0.66,
+  exposure: 0.6,
   // depth of field: circle of confusion (radius px) = aperture * |d - f| / d
-  aperture: 140,
-  nearBias: 1.1, // >0 blurs the near side more than the far side (as in the reference)
+  aperture: 190,
+  nearBias: 0.8, // >0 blurs the near side more than the far side (as in the reference)
   maxCoc: 150,
   // 1 = blurred lines conserve energy (fade), lower keeps them brighter
-  blurKeep: 0.12, // chart lines + nodes
+  blurKeep: 0.02, // chart lines + nodes on the near side (stay bright)
+  blurKeepFar: 0.3, // far side: blurred lines fade and deepen (as in the reference)
   gridBlurKeep: 0.35, // grid fades into the dark when defocused
   // line + node sizes (world units, so they shrink with distance)
-  lineHalfWidth: 0.03,
-  ringRadius: 0.165,
-  ringHalfWidth: 0.02,
-  gridHalfWidth: 0.034,
+  lineHalfWidth: 0.05,
+  ringRadius: 0.12,
+  ringHalfWidth: 0.015,
+  gridHalfWidth: 0.028,
   gridDotPeriod: 0.05,
   particleRadius: 0.045,
   // intensities (multipliers on the config colours)
-  lineGain: 1.0,
+  lineGain: 1.15,
   nodeGain: 1.2,
   nodeFill: 0.18, // faint fill inside a sharp ring
-  gridGain: 1.0,
+  gridGain: 0.8,
   particleGain: 2.3,
+  sparkleGain: 2.2, // extra gain on the white pinpoint sparkles
   bokehGain: 0.8, // how bright a fully defocused hexagon stays
-  bokehEdge: 3.0,
+  bokehEdge: 10.0,
   // px softness of the hexagon edge (above) and largest hexagon radius (px at 4K)
-  maxBokeh: 150,
+  maxBokeh: 100,
   // bloom (tight core + wide halo)
   bloomCore: 0.24,
   bloomMid: 0.26,
   bloomWide: 0.15,
   // atmosphere: faint navy haze (the reference is not pure black: ~90% of
   // its pixels carry a dim navy tint), modulated by the wide glow
-  haze: [0.0045, 0.0058, 0.016],
+  haze: [0.0036, 0.0046, 0.013],
   hazeGlow: 0.8,
   // finish
-  vignette: 0.92, // 0 = none
+  vignette: 1.0, // 0 = none
   grain: 0.009, // luma grain (faded to 0 in pure black)
   dither: 1 / 255,
   softClip: 0.74, // highlight shoulder start

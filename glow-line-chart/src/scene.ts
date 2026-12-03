@@ -69,6 +69,7 @@ type Particle = {
   twK: number;
   col: number;
   size: number;
+  sharp: boolean;
 };
 const PARTS: Particle[] = (() => {
   const rnd = mulberry32(PARTICLES.seed);
@@ -87,7 +88,8 @@ const PARTS: Particle[] = (() => {
       tw: rnd() * Math.PI * 2,
       twK: 1 + Math.floor(rnd() * 3), // whole cycles per loop -> seamless
       col: rnd(),
-      size: 0.6 + rnd() * 0.8,
+      size: sharp ? 1.6 + rnd() * 1.0 : 0.6 + rnd() * 0.8,
+      sharp,
     });
   }
   return out;
@@ -194,6 +196,7 @@ export const buildFrame = (
     dotted: boolean,
     phase: number,
     pieces: number,
+    cocScale = 1,
   ) => {
     let ca = toCam(a);
     let cb = toCam(b);
@@ -222,7 +225,7 @@ export const buildFrame = (
         ca[2] + (cb[2] - ca[2]) * u1,
       ]);
       const dm = (p0[2] + p1[2]) / 2;
-      const c = coc(dm);
+      const c = coc(dm) * cocScale;
       const hw = (halfW * cam.f) / dm;
       const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
       const period = (LOOK.gridDotPeriod * cam.f) / dm;
@@ -236,7 +239,7 @@ export const buildFrame = (
           p0[0], p0[1], p1[0], p1[1],
           hw, c, 0, dotted ? SEG_DOTTED : SEG,
           rgb[0], rgb[1], rgb[2], gain,
-          phase, period, dotted ? LOOK.gridBlurKeep : 0, 0,
+          phase, period, dotted ? LOOK.gridBlurKeep : dm > cam.focus ? LOOK.blurKeepFar : 0, 0,
         ]);
       }
       phase += len / Math.max(period, 0.5);
@@ -248,9 +251,9 @@ export const buildFrame = (
   for (const pl of GRID.planes) {
     const gain = LOOK.gridGain * pl.gain;
     for (
-      let x = pl.x0 - Math.ceil((pl.x0 - GRID.xMin) / GRID.colStep) * GRID.colStep;
+      let x = pl.x0 - Math.ceil((pl.x0 - GRID.xMin) / pl.colStep) * pl.colStep;
       x <= GRID.xMax;
-      x += GRID.colStep
+      x += pl.colStep
     ) {
       segment(
         [x, GRID.yMin, pl.z],
@@ -261,6 +264,7 @@ export const buildFrame = (
         true,
         0,
         48,
+        pl.cocScale,
       );
     }
     if (pl.rows) for (
@@ -277,6 +281,7 @@ export const buildFrame = (
         true,
         0,
         160,
+        pl.cocScale,
       );
     }
   }
@@ -298,14 +303,20 @@ export const buildFrame = (
     const vals = SERIES[key];
     const pts: [number, number, number][] = vals.map((v, i) => {
       const x = CHART.xStart + i * cfg.step + cfg.xPhase;
-      return [x, cfg.y + v * progress(x), cfg.z];
+      return [x, cfg.y + (v + cfg.bias) * progress(x), cfg.z];
     });
     for (let i = 0; i < pts.length - 1; i++) {
       const a = toCam(pts[i]);
       const b = toCam(pts[i + 1]);
       const dc = Math.abs(coc(Math.max(a[2], NEAR)) - coc(Math.max(b[2], NEAR)));
       const pieces = Math.max(1, Math.min(10, Math.ceil(dc / (3 * pxScale))));
-      segment(pts[i], pts[i + 1], LOOK.lineHalfWidth, rgb, LOOK.lineGain, false, 0, pieces);
+      // the line stops at the ring's edge instead of running through it
+      const d = [0, 1, 2].map((j) => pts[i + 1][j] - pts[i][j]);
+      const len = Math.hypot(d[0], d[1], d[2]);
+      const k = Math.min(0.45, LOOK.ringRadius / len);
+      const a0 = [0, 1, 2].map((j) => pts[i][j] + d[j] * k) as [number, number, number];
+      const b0 = [0, 1, 2].map((j) => pts[i + 1][j] - d[j] * k) as [number, number, number];
+      segment(a0, b0, LOOK.lineHalfWidth, rgb, LOOK.lineGain, false, 0, pieces);
     }
     for (const p of pts) {
       const c = toCam(p);
@@ -322,7 +333,7 @@ export const buildFrame = (
         s[0], s[1], s[0], s[1],
         hw, cc, R, RING,
         col[0], col[1], col[2], LOOK.nodeGain,
-        LOOK.nodeFill, 0, 0, 0,
+        LOOK.nodeFill, 0, c[2] > cam.focus ? LOOK.blurKeepFar : 0, 0,
       ]);
     }
   };
@@ -348,12 +359,12 @@ export const buildFrame = (
     const tw = 0.72 + 0.28 * Math.sin(ph * q.twK + q.tw);
     const energy = Math.max((r0 / r) ** 2, LOOK.bokehGain * 0.2);
     const k = Math.min(1, cc / (14 * pxScale)); // how "bokeh" it is
-    const base = q.col < 0.55 ? RGB.particleBright : RGB.particleMid;
+    const base = q.sharp || q.col < 0.55 ? RGB.particleBright : RGB.particleMid;
     const col = [0, 1, 2].map((j) => base[j] * (1 - k) + RGB.bokeh[j] * k * 2.2);
     buf.push([
       s[0], s[1], s[0], s[1],
       0, cc, r, HEX,
-      col[0], col[1], col[2], LOOK.particleGain * energy * tw,
+      col[0], col[1], col[2], LOOK.particleGain * energy * tw * (q.sharp ? LOOK.sparkleGain : 1),
       0, 0, 0, 0,
     ]);
   }

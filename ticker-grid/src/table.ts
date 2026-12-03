@@ -45,6 +45,14 @@ export type TableState = {cells: Cell[][]; table: number; tick: number};
 
 const tableCache = new Map<number, TableState>();
 
+// Cell shading is fixed for the whole clip, as in the reference (DATA.litMap);
+// only the values change.
+const LIT: number[][] = DATA.litMap.map((col) =>
+  [...col].map((ch) =>
+    ch === '1' ? DATA.litLevel.lit : ch === 'm' ? DATA.litLevel.mid : DATA.litLevel.unlit,
+  ),
+);
+
 // Index of the table and of the tick inside it, at time t (seconds).
 export const timeIndex = (t: number) => {
   const tickAbs = Math.floor((t + TIMING.tickOffset) / TIMING.tick + 1e-9);
@@ -68,9 +76,6 @@ export const tableAt = (t: number): TableState => {
   // the two change columns share one permutation (identical in the reference)
   const negPerm = shuffle(r, POOL_SIZE);
   const perms = LAYOUT.pool.map((p) => (p === 'neg' ? negPerm : shuffle(r, POOL_SIZE)));
-  const lit = LAYOUT.pool.map((_, c) =>
-    Array.from({length: LAYOUT.rows}, () => (r() < DATA.litChance[c] ? 0.75 + r() * 0.25 : r() * 0.18)),
-  );
 
   // replay the ticks of this table: a few values change each tick
   for (let k = 1; k <= tick; k++) {
@@ -85,7 +90,7 @@ export const tableAt = (t: number): TableState => {
   const cells: Cell[][] = LAYOUT.pool.map((p, c) =>
     Array.from({length: LAYOUT.rows}, (_, row) => ({
       text: pools[p][perms[c][row]],
-      lit: lit[c][row],
+      lit: LIT[c][row],
       neg: p === 'neg',
     })),
   );
