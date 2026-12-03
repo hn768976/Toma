@@ -21,6 +21,32 @@ and pure black stays exactly 0.
 Render command used (1080p):
 `npx remotion render <Id> out/<file>.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p`
 
+
+> **Revision (after delivery): smaller hexagons, dots and rings in videos 1 and 2.**
+> On request, the hexagon bokeh, the round sparkle dots and the ring nodes on the lines in
+> `01-V1` and `02-V2` were made much smaller. The changes are all in `glow-line-chart/src/look.ts`:
+>
+> | Setting | Before | After |
+> | --- | --- | --- |
+> | `maxBokeh` (largest hexagon, px at 4K) | 140 | 30 |
+> | `bokehScale` (new: hexagon size relative to its blur) | 1 | 0.3 |
+> | `particleRadius` (round dots) | 0.045 | 0.02 |
+> | `ringRadius` (ring nodes) | 0.12 | 0.055 |
+>
+> Both videos were re-rendered (V1 60.3 s, V2 58.0 s at 1080p) and checked again. Specs,
+> decode, frame scan, banding, the byte-identical loop and frame-150 determinism all pass
+> ([sheet V1](qc/sheet-01-V1-glow-line-chart.jpg), [sheet V2](qc/sheet-02-V2-glow-line-chart.jpg),
+> [V1/V2](qc/distinct-A.jpg)). The ZIP was rebuilt and re-tested.
+>
+> Side effect: the large hexagons carried much of the soft background light, so A is now darker
+> than the reference:
+> - mean luma is −11% to −21% at the LookDev moments and −15% to −30% over time;
+> - midtone hue is +9° to +22° bluer.
+>
+> This is a deliberate departure from the reference. The A rows of sections 2, 3 and 7, and the
+> visual-match notes, describe the version before this revision. The refreshed
+> `glow-line-chart/lookdev/compare-*.png` / `.txt` files show the current numbers.
+
 ---
 
 ## 1. Step 2: reference analysis

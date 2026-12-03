@@ -72,7 +72,10 @@ the blue/pink identity, and a different fixed angle would have read as a near-co
 - **`src/look.ts`**: the look.
   - Exposure.
   - Depth of field (aperture, near bias, max blur).
-  - Line and ring sizes, intensities.
+  - Line and ring sizes (`ringRadius`), intensities.
+  - Particle sizes: `particleRadius` (round sparkle dots), `bokehScale` and `maxBokeh`
+    (hexagon bokeh). They were made very small on request; for the reference's large soft
+    hexagons use `particleRadius: 0.045`, `bokehScale: 1`, `maxBokeh: 140`, `ringRadius: 0.12`.
   - Bloom, haze, vignette, grain, dither, highlight shoulder.
 - **`src/scene.ts`**: builds each frame (geometry, depth of field per element).
 - **`src/renderer.ts`**: the WebGL2 pipeline.
@@ -88,7 +91,7 @@ Measured in a 4-vCPU cloud container with software WebGL (SwiftShader), no GPU:
 
 | | per frame | 300 frames |
 | --- | --- | --- |
-| 1080p (`--scale=0.5`) | 0.20 s (V1 59.5 s, V2 55.7 s measured for 300 frames) | ≈ 1 min |
+| 1080p (`--scale=0.5`) | 0.20 s (V1 60.3 s, V2 58.0 s measured for 300 frames) | ≈ 1 min |
 | 4K (`--scale=1`), estimated | ≈ 0.86 s | ≈ 4.3 min |
 
 The 4K estimate: 30 and 60 frames were rendered at both sizes from the fresh ZIP install, and

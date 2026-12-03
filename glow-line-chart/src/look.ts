@@ -13,11 +13,11 @@ export const LOOK = {
   gridBlurKeep: 0.35, // grid fades into the dark when defocused
   // line + node sizes (world units, so they shrink with distance)
   lineHalfWidth: 0.032,
-  ringRadius: 0.12,
+  ringRadius: 0.055, // hollow ring nodes on the lines (was 0.12)
   ringHalfWidth: 0.011,
   gridHalfWidth: 0.036,
   gridDotPeriod: 0.05,
-  particleRadius: 0.045,
+  particleRadius: 0.02, // round sparkle dots (was 0.045)
   // intensities (multipliers on the config colours)
   lineGain: 1.4,
   nodeGain: 1.5,
@@ -28,7 +28,9 @@ export const LOOK = {
   bokehGain: 0.65, // how bright a fully defocused hexagon stays
   bokehEdge: 10.0,
   // px softness of the hexagon edge (above) and largest hexagon radius (px at 4K)
-  maxBokeh: 140,
+  maxBokeh: 30, // (was 140)
+  bokehScale: 0.3, // hexagon size relative to the blur it would have (1 = full)
+  bokehSkip: 224, // particles blurred more than this (px at 4K) are skipped: too close to the lens
   // bloom (tight core + wide halo)
   bloomCore: 0.24,
   bloomMid: 0.26,

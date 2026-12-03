@@ -359,8 +359,8 @@ export const buildFrame = (
     const s = proj(c);
     const r0 = (LOOK.particleRadius * q.size * cam.f) / c[2];
     const cc = coc(c[2]);
-    if (cc > LOOK.maxBokeh * pxScale * 1.6) continue; // too close to the lens: skip
-    const r = Math.max(r0, Math.min(cc, LOOK.maxBokeh * pxScale));
+    if (cc > LOOK.bokehSkip * pxScale) continue; // too close to the lens: skip
+    const r = Math.max(r0, Math.min(cc * LOOK.bokehScale, LOOK.maxBokeh * pxScale));
     if (!onScreen(s[0], s[1], r + 4)) continue;
     const tw = 0.72 + 0.28 * Math.sin(ph * q.twK + q.tw);
     const energy = Math.max((r0 / r) ** 2, LOOK.bokehGain * 0.2);
