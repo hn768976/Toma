@@ -38,7 +38,7 @@ export const CHIP = {
 export const GROUND = { half: 5.0, textureSize: 4096 };
 
 /** Dust: count per quadrant (the field is replicated 4x for the seamless turn). */
-export const PARTICLES = { perQuadrant: 20, seed: 7 };
+export const PARTICLES = { perQuadrant: 34, seed: 7 };
 
 export const SEEDS = { traces: 11, print: 23, die: 31 };
 

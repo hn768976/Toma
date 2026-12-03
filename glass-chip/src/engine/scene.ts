@@ -307,9 +307,9 @@ export class ChipEngine {
     const len = roundedRectLength(h, rr);
     const n = 4 * Math.round(len / 4 / CHIP.pinPitch); // multiple of 4: C4-symmetric
     const pitch = len / n;
-    const geo = new THREE.CapsuleGeometry(CHIP.pinWidth / 2, CHIP.bottom - CHIP.pinWidth, 4, 12);
+    // rectangular pads (the reference's pins read as small bright blocks with clear gaps)
+    const geo = new THREE.BoxGeometry(CHIP.pinWidth * 0.85, CHIP.bottom * 0.92, CHIP.pinWidth * 0.6);
     geo.translate(0, CHIP.bottom / 2, 0);
-    geo.scale(1, 1, 0.8);
     const mat = new THREE.ShaderMaterial({
       uniforms: { ...this.common, uCore: { value: LOOK.pins.core } },
       vertexShader: VERT,
@@ -372,7 +372,7 @@ export class ChipEngine {
       printDark: L.print,
       printBright: L.print * 0.8,
       alphaDark: 0.96,
-      alphaBright: 0.85,
+      alphaBright: 0.6,
       half: D.half,
     });
     const mesh = new THREE.Mesh(geo, [top, this.glassSideMaterial(L.side * 0.55, L.side, 0.92)]);
@@ -413,7 +413,7 @@ export class ChipEngine {
     const base: { p: THREE.Vector3; r: number; ph: number; s: number; bob: number }[] = [];
     for (let i = 0; i < PARTICLES.perQuadrant; i++) {
       base.push({
-        p: new THREE.Vector3(range(r, -2.6, 2.6), range(r, 0.2, 2.0), range(r, -2.6, 2.6)), // spread in depth: some sharp, many soft
+        p: new THREE.Vector3(range(r, -1.9, 1.9), range(r, 0.3, 1.7), range(r, -1.9, 1.9)), // in view, spread in depth: some sharp, some soft
         r: range(r, 0.04, 0.14),
         ph: range(r, 0, Math.PI * 2),
         s: range(r, 0.006, 0.012) * (r() < 0.25 ? 1.8 : 1),
@@ -454,7 +454,7 @@ export class ChipEngine {
           float coc = uBlur * uK * max(0.0, abs(z - uFocus) - 0.25 * uRange);
           float rad = sqrt(core * core + coc * coc) + 0.75 * uK;      // never thinner than ~1.5 px
           vCore = core / rad;
-          vAlpha = aVis * min(1.0, (core * core) / (rad * rad) * 1.6);
+          vAlpha = aVis * clamp(core / rad * 2.2, 0.3, 1.0); // soft blobs stay visible (as in the reference)
           gl_PointSize = 2.0 * rad * 2.0;                             // sprite covers 2x radius
           gl_Position = projectionMatrix * mv;
         }`,
