@@ -1,0 +1,10 @@
+node_modules/
+out/
+# rendered videos are delivered as files (the grain-blobs MP4s exceed GitHub's 100 MB limit)
+deliverables/*.mp4
+# look-dev working renders (the compare images are kept in deliverables/qc-images)
+*/lookdev/*.png
+*/scripts/__pycache__/
+# installed agent skills (reinstall with `npx remotion skills add`; recorded in skills-lock.json)
+*/.agents/
+*/.claude/
