@@ -58,7 +58,7 @@ are shared and identical.
 | What | Where |
 |---|---|
 | Duration, FPS, size, the V2 camera move (max zoom, drift), look-dev moments | `src/config.ts` |
-| Exposure, ambient colour, smoke scale, warp, contrast, puffiness, detail, morph speed, hot tint, light contrast, right-side shadow mass, light shaft, dust count, size and brightness, dither, grain | `src/look.ts` |
+| Exposure, milky haze, ambient colour, smoke scale, warp, contrast, puffiness, detail, morph speed, pink hot tint (amount and light response), light contrast, right-side shadow mass, light shaft, dust count, size, brightness and V2 parallax, dither, grain | `src/look.ts` |
 | Where the light sits and how it moves: position, size, rotation and colour of each light pool per keyframe (evenly spaced over the loop, periodic spline) | `src/data/lights.json` (`keys`: `[cx, cy, sx, sy, rotation, r, g, b] × K`, linear colour) |
 | The shader | `src/shaders/nebula.ts` |
 | Spline maths | `src/lightModel.ts` |
@@ -84,11 +84,11 @@ through ANGLE/SwiftShader):
 
 | | Per frame | Whole composition (541 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | 0.88 s | 8 min (V1 480 s, V2 455 s) |
+| 1080p (`--scale=0.5`), measured | 0.88 s | 8 min (V1 479 s, V2 477 s) |
 | 4K (`--scale=1`), estimated from a measured 30-frame 4K render | 4.0 s | about 36 min |
 
 The shader evaluates about 24 octaves of 4D simplex noise per pixel, so cost scales with pixel count: 4K is
-about 4.5× the 1080p time. A single 4K still takes about 5 s including startup. With a GPU
+about 4.5× the 1080p time. A single 4K still takes about 6 s including startup. With a GPU
 (`--gl=angle` on a machine with hardware OpenGL), expect it to be much faster.
 
 ## Credits

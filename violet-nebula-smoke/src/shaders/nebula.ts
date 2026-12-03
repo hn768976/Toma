@@ -59,6 +59,7 @@ uniform vec2 uPan;
 uniform float uParallax;       // dust zoom exponent
 // output
 uniform float uExposure;
+uniform float uHaze;           // milky haze: mix toward neutral luminance (0 = none)
 uniform float uDither;
 uniform float uGrain;
 
@@ -142,7 +143,8 @@ float billow(vec2 p, vec2 tw, int oct) {
   mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
   for (int i = 0; i < 6; i++) {
     if (i >= oct) break;
-    s += a * abs(snoise(vec4(p, tw)));
+    float sn = snoise(vec4(p, tw));
+    s += a * sqrt(sn * sn + 0.04);   // smooth |n|: puffy cells without hard dark crease lines
     n += a;
     p = rot * p * 2.03 + vec2(4.1, 7.9);
     tw *= 1.6;
@@ -265,6 +267,7 @@ void main() {
   }
   L += dust * (uDustAmbient + uDustGain * lightLum);
 
+  L = mix(L, vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))), uHaze);
   L *= uExposure;
   vec3 s = encodeSRGB(L);
   vec2 cp = floor(gl_FragCoord.xy * (uCompRes.x / uRes.x));

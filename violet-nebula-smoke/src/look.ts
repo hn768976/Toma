@@ -4,7 +4,9 @@
  */
 export const LOOK = {
   /** overall exposure multiplier (linear) applied before the sRGB encode */
-  exposure: 1.213,
+  exposure: 1.04,
+  /** milky haze: fraction mixed toward neutral luminance (softens the saturation of the smoke) */
+  haze: 0.04,
   /** ambient light everywhere (the deep indigo of the darkest smoke) */
   base: [0.0021, 0.0, 0.0137] as [number, number, number],
   smoke: {
@@ -17,17 +19,17 @@ export const LOOK = {
     /** whole-loop sway of the smoke body, frame-height units */
     drift: [0.15, -0.1] as [number, number],
     /** density contrast: higher = more separation of dense billows and gaps */
-    contrast: 2.962,
+    contrast: 4.4,
     /** fraction of the light that shows even where the smoke is thin */
-    floor: 0.6746,
+    floor: 0.68,
     /** brightness of the fine filaments/wisps */
     wisp: 0.72,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
     rough: 0.7,
     /** 0 = soft fBm detail, 1 = billowy puffs with dark creases */
-    billow: 0.75,
+    billow: 0.6,
     /** how strongly the fine detail is dragged by the big swirls (higher = stringier) */
-    detailWarp: 0.6,
+    detailWarp: 0.45,
     /** dense, brightly lit smoke shifts toward this colour (linear) */
     hotTint: [0.6, 0.05, 0.25] as [number, number, number],
     hotAmount: 7.0,
@@ -40,7 +42,7 @@ export const LOOK = {
   shadow: { edge: 0.9072, softness: 0.11, strength: 1.0, wobble: 0.09 },
   /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
   shaft: {
-    color: [0.045, 0.039, 0.083] as [number, number, number],
+    color: [0.032, 0.024, 0.075] as [number, number, number],
     x: 0.462,
     width: 0.018,
     top: 0.68,
@@ -50,15 +52,15 @@ export const LOOK = {
     /** grid cell in composition pixels (3840-wide); one mote at most per cell */
     cell: 60,
     /** chance that a cell holds a mote */
-    probability: 0.14,
+    probability: 0.18,
     /** gaussian sigma of a mote, composition pixels */
     size: 2.2,
     /** brightness that follows the local light / that is always there */
     gain: 4.5,
-    ambient: 0.006,
+    ambient: 0.002,
     color: [1.0, 0.55, 1.0] as [number, number, number],
     /** V2 camera: dust zooms as zoom^parallax (nearer than the smoke) */
-    parallax: 1.8,
+    parallax: 1.5,
   },
   /** triangular dither amplitude, 1/255 units (prevents banding) */
   dither: 1.0,

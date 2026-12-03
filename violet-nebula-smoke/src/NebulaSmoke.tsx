@@ -54,6 +54,7 @@ export const NebulaSmoke: React.FC<{ variant: Variant; frameOverride?: (frame: n
         uPan: cam.pan,
         uParallax: d.parallax,
         uExposure: LOOK.exposure,
+        uHaze: LOOK.haze,
         uDither: LOOK.dither,
         uGrain: LOOK.grain,
       };
