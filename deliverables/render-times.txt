@@ -8,3 +8,4 @@
 04-V2-watercolor-smoke.mp4 rc=0 seconds=192.639059101 (re-render after visual review round 1)
 01-V1-particle-wave.mp4 rc=0 seconds=119.238151065 (re-render after visual review round 2)
 02-V2-particle-wave.mp4 rc=0 seconds=112.569613229 (re-render after visual review round 2)
+03-V1-watercolor-smoke.mp4 rc=0 seconds=208.464737819 (re-render after visual review round 2)

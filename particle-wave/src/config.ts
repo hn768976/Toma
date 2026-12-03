@@ -31,7 +31,7 @@ export const SPARKLE = {
 
 // Floating out-of-focus dust above the surface (becomes bokeh through the depth of field).
 export const DUST = {
-  count: 600,
+  count: 1600,
   xRange: 8,
   yMin: 0.4,
   yMax: 4.5,
@@ -69,10 +69,10 @@ export const FAR_RIDGE = {
   z: -8.8, // centre line depth at x = 0
   slant: -1.1, // dz/dx: the ridge runs further away towards the right (rises on screen)
   curve: 0.4, // bend of the ridge line
-  width: 0.6, // cross-section width (world units)
-  x0: 1.0, // centre of the visible stretch
+  width: 0.45, // cross-section width (world units)
+  x0: 1.8, // centre of the visible stretch
   xSpread: 3.0, // length of the visible stretch
-  amp: 1.0,
+  amp: 0.7,
   breathePower: 4.0, // amplitude = amp * (0.5 + 0.5 cos(loop phase)) ^ breathePower
 };
 

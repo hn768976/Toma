@@ -161,6 +161,8 @@ void main() {
     float u = (p.y - zc) / uRidgeA.w;
     float vx = (p.x - uRidgeB.x) / uRidgeB.y;
     float crest = pow(0.5 + 0.5 * cos(uPhase), uRidgeB.w) * exp(-60.0 * u * u) * exp(-vx * vx);
+    // the glow fades in from the left (where the ridge comes closer and its rows would read as beads)
+    crest *= smoothstep(uRidgeB.x - 2.4, uRidgeB.x - 0.4, p.x);
     col = mix(col, uRidgeGlowColor, clamp(crest * 1.5, 0.0, 1.0));
     // the back light is blocked by the ridge: the strip just in front of it (towards the camera)
     // falls into its shadow, so the lit crest floats above a dark gap like a separate strand of light
@@ -168,7 +170,7 @@ void main() {
     float shade = envR * exp(-pow((u - 3.0) / 2.0, 2.0)) * exp(-0.5 * vx * vx);
     bright *= 1.0 - 0.8 * shade;
     bright *= 1.0 + uRidgeGlow * crest;
-    extraCoc = uRidgeBlur * crest;
+    extraCoc = uRidgeBlur * sqrt(crest); // the whole lit band defocuses, not just its centre line
     if (aRand.x < uSparkle.x) {
       float tw = 0.6 + 0.4 * sin(uSparkle.w * uPhase + aRand.y * 6.2831853);
       sparkle = uSparkle.z * tw;
@@ -317,7 +319,8 @@ void main() {
   col = 1.0 - exp(-col);                       // per-channel exponential tone map
   vec2 vq = (vUv - 0.5) * 2.0;
   vq.x /= uVigRound;
-  float vig = 1.0 - uVignette * smoothstep(0.25, 1.35, length(vq));
+  // mostly a side vignette (the left and right edges fall off; top and bottom stay hazy)
+  float vig = 1.0 - uVignette * smoothstep(0.25, 1.35, length(vq * vec2(1.0, 0.55)));
   col *= vig;
   vec3 s = toSRGB(col);
   float l = dot(s, vec3(0.2126, 0.7152, 0.0722));
