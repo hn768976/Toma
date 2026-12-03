@@ -220,7 +220,7 @@ void main() {
   light *= pow(max(dot(light, vec3(0.2126, 0.7152, 0.0722)), 1e-6) / uLightGamma.y, uLightGamma.x);
   // right-side shadow mass with an organic, slowly moving edge
   float edge = uShadow.x + uShadow.w * fbm(vec2(uvFar.y * 2.2, 3.7), tw * 0.7 + 9.3, 3);
-  float shade = 1.0 - uShadow.z * smoothstep(edge - uShadow.y, edge + uShadow.y, uvFar.x);
+  float shade = max(1.0 - uShadow.z * smoothstep(edge - uShadow.y, edge + uShadow.y, uvFar.x), 0.0);
   light *= shade;
   float lightLum = dot(light, vec3(0.2126, 0.7152, 0.0722));
 

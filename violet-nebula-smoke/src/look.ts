@@ -4,7 +4,7 @@
  */
 export const LOOK = {
   /** overall exposure multiplier (linear) applied before the sRGB encode */
-  exposure: 1.498,
+  exposure: 1.348,
   /** ambient light everywhere (the deep indigo of the darkest smoke) */
   base: [0.0021, 0.0, 0.0137] as [number, number, number],
   smoke: {
@@ -17,9 +17,9 @@ export const LOOK = {
     /** whole-loop sway of the smoke body, frame-height units */
     drift: [0.15, -0.1] as [number, number],
     /** density contrast: higher = more separation of dense billows and gaps */
-    contrast: 2.04,
+    contrast: 2.244,
     /** fraction of the light that shows even where the smoke is thin */
-    floor: 0.352,
+    floor: 0.4646,
     /** brightness of the fine filaments/wisps */
     wisp: 0.726,
     /** fBm gain per octave: higher = fluffier smoke with more fine detail */
@@ -33,9 +33,9 @@ export const LOOK = {
     hotAmount: 0.5544,
   },
   /** light envelope contrast: gamma > 0 concentrates the hot spots around the pivot luminance */
-  lightGamma: { gamma: 0.1679, pivot: 0.032 },
+  lightGamma: { gamma: 0.1209, pivot: 0.0288 },
   /** right-side shadow mass: light fades out past `edge` (x 0..1), edge wobbles organically */
-  shadow: { edge: 0.9072, softness: 0.07, strength: 0.9504, wobble: 0.06 },
+  shadow: { edge: 0.9072, softness: 0.07, strength: 1.0, wobble: 0.06 },
   /** faint light shaft rising from the bottom edge (linear colour; x, width, top, lean) */
   shaft: {
     color: [0.03, 0.026, 0.055] as [number, number, number],
@@ -48,12 +48,12 @@ export const LOOK = {
     /** grid cell in composition pixels (3840-wide); one mote at most per cell */
     cell: 60,
     /** chance that a cell holds a mote */
-    probability: 0.1,
+    probability: 0.12,
     /** gaussian sigma of a mote, composition pixels */
     size: 2.2,
     /** brightness that follows the local light / that is always there */
-    gain: 9,
-    ambient: 0.03,
+    gain: 4.5,
+    ambient: 0.006,
     color: [1.0, 0.55, 1.0] as [number, number, number],
     /** V2 camera: dust zooms as zoom^parallax (nearer than the smoke) */
     parallax: 1.8,
