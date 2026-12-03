@@ -116,17 +116,18 @@ export const makeCamera = (t: number, variant: Variant, pxScale: number): Cam =>
   let focusTarget: Vector3 | null = null;
   if (variant === 'v2') {
     const ph = (t / LOOP_SECONDS) * Math.PI * 2;
-    // a slow looping arc: slide along the chart and swing round it,
-    // easing in/out at the loop point so frame 300 == frame 0.
-    const s = Math.sin(ph);
-    const c = (1 - Math.cos(ph)) / 2;
+    // a slow, continuous orbit: the camera swings from one side of the chart
+    // to the other and back once per loop (it is never at the V1 pose, so the
+    // move reads at any moment), bobbing and pushing in on the way.
+    const k = Math.cos(ph); // +1 at the start/end, -1 at the middle
     const fwd = new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    x += -V2_MOVE.truckX * s;
-    yaw += V2_MOVE.yawSwing * s;
-    y += V2_MOVE.rise * Math.sin(ph * 2) * 0.5 - V2_MOVE.rise * c * 0.3;
-    x += fwd.x * V2_MOVE.pushIn * c;
-    z += fwd.z * V2_MOVE.pushIn * c;
-    focusTarget = new Vector3(FOCUS_X - V2_MOVE.truckX * s * V2_MOVE.focusFollow, 0, 0);
+    x += -V2_MOVE.truckX * k;
+    yaw += V2_MOVE.yawSwing * k;
+    y += V2_MOVE.rise * Math.sin(ph);
+    const push = V2_MOVE.pushIn * (0.5 - 0.5 * Math.sin(ph));
+    x += fwd.x * push;
+    z += fwd.z * push;
+    focusTarget = new Vector3(FOCUS_X - V2_MOVE.truckX * k * V2_MOVE.focusFollow, 0, 0);
   }
   cam.position.set(x, y, z);
   cam.rotation.copy(new Euler(CAMERA.pitch, yaw, CAMERA.roll, 'YXZ'));
