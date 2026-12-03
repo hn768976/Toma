@@ -24,7 +24,7 @@ uniform float uInkH;
 uniform float uPitch;
 uniform vec2 uOrigin;
 uniform float uWashScale, uWashWobble, uMottleL, uMottleM, uFibre, uGrain, uGrainSize;
-uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad, uDust;
+uniform float uLineW, uLineVar, uLineBreaks, uDither, uFrame, uWarm, uTempGrad, uDust, uMottleS, uEdge;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -102,7 +102,7 @@ void main() {
   float a = 1.0 - (1.0 - aV) * (1.0 - aH);
 
   // paper texture at several scales (moves with the sheet)
-  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * fbm(q / 170.0 + 50.0);
+  float tex = uMottleL * fbm(q / 640.0 + uDrawing * 0.37) + uMottleM * fbm(q / 170.0 + 50.0) + uMottleS * fbm(q / 38.0 + 210.0);
   // a few dust specks that belong to the sheet
   vec2 cell = floor(q / 48.0);
   float hs = hash12(cell + 913.0);
@@ -125,6 +125,8 @@ void main() {
   float levels = light + tex + uGrain * gr;
 
   // brighter paper reads slightly yellow, darker paper slightly red (measured hue shift)
+  // thin dark strip along the bottom edge of the frame (present in the reference footage)
+  levels -= uEdge * smoothstep(uSize.y - 8.0, uSize.y - 1.0, p.y);
   vec3 col = mix(uPaper, uInk, a) + (levels + (levels - uExpo) * uWarm * vec3(0.0, 1.0, -1.0)) / 255.0;
   // colour temperature drifts across the sheet: cool lavender centre-left, warm cream toward the top right
   float temp = uv.x + 0.35 * (1.0 - uv.y) - 0.75;
@@ -218,6 +220,8 @@ export class PaperRenderer {
     gl.uniform1f(this.u('uWarm'), look.warmShift);
     gl.uniform1f(this.u('uTempGrad'), look.tempGradient);
     gl.uniform1f(this.u('uDust'), look.dust);
+    gl.uniform1f(this.u('uMottleS'), look.mottleSmall);
+    gl.uniform1f(this.u('uEdge'), look.bottomEdge);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.finish();
   }

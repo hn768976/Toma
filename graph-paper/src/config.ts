@@ -16,21 +16,21 @@ export const BOIL = {
   holds: 60,
   // Per-drawing exposure offsets in 8-bit levels, measured from the reference holds.
   exposure: [1.67, 0.67, 0.67, 1.33, 2.67, 1.67, 2.67, 0.0, 0.0, -2.33, -1.33, -2.33],
-  jitterPx: 5, // max sheet shift per drawing, px at 4K
+  jitterPx: 3, // max sheet shift per drawing, px at 4K
   rotateDeg: 0.03, // max sheet rotation per drawing
 };
 
 // Grid, in px at 4K. Pitch measured as 15.55 px at 768 wide.
 export const GRID = {
   pitch: 77.75,
-  originX: 85,
-  originY: 70,
+  originX: 68,
+  originY: 22,
 };
 
 // Colours are display sRGB hex.
 export const PALETTE_V1 = {
   paper: '#dedcdb',
-  ink: '#6c6f7c', // grid line pigment (mixed in at low strength)
+  ink: '#717179', // grid line pigment (mixed in at low strength)
   inkV: 0.082, // vertical line strength
   inkH: 0.06, // horizontal line strength
   tint: '#ffffff', // multiplied into the light wash (keeps the paper neutral-warm)
@@ -42,7 +42,7 @@ export type Palette = typeof PALETTE_V1;
 export const PALETTE_V2: Palette = {
   paper: '#1f4f8e',
   ink: '#e4efff',
-  inkV: 0.2,
-  inkH: 0.14,
+  inkV: 0.12,
+  inkH: 0.09,
   tint: '#ffffff',
 };
