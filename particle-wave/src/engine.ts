@@ -222,7 +222,7 @@ export const createEngine = (
     tHDR: { value: hdr.texture },
     tBloom1: { value: b1a.texture },
     tBloom2: { value: b2a.texture },
-    uExposure: { value: LOOK.exposure },
+    uExposure: { value: LOOK.exposure * cam.exposureScale },
     uBlackPoint: { value: LOOK.blackPoint },
     uBloom1: { value: LOOK.bloomTight },
     uBloom2: { value: LOOK.bloomWide },

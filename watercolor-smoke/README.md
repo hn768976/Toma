@@ -9,7 +9,7 @@ Everything is procedural, using two WebGL2 fragment-shader passes with no images
 | Composition | What it is | Size | Frames |
 | --- | --- | --- | --- |
 | `V1-watercolor-smoke` | Version 1: sepia / raw-umber wash on cream paper (closest match) | 3840×2160, 30 fps | 450 |
-| `V2-watercolor-smoke` | Version 2: indigo / slate ink on blue-grey paper (the one change) | 3840×2160, 30 fps | 450 |
+| `V2-watercolor-smoke` | Version 2: indigo ink on near-neutral paper (the one change) | 3840×2160, 30 fps | 450 |
 | `LookDev-watercolor-smoke` | 3 look-development stills (frames 0, 225, 342 of V1) | 3840×2160 | 3 |
 | `LoopCheck-V1/V2-watercolor-smoke` | Verification: frame 0 and the frame after the last (must be identical) | 3840×2160 | 2 |
 
@@ -47,7 +47,9 @@ Otherwise it has no effect.
 ## Version 2: what changes and why
 
 **V2 changes only the palette.** The same washes, motion, paper texture and timing are painted
-in indigo / slate ink on blue-grey paper instead of sepia on cream. The design is a flat sheet of
+in indigo ink instead of sepia. The paper stays a near-neutral off-white (only slightly cooler than
+V1's cream), because a blue paper under blue washes stops reading as ink on paper and starts
+reading as clouds in a sky. The design is a flat sheet of
 paper with no camera, so a camera angle or movement would change little or break the "paper"
 illusion. Colour is the strongest lever on a texture like this: the cool ink reads instantly as
 different while keeping the same watercolour concept.
@@ -79,4 +81,11 @@ A frame rendered on its own is byte-identical to the same frame in a full render
 
 Measured on the build machine (software GL via ANGLE, no GPU):
 
-RENDER_TIMES_PLACEHOLDER
+| Composition | 1080p measured (`--scale=0.5`) | 4K estimate (`--scale=1`) |
+|---|---|---|
+| `V1-watercolor-smoke` | 190 s total, 0.42 s/frame | ≈ 1.7 s/frame, ≈ 13 min total |
+| `V2-watercolor-smoke` | 181 s total, 0.40 s/frame | ≈ 1.6 s/frame, ≈ 12 min total |
+
+The 4K figures are estimates: 4K has 4× the pixels of 1080p, and the work here is almost entirely
+per-pixel shading, so time scales about 4×. Only single 4K frames were rendered (to test the
+project), not full 4K videos. A machine with a GPU will be much faster than these software-GL times.

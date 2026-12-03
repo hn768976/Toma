@@ -45,9 +45,11 @@ Otherwise it has no effect.
 
 ## Version 2: what changes and why
 
-**V2 changes only the camera angle.** The camera swings about 30° to the right and rises to look down
-about 38° (V1 grazes the surface at about 22°). Everything else is identical: the wave motion,
-the look, the timing and the loop. The rows now run diagonally across the frame, and the waves read
+**V2 changes only the camera angle.** The camera swings about 35° to the right and rises to look down
+about 30° (V1 grazes the surface at about 22°). Everything else is identical: the wave motion,
+the look, the timing and the loop. Because a higher camera sees less depth range and less of the
+back-lit surface, the lens compensates so the image keeps the same exposure and shallow focus as V1:
+`CAMERA_V2.dofScale` (3.5, a wider aperture) and `CAMERA_V2.exposureScale` (1.2, opened up slightly). The rows now run diagonally across the frame, and the waves read
 as terrain instead of a horizon, so the difference is visible at a glance. The palette was not
 changed because the deep-blue glow is the identity of the design. A camera move was not chosen
 because the reference's static camera is part of its calm, hypnotic feel.
@@ -61,7 +63,8 @@ because the reference's static camera is part of its calm, hypnotic feel.
   - Duration: `DURATION_IN_FRAMES`.
   - Dot density: `GRID.dotSpacing`/`rowSpacing`. Sparkles: `SPARKLE.fraction`. Dust: `DUST.count`.
   - Waves: `WAVES` (`cycles` must stay whole numbers so the video loops). Far crest: `FAR_RIDGE`.
-  - Cameras: `CAMERA_V1`, `CAMERA_V2`.
+  - Cameras: `CAMERA_V1`, `CAMERA_V2` (position, target, field of view, focus distance, plus
+    `dofScale`/`exposureScale`, the per-camera lens compensation).
   - Random layout: `SEED` (mulberry32; `Math.random` is never used).
 - **Shaders:** `src/shaders.ts`. **Render passes:** `src/engine.ts`.
 
@@ -79,4 +82,11 @@ advances by whole cycles per loop, so the frame after the last equals frame 0.
 
 Measured on the build machine (software GL via ANGLE, no GPU):
 
-RENDER_TIMES_PLACEHOLDER
+| Composition | 1080p measured (`--scale=0.5`) | 4K estimate (`--scale=1`) |
+|---|---|---|
+| `V1-particle-wave` | 125 s total, 0.32 s/frame | ≈ 1.3 s/frame, ≈ 8 min total |
+| `V2-particle-wave` | 143 s total, 0.37 s/frame | ≈ 1.5 s/frame, ≈ 10 min total |
+
+The 4K figures are estimates: 4K has 4× the pixels of 1080p, and the work here is almost entirely
+per-pixel shading, so time scales about 4×. Only single 4K frames were rendered (to test the
+project), not full 4K videos. A machine with a GPU will be much faster than these software-GL times.

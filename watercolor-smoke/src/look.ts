@@ -18,13 +18,14 @@ export const PALETTE_V1: Palette = {
   accent: "#86684e",
 };
 
-// Version 2: the one change — the same wash in cool indigo / slate ink on blue-grey paper.
+// Version 2: the one change — the same wash in indigo ink on near-neutral paper. The paper stays
+// paper-coloured (not blue) so the pigment still reads as ink soaking into a light sheet, not as sky.
 export const PALETTE_V2: Palette = {
-  paper: "#d9dde2",
-  wash1: "#bfc9d4",
-  wash2: "#9fb0c3",
-  wash3: "#7890aa",
-  accent: "#4a6283",
+  paper: "#dedbd4",
+  wash1: "#cbcbd1",
+  wash2: "#acaec0",
+  wash3: "#83879f",
+  accent: "#4c5175",
 };
 
 export const LOOK = {

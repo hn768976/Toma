@@ -91,6 +91,9 @@ export type CameraPreset = {
   // Lens: multiplies the depth-of-field blur so each camera keeps the same shallow-focus look
   // (a camera looking down sees less depth range, so it needs a wider aperture to blur as much).
   dofScale: number;
+  // Exposure compensation for this camera: seen from higher up, less of the surface catches the
+  // back light, so the camera opens up to keep the same overall brightness as V1.
+  exposureScale: number;
 };
 
 // Version 1: low grazing view across the surface, like the reference.
@@ -100,16 +103,18 @@ export const CAMERA_V1: CameraPreset = {
   fov: 18,
   focusDistance: 14.0,
   dofScale: 1.0,
+  exposureScale: 1.0,
 };
 
-// Version 2: the one change — a high three-quarter view: the camera swings ~32 degrees to the right
+// Version 2: the one change — a high three-quarter view: the camera swings ~35 degrees to the right
 // and rises to look down ~30 degrees (V1: ~22), so the rows run diagonally and the waves read as terrain.
 export const CAMERA_V2: CameraPreset = {
   position: [7.0, 7.6, 5.2],
   target: [-0.6, 0.5, -5.0],
   fov: 18,
   focusDistance: 14.6,
-  dofScale: 2.5,
+  dofScale: 3.5,
+  exposureScale: 1.2,
 };
 
 // LookDev: the three key moments (reference frame index, 0-based): start (= brightest crest), middle, calmest point.
