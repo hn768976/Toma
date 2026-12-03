@@ -40,12 +40,12 @@ export const CAMERA_MOVE_V2 = {
 export const ROCK = {
   seed: 1977,
   segments: 720, // mesh resolution (longitude segments, rounded to a multiple of 3)
-  scale: [1.15, 1.1, 1.15] as [number, number, number], // potato proportions
+  scale: [1.26, 1.0, 1.26] as [number, number, number], // potato proportions
   lumps: 0.28, // large-scale shape noise
-  bigCraters: 5, // per symmetric third
+  bigCraters: 7, // per symmetric third
   midCraters: 40,
   smallCraters: 900,
-  roughness: 0.034, // fine vertex noise
+  roughness: 0.042, // fine vertex noise
 };
 
 // ---------------------------------------------------------------- grade

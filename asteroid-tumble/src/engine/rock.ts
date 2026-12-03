@@ -76,7 +76,7 @@ export const buildRockGeometry = () => {
       }
     }
   };
-  addCraters(ROCK.bigCraters, 0.3, 0.55, 0.2);
+  addCraters(ROCK.bigCraters, 0.3, 0.55, 0.3);
   addCraters(ROCK.midCraters, 0.06, 0.16, 0.3);
   addCraters(ROCK.smallCraters, 0.012, 0.06, 0.4);
   const lobePhase = range(r, 0, Math.PI * 2);
@@ -108,7 +108,7 @@ export const buildRockGeometry = () => {
     x /= l; y /= l; z /= l;
     // large lumps (symmetrised noise loses contrast, so boost it) + a 3-lobed cross-section
     let rad = 1 + ROCK.lumps * 1.9 * (sym3(fbm, x, y, z, 1.15, 3) - 0.5);
-    rad += 0.1 * Math.cos(3 * Math.atan2(z, x) + lobePhase) * (1 - y * y);
+    rad += 0.17 * Math.cos(3 * Math.atan2(z, x) + lobePhase) * (1 - y * y);
     rad += 0.05 * y * y * y; // slightly pear-shaped along the axis
     // craters
     let crater = 0;
