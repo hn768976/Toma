@@ -237,7 +237,9 @@ void main() {
   }
 
   // dense, brightly lit smoke turns a paler pink (forward scattering)
-  L += uHotTint * uHotAmount * uLightGamma.y * pow(lightLum / uLightGamma.y, uHotExp) * max(smoke - 0.7, 0.0);
+  // dense smoke in strong light turns pinker; faded out in weak light so dim smoke stays violet
+  float lx = lightLum / uLightGamma.y;
+  L += uHotTint * uHotAmount * uLightGamma.y * pow(lx, uHotExp) * smoothstep(1.0, 4.0, lx) * max(smoke - 0.7, 0.0);
 
   // dust motes catching the light (nearest layer: strongest parallax)
   vec2 cpx = ((uv - 0.5) / pow(uZoom, uParallax) + 0.5 + uPan * 1.8) * uCompRes;
