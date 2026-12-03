@@ -1,0 +1,13 @@
+node_modules/
+reeded-glow/out/
+glass-orb/out/
+*/out-*.log
+*/lookdev/frames/
+reeded-glow/.agents/
+reeded-glow/.claude/
+glass-orb/.agents/
+glass-orb/.claude/
+deliverables/qc/_tmp/
+__pycache__/
+deliverables/qc/determinism/*
+!deliverables/qc/determinism/results.jsonl

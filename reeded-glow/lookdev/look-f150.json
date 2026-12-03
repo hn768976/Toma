@@ -1,0 +1,228 @@
+{
+ "reference": {
+  "lum_p1": 0.02751294117647059,
+  "lum_p5": 0.030847843137254905,
+  "lum_p50": 0.29175294117647055,
+  "lum_p95": 0.8195333333333332,
+  "lum_p99": 0.8385027450980392,
+  "lum_mean": 0.35860467638703014,
+  "pct_above_90": 0.0,
+  "pct_below_5": 19.057586843255017,
+  "mean_sat": 0.7892042097286529,
+  "hue_shadows": 5.4558802297279385,
+  "hue_mids": 17.524569651592344,
+  "hue_highs": 25.195072245283143,
+  "mean_rgb_hex": "#9b4d30",
+  "glow_peak": 0.8427556630381402,
+  "glow_center_xy": [
+   0.6106770833333334,
+   0.0
+  ],
+  "glow_r50": 0.5902777777777778,
+  "glow_r25": 0.8981481481481481,
+  "glow_r10": 0.8981481481481481,
+  "haze_top": 0.6367701960784313,
+  "haze_mid": 0.7755568627450979,
+  "haze_bot": 0.34312313725490196,
+  "haze_near": 0.4303239215686275,
+  "haze_far": 0.7909192156862744,
+  "grain": 0.5689788679045282,
+  "detail": 53.17249892993465,
+  "vignette": 0.6758044238890981
+ },
+ "ours": {
+  "lum_p1": 0.02751294117647059,
+  "lum_p5": 0.03198509803921569,
+  "lum_p50": 0.27329803921568624,
+  "lum_p95": 0.8172792156862745,
+  "lum_p99": 0.8318995137254893,
+  "lum_mean": 0.3558860768292553,
+  "pct_above_90": 0.0,
+  "pct_below_5": 17.31517890330027,
+  "mean_sat": 0.7867595355581325,
+  "hue_shadows": 5.8921437132705705,
+  "hue_mids": 17.40670802396852,
+  "hue_highs": 24.785352267118242,
+  "mean_rgb_hex": "#994c30",
+  "glow_peak": 0.834026197836757,
+  "glow_center_xy": [
+   0.0,
+   0.49537037037037035
+  ],
+  "glow_r50": 0.2916666666666667,
+  "glow_r25": 0.8981481481481481,
+  "glow_r10": 0.8981481481481481,
+  "haze_top": 0.6412784313725491,
+  "haze_mid": 0.7772399999999999,
+  "haze_bot": 0.3308235294117646,
+  "haze_near": 0.4370501960784313,
+  "haze_far": 0.7909192156862745,
+  "grain": 0.3286653962085524,
+  "detail": 44.637203066286254,
+  "vignette": 0.7797967285881724
+ },
+ "pass": false,
+ "rows": [
+  {
+   "measure": "lum_p1",
+   "reference": 0.02751294117647059,
+   "ours": 0.02751294117647059,
+   "diff": "+0.0%",
+   "result": "pass"
+  },
+  {
+   "measure": "lum_p5",
+   "reference": 0.030847843137254905,
+   "ours": 0.03198509803921569,
+   "diff": "+3.7%",
+   "result": "pass"
+  },
+  {
+   "measure": "lum_p50",
+   "reference": 0.29175294117647055,
+   "ours": 0.27329803921568624,
+   "diff": "-6.3%",
+   "result": "pass"
+  },
+  {
+   "measure": "lum_p95",
+   "reference": 0.8195333333333332,
+   "ours": 0.8172792156862745,
+   "diff": "-0.3%",
+   "result": "pass"
+  },
+  {
+   "measure": "lum_p99",
+   "reference": 0.8385027450980392,
+   "ours": 0.8318995137254893,
+   "diff": "-0.8%",
+   "result": "pass"
+  },
+  {
+   "measure": "lum_mean",
+   "reference": 0.35860467638703014,
+   "ours": 0.3558860768292553,
+   "diff": "-0.8%",
+   "result": "pass"
+  },
+  {
+   "measure": "pct_above_90",
+   "reference": 0.0,
+   "ours": 0.0,
+   "diff": "+inf%",
+   "result": "pass"
+  },
+  {
+   "measure": "pct_below_5",
+   "reference": 19.057586843255017,
+   "ours": 17.31517890330027,
+   "diff": "-9.1%",
+   "result": "pass"
+  },
+  {
+   "measure": "mean_sat",
+   "reference": 0.7892042097286529,
+   "ours": 0.7867595355581325,
+   "diff": "-0.3%",
+   "result": "pass"
+  },
+  {
+   "measure": "glow_r50",
+   "reference": 0.5902777777777778,
+   "ours": 0.2916666666666667,
+   "diff": "-50.6%",
+   "result": "FAIL"
+  },
+  {
+   "measure": "glow_r25",
+   "reference": 0.8981481481481481,
+   "ours": 0.8981481481481481,
+   "diff": "+0.0%",
+   "result": "pass"
+  },
+  {
+   "measure": "glow_r10",
+   "reference": 0.8981481481481481,
+   "ours": 0.8981481481481481,
+   "diff": "+0.0%",
+   "result": "pass"
+  },
+  {
+   "measure": "haze_top",
+   "reference": 0.6367701960784313,
+   "ours": 0.6412784313725491,
+   "diff": "+0.7%",
+   "result": "pass"
+  },
+  {
+   "measure": "haze_mid",
+   "reference": 0.7755568627450979,
+   "ours": 0.7772399999999999,
+   "diff": "+0.2%",
+   "result": "pass"
+  },
+  {
+   "measure": "haze_bot",
+   "reference": 0.34312313725490196,
+   "ours": 0.3308235294117646,
+   "diff": "-3.6%",
+   "result": "pass"
+  },
+  {
+   "measure": "haze_near",
+   "reference": 0.4303239215686275,
+   "ours": 0.4370501960784313,
+   "diff": "+1.6%",
+   "result": "pass"
+  },
+  {
+   "measure": "haze_far",
+   "reference": 0.7909192156862744,
+   "ours": 0.7909192156862745,
+   "diff": "+0.0%",
+   "result": "pass"
+  },
+  {
+   "measure": "grain",
+   "reference": 0.5689788679045282,
+   "ours": 0.3286653962085524,
+   "diff": "-42.2%",
+   "result": "pass"
+  },
+  {
+   "measure": "detail",
+   "reference": 53.17249892993465,
+   "ours": 44.637203066286254,
+   "diff": "-16.1%",
+   "result": "FAIL"
+  },
+  {
+   "measure": "vignette",
+   "reference": 0.6758044238890981,
+   "ours": 0.7797967285881724,
+   "diff": "+15.4%",
+   "result": "FAIL"
+  },
+  {
+   "measure": "hue_shadows",
+   "reference": 5.4558802297279385,
+   "ours": 5.8921437132705705,
+   "diff": "+0.4deg",
+   "result": "pass"
+  },
+  {
+   "measure": "hue_mids",
+   "reference": 17.524569651592344,
+   "ours": 17.40670802396852,
+   "diff": "-0.1deg",
+   "result": "pass"
+  },
+  {
+   "measure": "hue_highs",
+   "reference": 25.195072245283143,
+   "ours": 24.785352267118242,
+   "diff": "-0.4deg",
+   "result": "pass"
+  }
+ ]
+}
