@@ -162,6 +162,11 @@ void main() {
     float vx = (p.x - uRidgeB.x) / uRidgeB.y;
     float crest = pow(0.5 + 0.5 * cos(uPhase), uRidgeB.w) * exp(-60.0 * u * u) * exp(-vx * vx);
     col = mix(col, uRidgeGlowColor, clamp(crest * 1.5, 0.0, 1.0));
+    // the back light is blocked by the ridge: the strip just in front of it (towards the camera)
+    // falls into its shadow, so the lit crest floats above a dark gap like a separate strand of light
+    float envR = pow(0.5 + 0.5 * cos(uPhase), uRidgeB.w);
+    float shade = envR * exp(-pow((u - 3.0) / 2.0, 2.0)) * exp(-0.5 * vx * vx);
+    bright *= 1.0 - 0.8 * shade;
     bright *= 1.0 + uRidgeGlow * crest;
     extraCoc = uRidgeBlur * crest;
     if (aRand.x < uSparkle.x) {
@@ -216,11 +221,11 @@ void main() {
   float r = length(c);
   // soft-edged disc; small dots get a ~1.5 px edge so they stay round, and large out-of-focus
   // discs get a wide, soft falloff so they read as haze rather than hard lens bokeh
-  float edge = clamp(max(3.0 / vSize, 0.6 * smoothstep(6.0, 40.0, vSize)), 0.04, 1.0);
+  float edge = clamp(max(3.0 / vSize, smoothstep(4.0, 24.0, vSize)), 0.04, 1.0);
   float a = 1.0 - smoothstep(1.0 - edge, 1.0, r);
   if (a <= 0.0) discard;
   // normalise so the disc's total energy is roughly independent of the soft edge
-  outColor = vec4(vColor * a * mix(1.27, 1.9, smoothstep(6.0, 40.0, vSize)), 1.0);
+  outColor = vec4(vColor * a * mix(1.27, 2.6, smoothstep(4.0, 24.0, vSize)), 1.0);
 }
 `;
 

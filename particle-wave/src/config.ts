@@ -16,8 +16,8 @@ export const GRID = {
   xMax: 9,
   zNear: 2.0, // closest row (towards the camera, +Z)
   zFar: -17, // farthest row
-  dotSpacing: 0.036, // spacing of dots along a row (world units)
-  rowSpacing: 0.12, // spacing between rows (world units)
+  dotSpacing: 0.03, // spacing of dots along a row (world units)
+  rowSpacing: 0.16, // spacing between rows (world units)
   jitter: 0.12, // random offset along the row, as a fraction of dotSpacing
 };
 
@@ -25,13 +25,13 @@ export const GRID = {
 export const SPARKLE = {
   fraction: 0.08,
   sizeMul: 1.0,
-  brightnessMul: 4.0,
+  brightnessMul: 6.0,
   twinkleCycles: 47, // whole twinkle cycles per loop (must be an integer to loop)
 };
 
 // Floating out-of-focus dust above the surface (becomes bokeh through the depth of field).
 export const DUST = {
-  count: 320,
+  count: 600,
   xRange: 8,
   yMin: 0.4,
   yMax: 4.5,
@@ -67,12 +67,12 @@ export const WAVES: Wave[] = [
 // streak at the top of frame. It is tallest at the loop start/end and subsides mid-loop.
 export const FAR_RIDGE = {
   z: -8.8, // centre line depth at x = 0
-  slant: -1.5, // dz/dx: the ridge runs further away towards the right (rises on screen)
+  slant: -1.1, // dz/dx: the ridge runs further away towards the right (rises on screen)
   curve: 0.4, // bend of the ridge line
-  width: 0.9, // cross-section width (world units)
+  width: 0.6, // cross-section width (world units)
   x0: 1.0, // centre of the visible stretch
   xSpread: 3.0, // length of the visible stretch
-  amp: 0.8,
+  amp: 1.0,
   breathePower: 4.0, // amplitude = amp * (0.5 + 0.5 cos(loop phase)) ^ breathePower
 };
 
@@ -88,6 +88,9 @@ export type CameraPreset = {
   target: [number, number, number];
   fov: number; // vertical, degrees
   focusDistance: number; // world units from the camera, along the view axis
+  // Lens: multiplies the depth-of-field blur so each camera keeps the same shallow-focus look
+  // (a camera looking down sees less depth range, so it needs a wider aperture to blur as much).
+  dofScale: number;
 };
 
 // Version 1: low grazing view across the surface, like the reference.
@@ -96,15 +99,17 @@ export const CAMERA_V1: CameraPreset = {
   target: [-0.3, 0.0, -4.0],
   fov: 18,
   focusDistance: 14.0,
+  dofScale: 1.0,
 };
 
-// Version 2: the one change — a high three-quarter view: the camera swings ~30 degrees to the right
-// and rises to look down ~38 degrees, so the rows run diagonally and the wave shapes read as terrain.
+// Version 2: the one change — a high three-quarter view: the camera swings ~32 degrees to the right
+// and rises to look down ~30 degrees (V1: ~22), so the rows run diagonally and the waves read as terrain.
 export const CAMERA_V2: CameraPreset = {
-  position: [6.5, 9.0, 4.5],
-  target: [-0.5, 0.0, -4.5],
+  position: [7.0, 7.6, 5.2],
+  target: [-0.6, 0.5, -5.0],
   fov: 18,
-  focusDistance: 14.5,
+  focusDistance: 14.6,
+  dofScale: 2.5,
 };
 
 // LookDev: the three key moments (reference frame index, 0-based): start (= brightest crest), middle, calmest point.
