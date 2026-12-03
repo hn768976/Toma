@@ -1,0 +1,7 @@
+node_modules/
+out/
+# reference clips (stock footage) are not redistributed
+refs/
+# agent skill installs (recorded in each project's skills-lock.json)
+.agents/
+.claude/
