@@ -1,7 +1,7 @@
 {
   "name": "graph-paper",
   "version": "1.0.0",
-  "description": "My Remotion video",
+  "description": "Procedural graph paper with a stop-motion boil (V1 match, V2 blueprint palette)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {

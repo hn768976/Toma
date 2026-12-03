@@ -1,7 +1,7 @@
 {
   "name": "plexus-wave",
   "version": "1.0.0",
-  "description": "A React Three Fiber Project",
+  "description": "Plexus dot-mesh wave with depth of field (V1 match, V2 fly-over)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {

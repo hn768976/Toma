@@ -49,4 +49,14 @@ Any frame rendered cold matches the same frame inside a full render byte for byt
 
 ## Render time (this machine: 4 vCPU, software WebGL via SwiftShader/ANGLE, no GPU)
 
-RENDER_TIMES_B
+| Output | Time per frame | Full clip (342 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`) | 0.55 s (measured) | about 3 min (measured: 184 s including bundling) |
+| 4K (`--scale=1`) | 1.9 s (measured on 10 frames) | about 11 min (estimated) |
+
+These times were measured while a second render shared the CPU. A machine with a real GPU renders much faster.
+
+## Look-dev tools
+
+`./lookdev.sh path/to/reference.mp4` renders the three LookDev stills and compares them with a reference clip, using `scripts/measure-look.py` and `scripts/lookdev-compare.py` (Python 3 with numpy and Pillow, plus ffmpeg).
+The reference clip is not included.
