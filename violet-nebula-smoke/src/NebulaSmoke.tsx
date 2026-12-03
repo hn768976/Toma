@@ -41,6 +41,7 @@ export const NebulaSmoke: React.FC<{ variant: Variant; frameOverride?: (frame: n
         uShadow: [LOOK.shadow.edge, LOOK.shadow.softness, LOOK.shadow.strength, LOOK.shadow.wobble],
         uHotTint: s.hotTint,
         uHotAmount: s.hotAmount,
+    uHotExp: LOOK.smoke.hotExponent,
         uShaftColor: LOOK.shaft.color,
         uShaft: [LOOK.shaft.x, LOOK.shaft.width, LOOK.shaft.top, LOOK.shaft.lean],
         uDustCell: d.cell,

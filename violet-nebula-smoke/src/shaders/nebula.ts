@@ -40,6 +40,7 @@ uniform float uBillow;         // 0 = soft fBm detail, 1 = billowy puffs with da
 uniform float uDetailWarp;     // how strongly the fine detail is dragged by the big swirls
 uniform vec3 uHotTint;         // extra colour added in dense, bright smoke (linear)
 uniform float uHotAmount;
+uniform float uHotExp;          // light response of the hot tint (<1: also shows at moderate light)
 uniform vec2 uLightGamma;      // envelope contrast: (gamma, pivot luminance) - concentrates hot spots
 uniform vec4 uShadow;          // right-side shadow mass: edge x, softness, strength, edge wobble
 // light shaft rising from the bottom edge
@@ -236,7 +237,7 @@ void main() {
   }
 
   // dense, brightly lit smoke turns a paler pink (forward scattering)
-  L += uHotTint * uHotAmount * lightLum * max(smoke - 1.0, 0.0);
+  L += uHotTint * uHotAmount * uLightGamma.y * pow(lightLum / uLightGamma.y, uHotExp) * max(smoke - 0.7, 0.0);
 
   // dust motes catching the light (nearest layer: strongest parallax)
   vec2 cpx = ((uv - 0.5) / pow(uZoom, uParallax) + 0.5 + uPan * 1.8) * uCompRes;
