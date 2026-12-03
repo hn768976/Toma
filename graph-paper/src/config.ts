@@ -31,8 +31,8 @@ export const GRID = {
 export const PALETTE_V1 = {
   paper: '#dedcdb',
   ink: '#767472', // grid line pigment (mixed in at low strength)
-  inkV: 0.072, // vertical line strength
-  inkH: 0.053, // horizontal line strength
+  inkV: 0.088, // vertical line strength
+  inkH: 0.05, // horizontal line strength
   tint: '#ffffff', // multiplied into the light wash (keeps the paper neutral-warm)
 };
 
@@ -42,7 +42,7 @@ export type Palette = typeof PALETTE_V1;
 export const PALETTE_V2: Palette = {
   paper: '#1f4f8e',
   ink: '#e4efff',
-  inkV: 0.095,
-  inkH: 0.072,
+  inkV: 0.062,
+  inkH: 0.05,
   tint: '#ffffff',
 };

@@ -74,8 +74,9 @@ float washAt(vec2 uv) {
 }
 // strength of one grid line family at coordinate t along the line, line index k
 float lineStrength(float t, float k, float salt) {
-  float n = vnoise(vec2(t / 240.0, k * 7.31 + salt));
-  float n2 = vnoise(vec2(t / 60.0, k * 3.17 + salt + 40.0));
+  // variation runs ALONG each line (short wavelengths), so no whole line reads heavier than its neighbours
+  float n = vnoise(vec2(t / 110.0, k * 7.31 + salt));
+  float n2 = vnoise(vec2(t / 35.0, k * 3.17 + salt + 40.0));
   float s = 1.0 + uLineVar * ((n - 0.5) * 2.0 + (n2 - 0.5) * 0.8);
   // occasional near-breaks, like ink that did not take
   float br = smoothstep(uLineBreaks, uLineBreaks - 0.06, vnoise(vec2(t / 180.0, k * 11.7 + salt + 90.0)));

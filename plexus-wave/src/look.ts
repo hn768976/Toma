@@ -3,21 +3,21 @@
 
 export const LOOK = {
   // Tone: ACES filmic (Narkowicz fit) applied to the emissive layers.
-  exposure: 1.3,
+  exposure: 1.4,
   // Depth of field: blur radius (px at 4K) = aperture * |1/d - 1/focus|
   focus: 5.2,
-  aperture: 420,
-  cocMaxDots: 70,
-  cocMaxNodes: 90,
+  aperture: 500,
+  cocMaxDots: 40,
+  cocMaxNodes: 70,
   // Emissive energy of each layer (relative brightness)
-  dotEnergy: 2.4,
+  dotEnergy: 3.3,
   lineEnergy: 1.3,
   nodeEnergy: 3.0,
   nodeCore: 3.5,
-  crestSparkle: 2.8, // white sparkle on in-focus crests
+  crestSparkle: 1.5, // white sparkle on in-focus crests
   // Distance (world units) inside which elements fade out near the lens
-  dotNearFade: 3.0,
-  nearFade: 2.0,
+  dotNearFade: 1.6,
+  nearFade: 1.3,
   // Background: soft glow behind the surface (display-space colour in the palette)
   bgGlowPos: [0.22, 0.12] as [number, number],
   bgGlowSize: 0.4,

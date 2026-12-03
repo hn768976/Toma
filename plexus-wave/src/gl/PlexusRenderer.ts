@@ -283,6 +283,8 @@ export class PlexusRenderer {
         ...this.common,
         uSparkle: { value: 0.9 },
         uSparkleCol: { value: new THREE.Color() },
+        uTintPink: { value: new THREE.Color() },
+        uTintCyan: { value: new THREE.Color() },
         uLayer: { value: 0 },
         uLayerScale: { value: 1 },
         uSplit: { value: SOFT_SPLIT },
@@ -472,6 +474,8 @@ export class PlexusRenderer {
     du.uCocMax.value = look.cocMaxDots;
     du.uSparkle.value = look.crestSparkle;
     du.uSparkleCol.value = col(palette.sparkle);
+    du.uTintPink.value = col(palette.nodeB);
+    du.uTintCyan.value = col(palette.nodeA);
     du.uEnergy.value = look.dotEnergy;
     du.uNearFade.value = look.dotNearFade;
     const nu = this.nodeMat.uniforms;

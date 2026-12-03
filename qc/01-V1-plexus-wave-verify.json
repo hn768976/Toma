@@ -1,0 +1,330 @@
+{
+ "luma_mean_range": [
+  80.17627716064453,
+  91.33656311035156
+ ],
+ "look_over_time": [
+  {
+   "t": 0.3,
+   "ours": {
+    "lum_p1": 0.05006980392156864,
+    "lum_p5": 0.06276705882352941,
+    "lum_p50": 0.17366980392156864,
+    "lum_p95": 0.6707892156862745,
+    "lum_p99": 0.8694729411764706,
+    "pct_above_90": 0.5826220100308641,
+    "pct_below_5": 0.9907286844135802,
+    "mean_saturation": 0.7332549771741823,
+    "hue_shadows": 262.06404351034234,
+    "hue_mids": 247.2020466488891,
+    "hue_highlights": 250.37653143516195,
+    "glow_r50_px": 26.0,
+    "glow_r25_px": 74.0,
+    "glow_r10_px": 152.0,
+    "contrast_top": 0.38031541176470574,
+    "contrast_mid": 0.727112156862745,
+    "contrast_bottom": 0.5161031372549019,
+    "detail_laplacian_var": 100.968314482945,
+    "grain_std": 0.07323849357881064,
+    "highfreq_energy": 19.25541116520818,
+    "vignette_corner_centre": 0.23999120607165333,
+    "mean_rgb_hex": "#453194"
+   },
+   "ref": {
+    "lum_p1": 0.06573725490196079,
+    "lum_p5": 0.06746117647058823,
+    "lum_p50": 0.180761568627451,
+    "lum_p95": 0.581412156862745,
+    "lum_p99": 0.7858809803921568,
+    "pct_above_90": 0.23630401234567902,
+    "pct_below_5": 0.10639708719135801,
+    "mean_saturation": 0.7827384137310903,
+    "hue_shadows": 264.71137358973914,
+    "hue_mids": 248.4705730548429,
+    "hue_highlights": 253.5464561330432,
+    "glow_r50_px": 10.0,
+    "glow_r25_px": 27.0,
+    "glow_r10_px": 86.0,
+    "contrast_top": 0.4384306274509801,
+    "contrast_mid": 0.5856094117647059,
+    "contrast_bottom": 0.3517435294117647,
+    "detail_laplacian_var": 163.49952290485766,
+    "grain_std": 3.7259254485354963e-14,
+    "highfreq_energy": 34.45118093974449,
+    "vignette_corner_centre": 0.4202925459211005,
+    "mean_rgb_hex": "#452a98"
+   }
+  },
+  {
+   "t": 2.9,
+   "ours": {
+    "lum_p1": 0.05038901960784314,
+    "lum_p5": 0.06305019607843138,
+    "lum_p50": 0.16563529411764705,
+    "lum_p95": 0.6574909803921568,
+    "lum_p99": 0.8428635294117648,
+    "pct_above_90": 0.3845968364197531,
+    "pct_below_5": 0.9470244984567902,
+    "mean_saturation": 0.7410711686148844,
+    "hue_shadows": 262.016173171317,
+    "hue_mids": 246.61856417367554,
+    "hue_highlights": 251.9815119468359,
+    "glow_r50_px": 12.0,
+    "glow_r25_px": 77.0,
+    "glow_r10_px": 162.0,
+    "contrast_top": 0.4757050980392154,
+    "contrast_mid": 0.6871476470588229,
+    "contrast_bottom": 0.5017330980392155,
+    "detail_laplacian_var": 224.54877373099137,
+    "grain_std": 0.1153609457747112,
+    "highfreq_energy": 57.49181040358965,
+    "vignette_corner_centre": 0.350443863930536,
+    "mean_rgb_hex": "#463198"
+   },
+   "ref": {
+    "lum_p1": 0.06556235294117647,
+    "lum_p5": 0.06746117647058823,
+    "lum_p50": 0.1598541176470588,
+    "lum_p95": 0.5615698039215686,
+    "lum_p99": 0.7960172549019608,
+    "pct_above_90": 0.3541546103395062,
+    "pct_below_5": 0.14949845679012344,
+    "mean_saturation": 0.7906235673707811,
+    "hue_shadows": 264.70307726445316,
+    "hue_mids": 246.76679540774643,
+    "hue_highlights": 254.76739696121803,
+    "glow_r50_px": 16.0,
+    "glow_r25_px": 46.0,
+    "glow_r10_px": 100.0,
+    "contrast_top": 0.43616078431372546,
+    "contrast_mid": 0.5586870588235293,
+    "contrast_bottom": 0.39501019607843135,
+    "detail_laplacian_var": 180.8312689634256,
+    "grain_std": 3.7259254485354963e-14,
+    "highfreq_energy": 36.33637847130362,
+    "vignette_corner_centre": 0.4059088974845058,
+    "mean_rgb_hex": "#422895"
+   }
+  },
+  {
+   "t": 5.5,
+   "ours": {
+    "lum_p1": 0.05006980392156864,
+    "lum_p5": 0.06278274509803922,
+    "lum_p50": 0.17259843137254902,
+    "lum_p95": 0.5712747058823529,
+    "lum_p99": 0.7404670588235294,
+    "pct_above_90": 0.05666473765432099,
+    "pct_below_5": 0.9813850308641976,
+    "mean_saturation": 0.7486305728977866,
+    "hue_shadows": 262.58955467229646,
+    "hue_mids": 246.41601514455533,
+    "hue_highlights": 250.78821747713468,
+    "glow_r50_px": 8.0,
+    "glow_r25_px": 22.0,
+    "glow_r10_px": 200.0,
+    "contrast_top": 0.4250909803921568,
+    "contrast_mid": 0.528764039215686,
+    "contrast_bottom": 0.49813286274509794,
+    "detail_laplacian_var": 262.85895135734967,
+    "grain_std": 0.11367288684822044,
+    "highfreq_energy": 56.44327571218786,
+    "vignette_corner_centre": 0.5139734153983262,
+    "mean_rgb_hex": "#432e98"
+   },
+   "ref": {
+    "lum_p1": 0.06575764705882353,
+    "lum_p5": 0.06746117647058823,
+    "lum_p50": 0.17492745098039214,
+    "lum_p95": 0.5645043137254901,
+    "lum_p99": 0.8047290196078432,
+    "pct_above_90": 0.32913773148148145,
+    "pct_below_5": 0.052445023148148154,
+    "mean_saturation": 0.782643538165464,
+    "hue_shadows": 264.5850737342597,
+    "hue_mids": 247.39979598543368,
+    "hue_highlights": 254.84842028591893,
+    "glow_r50_px": 15.0,
+    "glow_r25_px": 46.0,
+    "glow_r10_px": 90.0,
+    "contrast_top": 0.5174160784313725,
+    "contrast_mid": 0.5537499607843136,
+    "contrast_bottom": 0.37621674509803893,
+    "detail_laplacian_var": 137.33301078173685,
+    "grain_std": 3.7259254485354963e-14,
+    "highfreq_energy": 29.185636396160845,
+    "vignette_corner_centre": 0.4557791439743599,
+    "mean_rgb_hex": "#452a98"
+   }
+  },
+  {
+   "t": 8.1,
+   "ours": {
+    "lum_p1": 0.05006980392156864,
+    "lum_p5": 0.06271529411764706,
+    "lum_p50": 0.17260470588235294,
+    "lum_p95": 0.4871164705882353,
+    "lum_p99": 0.6623827450980393,
+    "pct_above_90": 0.01868730709876543,
+    "pct_below_5": 0.9798779899691359,
+    "mean_saturation": 0.7720331382392563,
+    "hue_shadows": 262.3221312921032,
+    "hue_mids": 247.1639059619772,
+    "hue_highlights": 247.6351130809921,
+    "glow_r50_px": 13.0,
+    "glow_r25_px": 18.0,
+    "glow_r10_px": 121.0,
+    "contrast_top": 0.25933725490196075,
+    "contrast_mid": 0.3825294117647059,
+    "contrast_bottom": 0.4781373333333329,
+    "detail_laplacian_var": 187.1286755561261,
+    "grain_std": 0.14762090296746488,
+    "highfreq_energy": 26.935591468346452,
+    "vignette_corner_centre": 0.6222980596041259,
+    "mean_rgb_hex": "#3c2994"
+   },
+   "ref": {
+    "lum_p1": 0.06575764705882353,
+    "lum_p5": 0.06746117647058823,
+    "lum_p50": 0.16408862745098038,
+    "lum_p95": 0.6068076470588235,
+    "lum_p99": 0.8095105882352941,
+    "pct_above_90": 0.35867573302469136,
+    "pct_below_5": 0.052143614969135804,
+    "mean_saturation": 0.7869885825023076,
+    "hue_shadows": 264.1172376769328,
+    "hue_mids": 247.3114286993267,
+    "hue_highlights": 254.70877138366632,
+    "glow_r50_px": 7.0,
+    "glow_r25_px": 33.0,
+    "glow_r10_px": 148.0,
+    "contrast_top": 0.413712980392156,
+    "contrast_mid": 0.6066762745098038,
+    "contrast_bottom": 0.5025787843137255,
+    "detail_laplacian_var": 175.9072697460354,
+    "grain_std": 3.7259254485354963e-14,
+    "highfreq_energy": 34.27305298443654,
+    "vignette_corner_centre": 0.28428555814804896,
+    "mean_rgb_hex": "#432995"
+   }
+  },
+  {
+   "t": 10.7,
+   "ours": {
+    "lum_p1": 0.050923921568627455,
+    "lum_p5": 0.06299764705882353,
+    "lum_p50": 0.15773019607843136,
+    "lum_p95": 0.5140198039215685,
+    "lum_p99": 0.6879629411764706,
+    "pct_above_90": 0.03285349151234568,
+    "pct_below_5": 0.944311824845679,
+    "mean_saturation": 0.7627158646802541,
+    "hue_shadows": 261.8682028573985,
+    "hue_mids": 247.78680085714706,
+    "hue_highlights": 248.3745855887239,
+    "glow_r50_px": 9.0,
+    "glow_r25_px": 11.0,
+    "glow_r10_px": 36.0,
+    "contrast_top": 0.23475152941176464,
+    "contrast_mid": 0.4393303529411764,
+    "contrast_bottom": 0.5034583529411765,
+    "detail_laplacian_var": 85.01370040912693,
+    "grain_std": 0.15622439085841877,
+    "highfreq_energy": 15.204348388380232,
+    "vignette_corner_centre": 0.7545186652442402,
+    "mean_rgb_hex": "#3d2990"
+   },
+   "ref": {
+    "lum_p1": 0.06575764705882353,
+    "lum_p5": 0.06746117647058823,
+    "lum_p50": 0.1576164705882353,
+    "lum_p95": 0.569758431372549,
+    "lum_p99": 0.8472972549019608,
+    "pct_above_90": 0.5934727044753086,
+    "pct_below_5": 0.04069010416666667,
+    "mean_saturation": 0.7849229698174374,
+    "hue_shadows": 264.112566643713,
+    "hue_mids": 247.3231797337524,
+    "hue_highlights": 255.05231627073863,
+    "glow_r50_px": 23.0,
+    "glow_r25_px": 66.0,
+    "glow_r10_px": 105.0,
+    "contrast_top": 0.3046611764705882,
+    "contrast_mid": 0.6513432941176469,
+    "contrast_bottom": 0.39317564705882346,
+    "detail_laplacian_var": 144.24133843842452,
+    "grain_std": 3.7259254485354963e-14,
+    "highfreq_energy": 32.794555032347645,
+    "vignette_corner_centre": 0.39205421287939907,
+    "mean_rgb_hex": "#442996"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "check": "resolution 1920x1080",
+   "pass": true,
+   "value": "1920x1080"
+  },
+  {
+   "check": "codec h264",
+   "pass": true,
+   "value": "h264"
+  },
+  {
+   "check": "pixel format yuv420p",
+   "pass": true,
+   "value": "yuv420p"
+  },
+  {
+   "check": "frame rate 30/1",
+   "pass": true,
+   "value": "30/1"
+  },
+  {
+   "check": "frame count 390",
+   "pass": true,
+   "value": "390"
+  },
+  {
+   "check": "no audio stream",
+   "pass": true,
+   "value": "0 audio streams"
+  },
+  {
+   "check": "duration within 1 frame of reference",
+   "pass": true,
+   "value": "13.000s vs ref 13.013s (diff -0.013s)"
+  },
+  {
+   "check": "full decode, no errors",
+   "pass": true,
+   "value": "clean"
+  },
+  {
+   "check": "no blank frames",
+   "pass": true,
+   "value": "0 frames with std<1"
+  },
+  {
+   "check": "no frozen runs (longest identical run <= 1)",
+   "pass": true,
+   "value": "longest run 1 frames"
+  },
+  {
+   "check": "no flicker (mean-luma jump <= 1.5x reference p99.5)",
+   "pass": true,
+   "value": "max jump 0.23 levels, limit 2.00 (ref max 0.54)"
+  },
+  {
+   "check": "loop seam (last->first diff no larger than a normal frame step)",
+   "pass": true,
+   "value": "seam 2.065, neighbour median 1.900, p95 2.619, max 2.701"
+  },
+  {
+   "check": "banding: no empty levels inside p0.5-p99.5",
+   "pass": true,
+   "value": "0 empty levels in 0..201; flat-pixel share 0.32"
+  }
+ ]
+}

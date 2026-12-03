@@ -74,6 +74,8 @@ uniform float uShade;
 uniform vec3 uLightDir;
 uniform float uSparkle;
 uniform vec3 uSparkleCol;
+uniform vec3 uTintPink;
+uniform vec3 uTintCyan;
 uniform float uLayer;      // 0 = sharp layer (full res), 1 = soft layer (low res)
 uniform float uLayerScale; // target pixels per full-res pixel
 uniform float uSplit;      // blur radius (full-res px) where dots move to the soft layer
@@ -138,6 +140,9 @@ void main() {
   vSoft = max(1.6 / rpx, 0.38);
   float far = smoothstep(uFocus * 0.9, uFocus * 3.2, d);
   vec3 col = mix(base, uColC, far * 0.75);
+  float tr = fract(aData2.x * 13.37);
+  col = mix(col, uTintPink * dot(col, vec3(0.33)) * 1.6, step(0.8, tr) * 0.55);
+  col = mix(col, uTintCyan * dot(col, vec3(0.33)) * 1.6, step(tr, 0.12) * 0.5);
   vCol = col * intensity * bright * shade * uEnergy * fog * nearFade;
 }
 `;
@@ -218,11 +223,11 @@ void main() {
     intensity *= (rpx * rpx) / 0.64;
     rpx = 0.8;
   }
-  float quad = rpx + 1.0;
+  vSoft = max(1.6 / rpx, 0.38);
+  float quad = rpx * (1.0 + 0.5 * vSoft) + 1.0; // covers the whole soft edge: discs stay round
   gl_Position = cp;
   gl_Position.xy += position.xy * quad * 2.0 / uRes * cp.w;
   vUV = position.xy * quad / rpx;
-  vSoft = max(1.6 / rpx, 0.38);
   // depth tint: far elements drift toward the far colour (magenta-violet haze)
   float far = smoothstep(uFocus * 0.9, uFocus * 3.2, d);
   vec3 col = mix(base, uColC, far * (uKind < 0.5 ? 0.75 : 0.25));
@@ -230,11 +235,13 @@ void main() {
   if (uKind > 0.5) {
     // thin out distant nodes so the horizon keeps a scattered bokeh, not a band
     float keep = mix(1.0, 0.04, smoothstep(uFocus * 1.3, uFocus * 3.0, d));
+    // and thin the nearest ones, so foreground bokeh stay few and large
+    keep *= mix(1.0, 0.15, smoothstep(uFocus * 0.75, uFocus * 0.45, d));
     nearFade *= smoothstep(keep, keep - 0.08, fract(aData2.w * 7.31 + aData2.y * 3.17));
   }
   vCol = col * intensity * bright * shade * uEnergy * fogAmount(d, zw) * nearFade;
   // white-hot core for sharp nodes (fades out as the node blurs)
-  vCore = vec3(uCore * intensity * bright * fogAmount(d, zw) * nearFade);
+  vCore = vec3(uCore * intensity * intensity * bright * fogAmount(d, zw) * nearFade);
 }
 `;
 
@@ -316,17 +323,19 @@ void main() {
   float len = max(length(dir), 1e-3);
   dir /= len;
   vec2 nrm = vec2(-dir.y, dir.x);
-  float pad = r + 1.0;
+  float d0 = mix(da, db, t);
+  float sharpness = min(uWidth * uFocus / d0 * uPxScale / r, 1.0);
+  vSoft = max(1.6 / r, mix(1.3, 0.45, sharpness));
+  float pad = r * (1.0 + 0.5 * vSoft) + 1.0;
   vec2 sp = mix(sa, sb, t) + dir * (t * 2.0 - 1.0) * pad + nrm * s * pad;
   float z = mix(ca.z / ca.w, cb.z / cb.w, t);
   gl_Position = vec4(sp / uRes * 2.0 - 1.0, z, 1.0);
   vST = vec2(s * pad / r, t * (len + 2.0 * pad) - pad);
   vLen = len;
   vR = r;
-  vSoft = max(1.6 / r, 0.45);
   float d = mix(da, db, t);
   float w4k = uWidth * uFocus / d * uPxScale;
-  float intensity = pow(min(w4k / r, 1.0), 1.4) * min(uFocus / d, 1.6);
+  float intensity = pow(min(w4k / r, 1.0), 1.8) * min(uFocus / d, 1.6);
   float zw = mix(pa.z, pb.z, t);
   float far = smoothstep(uFocus * 0.9, uFocus * 3.2, d);
   vec3 col = mix(uColA, uColC, far * 0.35);

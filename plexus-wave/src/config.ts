@@ -22,11 +22,11 @@ export const TERRAIN = {
   // Phases are randomised from SEED; edit amplitudes/frequencies here.
   waves: [
     { amp: 0.45, kx: 0.22, mz: 1, cycles: 0 }, // static large-scale shape
-    { amp: 0.2, kx: -0.47, mz: 2, cycles: 1 },
-    { amp: 0.15, kx: 0.83, mz: 3, cycles: 1 },
-    { amp: 0.14, kx: 1.31, mz: -5, cycles: -2 },
-    { amp: 0.09, kx: -2.2, mz: 8, cycles: 2 },
-    { amp: 0.05, kx: 3.4, mz: 13, cycles: -3 },
+    { amp: 0.26, kx: -0.47, mz: 2, cycles: 1 },
+    { amp: 0.2, kx: 0.83, mz: 3, cycles: 1 },
+    { amp: 0.17, kx: 1.31, mz: -5, cycles: -2 },
+    { amp: 0.14, kx: -2.2, mz: 8, cycles: 2 },
+    { amp: 0.08, kx: 3.4, mz: 13, cycles: -3 },
     { amp: 0.035, kx: 6.3, mz: 3, cycles: 3 }, // fine ripple: makes the dot rows wiggle
   ],
   warp: 0.55, // domain-warp strength: makes ridges organic instead of sinusoidal
@@ -35,20 +35,20 @@ export const TERRAIN = {
 
 export const DOTS = {
   dx: 0.012, // spacing across (x)
-  dz: 0.05, // spacing in depth (z)
-  radius: 2.2, // in-focus radius, px at 4K
+  dz: 0.04, // spacing in depth (z)
+  radius: 1.6, // in-focus radius, px at 4K
   energy: 1.0,
   // slope shading: dot rows catch light on ripple faces (light from upper back-left)
-  shade: 1.1,
+  shade: 1.7,
   lightDir: [-0.25, 0.7, 0.65] as [number, number, number],
 };
 
 export const PLEXUS = {
-  spacingX: 0.5,
-  spacingZ: 0.64, // must divide TERRAIN.period
+  spacingX: 0.38,
+  spacingZ: 0.5, // must divide TERRAIN.period
   jitter: 0.42, // fraction of spacing
-  lift: 0.22, // plexus floats this far above the dotted surface
-  liftRandom: 0.4,
+  lift: 0.14, // plexus floats this far above the dotted surface
+  liftRandom: 0.25,
   follow: 0.9, // how strongly the plexus follows the terrain height
   drift: 0.09, // small looping orbit of each node
   edgeKeep: 0.78, // fraction of triangulation edges drawn
@@ -60,7 +60,7 @@ export const PLEXUS = {
 // Camera (world units). V1 is static; V2 flies forward one terrain PERIOD per loop.
 export const CAMERA = {
   fov: 30,
-  position: [0, 1.95, 5.5] as [number, number, number],
+  position: [0, 1.6, 5.5] as [number, number, number],
   target: [1.2, -0.25, -4] as [number, number, number],
   roll: -17, // degrees, negative tilts the horizon up to the right
   near: 0.1,
@@ -85,7 +85,7 @@ export const PALETTE_V1 = {
   nodeB: '#ff2fc0', // magenta
   bgGlow: '#2a1aa8',
   sparkle: '#ffc6f2',
-  bloomTint: '#7468ff',
+  bloomTint: '#9a6cff',
 };
 
 export type Palette = typeof PALETTE_V1;
