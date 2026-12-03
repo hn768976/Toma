@@ -1,0 +1,75 @@
+
+== start (t=0.5s)
+measure                   reference       ours       diff
+lum_p1                        0.823      0.818        -1%
+lum_p5                        0.837      0.833        -1%
+lum_p50                       0.860      0.861        +0%
+lum_p95                       0.874      0.878        +1%
+lum_p99                       0.880      0.885        +1%
+pct_above_90                  0.013      0.000      -100% <
+pct_below_5                   0.000      0.000        +0%
+mean_saturation               0.013      0.015       +12% <
+hue_shadows                 328.509      8.428   +39.9deg <
+hue_mids                      0.277     17.673   +17.4deg <
+hue_highlights               36.930     39.524    +2.6deg
+glow_r50_px                   5.000      7.000       +40% <
+glow_r25_px                  12.000     86.000      +617% <
+glow_r10_px                  20.000    177.000      +785% <
+contrast_top                  0.038      0.048       +28% <
+contrast_mid                  0.037      0.046       +23% <
+contrast_bottom               0.037      0.046       +25% <
+detail_laplacian_var          2.725      1.197       -56% <
+grain_std                     1.338      1.498       +12% <
+highfreq_energy               1.071      0.982        -8%
+vignette_corner_centre        0.994      1.003        +1%
+mean_rgb_hex                #dcdada    #dddbda
+
+== middle (t=5.7s)
+measure                   reference       ours       diff
+lum_p1                        0.827      0.822        -1%
+lum_p5                        0.841      0.837        -0%
+lum_p50                       0.867      0.868        +0%
+lum_p95                       0.882      0.883        +0%
+lum_p99                       0.891      0.890        -0%
+pct_above_90                  0.127      0.001      -100% <
+pct_below_5                   0.000      0.000        +0%
+mean_saturation               0.012      0.015       +28% <
+hue_shadows                  16.223      9.256    -7.0deg
+hue_mids                     27.890     18.139    -9.8deg
+hue_highlights               37.035     40.075    +3.0deg
+glow_r50_px                   5.000      5.000        +0%
+glow_r25_px                  11.000     73.000      +564% <
+glow_r10_px                  23.000    105.000      +357% <
+contrast_top                  0.041      0.048       +19% <
+contrast_mid                  0.045      0.046        +3%
+contrast_bottom               0.039      0.046       +16% <
+detail_laplacian_var          3.491      1.201       -66% <
+grain_std                     1.936      1.649       -15% <
+highfreq_energy               1.302      0.982       -25% <
+vignette_corner_centre        0.992      1.003        +1%
+mean_rgb_hex                #dddcdb    #dedcdb
+
+== peak (t=1.8s)
+measure                   reference       ours       diff
+lum_p1                        0.809      0.806        -0%
+lum_p5                        0.820      0.821        +0%
+lum_p50                       0.847      0.850        +0%
+lum_p95                       0.865      0.867        +0%
+lum_p99                       0.871      0.873        +0%
+pct_above_90                  0.000      0.000      -100% <
+pct_below_5                   0.000      0.000        +0%
+mean_saturation               0.014      0.015       +11% <
+hue_shadows                   5.406      7.862    +2.5deg
+hue_mids                     30.310     16.210   -14.1deg <
+hue_highlights               38.919     35.808    -3.1deg
+glow_r50_px                   7.000      5.000       -29% <
+glow_r25_px                  17.000      6.000       -65% <
+glow_r10_px                  20.000    161.000      +705% <
+contrast_top                  0.041      0.048       +17% <
+contrast_mid                  0.044      0.046        +4%
+contrast_bottom               0.046      0.046        -1%
+detail_laplacian_var          3.469      1.201       -65% <
+grain_std                     1.859      1.488       -20% <
+highfreq_energy               1.333      0.981       -26% <
+vignette_corner_centre        0.991      1.003        +1%
+mean_rgb_hex                #d8d7d6    #dad8d7

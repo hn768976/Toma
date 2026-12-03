@@ -1,0 +1,69 @@
+== start (t=0.5s)
+lum_p1                        0.066      0.055       -16% <
+lum_p5                        0.067      0.067        -0%
+lum_p50                       0.178      0.207       +17% <
+lum_p95                       0.589      0.684       +16% <
+lum_p99                       0.796      0.849        +7%
+pct_above_90                  0.269      0.357       +33% <
+pct_below_5                   0.085      0.233      +173% <
+mean_saturation               0.784      0.685       -13% <
+hue_shadows                 264.658    264.976    +0.3deg
+hue_mids                    248.163    246.599    -1.6deg
+hue_highlights              253.505    250.088    -3.4deg
+glow_r50_px                   9.000     26.000      +189% <
+glow_r25_px                  28.000     74.000      +164% <
+glow_r10_px                  83.000    150.000       +81% <
+contrast_top                  0.446      0.456        +2%
+contrast_mid                  0.602      0.716       +19% <
+contrast_bottom               0.347      0.478       +38% <
+detail_laplacian_var        190.852     46.467       -76% <
+grain_std                     0.000      0.206        +0%
+highfreq_energy              37.426      8.885       -76% <
+vignette_corner_centre        0.432      0.276       -36% <
+mean_rgb_hex                #452a97    #4a3791
+== middle (t=6.5s)
+lum_p1                        0.066      0.055       -16% <
+lum_p5                        0.067      0.067        -0%
+lum_p50                       0.172      0.213       +24% <
+lum_p95                       0.582      0.518       -11% <
+lum_p99                       0.809      0.664       -18% <
+pct_above_90                  0.310      0.011       -97% <
+pct_below_5                   0.036      0.244      +581% <
+mean_saturation               0.782      0.709        -9%
+hue_shadows                 264.314    265.375    +1.1deg
+hue_mids                    247.384    245.766    -1.6deg
+hue_highlights              255.387    248.616    -6.8deg
+glow_r50_px                   9.000      8.000       -11% <
+glow_r25_px                  59.000     15.000       -75% <
+glow_r10_px                 127.000    198.000       +56% <
+contrast_top                  0.532      0.352       -34% <
+contrast_mid                  0.557      0.447       -20% <
+contrast_bottom               0.393      0.456       +16% <
+detail_laplacian_var        129.588     91.350       -30% <
+grain_std                     0.000      0.291        +0%
+highfreq_energy              29.008     18.205       -37% <
+vignette_corner_centre        0.384      0.533       +39% <
+mean_rgb_hex                #452a97    #443290
+== peak (t=9.0s)
+lum_p1                        0.066      0.055       -16% <
+lum_p5                        0.067      0.067        -0%
+lum_p50                       0.166      0.193       +17% <
+lum_p95                       0.567      0.458       -19% <
+lum_p99                       0.825      0.619       -25% <
+pct_above_90                  0.388      0.013       -97% <
+pct_below_5                   0.022      0.241      +978% <
+mean_saturation               0.788      0.736        -7%
+hue_shadows                 263.932    264.802    +0.9deg
+hue_mids                    248.130    247.422    -0.7deg
+hue_highlights              254.273    247.308    -7.0deg
+glow_r50_px                  14.000      9.000       -36% <
+glow_r25_px                  50.000     20.000       -60% <
+glow_r10_px                 104.000    128.000       +23% <
+contrast_top                  0.334      0.252       -25% <
+contrast_mid                  0.617      0.390       -37% <
+contrast_bottom               0.439      0.386       -12% <
+detail_laplacian_var        146.634     73.476       -50% <
+grain_std                     0.000      0.177        +0%
+highfreq_energy              31.573     10.091       -68% <
+vignette_corner_centre        0.275      0.695      +152% <
+mean_rgb_hex                #432995    #3f2c8d
