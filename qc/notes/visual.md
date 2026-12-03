@@ -66,4 +66,4 @@
 |---|---|---|---|
 | 1 | **Yes**: "the view swung well away" | **No**: ribbon instead of a broad sheet; sparse network; oversized orbs; electric blue; rainbow-dot artifact | The same render as V1 round 1. Its findings matched V1 round 2 exactly, so the same fixes apply (negative light, frame-filling sheet, density, bokeh). |
 | 2 | **Yes** | **No**: ribbon rather than terrain; empty lower right; glossy oversized bokeh; sparse plexus; middle frame loses the glowing ridges | The same causes as V1 round 3; the same fixes |
-| 3 | {{A_V2_R3_VIS}} | {{A_V2_R3_SAME}} | {{A_V2_R3_NOTES}} |
+| 3 (final) | **Yes**: "the middle frame is framed very differently" | **No**: "clean and well made", but a narrow twisting ribbon rather than a hazy terrain; **dark stripes in the blurred near body**; cored orbs; denser, sharper and more saturated | Not fixed: the three attempts are used up. The stripes come from the round-3 depth-of-field trade-off (see section 4). |
