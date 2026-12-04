@@ -48,7 +48,7 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
   v2: {
     name: "Cyan hologram / amber key",
     line: "#7fe6ff",
-    panel: "#061016",
+    panel: "#123441",
     light: "#ffb35c",
     bgCore: "#ffc27a",
     bgMid: "#5a3a26",
@@ -72,14 +72,14 @@ export const LOOK = {
   keyIntensity: 1.9,
   /** falloff radius of the key (world units) - smaller = more contrast centre/edge */
   keyRadius: 2.4,
-  ambient: 0.2,
+  ambient: 0.14,
   /** panel micro texture (multi-scale noise on the dark backing) */
-  panelNoise: 0.35,
+  panelNoise: 0.15,
 
   // --- background glow (screen space). Fitted to the reference's background
   //     samples through the ACES curve + grade (see QC report). ----------------
   /** glow centre in screen UV (0..1, y up) */
-  glowUv: [0.78, 1.03] as [number, number],
+  glowUv: [0.76, 1.03] as [number, number],
   glowRadius: 0.055, // fraction of frame width for the core falloff
   glowPower: 0.8,
   /** HDR gain of the glow core (lets it reach white through the tone curve) */
@@ -114,8 +114,8 @@ export const LOOK = {
   // --- 6. lens ----------------------------------------------------------------
   dof: {
     /** distance from the camera that is sharp (world units) */
-    focusDistance: 8.2,
-    focusRange: 2.5,
+    focusDistance: 11.0,
+    focusRange: 1.9,
     bokehScale: 12.0,
     /** DOF works at this fraction of the output resolution (lower = smoother big bokeh) */
     resolutionScale: 0.25,

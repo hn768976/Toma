@@ -61,11 +61,11 @@ export type Layer = {
 
 /** floating notched rings above the cone tip (hand placed) */
 /** radius band of the bright slab ring; the generated rings leave it free */
-export const SLAB_BAND = [1.85, 2.08] as const;
+export const SLAB_BAND = [1.85, 1.97] as const;
 
 export const FLOATING: Layer[] = [
-  { kind: "notchRing", r0: 1.02, r1: 1.13, z: 0.85, fold: 6, turn: 1, seed: 11, level: 1.7, spread: 0.1, density: 1 },
-  { kind: "notchRing", r0: 0.88, r1: 0.98, z: 0.5, fold: 4, turn: -1, seed: 12, level: 1.4, spread: 0.1, density: 1 },
+  { kind: "notchRing", r0: 1.02, r1: 1.13, z: 1.0, fold: 6, turn: 1, seed: 11, level: 1.4, spread: 0.1, density: 1 },
+  { kind: "notchRing", r0: 0.88, r1: 0.98, z: 0.45, fold: 4, turn: -1, seed: 12, level: 1.2, spread: 0.1, density: 1 },
   // the core under the floating rings: fine, bright concentric line work and tick "glyphs" (no hole)
   { kind: "line", r0: 0.22, r1: 0.232, z: 0.12, fold: 8, turn: -1, seed: 20, level: 1.0, spread: 0.2, density: 2 },
   { kind: "ticks", r0: 0.3, r1: 0.42, z: 0.12, fold: 8, turn: 1, seed: 21, level: 1.1, spread: 0.3, density: 5 },
@@ -78,7 +78,7 @@ export const FLOATING: Layer[] = [
   { kind: "line", r0: 1.33, r1: 1.342, z: 0.06, fold: 10, turn: 1, seed: 28, level: 1.0, spread: 0.2, density: 2 },
   { kind: "ticks", r0: 1.4, r1: 1.62, z: 0.05, fold: 10, turn: 1, seed: 29, level: 1.0, spread: 0.3, density: 8 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: 0.04, fold: 12, turn: 1, seed: 30, level: 0.72, spread: 0.15, density: 3, backing: true },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: 0.04, fold: 12, turn: 1, seed: 30, level: 0.55, spread: 0.4, density: 1, backing: true },
 ];
 
 /**
@@ -88,16 +88,16 @@ export const FLOATING: Layer[] = [
  */
 export const RING_SEED = 2024;
 export const RING_START = 1.68;
-export const RING_END = 11;
+export const RING_END = 7.8;
 export const DETAIL = 3.2;
 export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
   ["circuit", 0.36],
-  ["line", 0.32],
+  ["line", 0.16],
   ["blocks", 0.07],
-  ["ticks", 0.12],
-  ["dotgrid", 0.08],
+  ["ticks", 0.26],
+  ["dotgrid", 0.02],
   ["brackets", 0.04],
-  ["dots", 0.02],
+  ["dots", 0.0],
 ];
 
 /** pattern repeats per world unit of radius (sets the rotation speed, see generateLayers) */
@@ -208,8 +208,8 @@ export const WISPS = [
 
 /** Static camera (the reference camera does not move). */
 export const CAMERA = {
-  fov: 52, // vertical, degrees
-  position: [-3.04, -4.46, 3.87] as [number, number, number],
+  fov: 40, // vertical, degrees
+  position: [-4.35, -6.38, 3.92] as [number, number, number],
   target: [0.3, 0.2, -0.6] as [number, number, number],
   /** roll around the view axis, degrees (+ = counter-clockwise) */
   roll: 40,
@@ -221,8 +221,8 @@ export const CAMERA = {
 };
 
 /** cone profile: a layer at radius r is lifted by slope * r^power (negative = outer rings step down, a stepped cone pointing at the light) */
-export const FUNNEL = { slope: -0.1, power: 1.25 };
+export const FUNNEL = { slope: -0.16, power: 1.25 };
 export const funnelZ = (r: number) => FUNNEL.slope * Math.pow(r, FUNNEL.power);
 
 /** dark floor under the ring stack */
-export const FLOOR = { r0: 0.05, r1: 11.2, z: -0.32 };
+export const FLOOR = { r0: 0.05, r1: 8.0, z: -0.32 };
