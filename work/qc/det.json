@@ -6,7 +6,7 @@
  "det": {
   "01-V1-oil-drums.mp4": "frame 255: cold A == cold B == frame 255 of a 244\u2013255 sequence render; vs MP4 44.1 dB **pass**",
   "02-V2-oil-drums.mp4": "frame 255: cold A == cold B == in-sequence; vs MP4 43.7 dB **pass**",
-  "03-V1-data-hud.mp4": "PENDING",
-  "04-V2-data-hud.mp4": "PENDING"
+  "03-V1-data-hud.mp4": "frame 300: cold A == cold B == frame 300 of a 289\u2013300 sequence render; vs MP4 42.3 dB **pass**",
+  "04-V2-data-hud.mp4": "frame 300: cold A == cold B == in-sequence; vs MP4 43.0 dB **pass**"
  }
 }

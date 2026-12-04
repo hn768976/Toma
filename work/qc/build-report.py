@@ -45,6 +45,20 @@ for name, frames in (("oil-drums", "15 / 255 / 495"), ("data-hud", "15 / 300 / 5
     w("```")
     w(f"Side-by-side images: `projects/{name}/lookdev/compare-start.png`, `compare-middle.png` and `compare-peak.png`.\n")
 
+w("**Summary against the ±10% / ±10° target.**\n")
+w("- **oil-drums.** Within target on median and p95 luminance (+3…+14%), near-black share, saturation (−1…−12%), "
+  "all three band hues (+1…+6°) and detail (Laplacian −17…+1%). Outside target:\n"
+  "  - the tonal split: fewer mid-tones, more shadows, and more contrast in the top and middle thirds;\n"
+  "  - the glow-radius and peak measures, because our labels are not clipped white;\n"
+  "  - the vignette ratio, which depends on content;\n"
+  "  - grain (see section 6).")
+w("- **data-hud.** Within target on mean luminance, saturation (+1…+8%), shadow and mid-tone hue (−1…+6°) and "
+  "detail on 2 of 3 frames. Outside target:\n"
+  "  - deep blacks: p1, p5 and the near-black share, because ours is darker, with a dark empty wedge;\n"
+  "  - p95 on later frames (+17…+30%), from the bright bar charts;\n"
+  "  - contrast thirds, glow radii and vignette, which depend on content;\n"
+  "  - `hue_highlights`, which is noisy (see section 6);\n"
+  "  - grain.\n")
 w("### Look over time (step 8.7): 5 frames of each final MP4 against the reference at the same time\n")
 for v in VIDEOS:
     name = v[0].replace(".mp4", "")

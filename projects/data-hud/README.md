@@ -62,7 +62,8 @@ and one sparse, contrasting marker colour.
 ## Where to change things
 
 - `src/config.ts`: duration, board size and texture resolution (`BOARD`), the
-  camera (target, velocity, distance, elevation, azimuth, roll, FOV), depth of
+  camera (target, velocity, distance, elevation, azimuth, roll, FOV), the board's
+  far edge (`FAR_EDGE`, which shapes the empty dark wedge top-left), depth of
   field (`DOF`) and both palettes.
 - `src/look.ts`: exposure, glow gain, bloom, fog (depth fade), vignette,
   softness and grain. V1 and V2 share it.
@@ -95,9 +96,13 @@ part of this ZIP. They are in the repository and in `QC-report.md`.
 
 ## Render times
 
-These were measured in a 4-core cloud container with no GPU (SwiftShader
-through ANGLE). See `QC-report.md`. A 4K frame is estimated at about 4× the
-1080p time.
+These were measured in a 4-core cloud container with no GPU (Chromium headless shell, SwiftShader through ANGLE). A machine with a GPU will be much faster.
+
+| Render | Time |
+|---|---|
+| V1 or V2 at 1080p (`--scale=0.5`) | about 605 s for 600 frames (1.0 s/frame) |
+| 4K (`--scale=1`) | about 4× the 1080p time (estimated): about 4 s/frame, about 40 min per video |
+| One 4K still (`remotion still`) | 12–13 s including bundling |
 
 ## Assets
 

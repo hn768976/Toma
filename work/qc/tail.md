@@ -19,6 +19,17 @@
 - **oil-drums: saturation.** Our drums measure about 20–25% more saturated than the reference in the final MP4s:
   slightly warmer paint and more amber in the diamonds. The hue stays within about 10°. On near-black pixels, the
   saturation measure is very sensitive to the reference's chroma compression.
+- **04-V2-data-hud did not pass the V2 review.** In four fresh reviews the palette change was always "clearly
+  visible", and the concept was judged the same. Every review answered **no** on "same quality", and the last two
+  give one main reason: our widgets are about 1.5–2× too large relative to the grid cell. The labels are 6–8% of
+  the frame width against 3–4% in the reference; the bars are thick pills against hair-thin marks; and the accent
+  is concentrated in a few long bars. The V1 HUD final check gives the same note, so this is a shared
+  layout-scale issue, not a palette problem. Step 8 allows three fix attempts per item, so I stopped. The next fix
+  is to scale every widget to about 0.55× inside its cells, keep bars thin and flat, cap accent bars at about 2% of
+  the frame width, and add a loose bokeh particle layer.
+- **data-hud: V2 brightness.** After the round-3 tone-down, V2's median luminance is about 30–35% below the
+  reference over time, against about 15–20% below for V1. Magenta panels at the same luma read as more
+  saturated, so they were toned down a step further than V1's blue.
 - **data-hud: layout identity.** The board is procedurally generated, so the exact widgets, the order in which
   clusters pass and the micro-text cannot be identical to the reference's hand-built board. The reviewers'
   remaining notes are of that kind: slightly fewer fan-out clusters, more legible numbers, a different mix of

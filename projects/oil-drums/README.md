@@ -97,15 +97,14 @@ part of this ZIP. They are in the repository and in `QC-report.md`.
 
 ## Render times
 
-These were measured in a 4-core cloud container with no GPU. Chromium ran
-SwiftShader through ANGLE.
+These were measured in a 4-core cloud container with no GPU (Chromium headless shell, SwiftShader through ANGLE). A machine with a GPU will be much faster.
 
-| Render | Time per frame |
+| Render | Time |
 |---|---|
-| 1080p (`--scale=0.5`) | see `QC-report.md` |
-| 4K (`--scale=1`) | about 4× the 1080p time (estimated) |
-
-A machine with a GPU will be much faster.
+| V1 at 1080p (`--scale=0.5`) | 637–721 s for 510 frames (1.25–1.4 s/frame) |
+| V2 at 1080p | 890–1000 s (1.75–1.95 s/frame); the oblique view shows more drums |
+| 4K (`--scale=1`) | about 4× the 1080p time (estimated): about 5–8 s/frame, 45–65 min per video |
+| One 4K still (`remotion still`) | 11–13 s including bundling |
 
 ## Assets
 

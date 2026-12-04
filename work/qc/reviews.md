@@ -98,7 +98,31 @@ look-dev pairs.
     - thinner and more numerous hbars;
     - node fans ↑, rings ↓ (small sizes only), dot cells ↓;
     - exposure 0.92.
-- **Round 3:** see below.
+- **Round 3 ("mostly"), the last allowed V1 round.** Notes:
+  - the blurred grid makes a heavy teal lattice at top and bottom;
+  - too few small scattered bokeh discs;
+  - layout too regular;
+  - no horizontal-bar histograms with orange lines, and no dense digit blocks;
+  - rings too large and too many, and the orange too yellow with too much bloom;
+  - the dark corner shrinks over time.
+
+  Several of these were also V2 blockers, so they were fixed in the shared code:
+  - grid lines at 0.5 alpha, and only 10% of cool grid nodes in the glow layer, so the lattice no longer blooms;
+  - focus range 3.6;
+  - gauges weight 0.35;
+  - accent `#ff9630`, glow gain 0.85;
+  - a far-edge mask **parallel to the camera path** (`FAR_EDGE` in `config.ts`), so the dark wedge stays the
+    same size for the whole shot;
+  - panel density 0.14 and exposure 1.0, re-balanced to the measured luminance.
+- **Extra check on the final file ("mostly").** "Camera, angle and timing match… the dark wedge stays about
+  constant", with a matching cell size. Remaining notes:
+  - widgets about 1.5–2× too large relative to the grid (labels 6–8% of the frame width against 3–4%);
+  - long orange bars too thick and glowing;
+  - bar charts read as raised skylines;
+  - too few loose bokeh particles and fan-out trees;
+  - the reference has more haze and bloom.
+
+  Listed under "could not be matched".
 
 **04-V2-data-hud**
 - **Round 1.** *Change clearly visible?* **Yes**. *Everything else the same?* **No**: the same notes as V1 round 1
@@ -109,4 +133,21 @@ look-dev pairs.
     lower luma than V1's blue.
   - **Fixed:** V2 mid colours lifted to V1's luma (panel 58/59, primary 111/100, primaryBright 169/173 on 0–255),
     plus the shared V1 round-2 fixes.
-- **Round 3:** see below.
+- **Round 3.** *Change visible?* **Yes**. *Same concept and quality?* **No**. Notes:
+  - plane over-filled with bright, saturated magenta tiles;
+  - blur too heavy;
+  - elements too large;
+  - mint accent bars too big;
+  - the dark corner changes size over time;
+  - flatter, less glowing finish.
+
+  **Fixed:** V2 panel and primary toned back down (`#5e1c40`, `#c8407a`), plus the shared fixes listed under
+  V1 round 3 (grid lattice, DoF, rings, constant wedge, glow).
+- **Round 4.** *Change visible?* **Yes**. *Same concept and quality?* **No**. The reviewer says the concept is
+  "largely the same". The quality gap is the same as the V1 final check: widgets 1.5–2× too large and chunky
+  (pills and raised-looking bars against hair-thin flat marks), no dense digit texture, more filled-in plane,
+  less bloom on the main colour, accent concentrated in a few big bars.
+  - Step 8 allows three fix attempts per item, and this was the fourth review, so I stopped here.
+  - **Result: not passed.** The specific next fix: scale every widget to about 0.55× within its cells (more,
+    smaller widgets per cell), keep bars flat and thin, cap accent bars at about 2% of the frame width, and add a
+    loose bokeh particle layer.
