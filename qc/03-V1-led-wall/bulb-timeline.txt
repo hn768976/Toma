@@ -1,0 +1,6 @@
+mean brightness  ref 0.671  out 0.689
+corr(mean brightness over time)   0.753
+corr(row profiles over time)      0.672
+corr(column profiles over time)   0.678
+corr(per-bulb grid over time)     0.522
+best timing lag (ref frames, +=output late) 0

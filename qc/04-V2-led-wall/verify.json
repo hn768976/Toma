@@ -12,13 +12,14 @@
  "black_frames": 0,
  "blank_frames": 0,
  "longest_frozen_run": 0,
- "flicker_events": 1,
+ "flicker_events": 2,
  "flicker_frames": [
-  92
+  92,
+  278
  ],
  "mean_luma_range": [
-  24.9,
-  189.5
+  19.3,
+  184.9
  ],
- "banding_flat_ratio": 0.452
+ "banding_flat_ratio": 0.462
 }

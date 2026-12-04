@@ -1,8 +1,8 @@
 # led-wall — LED bulb wall (Remotion)
 
 A 24 × 14 grid of incandescent-style bulbs behind glass, flashing through
-row, column, wipe, stripe and noise patterns, with soft warm bloom and a
-star glint on the brightest bulbs. 10.03 s (301 frames at 30 fps), 3840 × 2160.
+row, column, wipe, stripe and noise patterns and quick strobe blackouts, with
+soft warm bloom that fills the gaps when many bulbs are lit. 10.03 s (301 frames at 30 fps), 3840 × 2160.
 
 Everything is drawn by a custom WebGL2 pipeline (bulb pass into a half-float
 target, 6-level bloom, tone curve, vignette, grain, ±1/255 dither). Every
@@ -16,6 +16,7 @@ on its own and comes out byte-identical to the same frame in a full render.
 | `V1-led-wall` | matches the reference: warm tungsten bulbs on a black/violet backing |
 | `V2-led-wall` | the one change: **palette** (warm tungsten → cold "ice" blue-white) |
 | `LookDev-led-wall` | 3-frame still used for look development (start / middle / peak) |
+| `LookCheck-led-wall` | 5-frame still (1, 3, 5, 7, 9 s) with reference-like bulb states, for checking the look |
 
 ### What V2 changes and why
 
@@ -71,13 +72,20 @@ Chromium with `--browser-executable=/path/to/chrome-headless-shell`.
 | bulb response (attack / decay / residual glow / shimmer) | `src/config.ts` → `ATTACK_FRAMES`, `DECAY_FRAMES`, `RESIDUAL`, `SHIMMER` |
 | pattern timings (the cue list: start times, rows, columns, wipes, stripes, noise, flashes) | `src/config.ts` → `CUES` (each cue has a start time in seconds) |
 | global timing offset of all cues | `src/config.ts` → `CUE_LEAD` |
-| randomness (glints, flicker, per-bulb variation) | `src/config.ts` → `SEED` (seeded mulberry32; never `Math.random()`) |
+| randomness (shimmer, per-bulb variation; star glints are off by default, `GLINT_RATE`) | `src/config.ts` → `SEED` (seeded mulberry32; never `Math.random()`) |
 
 ## Render time
 
 Measured on a 4-core cloud container with software (SwiftShader/ANGLE) WebGL, no GPU:
 
-__RENDER_TIMES__
+| render | frames | measured time | per frame |
+|---|---|---|---|
+| 1080p (`--scale=0.5`), V1 | 301 | __LV1__ s | __LV1F__ s |
+| 1080p (`--scale=0.5`), V2 | 301 | __LV2__ s | __LV2F__ s |
+| 4K (`--scale=1`), estimated | 301 | ≈ __L4K__ s | ≈ __L4KF__ s |
+
+4K is estimated as 4× the pixels of 1080p at the measured per-frame time, plus 10% for encoding: the
+bulb, bloom and composite passes all scale with pixel count. On a machine with a GPU, expect it to be much faster.
 
 ## Files
 

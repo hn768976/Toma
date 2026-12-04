@@ -14,7 +14,7 @@ export const COLS = 24;
 export const ROWS = 14;
 export const CELL_W = WIDTH / COLS; // 160 px
 export const CELL_H = HEIGHT / ROWS; // 154.29 px
-export const BULB_RADIUS = 0.405 * CELL_W; // disc radius in 4K px
+export const BULB_RADIUS = 0.39 * CELL_W; // disc radius in 4K px
 
 // Brightness response of a bulb (in frames): how fast it switches on / off.
 export const ATTACK_FRAMES = 0.45;

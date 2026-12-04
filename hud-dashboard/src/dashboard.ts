@@ -80,7 +80,7 @@ export const WIDGETS: Widget[] = [];
     widths.push(TILE - ws);
     let x = 0;
     for (const pw of widths) {
-      const g = 0.12;
+      const g = 0.05;
       const panel = {x: x + g, y: y + g, w: pw - 2 * g, h: rh - 2 * g, bg: rand() < 0.6};
       PANELS.push(panel);
       // 1 or 2 widgets per panel
@@ -99,7 +99,7 @@ export const WIDGETS: Widget[] = [];
             : [panel];
       for (const c of cells) {
         if (rand() < 0.03) continue; // a few empty cells
-        const pad = 0.22;
+        const pad = 0.12;
         const r: number[] = [];
         for (let i = 0; i < 24; i++) r.push(rand());
         WIDGETS.push({
@@ -283,7 +283,7 @@ const DRAW: Record<Kind, DrawFn> = {
     c.beginPath();
     c.arc(cx, cy, Math.max(0, R * 0.72), 0, Math.PI * 2);
     c.stroke();
-    d.text(c, String(Math.round(val * 100)), cx, cy, R * 0.62, COLORS.white, "center", 300);
+    d.text(c, String(Math.round(val * 100)), cx, cy, R * 0.62, COLORS.label, "center", 300);
     d.text(c, wd.label, cx, cy - R * 1.18, R * 0.2, COLORS.label);
   },
   arcs(c, wd, t, age, d) {
@@ -307,7 +307,7 @@ const DRAW: Record<Kind, DrawFn> = {
     c.beginPath();
     c.arc(cx, cy, Math.max(0, R * 1.12), 0, Math.PI * 2);
     c.stroke();
-    d.text(c, wd.label, cx, cy, R * 0.34, COLORS.white, "center", 300);
+    d.text(c, wd.label, cx, cy, R * 0.34, COLORS.label, "center", 300);
   },
   bars(c, wd, t, age) {
     const n = 7 + Math.floor(wd.r[0] * 7);
@@ -365,15 +365,15 @@ const DRAW: Record<Kind, DrawFn> = {
   lines(c, wd, t, age) {
     const g = grow(age, 1.2);
     const n = 9;
-    const series = wd.accent === COLORS.orange ? [COLORS.orange, COLORS.cyan] : [COLORS.label, COLORS.cyan];
+    const series = wd.accent === COLORS.orange ? [COLORS.orange, COLORS.cyan] : [COLORS.cyan, COLORS.blue];
     series.forEach((col, s) => {
       c.strokeStyle = col;
-      c.lineWidth = s ? 0.022 : 0.03;
+      c.lineWidth = s ? 0.035 : 0.045;
       c.beginPath();
       const pts: [number, number][] = [];
       for (let i = 0; i <= n * g; i++) {
         const x = (i / n) * wd.w;
-        const y = wd.h * (0.5 + 0.38 * noise2D(`l${wd.r[0]}${s}`, i * 0.45 + t * 0.15, s * 3));
+        const y = wd.h * (0.5 + 0.38 * noise2D(`l${wd.r[0]}${s}`, i * 0.22 + t * 0.15, s * 3));
         pts.push([x, y]);
         if (i) c.lineTo(x, y);
         else c.moveTo(x, y);
@@ -488,7 +488,7 @@ const DRAW: Record<Kind, DrawFn> = {
       c.beginPath();
       c.arc(x, y, Math.max(0, rr), 0, Math.PI * 2);
       c.fill();
-      d.text(c, `${Math.floor(10 + wd.r[i + 6] * 80)}%`, x, y, rr * 0.6, COLORS.white, "center", 500);
+      d.text(c, `${Math.floor(10 + wd.r[i + 6] * 80)}%`, x, y, rr * 0.6, COLORS.label, "center", 500);
     }
   },
   wave(c, wd, t, age) {
@@ -502,7 +502,7 @@ const DRAW: Record<Kind, DrawFn> = {
       const dn = Math.abs(noise2D(`v${wd.r[1]}`, i * 0.25, t * 0.8)) * wd.h * 0.3 * g + 0.02;
       c.fillStyle = COLORS.blue;
       c.fillRect(x - bw / 2, mid - up, bw, up);
-      c.fillStyle = wd.accent === COLORS.orange && i % 3 === 0 ? COLORS.orange : COLORS.deepBlue;
+      c.fillStyle = wd.accent === COLORS.orange || wd.r[5] < 0.4 ? COLORS.orange : COLORS.deepBlue;
       c.fillRect(x - bw / 2, mid, bw, dn);
     }
   },

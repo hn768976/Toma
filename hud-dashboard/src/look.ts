@@ -14,34 +14,34 @@ export const LOOK = {
   fogColor: "#101C66",
   fogDensity: 0.015,
   /** screen-space haze: a soft blue glow (light source) in the top-right */
-  hazeColor: "#2F5BFF",
+  hazeColor: "#2550D8",
   hazeStrength: 0.3,
   hazeCenter: [0.86, 0.12] as [number, number],
-  hazeRadius: 0.4,
+  hazeRadius: 0.3,
   /** darkening along the left edge (as in the reference) */
-  leftShade: 0.45,
+  leftShade: 0.5,
   /** cold veil that lifts the blacks (never pure black) */
-  blackLift: "#040820",
+  blackLift: "#03071D",
   /** colour saturation of the final image (1 = unchanged) */
-  saturation: 0.74,
+  saturation: 0.85,
 
   // --- depth of field -------------------------------------------------------
   /** world-space focus distance offset from the look-at point (0 = in focus) */
   focusOffset: 0.0,
   /** world-space range around the focus distance that stays sharp */
-  focusRange: 3.0,
+  focusRange: 2.8,
   /** bokeh size (pmndrs DepthOfFieldEffect bokehScale, at 1080p) */
   bokehScale: 8.0,
 
   // --- glow -----------------------------------------------------------------
-  bloomIntensity: 1.7,
-  bloomThreshold: 0.28,
+  bloomIntensity: 1.4,
+  bloomThreshold: 0.18,
   bloomSmoothing: 0.35,
   bloomRadius: 0.7,
 
   // --- lens / film ----------------------------------------------------------
-  vignetteDarkness: 1.0,
+  vignetteDarkness: 1.1,
   vignetteOffset: 0.32,
   /** film grain std-dev in 8-bit code values */
-  grain: 0.18,
+  grain: 0.1,
 };

@@ -88,7 +88,14 @@ so 1080p and 4K renders look the same.
 
 Measured on a 4-core cloud container with software (SwiftShader/ANGLE) WebGL, no GPU:
 
-__RENDER_TIMES__
+| render | frames | measured time | per frame |
+|---|---|---|---|
+| 1080p (`--scale=0.5`), V1 | 600 | __HV1__ s | __HV1F__ s |
+| 1080p (`--scale=0.5`), V2 | 600 | __HV2__ s | __HV2F__ s |
+| 4K (`--scale=1`), estimated | 600 | ≈ __H4K__ s | ≈ __H4KF__ s |
+
+4K is estimated as 3.5× the 1080p per-frame time: the canvas texture and post-processing scale with
+pixel count, while the per-frame widget drawing does not entirely. On a machine with a GPU, expect it to be much faster.
 
 ## Files
 

@@ -25,8 +25,8 @@ export const COLORS = {
   background: "#09123D",
   panel: "#0F1C52",
   panelEdge: "#22347F",
-  grid: "#15236A",
-  gridDot: "#2E48A6",
+  grid: "#1A2C7C",
+  gridDot: "#3A58C0",
   cyan: "#5EC8F2",
   teal: "#3A8EDC",
   mint: "#56C2E6",
@@ -39,20 +39,20 @@ export const COLORS = {
 };
 
 // fine dark screen-door mesh over the whole wall (world units)
-export const MESH = {step: 0.1, line: 0.022, alpha: 0.32, color: "#020410"};
+export const MESH = {step: 0.1, line: 0.022, alpha: 0.2, color: "#020410"};
 
 // share of widgets per type (relative weights)
 export const WIDGET_MIX = {
-  donut: 3,
-  arcs: 2,
+  donut: 4.5,
+  arcs: 3,
   bars: 3,
   mountains: 3,
   lines: 3,
   area: 2,
   hbars: 3,
   bell: 1.5,
-  pie: 1.5,
-  bubbles: 1,
+  pie: 2.5,
+  bubbles: 0.7,
   wave: 2,
   ticks: 1.5,
 };

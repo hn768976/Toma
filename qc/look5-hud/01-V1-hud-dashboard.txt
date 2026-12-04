@@ -1,25 +1,25 @@
-mean_lum         ref    0.1161  out    0.1142      -2% 
-lum_p1           ref   0.03155  out   0.03008      -5% 
-lum_p5           ref   0.03945  out   0.03008     -24%   <-- off
-lum_p50          ref   0.08528  out   0.06613     -22%   <-- off
-lum_p95          ref    0.3201  out    0.2864     -11%   <-- off
-lum_p99          ref    0.6404  out     0.476     -26%   <-- off
-pct_above_90     ref  0.003389  out  4.41e-05   -0.003 
-pct_below_05     ref     12.45  out     33.92    +172%   <-- off
-mean_sat         ref    0.7026  out     0.757      +8% 
-hue_shadows      ref     232.2  out     230.5      -2° 
-hue_mids         ref     231.3  out     229.2      -2° 
-hue_highs        ref     222.2  out     222.8      +1° 
-glow_r50_pctW    ref     1.581  out     1.158     -27%   <-- off
-glow_r25_pctW    ref     2.361  out     2.628     +11%   <-- off
-glow_r10_pctW    ref     10.47  out     8.775     -16%   <-- off
-contrast_top     ref    0.3006  out    0.2438     -19%   <-- off
-contrast_mid     ref    0.3091  out    0.3139      +2% 
-contrast_bot     ref    0.2174  out    0.1982      -9% 
-contrast_near    ref    0.2531  out     0.247      -2% 
-contrast_far     ref    0.2965  out     0.215     -27%   <-- off
-grain_std        ref    0.4975  out    0.6673     +34%   <-- off
-detail_lapvar    ref      17.6  out      9.01     -49%   <-- off
-vignette_ratio   ref    0.5601  out    0.7202     +29%   <-- off
+mean_lum         ref    0.1161  out    0.1273     +10% 
+lum_p1           ref   0.03155  out   0.03283      +4% 
+lum_p5           ref   0.03945  out   0.03619      -8% 
+lum_p50          ref   0.08528  out   0.08093      -5% 
+lum_p95          ref    0.3201  out    0.3461      +8% 
+lum_p99          ref    0.6404  out    0.5746     -10%   <-- off
+pct_above_90     ref  0.003389  out         0   -0.003 
+pct_below_05     ref     12.45  out     20.61     +66%   <-- off
+mean_sat         ref    0.7026  out    0.7993     +14%   <-- off
+hue_shadows      ref     232.2  out     230.9      -1° 
+hue_mids         ref     231.3  out     229.4      -2° 
+hue_highs        ref     222.2  out     220.6      -2° 
+glow_r50_pctW    ref     1.581  out     1.359     -14%   <-- off
+glow_r25_pctW    ref     2.361  out     2.405      +2% 
+glow_r10_pctW    ref     10.47  out     11.05      +6% 
+contrast_top     ref    0.3006  out    0.2862      -5% 
+contrast_mid     ref    0.3091  out    0.3717     +20%   <-- off
+contrast_bot     ref    0.2174  out    0.2483     +14%   <-- off
+contrast_near    ref    0.2531  out    0.3332     +32%   <-- off
+contrast_far     ref    0.2965  out    0.3047      +3% 
+grain_std        ref    0.4975  out    0.7029     +41%   <-- off
+detail_lapvar    ref      17.6  out     20.69     +18%   <-- off
+vignette_ratio   ref    0.5601  out     0.706     +26%   <-- off
 
-10/23 measures within tolerance
+13/23 measures within tolerance

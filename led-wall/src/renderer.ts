@@ -51,7 +51,7 @@ void main(){
       // near-field halo: warm light spilling into the gaps; small for a lit bulb,
       // floods the gaps when the bulb is over-driven by a flash (b > 1)
       float over = smoothstep(0.9, 1.35, b);
-      float haloAmt = uHaloNear * (0.12 * b * b + 2.0 * over);
+      float haloAmt = uHaloNear * (0.25 * b * b + 2.0 * over);
       col += uHaloNearCol * haloAmt * exp(-pow(max(r - 0.85, 0.0), 2.0) * uHaloFalloff);
       if (r > 1.4) continue;
       vec2 dir = vec2(cos(prm.x), sin(prm.x));
@@ -125,6 +125,7 @@ precision highp float;
 uniform sampler2D uSrc;
 uniform vec2 uDstRes;
 uniform vec2 uSrcRes;
+uniform float uScale;
 out vec4 o;
 void main(){
   vec2 uv = gl_FragCoord.xy / uDstRes;
@@ -132,7 +133,7 @@ void main(){
   vec3 r = texture(uSrc, uv).rgb * 4.0;
   r += (texture(uSrc, uv + t * vec2(1, 0)).rgb + texture(uSrc, uv + t * vec2(-1, 0)).rgb + texture(uSrc, uv + t * vec2(0, 1)).rgb + texture(uSrc, uv + t * vec2(0, -1)).rgb) * 2.0;
   r += texture(uSrc, uv + t * vec2(1, 1)).rgb + texture(uSrc, uv + t * vec2(-1, 1)).rgb + texture(uSrc, uv + t * vec2(1, -1)).rgb + texture(uSrc, uv + t * vec2(-1, -1)).rgb;
-  o = vec4(r / 16.0, 1.0);
+  o = vec4(r / 16.0 * uScale, 1.0);
 }`;
 
 const COMP_FS = `#version 300 es
@@ -345,7 +346,8 @@ export class LedRenderer {
       first = false;
       src = dst;
     }
-    // upsample chain: level_i = w_i * level_i + tent(level_{i+1})
+    // upsample chain: level_i = w_i * level_i + tent(level_{i+1}); the coarsest level is
+    // weighted on its first read, so the result is sum_i w_i * level_i
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
     for (let i = this.bloom.length - 2; i >= 0; i--) {
@@ -357,6 +359,7 @@ export class LedRenderer {
         s("uSrc", from.tex);
         s("uDstRes", [dst.w, dst.h]);
         s("uSrcRes", [from.w, from.h]);
+        s("uScale", i === this.bloom.length - 2 ? LOOK.bloomWeights[i + 1] : 1);
       });
     }
     gl.disable(gl.BLEND);
