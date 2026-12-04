@@ -8,6 +8,8 @@
 | 04 | `04-V2-growth-bars.mp4` | `growth-bars` / `V2-growth-bars` | same | V2: **camera move** (2.5D dolly-in with parallax) |
 | — | `hud-globe-project.zip`, `growth-bars-project.zip` | Source, with both 4K (3840×2160) compositions each | | |
 
+In the git branch, the two hud-globe MP4s (113 MB and 110 MB) are stored as two parts each in `split/`, because GitHub refuses files over 100 MB and Git LFS was blocked from the build machine. Join them with `cat` as described in `split/README.md` (SHA-256 checksums are given there).
+
 Every composition is 3840×2160 at 30 fps. The finals were rendered with:
 
 ```
