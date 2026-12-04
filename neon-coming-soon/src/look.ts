@@ -14,7 +14,7 @@ export const LOOK = {
   // ---- emission ----------------------------------------------------------
   strokeGain: 0.72,
   coreGain: 0.95,
-  fillGain: 0.38,
+  fillGain: 0.52,
   /** Uneven light along the word (0 = flat, 1 = strong). */
   lightVariation: 1.0,
   /** Amount of uneven, refracted light inside the glass fill (0..1). */

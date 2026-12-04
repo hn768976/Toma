@@ -135,7 +135,7 @@ export const frameParams = (t: number, frame: number, W: number, H: number, pale
   const k = (t - 2.7) / (9.3 - 2.7);
   const flareA: FrameParams["flareA"] = [0.235, 0.44 + (0.527 - 0.44) * k, flareI, 0];
   const flareB: FrameParams["flareB"] = [0.75, 0.56 + (0.488 - 0.56) * k, flareI * 0.95, 0];
-  const outroR = interpolate(t, [TIMING.outroStart + 0.05, 9.76, 10.03, 10.38, TIMING.outroEnd + 0.17], [0.42, 0.34, 0.225, 0.08, -0.03], clamp);
+  const outroR = interpolate(t, [TIMING.outroStart, 9.62, 9.88, 10.18, TIMING.outroEnd + 0.1], [0.42, 0.33, 0.2, 0.04, -0.22], clamp);
   return {
     time: t,
     frame,

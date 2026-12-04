@@ -61,6 +61,8 @@ void main() {
   float n = fbm(q + vec2(uRevealStep * 0.37, uRevealStep * 0.11) * step(uReveal, 0.999));
   float thr = mix(0.86, 0.12, uReveal);
   float m = smoothstep(thr - 0.05, thr + 0.05, n);
+  // unlit segments stay dimly visible (a cold tube), never pure black holes
+  m = max(m, 0.14 * smoothstep(0.0, 0.25, uReveal));
 
   // glass interior: uneven, refracted-looking light (isotropic cloudy noise + a few hot patches)
   vec2 gq = px / (0.07 * uRes.x) + vec2(uTime * 0.12, 0.0);
@@ -82,7 +84,7 @@ void main() {
 
   // outro: fade from both ends towards the centre
   float dx = abs(px.x - uTextBox.x) / uRes.x;
-  float fade = 1.0 - smoothstep(uOutroR - 0.17, uOutroR + 0.07, dx);
+  float fade = 1.0 - smoothstep(uOutroR - 0.2, uOutroR + 0.18, dx);
 
   vec3 e = uStroke * uStrokeGain * t.r * m
          + uCore * uCoreGain * t.b * m
@@ -198,7 +200,7 @@ void main() {
 
   // outro ghosting: the fading ends are seen through a blur
   float dx = abs(px.x - uTextBox.x) / uRes.x;
-  float ghost = smoothstep(uOutroR - 0.17, uOutroR + 0.07, dx) * (1.0 - smoothstep(uOutroR + 0.02, uOutroR + 0.24, dx));
+  float ghost = smoothstep(uOutroR - 0.2, uOutroR + 0.18, dx) * (1.0 - smoothstep(uOutroR + 0.1, uOutroR + 0.36, dx));
   em += texture(uSoft, vUv).rgb * ghost * 1.1 * step(uOutroR, 0.5);
 
   // overall softness (the reference is a slightly soft, compressed video)
