@@ -1,0 +1,26 @@
+[
+ {
+  "frame": 75,
+  "x": 960,
+  "y": 0,
+  "distinct_levels": 33,
+  "lum_range": 32,
+  "longest_flat_run_px": 10
+ },
+ {
+  "frame": 150,
+  "x": 960,
+  "y": 0,
+  "distinct_levels": 51,
+  "lum_range": 50,
+  "longest_flat_run_px": 12
+ },
+ {
+  "frame": 225,
+  "x": 960,
+  "y": 0,
+  "distinct_levels": 36,
+  "lum_range": 35,
+  "longest_flat_run_px": 10
+ }
+]

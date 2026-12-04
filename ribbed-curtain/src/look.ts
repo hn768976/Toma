@@ -32,9 +32,9 @@ export const LOOK = {
   shininess: 10,
   edgeLine: 0.8, // thin bright line on flute edges (refraction catch-light)
   edgeWidth: 0.1, // in flute widths
-  ribBrightnessJitter: 0.45, // per-flute random brightness (some flutes catch more light)
+  ribBrightnessJitter: 0.2, // per-flute random brightness (some flutes catch more light)
   verticalVariation: 0.1, // how much the light catch changes down each flute
-  tint: 0.28, // strength of the per-flute accent tint (palette.accent)
+  tint: 0.16, // strength of the per-flute accent tint (palette.accent)
   lineBottom: 0.25, // catch-lines grow brighter towards the bottom of the frame
 
   // 3. Atmosphere: soft, diffused glass — highlights bleed slightly (no haze/fog in reference).
