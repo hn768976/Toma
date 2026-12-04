@@ -22,7 +22,7 @@ export const look = {
   haloWideStrength: 0.02,
   ringStrength: 0.025, // faint outer glass ring
   // ---------- background
-  nebulaStrength: 1.6,
+  nebulaStrength: 1.4,
   bottomDarken: 0.3, // background falls off toward the bottom edge
   starDensity: 1.0,
   starBrightness: 0.9,
@@ -31,9 +31,9 @@ export const look = {
   // ---------- bloom (pmndrs postprocessing, mipmap blur on half-float buffers)
   bloom: { threshold: 0.34, smoothing: 0.3, intensity: 0.38, radius: 0.5 },
   // ---------- lens / finish (after tone mapping)
-  vignette: { strength: 0.68, radius: 0.5, softness: 0.5 },
+  vignette: { strength: 0.79, radius: 0.5, softness: 0.5 },
   grain: 0.026, // film-grain amplitude (sRGB), faded out toward pure black
-  lensSoftness: 0.45, // mix of an 8-tap blurred copy (the reference is soft)
+  lensSoftness: 0.3, // mix of an 8-tap blurred copy (the reference is soft)
   blackLift: "#040708", // sRGB floor added after the vignette (tinted teal-blue, ≈ 3% luma)
   dither: 1.0 / 255.0,
 };

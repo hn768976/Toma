@@ -41,7 +41,10 @@ The WebGL canvas is sized as composition size × `--scale`, so a 4K render draws
 
 ### Render time
 
-RENDER_TIME_TABLE
+| | per frame | whole video (511 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`), **measured** | ≈ 0.9 s (V1: 463 s total on an idle machine, including bundling and encoding; 580 s with other jobs running) | ≈ 8–10 min |
+| 4K (`--scale=1`), **estimated** | ≈ 3.5 s (4× the pixels; the globe shader, MSAA, bloom mip chain and HUD texture upload all scale with area) | ≈ 30 min |
 
 Measured on a 4-core cloud container with software GL (SwiftShader/ANGLE). A machine with a real GPU is much faster.
 

@@ -121,7 +121,35 @@ Each comparison image shows reference | this build | difference ×2:
 
 Each final was checked by a new sub-agent each round. It saw only 3 reference frames and 3 frames of the render at the same times, plus the given instruction; the V2 checks also got the clause asking it to ignore the change. Frames used: growth-bars at 1.0 / 10.0 / 19.5 s, hud-globe at 1.0 / 8.5 / 16.5 s.
 
-VISUAL_ROUNDS
+Each round's notes are condensed below, with what was changed in response. The full instruction text is in the task brief; each sub-agent was new and saw only the six frames.
+
+**03-V1-growth-bars**
+
+| Round | Main notes (most important first) | Fixed |
+|---|---|---|
+| 1 | The map does not recede and return. The bars light up too early. The dashed line should zig-zag and have a faint copy above it. The arrow sits too low and has no soft tail. | All four: the map scales between 1.0 and 0.72 about an anchor; each bar lights up after it starts rising; the zig-zag path and a ghost copy were added; the arrow was raised and given a blurred tail band. |
+| 2 | Brightness should build from left to right. Outlines should be thicker and glow more. Glow points should be compact. The dash should be whiter and thicker and reach only lit bars. Grid and labels too faint. Map too coarse and big. | All applied: fill opacity grows with bar height; a 2-layer outline glow; compact glow points; dash style; grid 0.2 and labels 0.5; finer, smaller map. |
+| 3 | The map is still too bright, sharp and flat (the reference's is soft, hazy and tilted). Large soft flares are missing. Particles are too white and even. Short bars get an "activated" border at 1 s. The arrowhead is too flat. The floor glow is too narrow. | Map opacity 1.15 → 0.85, depth blur 0.7 → 1.4 px, a smaller box with a stronger perspective squeeze, and the breath to 0.72×. Flares R 74–98 px, 19 px under the bar top. Particles bluer and thinning toward the top. Outline brightness now scales with bar height, not an on/off state. Steeper arrowhead. Floor streak 40 % wider. Bars light 0.1 s after they start. Checked against the reference on side-by-side stills at 1 s and 10 s (`lookdev/` and the contact sheet). |
+
+**04-V2-growth-bars** (camera-move clause)
+
+| Round | Is the change clearly visible? | Same concept and quality otherwise? | Notes |
+|---|---|---|---|
+| 1 | Yes | Yes: "same concept, similar or slightly higher production quality" | Brighter and sharper than the reference; missing depth-of-field blur, zig-zag dash and flare points. These were V1 issues and were fixed in V1, which V2 shares. |
+| 2 | Yes: "framing matches at 1 s, ≈1.15× at 10 s, ≈1.6× at 19.5 s on the right" | Yes: "same concept at comparable quality" | Same V1-level differences. |
+| 3 | Yes | Yes: "same concept… polish comparable" | Every remaining difference listed (map treatment, particles, flares) is shared with V1 and was fixed in V1's round 3. |
+
+**01-V1-hud-globe**
+
+| Round | Main notes (most important first) | Fixed |
+|---|---|---|
+| 1–2 | (Notes from both rounds, combined.) Progress and step timings are wrong (the reference reaches 69 % and its steps stay lit). The donut style differs. The globe should be glassy, with HUD lines visible through it. The HUD has no glow. Build-in wireframes are missing. Spin and tilt are off. Stars are missing. | Progress eases to 69 % and then creeps; the steps light in sequence and stay lit; the ladder highlight is fixed on 8200; the globe turns glassy from 3 s to 7 s; a mipmap glow was added on the HUD; wireframe panel outlines, a guide line and a marker arrive at 0.45 s and fade by 3.2 s; the view latitude and spin were changed; sparse stars were added. |
+| 3 | The background is too dark and flat: the blue-violet nebula is missing. Continents are yellow-olive and the ocean is near black. The globe is too opaque. The rim and halo are even all round. The spin is off by 30–40° at 16.5 s. The HUD lines are too thick. The donuts are pale rings. The stars look like sensor noise. | Bluer background and nebula (strength 1.4, colours #22485e/#2e3f62). Emerald land #3daa52 and mid teal ocean #0d3a3e. Globe opacity 0.45 → 0.32 once built. Fully key-biased rim, halo 0.22 → 0.14. Spin −18 → −16.2°/s, so Asia/India faces the camera at 16.5 s as in the reference. Line width 1.5 → 1.15. Segmented, saturated donuts. Star density kept low. The final black level, vignette and softness were then re-balanced with `measure-look` (see below). |
+
+**02-V2-hud-globe** (palette clause)
+
+HGV2_ROUNDS
+
 
 ---
 
