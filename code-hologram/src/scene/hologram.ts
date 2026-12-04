@@ -46,6 +46,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
   const refCam = new THREE.PerspectiveCamera(LAYOUT.refCamera.fov, 16 / 9, 0.1, 300);
   refCam.position.set(...LAYOUT.refCamera.pos);
   refCam.lookAt(new THREE.Vector3(...LAYOUT.refCamera.look));
+  refCam.rotateZ((LAYOUT.cameraRoll * Math.PI) / 180);
   refCam.updateMatrixWorld();
   /** World point seen at NDC (x, y) at `depth` units in front of the reference camera. */
   const onScreen = (x: number, y: number, depth: number) => {
@@ -72,15 +73,15 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     cut?: number;
     radius?: number;
   }) {
-    const lineWorld = o.lineWorld ?? R(0.06, 0.09);
+    const lineWorld = o.lineWorld ?? R(0.09, 0.14);
     const margin: [number, number] = o.frame === 0 ? [0, 0] : [lineWorld * 0.8, lineWorld * 0.7];
     const lines = Math.max(1, Math.round((o.size[1] - 2 * margin[1]) / lineWorld));
     const charW = (lineWorld * ATLAS.charAdvance) / ATLAS.lineHeight;
     const chars = Math.max(4, Math.round((o.size[0] - 2 * margin[0]) / charW));
     const mat = makePanelMaterial(atlas, {
       size: o.size,
-      radius: o.radius ?? 0.06,
-      border: 0.012,
+      radius: o.radius ?? 0.13,
+      border: 0.009,
       frameI: (o.frame ?? 1) * S.panelFrame,
       fillI: (o.fill ?? 1) * S.panelFill,
       textI: (o.text ?? 1) * S.panelText,
@@ -112,11 +113,18 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
   /* hero panels: placed where the reference shows them at frame 0 */
   for (const h of LAYOUT.heroes) {
     const centre = onScreen(h.ndc[0], h.ndc[1], h.depth);
-    addPanel({ pos: centre, size: h.size, lineWorld: 0.066, frame: S.heroFrame, fill: S.heroFill, cut: 1 });
+    addPanel({ pos: centre, size: h.size, lineWorld: 0.115, frame: S.heroFrame, fill: h.fill, text: h.text, cut: 1 });
+    // bright code trails streaming out of the panel sides
+    for (let k = 0; k < 3; k++) {
+      const len = R(1.2, 2.6);
+      const side = k === 1 ? -1 : 1;
+      const p = centre.clone().add(new THREE.Vector3(side * (h.size[0] / 2 + len / 2 - 0.2), R(-1.4, 1.4), R(-0.6, 0.6)));
+      addPanel({ pos: p, size: [len, 0.11], frame: 0, fill: 0, text: 2.0, lineWorld: 0.11 });
+    }
     // overlapping sub-panels that belong to the hero group
     for (const s of h.subs) {
       const p = centre.clone().add(new THREE.Vector3(s.off[0], s.off[1], s.off[2]));
-      addPanel({ pos: p, size: s.size, lineWorld: 0.058, frame: S.subFrame, fill: 1.4, cut: R(0.4, 1) });
+      addPanel({ pos: p, size: s.size, lineWorld: 0.11, frame: S.subFrame, fill: h.fill, text: h.text, cut: R(0.4, 1) });
     }
   }
 
@@ -126,7 +134,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     const v = new THREE.Vector3(x, y, z);
     const depth = v.clone().sub(refCam.position).dot(refCam.getWorldDirection(new THREE.Vector3()));
     const n = v.project(refCam);
-    return depth > 8.5 && depth < 15.5 && Math.abs(n.x) < 1.05 && Math.abs(n.y) < 1.05;
+    return depth > 7 && depth < 13 && Math.abs(n.x) < 1.05 && Math.abs(n.y) < 1.05;
   };
   for (let i = 0; i < COUNTS.panels; i++) {
     const side = rnd() < 0.22;
@@ -156,7 +164,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     const len = R(1.2, 4.5);
     const sp: Vec3 = [R(-10, 14), R(-5, 8.5), R(-14, 4)];
     const nLines = 1 + Math.floor(rnd() * 3);
-    const lw = R(0.05, 0.08);
+    const lw = R(0.09, 0.13);
     addPanel({
       pos: sp,
       size: [len, nLines * lw],
@@ -177,6 +185,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     const axis = ax < 0.4 ? 0 : ax < 0.85 ? 1 : 2; // horizontal rails, vertical pillars, few depth lines
     const p: Vec3 = [Math.round(R(-12, 14) / 0.6) * 0.6, Math.round(R(-6, 6.5) / 0.4) * 0.4, Math.round(R(-16, 4) / 0.8) * 0.8];
     const len = R(2, 8);
+    p[2] = Math.min(p[2], -2);
     const b: Vec3 = [...p];
     b[axis] += len;
     if (axis === 2) b[2] = Math.min(b[2], -1.5);
@@ -191,7 +200,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     segs.push({ a: p, b, color: col(grid, S.dottedIntensity * R(0.7, 1.4)), width: 2.2, dash: R(0.07, 0.11), duty: 0.28 });
   }
   for (let i = 0; i < COUNTS.wireBoxes; i++) {
-    const o: Vec3 = [R(-8, 10), R(-4, 4), R(-14, -5)];
+    const o: Vec3 = [R(-8, 10), R(-4, 4), R(-10, -2)];
     const d: Vec3 = [R(1.5, 4), R(1.5, 4), R(1.5, 4)];
     const k = S.gridIntensity * 1.2;
     for (let e = 0; e < 12; e++) {
@@ -204,7 +213,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
       a[others[1]] += v * d[others[1]];
       const b: Vec3 = [...a];
       b[axis] += d[axis];
-      segs.push({ a, b, color: col(grid, k), width: 1.0, dash: e % 3 === 0 ? 0.1 : 0, duty: 0.4 });
+      segs.push({ a, b, color: col(grid, k * 2.2), width: 1.6, dash: 0.07, duty: 0.28 });
     }
   }
   const dashCols = [C(COLORS.dashBlue), C(COLORS.dashViolet), C(COLORS.dashDeep)];
@@ -214,20 +223,22 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     const y = R(-14, 16);
     const z = rnd() < 0.15 ? R(4, 8.5) : R(-45, -4); // some close to the lens: big soft bokeh
     let x = R(-34, 30);
-    const n = 3 + Math.floor(rnd() * 14);
-    const cIdx = rnd() < 0.35 ? 1 : rnd() < 0.4 ? 2 : 0;
+    const n = 1 + Math.floor(rnd() * 2.5);
+    const cIdx = rnd() < 0.5 ? 1 : rnd() < 0.4 ? 2 : 0;
     for (let k = 0; k < n && made < COUNTS.dashes; k++, made++) {
-      const l = R(0.08, 0.4);
-      segs.push({ a: [x, y, z], b: [x + l, y, z], color: col(dashCols[cIdx], S.dashIntensity * R(0.5, 1.4)), width: 4.0, dash: 0, duty: 1 });
-      x += l + R(0.1, 0.9);
+      const l = rnd() < 0.35 ? 0.02 : R(0.08, 0.3); // pinpoints and short dashes
+      segs.push({ a: [x, y, z], b: [x + l, y, z], color: col(dashCols[cIdx], S.dashIntensity * R(0.5, 1.4)), width: 4.5, dash: 0, duty: 1 });
+      x += l + R(0.3, 1.6);
     }
   }
   const ember = C(COLORS.ember);
   for (let i = 0; i < COUNTS.emberLines; i++) {
-    const a: Vec3 = [R(-10, 12), R(-5, 5), R(-14, 1)];
+    // long thin warm lines near the focal plane, so they stay sharp
+    const a: Vec3 = [R(-8, 10), R(-4, 4), R(-3, 1.5)];
     const b: Vec3 = [...a];
-    b[rnd() < 0.5 ? 0 : 2] += R(1.5, 5);
-    segs.push({ a, b, color: col(ember, S.emberIntensity * R(0.6, 1.2)), width: 1.2, dash: rnd() < 0.5 ? 0.1 : 0, duty: 0.4 });
+    if (rnd() < 0.7) b[0] += R(2.5, 6); // horizontal
+    else b[2] -= R(2.5, 6); // receding (away from the lens)
+    segs.push({ a, b, color: col(ember, S.emberIntensity * R(0.6, 1.2)), width: 1.0, dash: rnd() < 0.5 ? 0.1 : 0, duty: 0.4 });
   }
   scene.add(makeLines(segs));
 
@@ -239,6 +250,7 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     const pose = cameraPose(opts.path, u);
     camera.position.set(...pose.pos);
     camera.lookAt(new THREE.Vector3(...pose.look));
+    camera.rotateZ((LAYOUT.cameraRoll * Math.PI) / 180);
     camera.updateMatrixWorld();
     for (const p of panels) {
       const step = Math.floor((frame + p.phase) / p.every);

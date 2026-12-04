@@ -42,7 +42,7 @@ export const PALETTE_V1: Palette = {
   background: "#0a1c26",
   part: "#0a8cff", // lit appearance ≈ #3992ef, shade ≈ #316fbb in the reference
   partStripe: "#8fd8ff",
-  metalDark: "#2c7d80", // flange #133c4a, housing #10313e
+  metalDark: "#3d7f88", // flange #133c4a, housing #10313e
   shaft: "#123a48",
   boss: "#3f7590",
   chromeTint: "#d6ecf7",
@@ -101,7 +101,7 @@ export const PALETTE_V2: Palette = {
 };
 
 export const COUNTS = {
-  flangeHoles: 8,
+  flangeHoles: 6,
   flangePins: 4,
   holoColumns: 170, // streak columns around a holographic shell
   holoSegments: 14, // streak segments along a shell

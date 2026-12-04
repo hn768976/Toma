@@ -13,8 +13,8 @@ export const ATLAS = {
   pageWidth: 1024,
   lineHeight: 32,
   lines: 128,
-  fontPx: 22,
-  charAdvance: 13.2, // JetBrains Mono advance at 22 px
+  fontPx: 15, // small glyphs on a roomy line pitch, like the reference
+  charAdvance: 9.0, // JetBrains Mono advance at 15 px
 };
 
 const KW = ["if", "for", "while", "return", "const", "let", "else", "switch", "case", "break", "async", "await", "new", "struct", "fn", "match"];
@@ -58,11 +58,6 @@ export function buildAtlas(family: string) {
     let depth = 0;
     for (let l = 0; l < ATLAS.lines; l++) {
       const y = l * ATLAS.lineHeight + ATLAS.lineHeight / 2;
-      // occasional highlighted block (selection-like bar)
-      if (r() < 0.05) {
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.fillRect(x0, y - ATLAS.lineHeight / 2 + 3, (0.3 + 0.6 * r()) * (ATLAS.pageWidth - 16), ATLAS.lineHeight * (1 + Math.floor(r() * 3)) - 6);
-      }
       let s = codeLine(r, depth);
       if (s.trim().endsWith("{")) depth = Math.min(4, depth + 1);
       if (s.trim() === "}") depth = Math.max(0, depth - 1);

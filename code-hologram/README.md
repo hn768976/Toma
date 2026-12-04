@@ -43,7 +43,7 @@ Preview in the browser with `npm run dev`.
 
 **V2 changes the camera movement only.** V1 trucks slowly sideways and up past
 the panels, like the reference. V2 starts from exactly the same pose and instead
-pushes straight in towards the left hero panel (an eased dolly-in of 5.5 units,
+pushes straight in towards the left hero panel (an eased dolly-in of 4.6 units,
 no pan), pulling focus with the move so the panel stays sharp while everything
 else swells into bokeh. The reference is a real 3D space with depth of field, and
 a push-in shows that depth (parallax in z, panels growing, focus fall-off) in a
@@ -56,7 +56,7 @@ way the lateral drift does not, while scene, colours and look are identical.
   dashes, ember lines, depth-of-field slices): `src/config.ts` → `COUNTS`.
 - **Timings** (line-scroll interval): `src/config.ts` → `TIMING`; camera moves
   (start/end position, look-at, focus, easing): `CAMERA_V1`, `CAMERA_V2`;
-  hero-panel placement: `LAYOUT`; blur strength: `DOF`.
+  hero-panel placement and camera roll: `LAYOUT`; blur strength: `DOF`.
 - **Look** (exposure, tone mapping, bloom, grain, vignette, saturation, panel /
   text / line brightness, depth haze, background level): `src/look.ts`.
 - Scene construction: `src/scene/hologram.ts`; code texture: `src/scene/atlas.ts`;

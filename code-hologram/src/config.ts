@@ -20,17 +20,17 @@ export const COLORS = {
   dashBlue: "#3d86c0", // distant dashes (sampled #4182af)
   dashViolet: "#6a80d0", // purple dashes
   dashDeep: "#2a6696", // sampled #2b6696
-  ember: "#b0562c", // faint orange lines
+  ember: "#d0683a", // faint orange lines
 };
 
 export const COUNTS = {
   bigPanels: 2, // the two hero panels in focus
-  panels: 46, // other panels in the volume
-  floatingStrings: 170, // loose code lines without a frame
-  gridLines: 150,
+  panels: 34, // other panels in the volume
+  floatingStrings: 160, // loose code lines without a frame
+  gridLines: 70,
   dottedLines: 160,
   wireBoxes: 14,
-  dashes: 3400, // distant blue / violet dashes
+  dashes: 5500, // distant blue / violet dashes
   emberLines: 10,
   dofSlices: 9,
 };
@@ -45,7 +45,7 @@ export const DOF = {
   slices: COUNTS.dofSlices,
   nearDepth: 3.0, // nearest slice centre (view depth)
   farDepth: 48.0, // farthest slice centre
-  cocScale: 155, // blur radius in px at 1080p = cocScale * |1/focus - 1/depth|
+  cocScale: 210, // blur radius in px at 1080p = cocScale * |1/focus - 1/depth|
   maxCoc: 26, // px at 1080p
 };
 
@@ -71,13 +71,13 @@ export interface CameraPath {
  * ~10% of frame height over 8 s, perspective swings from 3/4 to frontal).
  */
 export const CAMERA_V1: CameraPath = {
-  from: [-2.6, -1.6, 12.2],
-  to: [0.8, -0.2, 11.6],
+  from: [-3.4, -0.6, 10.0],
+  to: [0.24, 0.52, 10.1], // trucks right and rises at a near-constant distance
   lookFrom: [0.9, 0.9, 0.0],
-  lookTo: [2.9, 1.6, 0.0],
-  fov: 34,
-  focusFrom: 12.4,
-  focusTo: 11.4,
+  lookTo: [3.0, 1.6, 0.0], // ... while turning slightly so the right cluster comes face-on
+  fov: 40,
+  focusFrom: 10.2,
+  focusTo: 10.3,
   ease: "linear",
 };
 
@@ -87,13 +87,13 @@ export const CAMERA_V1: CameraPath = {
  * (eased dolly-in), with the focus pulled along so the hero panel stays sharp.
  */
 export const CAMERA_V2: CameraPath = {
-  from: [-2.6, -1.6, 12.2], // same start pose as V1
-  to: [-1.11, -0.54, 7.01], // 5.5 units straight along the view axis
+  from: [-3.4, -0.6, 10.0], // same start pose as V1
+  to: [-1.6, 0.03, 5.81], // 4.6 units straight along the view axis
   lookFrom: [0.9, 0.9, 0.0],
   lookTo: [0.9, 0.9, 0.0], // no pan: a pure push-in
-  fov: 34,
-  focusFrom: 12.4,
-  focusTo: 6.9, // focus pulled with the move so the hero panel stays sharp
+  fov: 40,
+  focusFrom: 10.2,
+  focusTo: 5.6, // focus pulled with the move so the hero panel stays sharp
   ease: "inOut",
 };
 
@@ -103,12 +103,17 @@ export const CAMERA_V2: CameraPath = {
  * start camera, so V1 frames up like the reference.
  */
 export const LAYOUT = {
-  refCamera: { pos: [-2.6, -1.6, 12.2] as Vec3, look: [0.9, 0.9, 0.0] as Vec3, fov: 34 },
+  refCamera: { pos: [-3.4, -0.6, 10.0] as Vec3, look: [0.9, 0.9, 0.0] as Vec3, fov: 40 },
+  /** Camera roll in degrees (negative = content rotated counter-clockwise, as in the reference). Same in V1 and V2. */
+  cameraRoll: -6,
   heroes: [
     {
+      // left: clear dark glass holding only text
       ndc: [-0.092, 0.13] as [number, number],
-      depth: 12.0,
+      depth: 10.0,
       size: [3.3, 3.4] as [number, number],
+      fill: 0.15,
+      text: 1.3,
       subs: [
         { off: [0.75, 1.15, -0.4] as Vec3, size: [1.8, 1.3] as [number, number] },
         { off: [-1.9, -0.8, -2.5] as Vec3, size: [2.7, 3.0] as [number, number] },
@@ -116,18 +121,21 @@ export const LAYOUT = {
       ],
     },
     {
+      // right: the bright focal cluster, stacked layers with a glow wash
       ndc: [0.71, 0.3] as [number, number],
-      depth: 11.6,
-      size: [3.6, 4.1] as [number, number],
+      depth: 9.7,
+      size: [4.3, 3.9] as [number, number], // wider: it is seen at an angle
+      fill: 1.6,
+      text: 1.35,
       subs: [
-        { off: [0.8, 0.2, -1.0] as Vec3, size: [1.75, 3.8] as [number, number] },
-        { off: [1.2, -0.8, -2.0] as Vec3, size: [1.5, 3.0] as [number, number] },
-        { off: [0.9, 2.3, -1.4] as Vec3, size: [1.6, 1.2] as [number, number] },
+        { off: [1.4, -0.4, -1.7] as Vec3, size: [3.8, 3.4] as [number, number] },
+        { off: [0.6, 1.9, -0.9] as Vec3, size: [3.2, 1.5] as [number, number] },
+        { off: [2.3, 0.6, -3.2] as Vec3, size: [2.8, 3.2] as [number, number] },
       ],
     },
   ],
   nearPanels: [
-    { pos: [-4.6, -3.4, 7.2] as Vec3, size: [3.0, 2.2] as [number, number] },
-    { pos: [-6.5, -1.0, 6.0] as Vec3, size: [2.4, 3.0] as [number, number] },
+    { pos: [-6.2, -3.4, 6.0] as Vec3, size: [3.0, 2.2] as [number, number] },
+    { pos: [-7.8, -1.0, 5.0] as Vec3, size: [2.4, 3.0] as [number, number] },
   ],
 };

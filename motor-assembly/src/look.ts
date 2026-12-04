@@ -8,18 +8,18 @@ import type { PostLook } from "./engine/post";
 export const LOOK = {
   post: {
     toneMapping: "ACES_FILMIC",
-    exposure: 0.58,
-    bloom: { threshold: 0.5, smoothing: 0.25, intensity: 0.65, radius: 0.55 },
+    exposure: 0.5,
+    bloom: { threshold: 0.6, smoothing: 0.25, intensity: 0.45, radius: 0.55 },
     grain: 0.004,
-    vignette: 0.1,
+    vignette: 0.0,
     vignetteRoundness: 2.0,
     chromaticAberration: 0.0012,
-    lift: [-0.012, -0.008, -0.016],
+    lift: [0.018, 0.024, 0.03],
     gain: [0.94, 1.0, 1.0],
-    saturation: 0.72,
-    contrast: 0.95,
+    saturation: 0.7,
+    contrast: 0.85,
     contrastPivot: 0.1,
-    soften: 0.45,
+    soften: 0.55,
     dof: { focusRange: 9.0, bokehScale: 2.2 },
   } satisfies PostLook as PostLook,
   lights: {
@@ -31,21 +31,21 @@ export const LOOK = {
     envIntensity: 1.25,
     envStripSoft: 4, // soft-box strip brightness in the scene environment
     envStripHot: 30, // ... in the chrome/metal environment
-    chromeEnv: 1.7,
+    chromeEnv: 1.3,
     metalEnv: 1.1,
   },
   fog: { density: 0.012 },
   floorGain: 2.05, // unlit floor exposure compensation (ACES darkens it)
-  floorWeave: 0.22, // strength of the fine woven floor texture
+  floorWeave: 0.0, // strength of the fine woven floor texture
   materials: {
     partRoughness: 0.5,
     partClearcoat: 0.1,
-    partGlow: 0.12, // emissive share of the plastic colour
+    partGlow: 0.09, // emissive share of the plastic colour
     stripeStrength: 0.05,
     metalRoughness: 0.5,
     metalMetalness: 0.3,
     chromeRoughness: 0.08,
-    holoIntensity: 0.62,
-    holoFresnel: 1.6,
+    holoIntensity: 0.42,
+    holoFresnel: 1.0,
   },
 };
