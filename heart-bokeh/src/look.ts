@@ -42,7 +42,11 @@ const toSrgb = (v: number) => {
  * mid-tones are amber and bright areas gold). The red palette's green channel,
  * which marks clipped overlaps, pushes them toward cream-white.
  */
-export const GOLD = { greenBase: 0.22, greenRise: 0.38, overlapGreen: 0.35, blueRise: 0.12, overlapBlue: 0.25 };
+export const GOLD = {
+  greenBase: 0.22, greenRise: 0.38, overlapGreen: 0.35, blueRise: 0.12, overlapBlue: 0.25,
+  /** the gold ramp is brighter in luma, so the same grain would read ~2x stronger: scale it to match V1 */
+  grainScale: 0.47,
+};
 export const PALETTE_GOLD: [number, number, number][] = PALETTE_RED.map(([r, g, b], i) => {
   if (i === 0) return [4, 3, 2];
   const R = toLin(r), G = toLin(g);

@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FPS, Heart, LAYOUT_1, LAYOUT_2, SEGMENTS } from "./config";
 import { GlCanvas } from "./gl/GlCanvas";
-import { LAYOUT_LOOK, LOOK, PALETTE_GOLD, PALETTE_RED } from "./look";
+import { GOLD, LAYOUT_LOOK, LOOK, PALETTE_GOLD, PALETTE_RED } from "./look";
 import { FINAL_FRAG, MAX_AMBIENT, MAX_HEARTS, SCENE_FRAG } from "./shaders";
 
 export type HeartBokehProps = {
@@ -76,7 +76,7 @@ export const HeartBokeh: React.FC<HeartBokehProps> = ({ palette, stillAtSeconds 
           uExposure: ["1f", exposure],
           uHiLift: ["1f", LOOK.highlightLift],
           uToneK: ["1f", look.toneK],
-          uGrain: ["1f", LOOK.grain],
+          uGrain: ["1f", LOOK.grain * (palette === "gold" ? GOLD.grainScale : 1)],
           uDither: ["1f", LOOK.dither],
           uFrame: ["1f", Math.round(t * fps)],
           uPal: ["3fv", pal],
