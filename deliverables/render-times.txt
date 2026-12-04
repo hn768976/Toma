@@ -6,3 +6,7 @@
 04-V2-satin-folds.mp4 rc=0 seconds=2639
 01-V1-neon-coming-soon.mp4 rc=0 seconds=651
 -- neon re-render after visual-check fixes 13:57
+01-V1-neon-coming-soon.mp4 rc=0 seconds=767
+02-V2-neon-coming-soon.mp4 rc=0 seconds=768
+NEON-DONE
+-- neon re-render (round-3 fixes) 14:27
