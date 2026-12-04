@@ -47,8 +47,8 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
   // V2: same scene, a different palette - cyan hologram lines under a warm amber key light
   v2: {
     name: "Cyan hologram / amber key",
-    line: "#a6f0ff",
-    panel: "#123441",
+    line: "#c4f6ff",
+    panel: "#1b4a5a",
     light: "#ffb35c",
     bgCore: "#ffd9a6",
     bgMid: "#3e2819",
@@ -72,7 +72,7 @@ export const LOOK = {
   keyIntensity: 1.9,
   /** falloff radius of the key (world units) - smaller = more contrast centre/edge */
   keyRadius: 2.4,
-  ambient: 0.14,
+  ambient: 0.2,
   /** panel micro texture (multi-scale noise on the dark backing) */
   panelNoise: 0.15,
 
@@ -109,7 +109,7 @@ export const LOOK = {
 
   // --- display grade (after tone mapping) ---------------------------------
   /** saturation comes from the palette */
-  grade: { black: 0.004, lift: 0.01, white: 0.9, gamma: 1.0 },
+  grade: { black: 0.004, lift: 0.01, white: 0.9, gamma: 0.82 },
 
   // --- 6. lens ----------------------------------------------------------------
   dof: {
