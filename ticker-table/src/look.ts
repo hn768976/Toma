@@ -5,11 +5,11 @@
  */
 export const PALETTE = {
   // light (silver) rows: top of tile / bottom of tile
-  lightTop: "#b4c3d4",
-  lightBottom: "#a6b5c8",
+  lightTop: "#b0cae0",
+  lightBottom: "#a2bcd4",
   // blue rows
-  blueTop: "#3f5b7b",
-  blueBottom: "#35506f",
+  blueTop: "#4d637b",
+  blueBottom: "#43586f",
   // thin gaps between tiles
   gap: "#232d3b",
   // bevel highlight on the upper edge of each tile
@@ -17,7 +17,7 @@ export const PALETTE = {
   /** the wider channel left of the ticker column */
   groove: "#232d3b",
   /** thin column seams (light bevel lines) */
-  seam: "#a7b6c8",
+  seam: "#7a8da4",
   text: "#05080d",
   /** arrows in the ticker column: light, not black */
   arrowOnLight: "#4f6f97",
@@ -45,7 +45,7 @@ export const LOOK = {
   fogDensity: 0.02,
   fogStart: 40.0,
   /** 0..1 mix toward PALETTE.veil everywhere */
-  veil: 0.06,
+  veil: 0.09,
   // 4. glow / bloom (very light - the reference has no hard glows)
   bloomThreshold: 0.72,
   bloomIntensity: 0.5,

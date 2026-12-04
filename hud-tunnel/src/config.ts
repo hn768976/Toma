@@ -78,7 +78,7 @@ export const FLOATING: Layer[] = [
   { kind: "line", r0: 1.33, r1: 1.342, z: 0.06, fold: 10, turn: 1, seed: 28, level: 1.0, spread: 0.2, density: 2 },
   { kind: "ticks", r0: 1.4, r1: 1.62, z: 0.05, fold: 10, turn: 1, seed: 29, level: 1.0, spread: 0.3, density: 8 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: 0.04, fold: 12, turn: 1, seed: 30, level: 0.55, spread: 0.4, density: 1, backing: true },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: 0.04, fold: 12, turn: 1, seed: 30, level: 0.85, spread: 0.4, density: 1, backing: true },
 ];
 
 /**

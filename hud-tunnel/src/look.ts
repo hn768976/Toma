@@ -114,9 +114,9 @@ export const LOOK = {
   // --- 6. lens ----------------------------------------------------------------
   dof: {
     /** distance from the camera that is sharp (world units) */
-    focusDistance: 11.0,
-    focusRange: 1.9,
-    bokehScale: 12.0,
+    focusDistance: 8.8,
+    focusRange: 2.4,
+    bokehScale: 9.0,
     /** DOF works at this fraction of the output resolution (lower = smoother big bokeh) */
     resolutionScale: 0.25,
   },

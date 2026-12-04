@@ -158,7 +158,7 @@ export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
   // column widths above were measured from the same fit. The reference rows are
   // straight, so there is no lens distortion.
   v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 16.8 },
-  v2: { fov: 24, k: -0.012, position: [-2.5, -7.0, 9.5], target: [4.2, 6.0, 0], roll: -18, focus: 16.5 },
+  v2: { fov: 24, k: -0.012, position: [-2.5, -7.0, 9.5], target: [4.2, 6.0, 0], roll: -18, focus: 18.5 },
 };
 
 /**
@@ -185,4 +185,4 @@ export const driftAt = (frame: number) => fourierAt(DRIFT_FOURIER, frame);
 export const driftXAt = (frame: number) => fourierAt(DRIFT_X_FOURIER, frame);
 
 /** floating dust (bokeh specks) */
-export const DUST = { count: 70, seed: 99, drift: 0.25, size: [0.03, 0.07] as const };
+export const DUST = { count: 30, seed: 99, drift: 0.25, size: [0.05, 0.12] as const };
