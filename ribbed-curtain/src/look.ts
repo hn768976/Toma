@@ -35,7 +35,7 @@ export const LOOK = {
   ribBrightnessJitter: 0.2, // per-flute random brightness (some flutes catch more light)
   verticalVariation: 0.1, // how much the light catch changes down each flute
   tint: 0.16, // strength of the per-flute accent tint (palette.accent)
-  lineBottom: 0.25, // catch-lines grow brighter towards the bottom of the frame
+  lineBottom: 0.1, // catch-lines grow brighter towards the bottom of the frame
 
   // 3. Atmosphere: soft, diffused glass — highlights bleed slightly (no haze/fog in reference).
   softness: 0.1,

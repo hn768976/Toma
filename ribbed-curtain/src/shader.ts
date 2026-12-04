@@ -126,7 +126,8 @@ float shadeAt(float x, float y, float aspect, float th, float th1) {
   float fl = uDiffuse * diff * ribGain * vary
            + uSpecular * spec * vary * fineGain;
   // thin catch-lights along flute edges: visible across the whole pane, only gently lit by the pool
-  float lines = uEdgeLine * (edge * ribGain + 0.8 * edgeFine * fineGain) * (1.0 - uLineBottom + 2.0 * uLineBottom * y);
+  // max(), not a sum: where a fine-flute edge lines up with a main edge they must not add up to one hot line
+  float lines = uEdgeLine * max(edge * ribGain, 0.8 * edgeFine * fineGain) * (1.0 - uLineBottom + 2.0 * uLineBottom * y);
   // magenta fringe hugging each rib edge, just outside the catch-line
   gTint = exp(-pow((f1.w - ew * 1.2) / (ew * 0.9), 2.0));
   return illum * fl + sqrt(max(illum, 0.0)) * lines;
