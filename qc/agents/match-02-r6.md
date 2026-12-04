@@ -35,8 +35,9 @@ verbatim.
   - Depth of field measured along the view axis cannot blur the lower-left foreground. In this
     camera the outer rings there are about as far from the lens as the core. A focus distance moved
     further out, tried in round 5, blurred the core instead.
-  - The circle of confusion is now measured as the 3D distance from the core: `LOOK.dof.focusPoint`,
-    a focus sphere of radius `focusRange` 2.6. The patch goes into postprocessing's CoC shader, as
+  - The circle of confusion is now measured as the 3D distance from the core (`LOOK.dof.focusPoint`).
+    Everything within `sharpRadius` 2.0 is sharp, and the blur ramps up to full over a further
+    `focusRange` 1.8, with bokeh scale 10. The patch goes into postprocessing's CoC shader, as
     the tilted focal plane does in ticker-table.
   - The core, the slab band and the floating rings stay sharp. The outer rings blur more and more
     toward the frame edges, including the lower-left foreground.

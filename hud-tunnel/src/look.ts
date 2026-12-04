@@ -117,8 +117,10 @@ export const LOOK = {
     focusDistance: 8.8,
     /** the centre of the focus sphere (world units): everything within focusRange of it is sharp */
     focusPoint: [0.0, 0.0, -0.3] as [number, number, number],
-    focusRange: 2.6,
-    bokehScale: 7.0,
+    /** radius around the focus point that stays fully sharp; blur then ramps up over focusRange */
+    sharpRadius: 2.0,
+    focusRange: 1.8,
+    bokehScale: 10.0,
     /** DOF works at this fraction of the output resolution (lower = smoother big bokeh) */
     resolutionScale: 0.25,
   },

@@ -405,7 +405,7 @@ export const createTunnelScene =
     if (!coc.fragmentShader.includes("float distance=getDistance(viewPosition);")) throw new Error("DOF shader changed: cannot set the focus sphere");
     coc.fragmentShader = coc.fragmentShader.replace(
       "float distance=getDistance(viewPosition);",
-      `float distance=${LOOK.dof.focusDistance.toFixed(4)}+length(viewPosition-vec3(${fp.x.toFixed(4)},${fp.y.toFixed(4)},${fp.z.toFixed(4)}));`,
+      `float distance=${LOOK.dof.focusDistance.toFixed(4)}+max(0.0,length(viewPosition-vec3(${fp.x.toFixed(4)},${fp.y.toFixed(4)},${fp.z.toFixed(4)}))-${LOOK.dof.sharpRadius.toFixed(4)});`,
     );
     coc.needsUpdate = true;
     composer.addPass(new EffectPass(camera, dof));
