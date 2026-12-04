@@ -61,7 +61,7 @@ export type Layer = {
 
 /** floating notched rings above the cone tip (hand placed) */
 /** radius band of the bright slab ring; the generated rings leave it free */
-export const SLAB_BAND = [1.8, 2.12] as const;
+export const SLAB_BAND = [2.25, 2.6] as const;
 
 export const FLOATING: Layer[] = [
   { kind: "notchRing", r0: 1.02, r1: 1.13, z: 1.0, fold: 6, turn: 1, seed: 11, level: 1.4, spread: 0.1, density: 1 },
@@ -69,18 +69,18 @@ export const FLOATING: Layer[] = [
   { kind: "notchRing", r0: 0.7, r1: 0.79, z: -0.15, fold: 5, turn: 1, seed: 13, level: 1.3, spread: 0.1, density: 1 },
   // the core under the floating rings: bright concentric tiers of line work and tick "glyphs",
   // stepping down into a cone (the tunnel)
-  { kind: "line", r0: 0.22, r1: 0.232, z: -0.90, fold: 8, turn: -1, seed: 20, level: 1.40, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 0.3, r1: 0.42, z: -0.87, fold: 8, turn: 1, seed: 21, level: 1.54, spread: 0.3, density: 5 },
-  { kind: "line", r0: 0.47, r1: 0.48, z: -0.79, fold: 8, turn: 1, seed: 22, level: 1.54, spread: 0.2, density: 1 },
-  { kind: "ticks", r0: 0.53, r1: 0.7, z: -0.77, fold: 8, turn: -1, seed: 23, level: 1.68, spread: 0.3, density: 6 },
-  { kind: "line", r0: 0.75, r1: 0.762, z: -0.67, fold: 8, turn: -1, seed: 24, level: 1.40, spread: 0.2, density: 3 },
-  { kind: "circuit", r0: 0.8, r1: 1.0, z: -0.65, fold: 8, turn: 1, seed: 25, level: 1.40, spread: 0.3, density: 6 },
-  { kind: "line", r0: 1.05, r1: 1.06, z: -0.54, fold: 8, turn: 1, seed: 26, level: 1.54, spread: 0.2, density: 1 },
-  { kind: "ticks", r0: 1.1, r1: 1.28, z: -0.52, fold: 10, turn: -1, seed: 27, level: 1.54, spread: 0.3, density: 7 },
-  { kind: "line", r0: 1.33, r1: 1.342, z: -0.42, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 1.4, r1: 1.62, z: -0.39, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 8 },
+  { kind: "line", r0: 0.286, r1: 0.302, z: -1.11, fold: 8, turn: -1, seed: 20, level: 1.40, spread: 0.2, density: 3 },
+  { kind: "ticks", r0: 0.39, r1: 0.546, z: -1.07, fold: 8, turn: 1, seed: 21, level: 1.54, spread: 0.3, density: 8, backing: true },
+  { kind: "line", r0: 0.611, r1: 0.624, z: -0.99, fold: 8, turn: 1, seed: 22, level: 1.54, spread: 0.2, density: 2 },
+  { kind: "ticks", r0: 0.689, r1: 0.91, z: -0.96, fold: 8, turn: -1, seed: 23, level: 1.68, spread: 0.3, density: 9, backing: true },
+  { kind: "line", r0: 0.975, r1: 0.991, z: -0.86, fold: 8, turn: -1, seed: 24, level: 1.40, spread: 0.2, density: 4 },
+  { kind: "circuit", r0: 1.04, r1: 1.3, z: -0.83, fold: 8, turn: 1, seed: 25, level: 1.40, spread: 0.3, density: 9, backing: true },
+  { kind: "line", r0: 1.37, r1: 1.38, z: -0.72, fold: 8, turn: 1, seed: 26, level: 1.54, spread: 0.2, density: 2 },
+  { kind: "ticks", r0: 1.43, r1: 1.66, z: -0.69, fold: 10, turn: -1, seed: 27, level: 1.54, spread: 0.3, density: 10, backing: true },
+  { kind: "line", r0: 1.73, r1: 1.74, z: -0.58, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 3 },
+  { kind: "ticks", r0: 1.82, r1: 2.11, z: -0.55, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 12, backing: true },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.27, fold: 12, turn: 1, seed: 30, level: 1.1, spread: 0.25, density: 2, backing: true },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.42, fold: 14, turn: 1, seed: 30, level: 1.1, spread: 0.25, density: 2, backing: true },
 ];
 
 /**
@@ -89,7 +89,7 @@ export const FLOATING: Layer[] = [
  * the weights for a different mix, `DETAIL` (>1 = finer, busier) for density.
  */
 export const RING_SEED = 2024;
-export const RING_START = 1.68;
+export const RING_START = 2.16;
 export const RING_END = 7.8;
 export const DETAIL = 3.2;
 export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
@@ -103,7 +103,7 @@ export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
 ];
 
 /** pattern repeats per world unit of radius (sets the rotation speed, see generateLayers) */
-export const FOLDS_PER_UNIT = 6;
+export const FOLDS_PER_UNIT = 10;
 
 const generateLayers = (): Layer[] => {
   const rng = mulberry32(RING_SEED);
@@ -197,7 +197,7 @@ export const SPARKLE = {
 };
 
 /** A few big out-of-focus motes right in front of the lens. */
-export const BOKEH = { count: 9, seed: 79, distance: [1.6, 3.4] as const, size: [0.006, 0.012] as const };
+export const BOKEH = { count: 4, seed: 79, distance: [1.6, 3.4] as const, size: [0.006, 0.012] as const };
 
 /** Smoke wisps (noise sprites) drifting near the core. */
 export const WISPS = [
@@ -227,4 +227,4 @@ export const FUNNEL = { slope: -0.16, power: 1.25 };
 export const funnelZ = (r: number) => FUNNEL.slope * Math.pow(r, FUNNEL.power);
 
 /** dark floor under the ring stack */
-export const FLOOR = { r0: 1.66, r1: 8.0, z: -0.32 };
+export const FLOOR = { r0: 2.14, r1: 8.0, z: -0.32 };

@@ -47,11 +47,11 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
   // V2: same scene, a different palette - cyan hologram lines under a warm amber key light
   v2: {
     name: "Cyan hologram / amber key",
-    line: "#7fe6ff",
+    line: "#a6f0ff",
     panel: "#123441",
     light: "#ffb35c",
     bgCore: "#ffc27a",
-    bgMid: "#5a3a26",
+    bgMid: "#3e2819",
     bgFar: "#0a1218",
     haze: "#ffd2a0",
     dust: "#ffd9a8",
@@ -93,7 +93,7 @@ export const LOOK = {
   fogDensity: 0.06,
   fogStart: 6.0,
   /** veil: light spilling over the foreground near the key (additive, screen space) */
-  veil: 0.1,
+  veil: 0.15,
   wispOpacity: 0.2,
   dustBrightness: 2.2,
 
@@ -115,7 +115,7 @@ export const LOOK = {
   dof: {
     /** distance from the camera that is sharp (world units) */
     focusDistance: 8.8,
-    focusRange: 2.4,
+    focusRange: 1.6,
     bokehScale: 9.0,
     /** DOF works at this fraction of the output resolution (lower = smoother big bokeh) */
     resolutionScale: 0.25,
