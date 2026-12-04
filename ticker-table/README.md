@@ -8,7 +8,7 @@ camera drift returns to its start, but the numbers keep changing, so the last fr
 
 Built with Remotion 4 and three.js (WebGL2), with pmndrs `postprocessing` for depth of field, bloom,
 tone mapping, grade, grain and dither. The table is painted into a canvas texture with the bundled
-Liberation Sans font (SIL Open Font License, `public/fonts/`). All numbers are random and seeded.
+Liberation Sans font (SIL Open Font License; the font and its licence text are in `public/fonts/`). All numbers are random and seeded.
 There are no image or stock assets.
 
 ## Compositions
