@@ -702,3 +702,46 @@ I read all 12 frames. The differences are listed from largest to smallest effect
 **Is the camera change clearly visible? Yes, but only moderately.** Set 2 is more face-on and steadier in frames 1, 2 and 4, with less roll and tilt than set 1's constant oblique, rolling views. Because the content also differs at the same times, the camera change is not the only obvious difference.
 
 **Is everything else the same concept and quality? No.** It is the same concept: a curved wall of cubes, blue and white light phases, isolated lit cubes, and white streaks on dark. But set 2 is missing the light glowing through the gaps, has much more lit area early on, starts the white phase about one frame late, has denser streaks spread everywhere, and is rendered sharper and glossier with less bloom than set 1's soft, moody look.
+
+===== Visual match A V2 r5 =====
+I compared all six frames by eye only. The first set is a blue animation with a stock watermark; the second is amber/orange. Pixel values below are estimates. Differences, from largest effect to smallest:
+
+1. **How much of the frame is dark at the start.** In set 1, frame 1 is about 40% dark:
+   - a large dark navy region across the upper left (about x 0–540, y 100–330), joined to a dark strip along the top middle (x 230–600, y 0–60);
+   - a dark region on the right edge (x 1130–1280, y 170–500);
+   - a large dark region at the bottom middle (x 620–1000, y 400–720).
+
+   Set 2, frame 1 is only about 20–25% dark:
+   - one elliptical blob on the left (x 60–660, y 150–420);
+   - one at the top right (x 780–1120, y 0–150);
+   - small dark patches at the bottom right and bottom left corner.
+
+   So set 2 starts brighter, fuller and less empty. By frame 2 the amount of dark is about the same (set 1 about 40%, set 2 about 35–40%).
+
+2. **Shape of the dark areas.** In set 1 the dark regions are irregular and wave-like. Their edges are mostly drawn by the stepped, equalizer-style tops of the lit columns, so lit and dark read as diagonal bands rising from bottom left to top right. In set 2 the dark areas are rounder, smooth "cloud" ellipses with wide feathered edges (about 60–100 px). They look more like soft blobs laid over the grid than an equalizer-bar envelope.
+
+3. **Frame 3, the bright end state.** In both sets the dark areas fade to a mid-tone by the end, so the brightening over time matches. The differences:
+   - Set 1, frame 3: the gaps between columns stay a clearly visible mid blue across the whole frame, and there are mid-blue blobs along the top edge. The column structure stays high-contrast everywhere.
+   - Set 2, frame 3: the top half is washed out. The gaps there turn nearly white/cream, so the columns lose contrast and it looks overexposed. The remaining blobs are a darker mid amber-brown (about #6a3a08 at their cores), placed lower: the left edge, the bottom middle and the bottom right.
+
+4. **Sharpness of the dots.** Set 1 is softer overall, with slight blur over the whole image and heavy bloom, so dots in bright areas melt into solid glowing bars with rounded ends. Set 2 is crisper: each dot is a distinct round bead, and a thin bright vertical line links the beads in each column, which looks like beads on a string and is visible even in dim areas. Set 1 has no clear connecting line. Set 2 reads as cleaner and more digital; set 1 reads as more optical and glowy.
+
+5. **Glow around the dark areas.** In set 1 a wide blue glow bleeds from the lit columns into the dark areas, so the dark has a long soft gradient with a navy rim. Set 2 has a similar orange rim, but it is narrower, and the blob cores fall off faster to near black.
+
+6. **Darkest areas.** Set 1's darkest areas are navy-black (about #000814 to #001428), slightly lifted. Set 2's cores are slightly blacker (about #0d0600). This is a small difference.
+
+7. **Dim dots in transition zones.** Both sets show partly lit, dim dots where the lit and dark areas meet. Set 1 has more of these scattered dim blue dots, inside the dark areas as well (top left of frame 1, columns around x 900–950). In set 2 they mostly sit at blob edges, and the big dark blob in frame 2 (right side) hides the dots almost completely.
+
+8. **Grid layout.** This matches: about 42–43 columns at roughly 30 px spacing, dots about 12–14 px with about 15 px vertical spacing, and columns run edge to edge in both sets. Set 2's dots look very slightly smaller compared with their halos.
+
+9. **Particles.** Set 1 has a few tiny loose specks (for example near x 1040, y 480 in frame 2), which barely matter. Set 2 has none. Neither set has a real particle system.
+
+10. **Timing.** This matches in both sets: start and middle frames have big dark areas that drift and change shape, and the end frame is mostly lit with the dark areas faded to a mid-tone.
+
+**Is the palette change clearly visible?** Yes. Set 1 is cold blue and white on navy; set 2 is warm amber and white on black-brown.
+
+**Is everything else the same concept and quality?** Yes, mostly. It is the same idea: a full-frame grid of glowing dot columns, with soft dark areas that drift and fade to a bright end state, and the quality is comparable. The differences worth fixing are:
+- frame 1 has too little dark;
+- the dark areas are round blobs instead of wave or equalizer bands;
+- the dots are sharper, with a visible connecting strand, where set 1 is softly blurred and glowy;
+- the top half of frame 3 is washed out.
