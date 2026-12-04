@@ -1,0 +1,32 @@
+{
+ "file": "01-V1-hud-globe.mp4",
+ "probe": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "nb_read_frames": 511,
+  "duration": 17.033333,
+  "audio_streams": 0
+ },
+ "spec_ok": true,
+ "duration_expected": 17.0333,
+ "duration_ok": true,
+ "decode_ok": true,
+ "decode_stderr": "",
+ "frames_scanned": 511,
+ "black_frames": [],
+ "blank_frames": [],
+ "freeze_starts": [],
+ "flicker_frames": [],
+ "max_abs_delta_mean": 0.0018,
+ "median_frame_diff": 0.00543,
+ "scan_ok": true,
+ "contact_sheet": "deliverables/qc/01-V1-hud-globe-sheet.png",
+ "banding_plateau_fraction": {
+  "1.7s": 0.0,
+  "8.5s": 0.0,
+  "15.3s": 0.0
+ }
+}
