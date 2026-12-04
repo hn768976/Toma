@@ -219,8 +219,8 @@ The finals were rendered with exactly the brief's command (`--scale=0.5`, 1080p)
 |---|---|---|---|
 | V1-led-dot-wave | 300 | 273.8 s | 0.92 s |
 | V2-led-dot-wave | 300 | 277.2 s | 0.96 s |
-| V1-cube-tile-tunnel | 240 | ⟨tB1⟩ | 1.49 s |
-| V2-cube-tile-tunnel | 240 | ⟨tB2⟩ | 1.70 s |
+| V1-cube-tile-tunnel | 240 | 359.5 s | 1.49 s |
+| V2-cube-tile-tunnel | 240 | 397.2 s | 1.70 s |
 
 Steady state was measured with `qc/time-frames.sh` (time for 40 frames minus time for 10, divided by 30), so startup is excluded. Some final renders ran alongside other jobs, so their wall times are longer than frames × steady-state time.
 
