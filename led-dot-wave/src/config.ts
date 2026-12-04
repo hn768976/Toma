@@ -87,20 +87,21 @@ export const PALETTES: Record<"blue" | "amber", Palette> = {
     halo: "#2f6fe0",
     fringe: "#5f93f0",
   },
-  // V2: same luminance structure, warm amber/sodium palette
+  // V2: warm amber/sodium palette built from V1: each colour has V1's saturation and
+  // luminance with its hue turned to amber (28 deg), so darks, mids and highs match
   amber: {
     name: "amber",
     ramp: [
-      { pos: 0.0, color: "#120300" },
-      { pos: 0.3, color: "#3a0f00" },
-      { pos: 0.5, color: "#b84600" },
-      { pos: 0.68, color: "#f0922e" },
-      { pos: 0.84, color: "#ffcf92" },
-      { pos: 1.0, color: "#fff2df" },
+      { pos: 0.0, color: "#0c0600" },
+      { pos: 0.3, color: "#633004" },
+      { pos: 0.5, color: "#9a4c08" },
+      { pos: 0.68, color: "#c77833" },
+      { pos: 0.84, color: "#f6dec9" },
+      { pos: 1.0, color: "#fef7f1" },
     ],
-    core: "#fffbf2",
-    halo: "#e86a10",
-    fringe: "#f09848",
+    core: "#fffaf5",
+    halo: "#a96224",
+    fringe: "#c6864e",
   },
 };
 

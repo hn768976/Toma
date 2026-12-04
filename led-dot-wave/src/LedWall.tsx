@@ -100,7 +100,9 @@ void main() {
 
   // background glow
   float bl = bloomSmooth(p);
-  vec3 bg = toLinear(ramp(min(uLit.w + uLit.z * bl + uExtra.z, uDot2.w))) * uGain.z;
+  // LED glow behind the dots is capped (gaps between bright bars stay coloured); the
+  // veiling glare of a mostly lit wall goes on top of the cap and lifts the dark pools
+  vec3 bg = toLinear(ramp(min(min(uLit.w + uLit.z * bl, uDot2.w) + uExtra.z, 0.75))) * uGain.z;
 
   // LEDs: nearest columns / rows
   float colPitch = uGrid.x, colOff = uGrid.y, rowPitch = uGrid.z, rowOff = uGrid.w;

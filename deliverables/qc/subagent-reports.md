@@ -627,3 +627,38 @@ I read all six frames. Coordinates assume a 1280x720 frame.
 **Is the camera change clearly visible?** No. Across these three frames the framing, tile scale and slight roll look about the same in both sets. Set 2 looks a bit more front-on and barrel-curved, but nothing from three stills clearly reads as a different camera move.
 
 **Is everything else the same concept and quality?** No. The concept roughly matches: a wall of tiles, blue, then dark with streaks, then silver. But set 2 uses hard round spotlight discs instead of individually glowing tiles. It drops the lit-tile staircase in frame 2 and the sparkle cluster in frame 1. Its tint is purple-ish and its blacks are crushed, and it looks crisp and CG rather than soft, blurred and blooming.
+
+===== Visual match A V2 r4 =====
+I compared the three frames of each set by eye only. Set 1 is the blue original and set 2 is the orange reproduction. Both use about 42 vertical columns of round LED dots across the 1280 px width, about 30 px apart. The columns bloom into bright bars, and drifting dark regions cover them. Nothing else was run.
+
+**Differences, largest effect first**
+
+1. **How the dark regions are made.**
+   - Set 1: the dark areas come from the columns themselves getting shorter or switching off. Each column ends in its own rounded cap at a different height, so the edge between light and dark is stepped column by column and looks like an equalizer or audio meter. The lit areas form diagonal, wave-like bands; in frame 1 a wide band runs from top-right to bottom-left.
+   - Set 2: the dark areas look like soft, blurred "ink blots" or burn marks laid over a grid that is lit evenly everywhere. The edges are smooth curves that cut straight across the columns, and the dots under them simply fade. The blobs are compact and roundish, for example a horizontal cloud in the left-middle of frame 1 and three separate blots in frame 3.
+   - Overall, the equalizer or "bars rising and falling" feel of set 1 is mostly missing from set 2.
+2. **How dark the dark areas are.**
+   - Set 1: the dark areas are deep navy, never pure black. They are filled with a blue haze that gets lighter towards the lit columns.
+   - Set 2: the blob centres are almost black (very dark brown) and solid. There are more of these "hard black holes" and they are heavier than anything in set 1.
+3. **How brightness changes over time, and the end state.**
+   - Set 1 gets brighter and washes out towards the end. In frame 3 about 85% of the frame is lit, and even the remaining "dark" areas have risen to a medium sky blue, with no deep darks left.
+   - Set 2 has no wash-out. Frame 3 is about 80% lit, but its three blobs are still near-black.
+   - Set 2's first frame is also more lit than set 1's: about 30% dark against about 45–50%.
+4. **Column look and spacing.**
+   - Set 1: the columns are wider and more bloomed, about 18–20 px, and merge into almost solid white sheets. The gaps between columns in lit areas are pale blue-white.
+   - Set 2: the white cores are thinner, about 12–15 px, and the gaps between them are clearly saturated orange. This gives a sharper, more striped "picket" texture with less merging.
+5. **Glow and haze.**
+   - Set 1: a wide, soft blue glow, roughly 50–100 px, spills from the lit areas into the dark ones, so the dark areas have a lit atmosphere.
+   - Set 2: the halo is narrower, about 30–40 px. It is a fairly hard orange rim around each blob, followed by a quick drop to black.
+6. **Tapering at the edges.**
+   - Set 1: near the edges of lit areas, many columns shrink into smaller, dimmer blue dots, especially at the tips of columns, giving fringe zones of faint dots.
+   - Set 2 does have some shrinking dots near the blobs, but less of it and over a shorter distance. Mostly the dots just dim under the blob.
+7. **Sharpness.**
+   - Set 1 is soft all over, from heavy bloom plus video softness, and individual dots inside lit areas are hard to make out.
+   - Set 2's dots are crisp and individually visible even in the brightest areas, while the blob edges are very blurred. That contrast between sharp and blurred parts is stronger than anything in set 1.
+8. **Stray particles.** Set 1 has a few tiny isolated specks in the dark areas, for example at about (640, 600) in frame 1 and about (1040, 480) in frame 2. I could not find any in set 2, so this feature is missing, though it is minor.
+9. **How the layout changes between frames.** Set 1's dark regions are irregular, joined together and change shape a lot from frame to frame. Set 2's blobs keep a cloud-like shape as they move.
+
+**Is the palette change clearly visible?** Yes. Blue/navy with white highlights becomes orange/amber with white highlights and dark brown-black shadows, which is obvious in every frame.
+
+**Is everything else the same concept and quality?** No. The overall idea and level of polish are close: blooming LED dot columns of the same spacing with drifting dark regions. But set 2 reads as dark blobs laid over a fully lit grid rather than equalizer-like columns changing length. Its darks are much blacker, it lacks set 1's end-of-clip brightening, its columns are thinner with more visible gaps, and its glow is narrower.
