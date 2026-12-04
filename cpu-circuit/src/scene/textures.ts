@@ -140,7 +140,7 @@ export const makeBoardTextures = () => {
   return { albedo: ta, emissive: te };
 };
 
-// Fan: 12 swept blades, hot centre fading to deep orange-red at the rim.
+// Fan: 9 broad swept blades, hot centre fading to deep orange-red at the rim.
 export const makeFanTexture = () => {
   const N = 1024;
   const c = canvas(N, N);
@@ -160,18 +160,18 @@ export const makeFanTexture = () => {
   g.fill();
 
   const blade = g.createRadialGradient(cx, cx, R * 0.2, cx, cx, R);
-  blade.addColorStop(0, "#ffffff");
-  blade.addColorStop(0.28, "#ffe2c4");
-  blade.addColorStop(0.5, "#f29a80");
-  blade.addColorStop(0.75, "#d0604a");
-  blade.addColorStop(1, "#8a2a1c");
-  const n = 12;
+  blade.addColorStop(0, "#fff4e0");
+  blade.addColorStop(0.25, "#ffc48a");
+  blade.addColorStop(0.45, "#ff8048");
+  blade.addColorStop(0.7, "#d23c1e");
+  blade.addColorStop(1, "#7a1608");
+  const n = 9;
   for (let i = 0; i < n; i++) {
     const a0 = (i / n) * Math.PI * 2;
     const r0 = R * 0.27;
     const r1 = R * 0.95;
-    const sweep = 0.95; // radians of curl from hub to rim
-    const width = ((Math.PI * 2) / n) * 0.8;
+    const sweep = 1.25; // radians of curl from hub to rim
+    const width = ((Math.PI * 2) / n) * 0.74;
     g.beginPath();
     const steps = 24;
     for (let s = 0; s <= steps; s++) {

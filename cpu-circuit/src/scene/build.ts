@@ -15,6 +15,7 @@ import {
   IC_CELL,
   SEED,
 } from "../config";
+import { interp } from "../camera";
 import { LOOK } from "../look";
 import { mulberry32 } from "../random";
 import { makeBoardTextures, makeDotSprite, makeFanTexture, makeScreenTexture } from "./textures";
@@ -454,10 +455,11 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
   // ------------------------------------------------------------ per-frame update
   const update = (t: number) => {
     traces.mat.uniforms.uTime.value = t;
+    (scene.fog as THREE.FogExp2).density = interp(LOOK.fog.densityKeys, t);
     // blue spill only while the blue bundles are lit
-    const on = Math.min(1, Math.max(0, (t - 1.8) / 0.8)) * Math.min(1, Math.max(0, (8.8 - t) / 1.2));
+    const on = Math.min(1, Math.max(0, (t - 1.8) / 0.8)) * Math.min(1, Math.max(0, (10.1 - t) / 1.2));
     blueLights.forEach((l) => (l.intensity = LOOK.blueLight.intensity * on));
-    const onO = Math.min(1, Math.max(0, (t - 1.0) / 1.0)) * Math.min(1, Math.max(0, (9.0 - t) / 1.5));
+    const onO = Math.min(1, Math.max(0, (t - 1.0) / 1.0)) * Math.min(1, Math.max(0, (10.3 - t) / 1.5));
     spill.forEach(({ l, c }) => (l.intensity = LOOK.traceSpill.intensity * (c === "orange" ? onO : on)));
     fanDisc.rotation.z = (FAN_SPEED_DEG_PER_S * Math.PI * t) / 180;
     dust.forEach((p, i) => {

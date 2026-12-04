@@ -20,7 +20,18 @@ export const LOOK = {
   nChipLight: { color: "#ff6a2c", intensity: 3.5, distance: 2.4 },
 
   // 3. atmosphere
-  fog: { color: "#0b0707", density: 0.04 },
+  fog: {
+    color: "#0b0707",
+    density: 0.04,
+    // density over time (s): the depth fade deepens as the camera drops low,
+    // so the far board and its out-of-focus lights sink into darkness at the end
+    densityKeys: [
+      [0, 0.04],
+      [4.0, 0.04],
+      [7.0, 0.065],
+      [10.0, 0.095],
+    ] as [number, number][],
+  },
 
   // 4. glow / bloom (mip-map bloom, fixed internal height = resolution independent)
   bloom: { threshold: 0.7, smoothing: 0.3, intensity: 0.85, radius: 0.62, height: 540 },
@@ -36,7 +47,7 @@ export const LOOK = {
   nLightIntensity: 7,
 
   // atmosphere: floating dust (soft, out of focus, below the bloom threshold)
-  dust: { size: 0.22, intensity: 0.9, bigShare: 0.12, bigSize: 0.75, bigIntensity: 0.35 },
+  dust: { size: 0.17, intensity: 0.75, bigShare: 0.1, bigSize: 0.5, bigIntensity: 0.2 },
   boardLineGlow: 0.45, // emissive strength of the faint blue board grid
 
   // 5. texture
