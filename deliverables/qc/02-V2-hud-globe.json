@@ -20,8 +20,8 @@
  "blank_frames": [],
  "freeze_starts": [],
  "flicker_frames": [],
- "max_abs_delta_mean": 0.0027,
- "median_frame_diff": 0.00819,
+ "max_abs_delta_mean": 0.0026,
+ "median_frame_diff": 0.00817,
  "scan_ok": true,
  "contact_sheet": "deliverables/qc/02-V2-hud-globe-sheet.png",
  "banding_plateau_fraction": {

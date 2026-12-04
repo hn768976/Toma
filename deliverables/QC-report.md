@@ -139,6 +139,8 @@ Each round's notes are condensed below, with what was changed in response. The f
 | 2 | Yes: "framing matches at 1 s, ≈1.15× at 10 s, ≈1.6× at 19.5 s on the right" | Yes: "same concept at comparable quality" | Same V1-level differences. |
 | 3 | Yes | Yes: "same concept… polish comparable" | Every remaining difference listed (map treatment, particles, flares) is shared with V1 and was fixed in V1's round 3. |
 
+Round 3 was the last allowed round, so the round-3 fixes were checked with `measure-look` and side-by-side stills, not by a fourth sub-agent. The same applies to hud-globe V1.
+
 **01-V1-hud-globe**
 
 | Round | Main notes (most important first) | Fixed |
@@ -148,7 +150,13 @@ Each round's notes are condensed below, with what was changed in response. The f
 
 **02-V2-hud-globe** (palette clause)
 
-HGV2_ROUNDS
+| Round | Is the change clearly visible? | Same concept and quality otherwise? | Notes | Fixed |
+|---|---|---|---|---|
+| 1 | Yes: "very clear: green/teal → amber/gold" | **No.** Same concept, layout and timing, but "the quality is not the same" | V2 is darker overall, close to black with crushed corners. The shadow side of the globe goes black-red. The stars are lost in the grain. The glow is weaker. Several notes (photographic continents, glassiness, chart panels) repeat V1's differences from the reference. | **V2-specific cause found by measuring V1 against V2:** V2's mean luminance was 12–15 % lower, and 30 % of its pixels were below 5 % against 21 % for V1. The HSL hue swap keeps HSL lightness, not luminance. The mapping now matches each colour's linear-light luminance to V1's, and the shadow hue moved from 14° to 22°, so it is less red. After the fix, V1 and V2 stills measure a mean of 0.126 and 0.130, with 16.8 % and 16.9 % of pixels below 5 %. |
+| 2 | Yes | **No.** Same concept and timing; quality differs | The background is "close to black brown, almost empty". The rest (opaque globe, procedural land, weaker glow, single chart panel) are V1-level differences. | Warm browns look darker than navies of the same luminance, so the V2 background, nebula and oceans get a ×1.35 luminance lift (`AMBER_DARK_LIFT`). |
+| 3 | Yes | **"Close but not equal in quality."** "Darkness is similar, near black, in both." | What is left: globe glassiness and rim glow, the missing distinct starfield, the procedural land texture, and the chart-panel layout. Every one of these is also in V1's round-3 notes against the reference, so they are V1 limits, not effects of the palette. | No 4th round was allowed. Where this falls short is listed in section 7. |
+
+**Result:** the palette change is clearly visible in all three rounds. The second answer moved from "not the same quality" to "close but not equal". **It never became a clear yes, so the V2 requirement is only partly met.** What remains is the same set of gaps V1 has against the reference: globe glassiness, a starfield and photographic continents. Closing those would mean changing V1 as well.
 
 
 ---
@@ -158,7 +166,7 @@ HGV2_ROUNDS
 | File | Specs (ffprobe) | Duration | Full decode | Frame scan | Contact sheet | Determinism | Banding plateau fraction (proxy) | Look over time (5 frames) |
 |---|---|---|---|---|---|---|---|---|
 | `01-V1-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0024) | [sheet](qc/01-V1-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/01-V1-hud-globe-levels4-8.5s.png)) | 60/110 |
-| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0027) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 43/110 |
+| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0026) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 37/110 |
 | `03-V1-growth-bars.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 600 frames, 0 audio | pass: 20.000 s (expected 20.000) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0037) | [sheet](qc/03-V1-growth-bars-sheet.png) | pass: frame 300 cold = warm, maxdiff 0 | 2.0s 0.14, 10.0s 0.11, 18.0s 0.12 ([levels×4](qc/03-V1-growth-bars-levels4-10.0s.png)) | 81/110 |
 | `04-V2-growth-bars.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 600 frames, 0 audio | pass: 20.000 s (expected 20.000) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0037) | [sheet](qc/04-V2-growth-bars-sheet.png) | pass: frame 300 cold = warm, maxdiff 0 | 2.0s 0.14, 10.0s 0.10, 18.0s 0.11 ([levels×4](qc/04-V2-growth-bars-levels4-10.0s.png)) | 80/110 |
 
@@ -182,7 +190,9 @@ Notes:
   - **cold:** a fresh `remotion still` process;
   - **warm:** the last frame of a 30-frame sequence rendered in one tab with concurrency 1, so caches, the WebGL context and pooled state are all warm.
 
-  It then compares the decoded RGBA bytes. Both projects draw only from `useCurrentFrame()`:
+  It then compares the decoded RGBA bytes. The warm PNG sequence stands in for "the same frame in the full render": the delivered MP4 is lossy H.264, so it cannot be compared byte for byte, but it is produced by exactly the same continuous, warm render path.
+
+  Both projects draw only from `useCurrentFrame()`:
   - randomness comes from seeded `mulberry32` and `@remotion/noise`;
   - there is no `Math.random`, `Date.now`, requestAnimationFrame or R3F `useFrame`;
   - the postprocessing effects get a fixed delta (`composer.render(0)`);
@@ -201,7 +211,7 @@ Measured with `measure-look` on 5 frames of each final (H.264, scaled to the ref
 | `03-V1-growth-bars` | 1.0, 2.3, 6.0, 12.0, 19.0 | **81 / 110** | Fine detail (Laplacian) is −35 to −60 %: the reference has more compression noise and halftone dots. `lum_p95` is −10 to −14 % after 6 s (the brightest bar tops are a bit dimmer). `pct_below_5` reads −100 %, but the reference has only 0.004 % of pixels below 5 %, so this is a near-zero artefact. |
 | `04-V2-growth-bars` | same | **80 / 110** | Same as V1, plus framing measures (vignette, contrast by thirds), which change on purpose with the camera move. |
 | `01-V1-hud-globe` | 0.5, 4.0, 8.0, 12.0, 16.5 | **60 / 110** | The dark tail is heavier (`pct_below_5` +37 to +50 %; the median is within ±10 % at 3 of 5 times). Detail is −48 to −62 % (the reference's photographic continents and compression noise). Contrast by thirds and the glow radii, which are unstable on this reference, as noted in section 7. |
-| `02-V2-hud-globe` | same | 43 / 110 | Not a target: the palette is changed on purpose, so the hue and saturation measures differ by design. The luminance structure matches V1, because the palette swap keeps each colour's luminance. |
+| `02-V2-hud-globe` | same | 37 / 110 | Not a target: the palette is changed on purpose, so the hue and saturation measures differ by design. The luminance structure matches V1, because the palette swap keeps each colour's luminance. |
 
 The look-dev stills (section 2) were tuned against single frames. Over time and after H.264 encoding, the hud-globe dark tail and detail drift furthest. One more re-balance (background, vignette, softness) was done with stills between the last two renders (`pct_below_5` within ±7 % on stills). The encoded video still lands darker than the stills.
 
@@ -214,9 +224,9 @@ The look-dev stills (section 2) were tuned against single frames. Over time and 
 | growth-bars (camera move) | 1.0 s | 0.000 | 0 % | 208° → 208° (the move starts at 2.4 s, so the build-in is identical) |
 | | 10.0 s | 0.077 | 48 % | 207° → 207° |
 | | 19.5 s | 0.095 | 55 % | 207° → 207° (≈ 1.35× push, parallax) |
-| hud-globe (palette) | 1.0 s | 0.080 | 94 % | 181° → 32° |
-| | 8.5 s | 0.087 | 95 % | 174° → 34° |
-| | 16.5 s | 0.089 | 95 % | 172° → 33° |
+| hud-globe (palette) | 1.0 s | 0.082 | 99 % | 181° → 30° |
+| | 8.5 s | 0.088 | 99 % | 174° → 32° |
+| | 16.5 s | 0.090 | 98 % | 172° → 32° |
 
 Side-by-side images: [`qc/distinct-growth-bars.png`](qc/distinct-growth-bars.png), [`qc/distinct-hud-globe.png`](qc/distinct-hud-globe.png). In growth-bars only the framing changes and the hue stays the same; in hud-globe only the hue changes and every position matches.
 
@@ -245,7 +255,7 @@ Wall-clock time of the final renders: 4-core cloud container, software WebGL (Sw
 | File | Frames | Total | Per frame (1080p, measured) | 4K (`--scale=1`), estimated |
 |---|---|---|---|---|
 | `01-V1-hud-globe.mp4` | 511 | 582 s | 1.14 s (0.9 s on an idle machine) | ≈ 3.5–4.5 s per frame, ≈ 30–38 min |
-| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0027) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 43/110 |
+| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0026) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 37/110 |
 | `03-V1-growth-bars.mp4` | 600 | 175 s | 0.29 s | ≈ 1.0–1.2 s per frame, ≈ 10–12 min |
 | `04-V2-growth-bars.mp4` | 600 | 169 s | 0.28 s | same |
 
@@ -268,5 +278,6 @@ Things that are still different from the references, and why:
 - **Layer order.** In the reference some HUD panels pass behind the globe. Here the HUD is one screen-space layer over the globe, with the globe showing through where it is glassy.
 - **Mid-clip HUD rebuild.** Around 9–10 s the reference re-lays some panels. The build keeps one layout and drifts and pushes in, as described in the analysis.
 - **Dark levels.** The look-check sub-agents asked for deeper navy blacks. The measurements show the reference's blacks are lifted and teal (p1 ≈ 0.032). The build follows the measurements (see section 2).
+- **hud-globe V2, second check answer.** After three rounds the V2 check still answered "close but not equal" rather than yes. The V2-specific problem (V2 darker than V1) was fixed. The rest is listed above under V1.
 - **Glow radii.** `measure-look`'s glow fall-off radius is unstable on this reference: the brightest point jumps between the HUD and the globe rim from frame to frame. So the glow measures are reported, but they cannot be trusted.
 
