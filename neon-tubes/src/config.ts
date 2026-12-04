@@ -33,11 +33,11 @@ export const TUBES: { screenX: number; group: TubeGroup }[] = [
 ];
 
 /** Colours (sRGB hex). core = the white-hot centre line, glow = the coloured tube body / halo. */
-/** coreGain = brightness of the white-hot centre line relative to the body; wash = strength of the coloured column of light the tube throws on the wall behind it. */
-export const GROUP_COLOURS: Record<TubeGroup, { core: string; glow: string; intensity: number; coreGain: number; wash: number }> = {
-  blue: { core: "#48dcff", glow: "#1c50ff", intensity: 1.0, coreGain: 1.0, wash: 1.7 },
-  magenta: { core: "#ffa8f8", glow: "#b820ff", intensity: 0.62, coreGain: 1.2, wash: 1.3 },
-  cyan: { core: "#70fff0", glow: "#08b4ee", intensity: 0.5, coreGain: 2.2, wash: 0.3 },
+/** coreGain = brightness of the white-hot centre line relative to the body; washShift = metres the wash is offset outward (+) or inward (-); wash = strength of the coloured column of light the tube throws on the wall behind it. */
+export const GROUP_COLOURS: Record<TubeGroup, { core: string; glow: string; intensity: number; coreGain: number; wash: number; washShift: number }> = {
+  blue: { core: "#48dcff", glow: "#1c50ff", intensity: 1.0, coreGain: 1.0, wash: 1.7, washShift: 0.05 },
+  magenta: { core: "#ffb0f4", glow: "#d41cf4", intensity: 0.62, coreGain: 1.2, wash: 1.3, washShift: -0.05 },
+  cyan: { core: "#80fff0", glow: "#0cd0e6", intensity: 0.5, coreGain: 2.2, wash: 0.25, washShift: 0.0 },
 };
 
 /** Light-up: each pair lights from the top down (frame it starts, frames it takes). */

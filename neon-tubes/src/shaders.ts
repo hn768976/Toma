@@ -14,6 +14,7 @@ export const SURFACE_FRAG = /* glsl */ `
 uniform vec4 uTube[NT];      // x, z, litBottomY, litTopY
 uniform vec3 uTubeCol[NT];   // linear glow colour x intensity (0 when off)
 uniform float uTubeWash[NT]; // per-tube wall-wash strength
+uniform float uTubeShift[NT]; // per-tube wash offset, metres outward (+) / inward (-)
 uniform float uIsFloor;
 uniform vec3 uAmbient;
 uniform float uAmbWall, uAmbFloor, uAmbCentreY, uCorner, uCornerW;
@@ -61,9 +62,10 @@ void main() {
     if (uIsFloor < 0.5) {
       // wall wash: a flat-topped, soft-sided column of coloured light behind each tube,
       // running the full lit length (reads as light flooding the wall, not a round bloom)
-      float u = abs(P.x - t.x);
+      float u = abs(P.x - (t.x + sign(t.x) * uTubeShift[i]));
       float slab = exp(-pow(u / (uSlabWidth * 0.32), 1.6));
-      float vy = smoothstep(t.z - 0.2, t.z + 0.12, P.y) * (1.0 - smoothstep(t.w - 0.12, t.w + 0.12, P.y));
+      // long soft fades at both ends: light, not a capsule
+      float vy = smoothstep(t.z - 0.35, t.z + 0.3, P.y) * (1.0 - smoothstep(t.w - 0.3, t.w + 0.25, P.y));
       col += c * uSlab * uTubeWash[i] * slab * vy;
     }
 

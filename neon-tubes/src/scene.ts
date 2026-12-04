@@ -72,6 +72,7 @@ export const createNeonScene = (canvas: HTMLCanvasElement, bw: number, bh: numbe
     uTube: { value: Array.from({ length: NUM_TUBES }, () => new THREE.Vector4()) },
     uTubeCol: { value: Array.from({ length: NUM_TUBES }, () => new THREE.Vector3()) },
     uTubeWash: { value: TUBES.map((t) => GROUP_COLOURS[t.group].wash) },
+    uTubeShift: { value: TUBES.map((t) => GROUP_COLOURS[t.group].washShift) },
     uIsFloor: { value: 0 },
     uAmbient: { value: new THREE.Vector3() },
     uAmbWall: { value: LOOK.ambientWall },
