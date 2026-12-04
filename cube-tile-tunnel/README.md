@@ -46,15 +46,15 @@ glints and beats, as one steady, level orbit:
 - constant speed;
 - no pitch and no roll;
 - one turn per loop;
-- filmed from across the sphere: the camera circles on the far side of the centre and
-  looks over it at the opposite wall, so the whole curved bowl of tiles is in view.
+- filmed at an angle: the camera circles a quarter turn round from where it looks, so it
+  sees the curved wall obliquely, receding like the side of a tunnel.
 
 The reference is defined by its 3D space and by how the camera discovers the light pools.
 Changing the movement keeps the design identical but completely changes how it feels:
 - **V1:** energetic and disorienting;
 - **V2:** calm and architectural.
 
-Its horizontal tile rows stay level and the wall sits further away, so the difference is visible at a glance. A palette
+Its horizontal tile rows stay level and the wall recedes in perspective, so the difference is visible at a glance. A palette
 change would weaken the reference's signature electric-blue/steel contrast. A fixed camera
 angle alone would lose the sense of travel.
 
