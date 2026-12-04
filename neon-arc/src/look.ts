@@ -58,22 +58,23 @@ export const LOOK = {
 
 /**
  * Version 2 camera: the design is a flat plane; V2 views it from a different
- * angle (camera raised and tilted down toward the ring, like looking along a
- * planet's horizon). V1 uses the straight-on view.
+ * angle: a Dutch angle (camera rolled 16 degrees) from slightly below, so the
+ * arch leans and one ribbon sits low while the other rides high. Line and glow
+ * widths stay as on screen in V1. V1 uses the straight-on view.
  */
 export const CAMERA_V2 = {
   /** camera tilt away from straight-on, degrees (negative = camera moves down, looks up) */
-  pitch: -42,
+  pitch: -20,
   /** camera swing to the side around the target, degrees (positive = camera moves right) */
   yaw: 0,
   /** camera roll, degrees */
-  roll: 3,
+  roll: -16,
   /** vertical field of view, degrees */
-  fov: 52,
-  /** how strongly line and glow widths are kept on screen against perspective thinning (0 = pure perspective; the width factor is clamped to 0.5-3x) */
-  widthComp: 2.0,
+  fov: 40,
+  /** how much line and glow widths are measured on screen instead of on the tilted plane (1 = the same on-screen widths as V1, 0 = pure perspective thinning) */
+  widthComp: 1.0,
   /** point on the design plane the camera looks at (H units) */
   target: [0.87, 0.52] as [number, number],
   /** distance from the target, H units */
-  distance: 1.15,
+  distance: 1.42,
 };

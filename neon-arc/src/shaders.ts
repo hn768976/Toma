@@ -25,7 +25,7 @@ uniform float uWave[5];
 uniform int uUseCam;
 uniform vec3 uCamPos, uCamRight, uCamUp, uCamFwd;
 uniform float uTanHalf;
-// V2: how much line/glow widths are kept constant on screen despite perspective (0 = pure perspective)
+// V2: how much line/glow widths are kept constant on screen despite perspective (1 = constant, 0 = pure perspective)
 uniform float uWidthComp;
 // extra wave glow where the wave meets the ring (amount, reach in H units)
 uniform float uJoinGlow, uJoinLen;
@@ -64,27 +64,35 @@ vec2 wave(float x) {
   return vec2(y, dy);
 }
 
+// design-plane point seen through screen pixel frag (y down)
+vec2 hitPlane(vec2 frag) {
+  vec2 ndc = (frag / uRes) * 2.0 - 1.0;
+  ndc.y = -ndc.y;
+  float aspect = uRes.x / uRes.y;
+  vec3 dir = normalize(uCamFwd + ndc.x * uTanHalf * aspect * uCamRight + ndc.y * uTanHalf * uCamUp);
+  float t = -uCamPos.z / min(dir.z, -1e-4);
+  return (uCamPos + t * dir).xy;
+}
+
 void main() {
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 p = frag / uRes.y;   // H units, y down
-  float wScale = 1.0;
+  // screen footprint of one pixel on the design plane, in H units per pixel x uRes.y (identity in V1)
+  vec2 Jx = vec2(1.0, 0.0), Jy = vec2(0.0, 1.0);
   if (uUseCam == 1) {
-    // ray through this pixel, intersected with the design plane z = 0
-    vec2 ndc = (frag / uRes) * 2.0 - 1.0;
-    ndc.y = -ndc.y;
-    float aspect = uRes.x / uRes.y;
-    vec3 dir = normalize(uCamFwd + ndc.x * uTanHalf * aspect * uCamRight + ndc.y * uTanHalf * uCamUp);
-    float t = -uCamPos.z / min(dir.z, -1e-4);
-    vec3 hit = uCamPos + t * dir;
-    p = hit.xy;
-    // design-plane units per screen pixel (geometric mean over the foreshortened axes), relative to V1
-    float k = t * 2.0 * uTanHalf / sqrt(max(abs(dir.z), 1e-3));
-    wScale = clamp(pow(k, uWidthComp), 0.5, 3.0);
+    p = hitPlane(frag);
+    Jx = (hitPlane(frag + vec2(1.0, 0.0)) - p) * uRes.y;
+    Jy = (hitPlane(frag + vec2(0.0, 1.0)) - p) * uRes.y;
   }
 
   // ---- ring
   float rr = length(p - uCircle.xy);
-  float dC = abs(rr - uCircle.z) / wScale;
+  // distance across the line measured on screen (V2): a line's plane distance divided by how
+  // much plane distance one screen step along its normal covers, raised to uWidthComp
+  // (1 = widths constant on screen like V1, 0 = pure perspective thinning)
+  vec2 nC = (p - uCircle.xy) / max(rr, 1e-5);
+  float gCs = length(vec2(dot(nC, Jx), dot(nC, Jy)));
+  float dC = abs(rr - uCircle.z) / pow(max(gCs, 1e-4), uWidthComp);
   float aC = angleOf(p);
   float vC = visible(aC);
   float gC = visAvg(aC, 10.0) * vC, hC = visAvg(aC, 40.0);
@@ -107,8 +115,9 @@ void main() {
 
   // ---- wave (shares the ring's core where it runs along the ring)
   vec2 w = wave(p.x);
-  // the ribbon keeps less of the compensation, so it stays a coherent band instead of haze
-  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y) / pow(wScale, 0.6);
+  vec2 nW = vec2(-w.y, 1.0) / sqrt(1.0 + w.y * w.y);
+  float gWs = length(vec2(dot(nW, Jx), dot(nW, Jy)));
+  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y) / pow(max(gWs, 1e-4), uWidthComp);
   float join = 1.0 + uJoinGlow * exp(-abs(length(vec2(p.x, w.x) - uCircle.xy) - uCircle.z) / uJoinLen);
   vec2 wp = vec2(p.x, w.x);
   float aW = angleOf(wp);

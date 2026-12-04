@@ -8,7 +8,7 @@ and no fonts.
 | Composition | What it is |
 |---|---|
 | `V1-neon-arc` | Matches the reference: a straight-on view with the same layout, colours and timing. |
-| `V2-neon-arc` | The same design and timing, seen from a **different camera angle**: the camera is lowered and tilted up at the arch, so it reads like a planet's horizon rising in front of you. |
+| `V2-neon-arc` | The same design and timing, seen from a **different camera angle**: a Dutch angle (the camera is rolled 16° and dropped slightly below the arch), so the arch leans and the two ribbons sit at different heights. |
 | `LookDev-start / -middle / -peak` | Look-development stills at 0 s, 1.5 s and 2.5 s. |
 
 Both compositions are 3840×2160 at 30 fps and 302 frames long (10.067 s): two
@@ -18,8 +18,9 @@ cycles of 151 frames. The video **loops seamlessly**, so frame 302 equals frame 
 
 The reference is a single-hue graphic, so a palette swap would only change the hue
 of the same image. A camera angle change alters the composition at a glance: the
-circle becomes a wide, grazing arch with perspective foreshortening, and the wave
-recedes toward the horizon. Everything else stays the same, including the shapes,
+horizon line tilts, the arch leans to one side with mild low-angle perspective, and
+the left ribbon drops while the right one rises. Line and glow widths are measured
+on screen (`widthComp: 1`), so the lines look exactly as crisp and as soft as in V1. Everything else stays the same, including the shapes,
 colours, glow, sweep timing and loop. The design is drawn on a flat plane, and V2
 ray-casts each pixel onto that plane (`CAMERA_V2` in `src/look.ts`).
 
