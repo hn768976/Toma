@@ -76,6 +76,7 @@ so 1080p and 4K renders look the same.
 |---|---|
 | colours (background, panels, grid, cyan/blue/orange widget colours, labels) | `src/config.ts` → `COLORS` |
 | screen-door mesh over the wall | `src/config.ts` → `MESH` |
+| line weight of rings, line charts and gauges | `src/config.ts` → `STROKE` |
 | widget types and how often each appears | `src/config.ts` → `WIDGET_MIX` |
 | widget timings (on / off durations, fade in / out) | `src/config.ts` → `LIFE` |
 | wall angle | `src/config.ts` → `WALL_YAW`, `WALL_PITCH`, `WALL_ROLL` |
