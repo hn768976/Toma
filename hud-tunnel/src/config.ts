@@ -68,19 +68,21 @@ export const FLOATING: Layer[] = [
   { kind: "notchRing", r0: 0.88, r1: 0.98, z: 0.45, fold: 4, turn: -1, seed: 12, level: 1.2, spread: 0.1, density: 1 },
   { kind: "notchRing", r0: 0.7, r1: 0.79, z: -0.15, fold: 5, turn: 1, seed: 13, level: 1.3, spread: 0.1, density: 1 },
   // the core under the floating rings: bright concentric tiers of line work and tick "glyphs",
-  // stepping down into a cone (the tunnel)
+  // stepping down into a cone (the tunnel), with two tiers of light blocks
   { kind: "line", r0: 0.286, r1: 0.302, z: -1.11, fold: 8, turn: -1, seed: 20, level: 1.40, spread: 0.2, density: 3 },
-  { kind: "ticks", r0: 0.39, r1: 0.546, z: -1.07, fold: 8, turn: 1, seed: 21, level: 1.54, spread: 0.3, density: 8, backing: true },
+  { kind: "ticks", r0: 0.39, r1: 0.546, z: -1.07, fold: 8, turn: 1, seed: 21, level: 1.54, spread: 0.3, density: 8 },
   { kind: "line", r0: 0.611, r1: 0.624, z: -0.99, fold: 8, turn: 1, seed: 22, level: 1.54, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 0.689, r1: 0.91, z: -0.96, fold: 8, turn: -1, seed: 23, level: 1.68, spread: 0.3, density: 9, backing: true },
+  { kind: "blocks", r0: 0.689, r1: 0.91, z: -0.96, fold: 8, turn: -1, seed: 23, level: 1.2, spread: 0.3, density: 9 },
   { kind: "line", r0: 0.975, r1: 0.991, z: -0.86, fold: 8, turn: -1, seed: 24, level: 1.40, spread: 0.2, density: 4 },
-  { kind: "circuit", r0: 1.04, r1: 1.3, z: -0.83, fold: 8, turn: 1, seed: 25, level: 1.40, spread: 0.3, density: 9, backing: true },
+  { kind: "circuit", r0: 1.04, r1: 1.3, z: -0.83, fold: 8, turn: 1, seed: 25, level: 1.40, spread: 0.3, density: 9 },
   { kind: "line", r0: 1.37, r1: 1.38, z: -0.72, fold: 8, turn: 1, seed: 26, level: 1.54, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 1.43, r1: 1.66, z: -0.69, fold: 10, turn: -1, seed: 27, level: 1.54, spread: 0.3, density: 10, backing: true },
+  { kind: "blocks", r0: 1.43, r1: 1.66, z: -0.69, fold: 10, turn: -1, seed: 27, level: 1.2, spread: 0.3, density: 10 },
   { kind: "line", r0: 1.73, r1: 1.74, z: -0.58, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 3 },
-  { kind: "ticks", r0: 1.82, r1: 2.11, z: -0.55, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 12, backing: true },
+  { kind: "ticks", r0: 1.82, r1: 2.11, z: -0.55, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 12 },
+  // fine tick work under and around the slab band, so the band reads as a lit tier, not a gap
+  { kind: "ticks", r0: 2.13, r1: 2.66, z: -0.22, fold: 14, turn: -1, seed: 31, level: 1.1, spread: 0.3, density: 12 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.42, fold: 14, turn: 1, seed: 30, level: 1.1, spread: 0.25, density: 2, backing: true },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.2, fold: 14, turn: 1, seed: 30, level: 1.1, spread: 0.15, density: 4 },
 ];
 
 /**
