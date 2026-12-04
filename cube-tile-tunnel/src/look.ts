@@ -1,7 +1,7 @@
 // Look settings shared by V1 and V2: exposure, materials, atmosphere, bloom, grain.
 export const LOOK = {
   // exposure: global multiplier on every light and the environment
-  exposure: 1.7,
+  exposure: 1.9,
   lightScale: 0.17, // converts the light table's intensities to scene units
   penumbra: 1.0,
   // every pool has a narrow hot core in a paler colour (LIGHTS[].coreColor), so the
@@ -12,15 +12,15 @@ export const LOOK = {
   // tile material (satin brushed metal, slightly cool)
   tileColor: "#8b91a3",
   metalness: 0.15,
-  roughness: 0.7,
-  specular: 0.4, // weak face highlight: tiles read as flat lit panels, not pillows
+  roughness: 0.85,
+  specular: 0.15, // weak face highlight: tiles read as flat lit panels, not pillows
   clearcoat: 1.0,
   clearcoatRoughness: 0.04,
   glintBand: 1.0, // clear coat only within this many bevel radii of a tile edge
 
   // environment used only for reflections / edge glints: black room with a few
   // thin light strips (cool white + blue)
-  envIntensity: 0.5,
+  envIntensity: 0.3,
   envStrips: [
     { color: "#ffffff", strength: 6, az: 30, el: 35, w: 0.15, h: 2.4 },
     { color: "#ffffff", strength: 5, az: 160, el: -20, w: 2.6, h: 0.12 },
@@ -39,16 +39,16 @@ export const LOOK = {
     color: "#f2f6ff",
     blueColor: "#3a7bff", // a few glints pick up the blue light
     blueShare: 0.2,
-    gain: 3.5,
+    gain: 5,
     power: 200,
-    density: 0.08,
+    density: 0.16,
     otherEdges: 0.03, // horizontal edges glint far less than vertical ones
     bandFreq: 1.9, // glints cluster in horizontal bands (world height)
     seed: 0.618,
   },
 
   // faint deep-blue fill: unlit tiles read blue-black, not neutral (the void stays pure black)
-  ambient: { color: "#1030a0", intensity: 0.004 },
+  ambient: { color: "#1030a0", intensity: 0.012 },
 
   // atmosphere: black exponential fog = depth fade into the void
   fogDensity: 0.055,

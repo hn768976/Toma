@@ -16,15 +16,15 @@ export const SPHERE = {
   tilesPerFaceEdge: 24, // cube-sphere tiling: 6 x 24 x 24 = 3456 tiles
   tileFill: 0.9, // tile width as a fraction of its cell (rest = black gap)
   tileDepth: 0.6, // tile depth as a fraction of its cell
-  bevel: 0.07, // bevel radius as a fraction of the cell
+  bevel: 0.05, // bevel radius as a fraction of the cell
   insetJitter: 0.12, // random push-back of tiles (fraction of cell)
-  protrudeChance: 0.045, // share of tiles that stick out towards the centre
+  protrudeChance: 0.1, // share of tiles that stick out towards the centre
   protrudeMin: 0.25,
-  protrudeMax: 0.8,
+  protrudeMax: 1.2,
   tiltJitterDeg: 2.5,
-  tileAlbedoMin: 0.12, // per-tile reflectance = min + range * random^power: strongly uneven,
-  tileAlbedoRange: 2.0, // so a light pool reads as a patchwork of lit tiles, not a disc
-  tileAlbedoPower: 1.6,
+  tileAlbedoMin: 0.35, // per-tile reflectance = min + range * random^power: mildly uneven,
+  tileAlbedoRange: 1.1, // so a lit wall has some tile-to-tile variation without a checkerboard
+  tileAlbedoPower: 1.8,
 };
 
 export type LightDef = {
@@ -55,15 +55,15 @@ const STEEL_CORE = "#e8ecff";
 // (pools in the corners, not a centred spotlight). Beats follow the reference:
 // blue at 0 s / 8 s, white 0.7-2.3 s, blue 3-3.7 s, dark ~4 s, big white wall 5.3-6.3 s, dark 6.7-7.3 s.
 export const LIGHTS: LightDef[] = [
-  { name: "blue-start-a", color: BLUE, intensity: 28, az: -10, el: 18, dist: 0.7, cone: 38, core: 70, coreColor: BLUE_CORE, pulseAt: 0, pulseWidth: 8, wobbleAz: 6, wobbleEl: 4, phase: 0.1 },
-  { name: "blue-start-b", color: BLUE, intensity: 20, az: 20, el: -8, dist: 0.7, cone: 38, core: 45, coreColor: BLUE_CORE, pulseAt: 2, pulseWidth: 8, wobbleAz: 5, wobbleEl: 3, phase: 0.6 },
-  { name: "white-1", color: STEEL, intensity: 17, az: 30, el: -10, dist: 0.7, cone: 45, core: 12, coreColor: STEEL_CORE, pulseAt: 20, pulseWidth: 5, wobbleAz: 8, wobbleEl: 5, phase: 0.3 },
-  { name: "blue-fill", color: BLUE, intensity: 34, az: 72, el: 2, dist: 0.7, cone: 45, core: 15, coreColor: BLUE_CORE, pulseAt: 48, pulseWidth: 16, wobbleAz: 6, wobbleEl: 4, phase: 0.55 },
-  { name: "white-2", color: STEEL, intensity: 30, az: 118, el: -10, dist: 0.7, cone: 45, core: 80, coreColor: STEEL_CORE, pulseAt: 68, pulseWidth: 5, wobbleAz: 10, wobbleEl: 6, phase: 0.8 },
-  { name: "blue-mid", color: BLUE, intensity: 40, az: 150, el: -4, dist: 0.7, cone: 45, core: 27, coreColor: BLUE_CORE, pulseAt: 90, pulseWidth: 9, wobbleAz: 6, wobbleEl: 4, phase: 0.45 },
-  { name: "blue-mid-2", color: BLUE, intensity: 10, az: 178, el: 8, dist: 0.7, cone: 40, core: 0, coreColor: BLUE_CORE, pulseAt: 0, pulseWidth: 0, wobbleAz: 7, wobbleEl: 5, phase: 0.2 },
-  { name: "white-wall-a", color: STEEL, intensity: 30, az: 284, el: 14, dist: 0.6, cone: 56, core: 340, coreColor: STEEL_CORE, pulseAt: 176, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.7 },
-  { name: "white-wall-b", color: STEEL, intensity: 24, az: 250, el: -22, dist: 0.6, cone: 56, core: 340, coreColor: STEEL_CORE, pulseAt: 182, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.15 },
+  { name: "blue-start-a", color: BLUE, intensity: 28, az: -10, el: 18, dist: 0.72, cone: 60, core: 70, coreColor: BLUE_CORE, pulseAt: 0, pulseWidth: 8, wobbleAz: 6, wobbleEl: 4, phase: 0.1 },
+  { name: "blue-start-b", color: BLUE, intensity: 20, az: 20, el: -8, dist: 0.72, cone: 60, core: 45, coreColor: BLUE_CORE, pulseAt: 2, pulseWidth: 8, wobbleAz: 5, wobbleEl: 3, phase: 0.6 },
+  { name: "white-1", color: STEEL, intensity: 17, az: 30, el: -10, dist: 0.72, cone: 60, core: 12, coreColor: STEEL_CORE, pulseAt: 20, pulseWidth: 5, wobbleAz: 8, wobbleEl: 5, phase: 0.3 },
+  { name: "blue-fill", color: BLUE, intensity: 34, az: 72, el: 2, dist: 0.72, cone: 60, core: 15, coreColor: BLUE_CORE, pulseAt: 48, pulseWidth: 16, wobbleAz: 6, wobbleEl: 4, phase: 0.55 },
+  { name: "white-2", color: STEEL, intensity: 30, az: 118, el: -10, dist: 0.72, cone: 60, core: 80, coreColor: STEEL_CORE, pulseAt: 68, pulseWidth: 5, wobbleAz: 10, wobbleEl: 6, phase: 0.8 },
+  { name: "blue-mid", color: BLUE, intensity: 40, az: 150, el: -4, dist: 0.72, cone: 60, core: 27, coreColor: BLUE_CORE, pulseAt: 90, pulseWidth: 9, wobbleAz: 6, wobbleEl: 4, phase: 0.45 },
+  { name: "blue-mid-2", color: BLUE, intensity: 4, az: 178, el: 8, dist: 0.72, cone: 40, core: 0, coreColor: BLUE_CORE, pulseAt: 0, pulseWidth: 0, wobbleAz: 7, wobbleEl: 5, phase: 0.2 },
+  { name: "white-wall-a", color: STEEL, intensity: 40, az: 284, el: 14, dist: 0.72, cone: 88, core: 340, coreColor: STEEL_CORE, pulseAt: 176, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.7 },
+  { name: "white-wall-b", color: STEEL, intensity: 32, az: 250, el: -22, dist: 0.72, cone: 88, core: 340, coreColor: STEEL_CORE, pulseAt: 182, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.15 },
 ];
 
 export type CamKey = {

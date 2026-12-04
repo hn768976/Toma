@@ -87,14 +87,14 @@ export const buildScene = (renderer: THREE.WebGLRenderer): BuiltScene => {
   const gb = new THREE.Color(g.blueColor);
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;\nvarying vec3 vObjV;\nvarying float vInst;\nvarying float vWorldY;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;\nvarying vec3 vObjV;\nvarying float vInst;\nvarying vec3 vWorldP;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
 \tvObjP = position;
 \tvObjN = normal;
 \tvInst = float(gl_InstanceID);
-\tvWorldY = (modelMatrix * instanceMatrix * vec4(position, 1.0)).y;
+\tvWorldP = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
 \t// camera position in the tile's own space -> per-vertex view vector
 \tvObjV = (inverse(modelMatrix * instanceMatrix) * vec4(cameraPosition, 1.0)).xyz - position;`,
       );
@@ -106,7 +106,7 @@ varying vec3 vObjP;
 varying vec3 vObjN;
 varying vec3 vObjV;
 varying float vInst;
-varying float vWorldY;
+varying vec3 vWorldP;
 // 1 on a bevelled edge (two axes near the limit), 0 on faces and corners
 float edgeMask(out vec3 e) {
   e = step(${lim}, abs(vObjP));
@@ -134,8 +134,11 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
   vec3 sg = step(0.0, vObjP);
   float edgeId = dot(e * (1.0 + sg), vec3(1.0, 3.0, 9.0));
   // edges along the tile's local Y run vertically on the side walls: favour them
-  float band = 0.5 + 0.5 * sin(vWorldY * ${g.bandFreq.toFixed(3)} + 1.7 * sin(vWorldY * 0.77));
-  float density = ${g.density.toFixed(4)} * mix(${g.otherEdges.toFixed(3)}, 1.0, e.x * e.z) * 2.5 * band * band * band;
+  float wy = vWorldP.y;
+  float band = 0.5 + 0.5 * sin(wy * ${g.bandFreq.toFixed(3)} + 1.7 * sin(wy * 0.77));
+  // glints also bunch into a few patches around the sphere
+  float glintPatch = 0.5 + 0.5 * sin(vWorldP.x * 0.55 + 1.3) * sin(vWorldP.z * 0.6 + 0.4) * sin(wy * 0.5 + 2.1);
+  float density = ${g.density.toFixed(4)} * mix(${g.otherEdges.toFixed(3)}, 1.0, e.x * e.z) * 4.0 * band * band * band * glintPatch;
   float on = step(glintHash(vInst + ${g.seed.toFixed(4)}, edgeId), density);
   // compare normal and view only across the edge, so a glint runs the edge's full length
   vec3 ax = vec3(1.0) - e;

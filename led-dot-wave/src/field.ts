@@ -29,10 +29,15 @@ export const computeField = (frame: number, out?: Float32Array): FieldGrid => {
   const theta = (2 * Math.PI * frame) / COMP.durationInFrames;
   const ox = -FIELD.margin;
   const oy = -FIELD.margin;
+  const ca = Math.cos((FIELD.bandAngleDeg * Math.PI) / 180);
+  const sa = Math.sin((FIELD.bandAngleDeg * Math.PI) / 180);
   for (let j = 0; j < h; j++) {
-    const y = oy + j * FIELD.cellSize;
+    const py = oy + j * FIELD.cellSize;
     for (let i = 0; i < w; i++) {
-      const x = ox + i * FIELD.cellSize;
+      const px = ox + i * FIELD.cellSize;
+      // rotate into the band frame: x runs along the bands (stretched), y across
+      const x = (px * ca + py * sa) / FIELD.bandStretch;
+      const y = -px * sa + py * ca;
       let n = 0;
       let amp = 1;
       let norm = 0;
@@ -44,7 +49,7 @@ export const computeField = (frame: number, out?: Float32Array): FieldGrid => {
           noise4D(
             `${FIELD.seed}-${o}`,
             x * f,
-            y * f * FIELD.yStretch,
+            y * f,
             Math.cos(theta) * tr,
             Math.sin(theta) * tr,
           );

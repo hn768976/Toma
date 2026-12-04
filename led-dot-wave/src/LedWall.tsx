@@ -22,6 +22,7 @@ uniform vec3 uRampC[6];
 uniform float uRampP[6];
 uniform vec3 uCore;
 uniform vec3 uHalo;
+uniform vec3 uFringe;
 uniform vec4 uDot;          // coreSigmaX, coreSigmaY, haloSigma, coreFlatness
 uniform vec4 uGain;         // coreGain, haloGain, bgGain, exposure
 uniform vec4 uLit;          // litLow, litHigh, bloomGain, bloomBias
@@ -105,7 +106,8 @@ void main() {
   float colPitch = uGrid.x, colOff = uGrid.y, rowPitch = uGrid.z, rowOff = uGrid.w;
   float c0 = floor((p.x - colOff) / colPitch + 0.5);
   float r0 = floor((p.y - rowOff) / rowPitch + 0.5);
-  float core = 0.0, halo = 0.0;
+  vec3 coreC = vec3(0.0);
+  float halo = 0.0;
   for (int dc = -1; dc <= 1; dc++) {
     for (int dr = -2; dr <= 2; dr++) {
       vec2 ctr = vec2(colOff + (c0 + float(dc)) * colPitch, rowOff + (r0 + float(dr)) * rowPitch);
@@ -117,11 +119,12 @@ void main() {
       float sx = mix(uDot2.x, uDot.x, lv), sy = mix(uDot2.y, uDot.y, lv);
       vec2 d = p - ctr;
       float e = d.x * d.x / (sx * sx) + d.y * d.y / (sy * sy);
-      core += lit * exp(-0.5 * pow(e, uDot.w)); // super-Gaussian: flat-topped LED
+      // super-Gaussian, flat-topped LED; dim LEDs are blue, bright ones burn white
+      coreC += lit * exp(-0.5 * pow(e, uDot.w)) * mix(toLinear(uFringe), toLinear(uCore), pow(lv, 0.7));
       halo += lit * exp(-0.5 * (d.x * d.x / (uDot.z * uDot.z) + d.y * d.y / (uExtra.x * uExtra.x)));
     }
   }
-  vec3 col = bg + toLinear(uCore) * core * uGain.x + toLinear(uHalo) * halo * uGain.y;
+  vec3 col = bg + coreC * uGain.x + toLinear(uHalo) * halo * uGain.y;
 
   // exposure with a soft shoulder
   col = 1.0 - exp(-uGain.w * col);
@@ -236,6 +239,7 @@ export const LedWall: React.FC<{ palette: Palette; frameOverride?: number }> = (
     gl.uniform1fv(u("uRampP"), rampP);
     gl.uniform3fv(u("uCore"), hexToRgb(palette.core));
     gl.uniform3fv(u("uHalo"), hexToRgb(palette.halo));
+    gl.uniform3fv(u("uFringe"), hexToRgb(palette.fringe));
     gl.uniform4f(u("uDot"), LOOK.coreSigmaX, LOOK.coreSigmaY, LOOK.haloSigma, LOOK.coreFlatness);
     gl.uniform4f(u("uGain"), LOOK.coreGain, LOOK.haloGain, LOOK.bgGain, LOOK.exposure);
     gl.uniform4f(u("uLit"), LOOK.litLow, LOOK.litHigh, LOOK.bloomGain, LOOK.bloomBias);

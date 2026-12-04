@@ -23,15 +23,18 @@ export const GRID = {
 // on a circle so frame 300 == frame 0 (seamless loop).
 export const FIELD = {
   seed: "led-dot-wave",
-  octaves: 4,
-  scale: 1 / 510, // spatial frequency of the base octave (1 / ref px)
-  yStretch: 1.28, // blobs slightly flatter than tall
+  octaves: 3,
+  scale: 1 / 400, // spatial frequency of the base octave (1 / ref px)
+  // the bright masses run as broad diagonal bands (lower left -> upper right):
+  // noise is sampled in a frame rotated by bandAngleDeg and stretched along it
+  bandAngleDeg: -35,
+  bandStretch: 1.4,
   lacunarity: 2.0,
-  gain: 0.5, // amplitude falloff per octave
+  gain: 0.45, // amplitude falloff per octave
   timeRadius: 2.0, // radius of the time circle in noise units (speed of morphing)
   octaveTimeBoost: 1.35, // finer octaves morph a little faster
   contrast: 2.6, // field = 0.5 + bias + contrast * noise
-  bias: -0.06,
+  bias: -0.1,
   cellSize: 4, // field texture resolution (ref px per texel)
   margin: 24,
 };
@@ -42,6 +45,7 @@ export type Palette = {
   ramp: { pos: number; color: string }[];
   core: string; // LED core colour
   halo: string; // tight halo around each LED
+  fringe: string; // colour of dim, barely lit LEDs (they whiten as they brighten)
 };
 
 export const PALETTES: Record<"blue" | "amber", Palette> = {
@@ -57,7 +61,8 @@ export const PALETTES: Record<"blue" | "amber", Palette> = {
       { pos: 1.0, color: "#f2f9ff" },
     ],
     core: "#f5fdff",
-    halo: "#4a90ff",
+    halo: "#2f6fe0",
+    fringe: "#5f93f0",
   },
   // V2: same luminance structure, warm amber/sodium palette
   amber: {
@@ -71,7 +76,8 @@ export const PALETTES: Record<"blue" | "amber", Palette> = {
       { pos: 1.0, color: "#fff2df" },
     ],
     core: "#fffbf2",
-    halo: "#ff9b3d",
+    halo: "#e86a10",
+    fringe: "#f09848",
   },
 };
 
