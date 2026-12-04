@@ -127,8 +127,8 @@ All four files were checked with `qc/verify.py`, `qc/loop-determinism.sh` and `q
 | Full decode (`ffmpeg -v error`, no errors) | pass | pass | pass | pass |
 | Frame scan: black frames / frozen pairs | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Frame scan: flicker max, p99 (reference) | 7.6, 4.3 (4.5, 4.0) ¹ | 7.3, 4.6 (4.5, 4.0) ¹ | 1.0, 0.8 (15.6, 7.7) ² | 0.7, 0.5 (15.6, 7.7) ² |
-| Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | ⟨B03loop⟩ | ⟨B04loop⟩ |
-| Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | ⟨B03det⟩ | ⟨B04det⟩ |
+| Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | ⟨B04loop⟩ |
+| Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | ⟨B04det⟩ |
 | Banding ×4 stretch, share of smooth gradient pixels | 0.64, no bands seen | 0.62, no bands seen | 0.97, no bands seen | 0.98, no bands seen |
 | 1-fps contact sheet | `qc/contact-01.png` | `qc/contact-02.png` | `qc/contact-03.png` | `qc/contact-04.png` |
 
@@ -198,7 +198,7 @@ Fixes from the look-dev rounds:
 | B V2 | 5 | yes | no (distant whole spheres instead of walls) | Oblique orbit close to the wall (`15435c7`) |
 | B V2 | 6 | yes | no (too dark, rain-like streaks, no seam lattice, weaker bloom) | Faint navy ambient, fewer glints, more bloom (`075f080`) |
 | B V2 | 7 | yes | no (rain-like streaks, seam lattice missing, crushed blacks) | Glints bunched into clusters; seam glows larger; more ambient |
-| B V2 | 8 | ⟨r8cam⟩ | ⟨r8concept⟩ | ⟨r8fix⟩ |
+| B V2 | 8 | no ("six stills don't show the camera movement clearly") | mostly yes (same concept, quality equal or higher, not a faithful match) | stopped here; see section 8 |
 
 ---
 
@@ -244,7 +244,14 @@ Steady state was measured with `qc/time-frames.sh` (time for 40 frames minus tim
 
 ### B `cube-tile-tunnel`
 
-⟨Bnotmatched⟩
+- **V2 never got two "yes" answers in one round.** After 8 rounds, the camera change was judged visible in rounds 5–7, and the concept "mostly yes" in round 8, but in that round the agent could not see the camera change from six stills. The answers to the camera question swing because the judge sees only stills, not motion. The concept answer is held back by the same gaps V1 has (below), so further V2 rounds would not close it without a closer V1. The side-by-side `qc/distinct-B-V1-vs-V2.png` shows the different framing at the same moments.
+- **The void is blacker.** The reference shows a faint grey-navy grid almost everywhere; mine shows it near the light pools but falls to black further away. More pixels sit near black in V2 (82 % below 5 %, against 75 %).
+- **Tiles are smaller, bevelled and more 3D.** The reference's tiles read as larger flat panels behind thick dark grid bars.
+- **Light falls in round pools.** In the reference, light follows the tiles, with single tiles brighter than their neighbours. Mine has glowing single tiles too, but fewer.
+- **Glints are sharper and spread more evenly.** The reference's streaks are soft and follow the seams in rows. Mine are now bunched into clusters but still read partly as rain over the dark areas.
+- **Seam light is weaker.** The reference has a white lattice of glowing seams at about 2.7 s and blue plus shapes near the end. Mine has the seam glows at those beats, but smaller and seen at an angle.
+- **The image is crisper.** The reference is softer, with compression smear and motion-blurred streaks. Mine has a softening pass but stays a clean CG render, and it has fewer near-white pixels (0.7 % against 2.0 %).
+- V1 used all 3 visual-match rounds; its last report noted an end colour that leaned lavender and a weak peak, which were fixed after it.
 
 ### Technology
 
