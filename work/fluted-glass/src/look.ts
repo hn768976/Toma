@@ -4,7 +4,7 @@
  */
 export const LOOK = {
   // 1. Exposure: scene light → display brightness, d = 1 − exp(−light × exposure) ^ gamma
-  exposure: 1.2,
+  exposure: 1.55,
   gamma: 1.3,
   whiteClip: 1.2, // >1 lets the hottest light clip to pure white
   floor: 0.0007, // the darkest areas are a deep navy, never pure black
@@ -19,17 +19,19 @@ export const LOOK = {
   glass: {
     minify: 3.0, // each flute shows a slice this many flute-widths wide, mirrored
     curve: 0.2, // cylindrical-lens distortion (0 = flat prism)
-    offsetJitter: 4.0, // random sideways shift of each flute's view (in flute widths)
+    offsetJitter: 3.0, // random sideways shift of each flute's view (in flute widths)
     gainJitter: 0.4, // random brightness of each flute
-    yJitter: 0.09, // random vertical shift of each flute's view (fraction of height)
-    glintFloor: 0.004, // rims all but vanish where there is no light behind them
+    yJitter: 0.06, // random vertical shift of each flute's view (fraction of height)
+    glintFloor: 0.002,
+    glintThreshold: 0.05, // light behind a rim below this gives no glint
+    glintKnee: 0.3, // above the threshold, the glint ramps in over this much light // rims all but vanish where there is no light behind them
     glintColorGain: 0.9, // how strongly the glint is tinted with the palette's glint colour
     seamDark: 0.6, // brightness right at a seam (0 = black line)
     seamWidth: 0.06, // fade-in from the seam (fraction of the flute)
-    glint: 3.5, // bright thin highlight next to each seam (refracted light)
+    glint: 5.0, // bright thin highlight next to each seam (refracted light)
     glintPos: 0.07,
     glintWidth: 0.024, // varies per flute with its gain
-    shade: 0.6, // each flute is darker on its left edge, brighter on its right (a rounded strip)
+    shade: 0.4, // each flute is darker on its left edge, brighter on its right (a rounded strip)
     verticalSoft: 0.03, // vertical smear inside the glass (fraction of height)
   },
 

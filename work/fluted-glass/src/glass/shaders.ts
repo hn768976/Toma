@@ -69,7 +69,10 @@ void main() {
   // rounded strip: shaded across its width
   light *= mix(${f(LOOK.glass.shade)}, 1.0, smoothstep(0.0, 1.0, u));
   float g = (u - ${f(LOOK.glass.glintPos)}) / (${f(LOOK.glass.glintWidth)} * fl.z);
-  float glint = exp(-g * g) * (${f(LOOK.glass.glint)} * field(vec2(a + fl.y * ${f(FLUTES.period)}, p.y)) * fl.z + ${f(LOOK.glass.glintFloor)});
+  // the rim only lights where real light passes behind it (faint blob tails do not count)
+  float rimLight = max(field(vec2(a + fl.y * ${f(FLUTES.period)}, p.y)) * fl.z - ${f(LOOK.glass.glintThreshold)}, 0.0);
+  // … and grows faster than the light, so rims glow inside lit bands and fade out between them
+  float glint = exp(-g * g) * (${f(LOOK.glass.glint)} * rimLight * smoothstep(0.0, ${f(LOOK.glass.glintKnee)}, rimLight) + ${f(LOOK.glass.glintFloor)});
   light += glint;
   outColor = vec4(light, glint, 0.0, 1.0);
 }`;
@@ -116,7 +119,7 @@ void main() {
   vec3 c = ramp(d);
   // edge glints carry the palette's glint tint (cyan in V1)
   float gl = 1.0 - exp(-lg.y * ${f(LOOK.exposure)});
-  c = mix(c, max(c, uGlintCol), clamp(gl * ${f(LOOK.glass.glintColorGain)} * 2.0, 0.0, 1.0) * ${f(LOOK.glass.glintColorGain)});
+  c = mix(c, max(c, uGlintCol), clamp(gl * gl * 4.0, 0.0, 1.0) * ${f(LOOK.glass.glintColorGain)});
   // grain on the 1080p grid (same look at both render scales), then ±1/255 triangular dither
   vec2 px = floor(vUv * vec2(1920.0, 1080.0));
   float n = hash(vec3(px, uFrame)) + hash(vec3(px + 17.0, uFrame + 3.0)) - 1.0;

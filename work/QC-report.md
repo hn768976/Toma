@@ -1,0 +1,198 @@
+# QC report — two references → 4 videos (Remotion)
+
+| # | File | Composition | Version 2 change |
+|---|---|---|---|
+| 1 | `deliverables/01-V1-neon-line-chart.mp4` | `V1-neon-line-chart` | — |
+| 2 | `deliverables/02-V2-neon-line-chart.mp4` | `V2-neon-line-chart` | **camera movement** (slow orbit around the chart) |
+| 3 | `deliverables/03-V1-fluted-glass.mp4` | `V1-fluted-glass` | — |
+| 4 | `deliverables/04-V2-fluted-glass.mp4` | `V2-fluted-glass` | **colour palette** (blue → magenta / orange / amber) |
+| 5 | `deliverables/neon-line-chart-project.zip` | both 4K compositions + source, README | |
+| 6 | `deliverables/fluted-glass-project.zip` | both 4K compositions + source, README | |
+
+All four are 1920×1080 (rendered from the 3840×2160 compositions with `--scale=0.5`), 30 fps, 300 frames
+(10.000 s), H.264 yuv420p CRF 16, no audio, rendered with exactly
+`npx remotion render <id> out/<file>.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p`.
+No MCP servers were used. The reference clips are not included anywhere (they are in the git-ignored `refs/`).
+
+---
+
+## 1. Analysis (summary — full text in `analysis/ANALYSIS.md`)
+
+**A — `neon-line-chart`** (900×506, 25 fps, 10.000 s → 300 frames at 30 fps, exact).
+3D: a dark perspective grid board, two neon lines (red/orange and green) floating above it that draw on from
+the origin (0.8–3.2 s), hold, and retract into their arrowheads (7.0–9.5 s); soft offset glow "ghosts" on the
+board, a light pool on the board, a few dust specks, a small camera dolly out-and-back. Loops (empty chart at
+both ends). Built with three.js (WebGL 2) + `postprocessing` (half-float composer, bloom, custom finish pass)
+driven directly from `useCurrentFrame()` (no React Three Fiber, because its composer needs `useFrame`).
+V2 = **camera movement** — the piece is genuinely 3D, so an orbit shows the depth and parallax.
+
+**B — `fluted-glass`** (898×506, 29.97 fps, 10.010 s → 300 frames at 30 fps, 0.010 s difference).
+2D: soft blue lights drifting and flaring behind ~28.5 vertical fluted-glass strips (period 3.5 % of width),
+each strip showing a mirrored, squeezed slice of the light, a dark seam and a bright rim. Seamless loop.
+Built as a hand-written WebGL 2 fragment shader (scene → RGBA16F target → finish pass with a 17-stop colour
+ramp, grain and ±1/255 dither). V2 = **colour palette** — the piece is camera-locked and flat; its character is
+its single hue.
+
+Determinism (both): every pixel is a function of the frame number; seeded mulberry32 for all layout; no
+`Math.random`, `requestAnimationFrame`, `useFrame`, `Date.now` or state-driven visuals; fonts/WebGL setup behind
+`delayRender`; all motion is whole cycles over 300 frames; grain uses `frame % 300`; half-float render targets
+and ±1/255 triangular dither (black kept black in A).
+
+---
+
+## 2. Look
+
+### 2a. Look development (step 4) — reference vs LookDev composition, 3 moments
+
+Images (reference | attempt | difference ×3):
+- A: `neon-line-chart/lookdev/compare-start.png`, `compare-peak.png`, `compare-middle.png` (0.5 / 2.4 / 5.0 s)
+- B: `fluted-glass/lookdev/compare-start.png`, `compare-peak.png`, `compare-middle.png` (0.5 / 2.5 / 5.0 s)
+
+Full numbers: `qc/A-lookdev-final.txt`, `qc/B-lookdev-final.txt` (regenerated from the final code).
+Look-check rounds by fresh sub-agents: `qc/A-lookcheck-round1..3.md`, `qc/B-lookcheck-round1..3.md` (section 4).
+
+### 2b. Final videos — mean of 5 moments (0.5 / 2.5 / 5 / 7.5 / 9.5 s), reference vs video
+
+Per-moment tables: `qc/look-01.md` … `qc/look-04.md`. Target ±10 % (luminance-type) / ±10° (hue).
+
+| measure | ref A | 01 V1 | Δ | 02 V2 | Δ | ref B | 03 V1 | Δ | 04 V2 | Δ |
+|---|---|---|---|---|---|---|---|---|---|---|
+LOOK_TABLE
+
+Notes on the differences:
+- **01 V1:** brightness, saturation, contrast and vignette are on target. Above target: the share of near-white
+  pixels (+25 %; the neon cores are a little hotter) and p95 (+12 %); below: fine detail (−16 %) and grain (−14 %)
+  — the reference's detail and "grain" are largely H.264 compression texture, which is not reproduced.
+- **02 V2:** the camera orbit shows more of the black area around the board, which moves L_p50 (−20 %),
+  near-black (+40 %) and the vignette ratio. Those are the intended change; colour and highlights match V1.
+- **03 V1:** LOOK_B1_NOTE
+- **04 V2:** hue and luminance measures differ by design (new palette; orange/amber is brighter than blue at the
+  same ramp position). Saturation matches.
+
+---
+
+## 3. Pass / fail (step 8) — measured values
+
+Scripts: `scripts/verify.py` (specs, duration, decode, frame scan, contact sheet), `scripts/det_loop_check.sh`
+(determinism + loop), `scripts/look_over_time.py` (5-frame look), banding views (×4 contrast).
+Contact sheets: `qc/sheets/0N-*.png`. Raw JSON: `qc/verify-0N.json`.
+
+| Check | 01 V1 A | 02 V2 A | 03 V1 B | 04 V2 B |
+|---|---|---|---|---|
+| ffprobe: 1920×1080, h264, yuv420p, 30/1 fps, 0 audio | PASS | PASS | PASS | PASS |
+| frames / duration | 300 / 10.000 s | 300 / 10.000 s | B1_FRAMES | B2_FRAMES |
+| duration vs reference | 0.0 frames | 0.0 frames | B1_DUR | B2_DUR |
+| full decode, errors | PASS, none | PASS, none | B1_DEC | B2_DEC |
+| black frames | 0 | 0 | B1_BLACK | B2_BLACK |
+| low-motion pairs (< 0.0005 mean diff) | 47 (see note) | 6 | B1_FROZ | B2_FROZ |
+| max mean-luma jump between frames | 0.0045 | 0.0040 | B1_JUMP | B2_JUMP |
+| loop seam (last→first) vs median frame diff | 0.0012 vs 0.0017 | 0.0014 vs 0.0070 | B1_SEAM | B2_SEAM |
+| loop exact: frame 300 (t = 10 s) = frame 0 | PASS, max diff 0 | PASS, max diff 0 | B1_LOOP | B2_LOOP |
+| determinism: cold `still` 150 = warm render 150 (sha256) | PASS, identical | PASS, identical | B1_DET | B2_DET |
+| banding (×4 contrast, `qc/banding/`) | PASS, smooth, 256 levels | PASS, smooth, 256 levels | PASS, smooth | PASS, smooth |
+| look over 5 frames (main measures) | PASS (L p50 +5 %, p99 +7 %, sat −6 %) | PASS except camera-driven measures | B1_LOOK | palette-driven differences by design |
+| visual match (fresh sub-agent) | **yes** (round 3 of 3) | change visible **yes**, same quality **yes** (round 3) | B1_VM | B2_VM |
+| V2 distinct at a glance (`qc/distinct/`) | — | PASS | — | PASS |
+
+Note on 01's low-motion pairs: frames 0–19 and 285–298 are the empty chart at rest before the lines start and
+after they vanish (as in the reference, which has an empty, almost still chart for its first 0.8 s and last
+0.5 s); 104–114 is the moment the dolly settles into its slow creep. None are frozen: grain and dust change on
+every frame (no pair is identical), and the per-frame diff never drops to 0.
+
+---
+
+## 4. Sub-agent notes and what was fixed
+
+Every round used a fresh sub-agent that had not seen the work, given only the reference frames and the
+attempt's frames. Full notes, verbatim-summarised with the fixes, are in `qc/`:
+
+### Look checks (step 4, LookDev stills)
+- **A round 1** (`A-lookcheck-round1.md`): reference more saturated, tight band + dim halo, strong saturated
+  ghosts, tighter light pool. → glow profile, ghosts, pool, axis brightness.
+- **A round 2** (`A-lookcheck-round2.md`): glow too wide/soft; red too orange, green too lime; no smoke puff at
+  the red arrow; origin flare too large. → tighter glow, crimson/emerald, white cores, smoke puff, pool moved.
+- **A round 3** (`A-lookcheck-round3.md`): green too yellow, cores too thin, red haze, arrow blob too big, light
+  pool too wide. → pure green, cores ~45 % wider, haze halved, puff smaller, pool tightened.
+- **B round 1** (`B-lookcheck-round1.md`): big central blobs, too bright, lifted navy floor, soft highlights,
+  cyan-white highlights. → lights redistributed, exposure down, floor down, harder white clip, lavender top.
+- **B round 2** (`B-lookcheck-round2.md`): one smooth source, too-black floor, dim rims. → per-flute vertical
+  offsets, navy wash, glint floor, violet highlights.
+- **B round 3** (`B-lookcheck-round3.md`): rims should be crisp on every edge, raised navy wash, wider glows,
+  harder clip. → stronger, narrower glints, lighter seams, wider lights.
+
+### Visual match (step 8, final videos)
+- **01 V1** — round 1 `A-V1-visualmatch-round1.md` (two-tone red tube, cream arrowheads, tinted ghost puffs,
+  too much haze, thin axis bars/labels, erase slightly late → all fixed except depth of field and DIN font);
+  round 2 `A-V1-visualmatch-round2.md` ("no": hard pure-red rim instead of a soft orange-red halo, washed-out
+  green, missing white puffs, hard tail ends, thin arrowheads → halo re-profiled with a wide exponential term,
+  greener glow, lighter and closer green ghost, stronger resting puff, faded tail, chunkier arrows, warmer
+  board); round 3 `A-V1-visualmatch-round3.md` — **"yes"**.
+- **02 V2** — round 1 (yes / yes, before the shared look fixes), round 2 `A-V2-visualmatch-round2.md` (yes /
+  **no**: same glow issues as V1 round 2 → same fixes), round 3 `A-V2-visualmatch-round3.md` — **yes / yes**.
+- **03 V1** — round 1 `B-V1-visualmatch-round1.md` (found a real bug: a hard vertical brightness break caused by
+  overflowing the fragment-uniform budget → all per-flute/per-light data packed into vec4 arrays; also slat
+  count, hot spots); round 2 `B-V1-visualmatch-round2.md` (slat count contradicted round 1 → back to the measured
+  3.5 % period; cyan edge highlights → separate glint channel with its own tint; hot-spot beats placed to the
+  reference's timing; left-edge column); round 3 `B-V1-visualmatch-round3.md` — **"no"** (slat-by-slat break-up,
+  rims should fade in the dark, light layout at 1 s / 9 s). That was the last of the 3 rounds allowed for V1; its
+  items were still fixed, because V2 shares the look (see 04). A measured fill correction followed
+  (`B-V1-fill-fix.md`).
+- **04 V2** — round 1 `B-V2-visualmatch-round1.md` (yes / no: big blobby hot spots, lifted plum blacks,
+  tube-shaded slats); round 2 `B-V2-visualmatch-round2.md` (**yes / yes**); after the fill correction, round 3
+  `B-V2-visualmatch-round3.md` (yes / **no**: rims always on, too much per-strip stagger, flat strips → glint
+  threshold and knee, gamma-shaped tint, stronger bevel shading, less stagger, dimmer hot spots, softer edge
+  spots); round 4 `B-V2-visualmatch-round4.md` — B2_VM_FINAL.
+
+---
+
+## 5. ZIP test
+
+Each ZIP was unpacked into a fresh, empty folder, then `npm ci`, then one 4K still per composition
+(`npx remotion still <id> out/f.png --frame=150 --scale=1 --gl=angle`):
+
+| ZIP | npm ci | V1 4K still | V2 4K still | Result |
+|---|---|---|---|---|
+| `neon-line-chart-project.zip` | 350 packages, 8 s | 3840×2160, 7.4 s | 3840×2160, 6.8 s | **PASS** |
+| `fluted-glass-project.zip` | ZIP_B_NPM | ZIP_B_V1 | ZIP_B_V2 | ZIP_B_RES |
+
+Contents: `src/` (both 4K compositions + LookDev), `package.json`, `package-lock.json`, `remotion.config.ts`,
+`tsconfig.json`, `public/` assets (A: Barlow font + OFL licence), `README.md`. Excluded: `node_modules`, `.git`,
+`out/`, the reference clips, look-dev comparison images (they contain reference frames), agent-skill folders.
+
+---
+
+## 6. Render times (this machine: CPU-only, software WebGL through ANGLE/SwiftShader)
+
+| Project | 1080p, 300 frames (measured) | 4K per frame (estimated) | 4K, 300 frames (estimated) |
+|---|---|---|---|
+| neon-line-chart | 3 min 08 s alone, 3 min 23 s with another render running (≈ 0.63–0.68 s/frame) | ≈ 2.85 s (28-frame sample, another render running) | ≈ 14 min |
+| fluted-glass | RT_B_1080 | RT_B_4K | RT_B_4K_TOTAL |
+
+The 4K estimate is the marginal time per frame from a sequence render at `--scale=1` (start-up excluded).
+
+---
+
+## 7. What could not be matched
+
+**Both**
+- The references' H.264 compression texture (blocking, mottling, softness) is not reproduced; the renders are
+  clean, so measured "grain" is lower and fine detail differs.
+- Stock watermark ignored (as instructed).
+
+**A — neon-line-chart**
+- Depth of field: the reference softens the far labels and grid (x 15–20); the attempt is sharp to the edge.
+- Font: the reference uses a DIN-style face; Barlow (open licence) is the closest bundled font, slightly lighter.
+- Arrowheads are clean filled notched chevrons; the reference's are ragged and motion-blurred.
+- The red glow stays a touch more orange than the reference's deep red along the line, and the green ghost is a
+  little heavier and smoother than the reference's streaky motion smear.
+- A grey smoke streak along the last red segment (5–8.5 s) is suggested only by a puff at the arrowhead.
+- The specular glint on the board frame and the warm/cool tint of the frame are not modelled exactly.
+- The dot before the "8" x label is in the reference and is kept on purpose.
+
+**B — fluted-glass**
+- The exact layout of the drifting background light is original (not traced from the stock clip); hot-spot
+  beats are placed at the reference's times and positions, but in-between moments differ, so per-moment
+  brightness varies more than the 5-moment mean.
+- The reference's slats bend and twist slightly and vary more in width; the attempt's are straight.
+- The reference's rim lines have a slightly soft, uneven, doubled quality; the attempt's are cleaner.
+- V1's last allowed visual-match round answered "no"; see section 4.
