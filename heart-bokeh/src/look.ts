@@ -77,8 +77,8 @@ export type LayoutLook = {
 };
 
 export const LAYOUT_LOOK: Record<1 | 2, LayoutLook> = {
-  1: { toneK: 0.671, squash: 1.051, bulge: 0.032, round: 0.000, rimAmount: 0.000, rimWidth: 1.850, haloAmount: 0.330, haloRadius: 0.527, vignette: 0.000, ambient: [[0.605, 0.662, 0.702, 0.600], [0.423, 0.043, 0.172, 0.600]] },
-  2: { toneK: 0.750, squash: 0.875, bulge: 0.102, round: 0.000, rimAmount: 0.000, rimWidth: 1.921, haloAmount: 0.600, haloRadius: 0.349, vignette: 0.000, ambient: [[0.533, 0.864, 0.631, 0.600], [0.433, 0.000, 0.426, 0.290]] },
+  1: { toneK: 0.687, squash: 1.044, bulge: 0.040, round: 0.000, rimAmount: 0.000, rimWidth: 1.850, haloAmount: 0.498, haloRadius: 0.464, vignette: 0.000, ambient: [[0.611, 0.674, 0.721, 0.600], [0.427, 0.049, 0.179, 0.600]] },
+  2: { toneK: 0.786, squash: 0.903, bulge: 0.117, round: 0.000, rimAmount: 0.000, rimWidth: 1.921, haloAmount: 0.600, haloRadius: 0.367, vignette: 0.000, ambient: [[0.536, 0.890, 0.613, 0.600], [0.441, 0.000, 0.431, 0.298]] },
 };
 
 export const LOOK = {
@@ -89,7 +89,7 @@ export const LOOK = {
   /** The ambient haze fades as exposure^ambientFade (it lags the hearts on fade-in, as in the reference). */
   ambientFade: 1.8,
   /** Multiplies every heart's fitted edge blur: < 1 gives crisper bokeh edges (the reference's are crisp). */
-  edgeSharpen: 0.6,
+  edgeSharpen: 0.85,
   /** Pushes the brightest overlaps toward the top (yellow-white) of the palette, 0 = off. */
   highlightLift: 0.5,
 };

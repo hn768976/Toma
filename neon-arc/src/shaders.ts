@@ -107,7 +107,8 @@ void main() {
 
   // ---- wave (shares the ring's core where it runs along the ring)
   vec2 w = wave(p.x);
-  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y) / wScale;
+  // the ribbon keeps less of the compensation, so it stays a coherent band instead of haze
+  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y) / pow(wScale, 0.6);
   float join = 1.0 + uJoinGlow * exp(-abs(length(vec2(p.x, w.x) - uCircle.xy) - uCircle.z) / uJoinLen);
   vec2 wp = vec2(p.x, w.x);
   float aW = angleOf(wp);

@@ -19,12 +19,18 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 
 /** Camera basis for the design plane (X right, Y down, Z toward the viewer). */
 const cameraBasis = () => {
-  const { pitch, roll, fov, target, distance } = CAMERA_V2;
+  const { pitch, yaw, roll, fov, target, distance } = CAMERA_V2;
   const ph = (pitch * Math.PI) / 180;
+  const yw = (yaw * Math.PI) / 180;
   const T: V3 = [target[0], target[1], 0];
-  const pos: V3 = [T[0], T[1] - distance * Math.sin(ph), distance * Math.cos(ph)];
+  // orbit the target: yaw swings the camera sideways, pitch moves it down (negative) and looks up
+  const pos: V3 = [
+    T[0] + distance * Math.cos(ph) * Math.sin(yw),
+    T[1] - distance * Math.sin(ph),
+    distance * Math.cos(ph) * Math.cos(yw),
+  ];
   const fwd = norm(sub(T, pos));
-  let right: V3 = [1, 0, 0];
+  let right: V3 = norm([Math.cos(yw), 0, -Math.sin(yw)]);
   let up = cross(fwd, right);
   const r = (roll * Math.PI) / 180;
   const c = Math.cos(r), s = Math.sin(r);
