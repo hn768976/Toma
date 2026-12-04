@@ -42,7 +42,7 @@ verbatim.
   - Long radial spokes are rarer (40 % → 25 % of rings) and use the old spacing.
   - The rim and slab blocks were toned down (level 0.7 and 1.0), so the core reads as lit tiers
     rather than chunky blobs.
-- **(5, 6, 7, 8, 9) Shared with V1 and covered by the V1 rounds.** The remaining structural gaps
+- **(5, 6, 7) Shared with V1 and covered by the V1 rounds.** The remaining structural gaps
   are listed under "Could not be matched" in the report.
 
 Both hud-tunnel finals were re-rendered, and a fifth sub-agent checks 02 (`match-02-r5.md`).
