@@ -94,6 +94,9 @@ export const NeonArc: React.FC<NeonArcProps> = ({ camera, stillAtSeconds }) => {
           uCamUp: ["3f", cam.up],
           uCamFwd: ["3f", cam.fwd],
           uTanHalf: ["1f", cam.tanHalf],
+          uWidthComp: ["1f", camera === "tilt" ? CAMERA_V2.widthComp : 0],
+          uJoinGlow: ["1f", LOOK.wave.joinGlow],
+          uJoinLen: ["1f", LOOK.wave.joinLen],
         }}
         final={{
           uGrain: ["1f", LOOK.grain],

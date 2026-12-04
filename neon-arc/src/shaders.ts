@@ -25,6 +25,10 @@ uniform float uWave[5];
 uniform int uUseCam;
 uniform vec3 uCamPos, uCamRight, uCamUp, uCamFwd;
 uniform float uTanHalf;
+// V2: how much line/glow widths are kept constant on screen despite perspective (0 = pure perspective)
+uniform float uWidthComp;
+// extra wave glow where the wave meets the ring (amount, reach in H units)
+uniform float uJoinGlow, uJoinLen;
 out vec4 o;
 
 float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
@@ -61,6 +65,7 @@ vec2 wave(float x) {
 void main() {
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 p = frag / uRes.y;   // H units, y down
+  float wScale = 1.0;
   if (uUseCam == 1) {
     // ray through this pixel, intersected with the design plane z = 0
     vec2 ndc = (frag / uRes) * 2.0 - 1.0;
@@ -70,11 +75,14 @@ void main() {
     float t = -uCamPos.z / min(dir.z, -1e-4);
     vec3 hit = uCamPos + t * dir;
     p = hit.xy;
+    // design-plane units per screen pixel (geometric mean over the foreshortened axes), relative to V1
+    float k = t * 2.0 * uTanHalf / sqrt(max(abs(dir.z), 1e-3));
+    wScale = pow(k, uWidthComp);
   }
 
   // ---- ring
   float rr = length(p - uCircle.xy);
-  float dC = abs(rr - uCircle.z);
+  float dC = abs(rr - uCircle.z) / wScale;
   float aC = angleOf(p);
   float vC = visible(aC);
   float gC = visAvg(aC, 10.0) * vC, hC = visAvg(aC, 40.0);
@@ -95,7 +103,8 @@ void main() {
 
   // ---- wave (shares the ring's core where it runs along the ring)
   vec2 w = wave(p.x);
-  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y);
+  float dW = abs(p.y - w.x) / sqrt(1.0 + w.y * w.y) / wScale;
+  float join = 1.0 + uJoinGlow * exp(-abs(length(vec2(p.x, w.x) - uCircle.xy) - uCircle.z) / uJoinLen);
   vec2 wp = vec2(p.x, w.x);
   float aW = angleOf(wp);
   float vW = visible(aW);
@@ -106,7 +115,7 @@ void main() {
   E += vW * hW * litG * (
       onRing * uRing[0] * exp(-pow(dW / (uRing[1] * wW), 2.0))
     + onRing * uRing[2] * exp(-pow(dW / (uRing[3] * wW), 2.0)))
-    + gW * uWave[1] * exp(-dW / (uWave[2] * mix(uWaveTight, 1.0, litG)))
+    + gW * uWave[1] * join * exp(-dW / (uWave[2] * join * mix(uWaveTight, 1.0, litG)))
     + litG * hW * vW * uWave[3] * exp(-dW / uWave[4]);
   T += gW * uWave[1] * exp(-dW / (0.5 * uWave[2] * mix(uWaveTight, 1.0, litG)));
 

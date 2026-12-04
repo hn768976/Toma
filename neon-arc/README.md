@@ -54,7 +54,7 @@ sets ANGLE as the default.
 | Glow: core width and brightness, near glow, wide haze, wave softness | `src/look.ts`: `LOOK.ring`, `LOOK.wave` |
 | Lavender tint carried by the near glow, frame-edge haze | `src/look.ts`: `LOOK.glowTint`, `LOOK.edgeHaze`, `LOOK.edgeLen` |
 | Grain and dither | `src/look.ts`: `LOOK.grain`, `LOOK.dither` |
-| V2 camera (pitch, roll, FOV, target, distance) | `src/look.ts`: `CAMERA_V2` |
+| V2 camera (pitch, roll, FOV, target, distance, how much line width is kept constant in perspective) | `src/look.ts`: `CAMERA_V2` |
 
 ## How it works
 

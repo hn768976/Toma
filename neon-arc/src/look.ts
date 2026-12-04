@@ -29,6 +29,8 @@ export const LOOK = {
     /** where the wave leaves the ring it softens: core fades out over this distance */
     mergeDist: 0.06,
     glow: 0.24, glowLen: 0.0316,
+    /** the wave stays a wide, bright ribbon where it meets the ring: extra glow (amount, reach in H units) */
+    joinGlow: 0.6, joinLen: 0.05,
     haze: 0.300, hazeLen: 0.1077,
   },
   /**
@@ -59,13 +61,15 @@ export const LOOK = {
  */
 export const CAMERA_V2 = {
   /** camera tilt away from straight-on, degrees (negative = camera moves down, looks up) */
-  pitch: -40,
+  pitch: -58,
   /** camera roll, degrees */
-  roll: 5,
+  roll: 6,
   /** vertical field of view, degrees */
-  fov: 48,
+  fov: 60,
+  /** 0..1: keep line and glow widths constant on screen (1) or let perspective thin them (0) */
+  widthComp: 0.7,
   /** point on the design plane the camera looks at (H units) */
-  target: [0.87, 0.6] as [number, number],
+  target: [0.87, 0.62] as [number, number],
   /** distance from the target, H units */
-  distance: 1.25,
+  distance: 1.0,
 };
