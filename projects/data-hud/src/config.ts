@@ -34,7 +34,7 @@ export const CAMERA = {
 };
 
 /** Depth of field (world units). */
-export const DOF = { focusOffset: 0.0, focusRange: 2.6, bokehScale: 10 };
+export const DOF = { focusOffset: 0.0, focusRange: 4.2, bokehScale: 7.5 };
 
 export type Variant = "v1" | "v2";
 
@@ -57,7 +57,7 @@ export type Palette = {
 export const PALETTES: Record<Variant, Palette> = {
   v1: {
     background: "#04020a",
-    haze: "#0b0c22",
+    haze: "#05060f",
     board: "#03040e",
     grid: "#2a86c0",
     gridDot: "#3aa7b4",
@@ -71,8 +71,8 @@ export const PALETTES: Record<Variant, Palette> = {
   },
   v2: {
     background: "#0a0306",
-    haze: "#16060f",
-    board: "#170811",
+    haze: "#0b0308",
+    board: "#0a0307",
     grid: "#6e2a4a",
     gridDot: "#c0567f",
     panel: "#5a1838",

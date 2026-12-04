@@ -21,7 +21,7 @@ const SIZES: Record<Module["kind"], [number, number][]> = {
   bars: [[5, 2], [6, 2], [4, 2], [3, 1]],
   hbars: [[3, 4], [4, 3], [3, 3]],
   text: [[2, 4], [3, 5], [2, 3]],
-  gauges: [[3, 2], [4, 2]],
+  gauges: [[3, 2], [4, 2], [4, 3], [5, 3]],
   poly: [[4, 3], [3, 3]],
   area: [[6, 2], [5, 2]],
   dots: [[3, 3], [2, 3], [3, 2]],
@@ -30,15 +30,15 @@ const SIZES: Record<Module["kind"], [number, number][]> = {
 };
 
 const WEIGHTS: [Module["kind"], number][] = [
-  ["nodes", 3],
+  ["nodes", 3.6],
   ["bars", 2.2],
   ["hbars", 2],
-  ["text", 2.6],
-  ["gauges", 1],
+  ["text", 3],
+  ["gauges", 1.8],
   ["poly", 1],
-  ["area", 1.2],
+  ["area", 1.8],
   ["dots", 2.2],
-  ["strip", 1.6],
+  ["strip", 0.9],
 ];
 
 export const layoutBoard = () => {
@@ -102,7 +102,7 @@ export const layoutBoard = () => {
   }
   // translucent panels overlap other modules (drawn first, underneath)
   const panels: Module[] = [];
-  for (let i = 0; i < W * H * 0.09; i++) {
+  for (let i = 0; i < W * H * 0.16; i++) {
     const sz = SIZES.panel[Math.floor(rnd() * SIZES.panel.length)];
     panels.push({ kind: "panel", x: Math.floor(rnd() * W), y: Math.floor(rnd() * H), w: sz[0], h: sz[1], seed: Math.floor(rnd() * 1e9) });
   }
@@ -448,7 +448,10 @@ function drawStrip(ctx: CanvasRenderingContext2D, X: number, Y: number, W: numbe
     } else {
       r();
     }
-    ctx.fillStyle = glow ? pal.accentBright : pal.accent;
-    ctx.fillRect(x + bw * 0.04, Y + H * 0.32, bw * 0.06, H * 0.36);
+    // mostly blue tick marks; only some are amber (the reference keeps orange sparse)
+    const warm = r() < 0.25;
+    if (glow && !warm) continue;
+    ctx.fillStyle = warm ? (glow ? pal.accentBright : pal.accent) : hexA(pal.primaryBright, 0.8);
+    ctx.fillRect(x + bw * 0.04, Y + H * 0.32, bw * 0.05, H * 0.36);
   }
 }
