@@ -1,0 +1,26 @@
+[
+ {
+  "frame": 75,
+  "x": 800,
+  "y": 360,
+  "distinct_levels": 2,
+  "lum_range": 1,
+  "longest_flat_run_px": 320
+ },
+ {
+  "frame": 150,
+  "x": 800,
+  "y": 270,
+  "distinct_levels": 2,
+  "lum_range": 1,
+  "longest_flat_run_px": 320
+ },
+ {
+  "frame": 225,
+  "x": 800,
+  "y": 360,
+  "distinct_levels": 2,
+  "lum_range": 1,
+  "longest_flat_run_px": 320
+ }
+]
