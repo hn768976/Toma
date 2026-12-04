@@ -1,26 +1,26 @@
 [
  {
   "frame": 75,
-  "x": 960,
+  "x": 1280,
   "y": 0,
-  "distinct_levels": 27,
-  "lum_range": 26,
+  "distinct_levels": 33,
+  "lum_range": 32,
   "longest_flat_run_px": 14
  },
  {
   "frame": 150,
   "x": 960,
   "y": 0,
-  "distinct_levels": 36,
-  "lum_range": 36,
-  "longest_flat_run_px": 11
+  "distinct_levels": 35,
+  "lum_range": 34,
+  "longest_flat_run_px": 12
  },
  {
   "frame": 225,
   "x": 960,
   "y": 0,
-  "distinct_levels": 26,
-  "lum_range": 25,
-  "longest_flat_run_px": 13
+  "distinct_levels": 27,
+  "lum_range": 26,
+  "longest_flat_run_px": 11
  }
 ]

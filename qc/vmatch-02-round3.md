@@ -9,3 +9,6 @@ Post-round fix (applied to the final render of 01 and 02): the seam was a fine-f
 catch-lines adding up -> lines now combine with max() (column peak at x~657: 163 -> 150, median rib peak 118);
 lineBottom 0.25 -> 0.1 (less bottom brightening).
 Outcome: the round limit (3) was reached without a "yes" on the second question; recorded as an open item in the QC report.
+Correction: max() over-corrected (line contrast -40 %, Laplacian -79 % vs ref in the look-over-time check). Final version uses a
+screen-style combine (main + fine*(1-main)) and edgeLine 0.8->1.15, lineBottom 0.18; look-dev back within ~+-5 % on luminance,
+Laplacian -13/+6/-1 %, column peak at x~657 152 vs median rib peak 119.
