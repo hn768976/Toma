@@ -57,7 +57,7 @@ Measured on the build machine (CPU-only, software WebGL via ANGLE/SwiftShader, n
 
 | Output | Measured | Per frame |
 |---|---|---|
-| 1080p (`--scale=0.5`), 300 frames | about 9 min 30 s on its own; 11–12 min while another render ran | ≈ 1.9–2.4 s |
+| 1080p (`--scale=0.5`), 300 frames | 8 min 46 s (V2) and 9 min 18 s (V1) for the delivered files | ≈ 1.75–1.86 s |
 | 4K (`--scale=1`), 30-frame sample from the ZIP test | 221 s marginal for 28 frames (while another render ran) | ≈ 7.9 s (estimate) |
 
 Estimated full 4K render: about 300 × 7.9 s ≈ **40 min per composition** on the same machine. The cost is

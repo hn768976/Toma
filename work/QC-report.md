@@ -57,7 +57,24 @@ Per-moment tables: `qc/look-01.md` … `qc/look-04.md`. Target ±10 % (luminance
 
 | measure | ref A | 01 V1 | Δ | 02 V2 | Δ | ref B | 03 V1 | Δ | 04 V2 | Δ |
 |---|---|---|---|---|---|---|---|---|---|---|
-LOOK_TABLE
+| L_p50 | 0.08577 | 0.09033 | +5% | 0.06871 | -20% | 0.07428 | 0.06434 | -13% | 0.06241 | -16% |
+| L_p95 | 0.3447 | 0.3856 | +12% | 0.3649 | +6% | 0.3995 | 0.4321 | +8% | 0.5169 | +29% |
+| L_p99 | 0.7278 | 0.7773 | +7% | 0.7671 | +5% | 0.6503 | 0.6856 | +5% | 0.7766 | +19% |
+| pct_above_90 | 0.7206 | 0.9 | +25% | 0.7564 | +5% | 0.5556 | 0.29 | -48% | 0.3968 | -29% |
+| pct_below_5 | 29.49 | 32.17 | +9% | 41.3 | +40% | 39.18 | 42.76 | +9% | 44.82 | +14% |
+| mean_sat | 0.3429 | 0.3221 | -6% | 0.326 | -5% | 0.9192 | 0.9385 | +2% | 0.9291 | +1% |
+| hue_shadows | n/a* | — | — | — | — | 228.2 | 228.4 | +0° | 315 | +87° |
+| hue_mids | n/a* | — | — | — | — | 223.5 | 222.8 | -1° | 339.4 | +116° |
+| hue_highs | n/a* | — | — | — | — | 222.9 | 222.7 | -0° | 26.48 | +164° |
+| contrast_mid | 0.4175 | 0.4541 | +9% | 0.4762 | +14% | 0.3133 | 0.4263 | +36% | 0.5163 | +65% |
+| grain | 0.001388 | 0.001192 | -14% | 0.001127 | -19% | 0.004833 | 0.003646 | -25% | 0.003867 | -20% |
+| detail_lapvar | 23.54 | 19.75 | -16% | 19.37 | -18% | 22.9 | 50.52 | +121% | 72.06 | +215% |
+| vignette_corner_center | 0.1069 | 0.1015 | -5% | 0.0789 | -26% | 1.672 | 0.4909 | -71% | 0.511 | -69% |
+
+\* A's reference frame at 0.5 s is the empty grey board, which has no defined hue, so no 5-moment mean exists;
+the per-moment hues are in `qc/look-01.md` / `look-02.md`. For 01 at 2.5 / 5 / 7.5 s: highlights within 3°, mid-tones
++6 to +11°, shadows +13 to +19° (the board was warmed after visual-match round 2, which asked for a warmer,
+brownish plate; the measured shadow hue is now a little more orange than the reference's).
 
 Notes on the differences:
 - **01 V1:** brightness, saturation, contrast and vignette are on target. Above target: the share of near-white
@@ -65,7 +82,7 @@ Notes on the differences:
   — the reference's detail and "grain" are largely H.264 compression texture, which is not reproduced.
 - **02 V2:** the camera orbit shows more of the black area around the board, which moves L_p50 (−20 %),
   near-black (+40 %) and the vignette ratio. Those are the intended change; colour and highlights match V1.
-- **03 V1:** LOOK_B1_NOTE
+- **03 V1:** brightness (L_p50 −13 %, p95 +8 %, p99 +5 %), near-black share (+9 %), saturation (+2 %) and all three hues (within 1°) are on or near target. Outside: the share of near-white pixels (−48 %; the reference clips small hot spots to white more often), mid contrast (+36 %) and fine detail (+121 %, the attempt's rims are crisp lines where the reference is soft), grain (−25 %, compression texture) and the corner/centre ratio (the reference's light happens to sit near the corners more often — original light layout).
 - **04 V2:** hue and luminance measures differ by design (new palette; orange/amber is brighter than blue at the
   same ramp position). Saturation matches.
 
@@ -80,18 +97,18 @@ Contact sheets: `qc/sheets/0N-*.png`. Raw JSON: `qc/verify-0N.json`.
 | Check | 01 V1 A | 02 V2 A | 03 V1 B | 04 V2 B |
 |---|---|---|---|---|
 | ffprobe: 1920×1080, h264, yuv420p, 30/1 fps, 0 audio | PASS | PASS | PASS | PASS |
-| frames / duration | 300 / 10.000 s | 300 / 10.000 s | B1_FRAMES | B2_FRAMES |
-| duration vs reference | 0.0 frames | 0.0 frames | B1_DUR | B2_DUR |
-| full decode, errors | PASS, none | PASS, none | B1_DEC | B2_DEC |
-| black frames | 0 | 0 | B1_BLACK | B2_BLACK |
-| low-motion pairs (< 0.0005 mean diff) | 47 (see note) | 6 | B1_FROZ | B2_FROZ |
-| max mean-luma jump between frames | 0.0045 | 0.0040 | B1_JUMP | B2_JUMP |
-| loop seam (last→first) vs median frame diff | 0.0012 vs 0.0017 | 0.0014 vs 0.0070 | B1_SEAM | B2_SEAM |
-| loop exact: frame 300 (t = 10 s) = frame 0 | PASS, max diff 0 | PASS, max diff 0 | B1_LOOP | B2_LOOP |
-| determinism: cold `still` 150 = warm render 150 (sha256) | PASS, identical | PASS, identical | B1_DET | B2_DET |
+| frames / duration | 300 / 10.000 s | 300 / 10.000 s | 300 / 10.000 s | 300 / 10.000 s |
+| duration vs reference | 0.0 frames | 0.0 frames | 0.3 frames (ref 10.010 s) | 0.3 frames (ref 10.010 s) |
+| full decode, errors | PASS, none | PASS, none | PASS, none | PASS, none |
+| black frames | 0 | 0 | 0 | 0 |
+| low-motion pairs (< 0.0005 mean diff) | 47 (see note) | 6 | 0 | 0 |
+| max mean-luma jump between frames | 0.0045 | 0.0040 | 0.0025 | 0.0028 |
+| loop seam (last→first) vs median frame diff | 0.0012 vs 0.0017 | 0.0014 vs 0.0070 | 0.0058 vs 0.0040 | 0.0064 vs 0.0043 |
+| loop exact: frame 300 (t = 10 s) = frame 0 | PASS, max diff 0 | PASS, max diff 0 | PASS, max diff 0 | PASS, max diff 0 |
+| determinism: cold `still` 150 = warm render 150 (sha256) | PASS, identical | PASS, identical | PASS, identical | PASS, identical |
 | banding (×4 contrast, `qc/banding/`) | PASS, smooth, 256 levels | PASS, smooth, 256 levels | PASS, smooth | PASS, smooth |
-| look over 5 frames (main measures) | PASS (L p50 +5 %, p99 +7 %, sat −6 %) | PASS except camera-driven measures | B1_LOOK | palette-driven differences by design |
-| visual match (fresh sub-agent) | **yes** (round 3 of 3) | change visible **yes**, same quality **yes** (round 3) | B1_VM | B2_VM |
+| look over 5 frames (main measures) | PASS (L p50 +5 %, p99 +7 %, sat −6 %) | PASS except camera-driven measures | PASS on brightness/hue (p50 −13 %, p95 +8 %, hues ≤ 1°); see notes | palette-driven differences by design |
+| visual match (fresh sub-agent) | **yes** (round 3 of 3) | change visible **yes**, same quality **yes** (round 3) | **no** (round 3 of 3, on an earlier render; fixed afterwards — see §4) | change visible **yes**, same quality **yes** (round 5) |
 | V2 distinct at a glance (`qc/distinct/`) | — | PASS | — | PASS |
 
 Note on 01's low-motion pairs: frames 0–19 and 285–298 are the empty chart at rest before the lines start and
@@ -141,7 +158,12 @@ attempt's frames. Full notes, verbatim-summarised with the fixes, are in `qc/`:
   tube-shaded slats); round 2 `B-V2-visualmatch-round2.md` (**yes / yes**); after the fill correction, round 3
   `B-V2-visualmatch-round3.md` (yes / **no**: rims always on, too much per-strip stagger, flat strips → glint
   threshold and knee, gamma-shaped tint, stronger bevel shading, less stagger, dimmer hot spots, softer edge
-  spots); round 4 `B-V2-visualmatch-round4.md` — B2_VM_FINAL.
+  spots); round 4 `B-V2-visualmatch-round4.md` (yes / **no**: stacked oval "pills" per slat instead of one broad
+  band, rims broken into needle segments, flat black voids, many blown cores → fewer, much broader light
+  ribbons, less squeeze and stagger per slat, a mid-tone sheen, continuous rims with a soft knee, softer lens
+  blur, lower white clip, exposure re-balanced to the measured reference); round 5 on the final render
+  `B-V2-visualmatch-round5.md` — **yes / yes** ("same concept with comparable, arguably cleaner, production
+  quality"). All these fixes are shared with 03 V1, which ships from the same final code.
 
 ---
 
@@ -153,7 +175,7 @@ Each ZIP was unpacked into a fresh, empty folder, then `npm ci`, then one 4K sti
 | ZIP | npm ci | V1 4K still | V2 4K still | Result |
 |---|---|---|---|---|
 | `neon-line-chart-project.zip` | 350 packages, 8 s | 3840×2160, 7.4 s | 3840×2160, 6.8 s | **PASS** |
-| `fluted-glass-project.zip` | ZIP_B_NPM | ZIP_B_V1 | ZIP_B_V2 | ZIP_B_RES |
+| `fluted-glass-project.zip` | 339 packages, 6 s | 3840×2160, 11.5 s | 3840×2160, 10.7 s | **PASS** |
 
 Contents: `src/` (both 4K compositions + LookDev), `package.json`, `package-lock.json`, `remotion.config.ts`,
 `tsconfig.json`, `public/` assets (A: Barlow font + OFL licence), `README.md`. Excluded: `node_modules`, `.git`,
@@ -166,7 +188,7 @@ Contents: `src/` (both 4K compositions + LookDev), `package.json`, `package-lock
 | Project | 1080p, 300 frames (measured) | 4K per frame (estimated) | 4K, 300 frames (estimated) |
 |---|---|---|---|
 | neon-line-chart | 3 min 08 s alone, 3 min 23 s with another render running (≈ 0.63–0.68 s/frame) | ≈ 2.85 s (28-frame sample, another render running) | ≈ 14 min |
-| fluted-glass | RT_B_1080 | RT_B_4K | RT_B_4K_TOTAL |
+| fluted-glass | 8 min 46 s (V2), 9 min 18 s (V1) (≈ 1.75–1.86 s/frame) | ≈ 7.9 s (28-frame sample, another render running) | ≈ 40 min |
 
 The 4K estimate is the marginal time per frame from a sequence render at `--scale=1` (start-up excluded).
 
@@ -195,4 +217,10 @@ The 4K estimate is the marginal time per frame from a sequence render at `--scal
   brightness varies more than the 5-moment mean.
 - The reference's slats bend and twist slightly and vary more in width; the attempt's are straight.
 - The reference's rim lines have a slightly soft, uneven, doubled quality; the attempt's are cleaner.
-- V1's last allowed visual-match round answered "no"; see section 4.
+- The reference's bloom spills across slat boundaries and has a brushed, streaky micro-texture; in the attempt
+  each slat's light stops at its edges (refraction is computed per slat) and the surface is smooth.
+- The loop seam step (0.0058 / 0.0064) is a little above the median frame step (0.0040 / 0.0043) because a hot
+  spot is still fading at 9.5–10 s; the loop itself is exact (frame 300 = frame 0, pixel for pixel).
+- 03 V1's last allowed visual-match round (round 3) answered "no" on an earlier render; its points were then
+  addressed together with the V2 rounds (shared code), and the final V2 render was judged "yes / yes" — but
+  V1 itself was not re-judged, because the three V1 rounds were used up.
