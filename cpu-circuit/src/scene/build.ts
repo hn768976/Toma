@@ -345,10 +345,12 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
     metalness: 0.4,
     envMapIntensity: LOOK.lidEnv,
   });
+  // secondary chips: dark matte grey top around the screen (no metallic sheen)
+  const smallLidMat = new THREE.MeshStandardMaterial({ color: "#151517", roughness: 0.7, metalness: 0.15, envMapIntensity: 0.05 });
   const smallChip = (x: number, z: number, screenSeed: number | null) => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
-    const pkg = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.09, 1.02, 2, 0.02), darkMat);
+    const pkg = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.09, 1.02, 2, 0.02), smallLidMat);
     pkg.position.y = 0.045;
     g.add(pkg);
     // warm pin glow on 4 sides
@@ -372,7 +374,7 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
     const band = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.02, 0.98), smallBandMat);
     band.position.y = 0.03;
     g.add(band);
-    const top = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.08, 0.9, 2, 0.02), screenSeed === null ? nTopMat : lidMat);
+    const top = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.08, 0.9, 2, 0.02), screenSeed === null ? nTopMat : smallLidMat);
     top.position.y = 0.12;
     g.add(top);
     if (screenSeed !== null) {
@@ -456,6 +458,7 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
   const update = (t: number) => {
     traces.mat.uniforms.uTime.value = t;
     (scene.fog as THREE.FogExp2).density = interp(LOOK.fog.densityKeys, t);
+    fan.intensity = interp(LOOK.fanLight.intensityKeys, t);
     // blue spill only while the blue bundles are lit
     const on = Math.min(1, Math.max(0, (t - 1.8) / 0.8)) * Math.min(1, Math.max(0, (10.1 - t) / 1.2));
     blueLights.forEach((l) => (l.intensity = LOOK.blueLight.intensity * on));

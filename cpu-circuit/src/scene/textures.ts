@@ -140,7 +140,7 @@ export const makeBoardTextures = () => {
   return { albedo: ta, emissive: te };
 };
 
-// Fan: 9 broad swept blades, hot centre fading to deep orange-red at the rim.
+// Fan: 10 broad swept blades, soft-edged, hot centre fading to deep orange-red at the rim.
 export const makeFanTexture = () => {
   const N = 1024;
   const c = canvas(N, N);
@@ -151,21 +151,23 @@ export const makeFanTexture = () => {
   g.fillRect(0, 0, N, N);
   // recess floor (seen between blades)
   const floor = g.createRadialGradient(cx, cx, 0, cx, cx, R);
-  floor.addColorStop(0, "#f0b080");
-  floor.addColorStop(0.5, "#5e1e16");
-  floor.addColorStop(1, "#2e0c08");
+  floor.addColorStop(0, "#fff0c8");
+  floor.addColorStop(0.3, "#ffb070");
+  floor.addColorStop(0.45, "#6a1a0e");
+  floor.addColorStop(1, "#2a0806");
   g.fillStyle = floor;
   g.beginPath();
   g.arc(cx, cx, R * 0.99, 0, Math.PI * 2);
   g.fill();
 
   const blade = g.createRadialGradient(cx, cx, R * 0.2, cx, cx, R);
-  blade.addColorStop(0, "#fff4e0");
-  blade.addColorStop(0.25, "#ffc48a");
-  blade.addColorStop(0.45, "#ff8048");
-  blade.addColorStop(0.7, "#d23c1e");
-  blade.addColorStop(1, "#7a1608");
-  const n = 9;
+  blade.addColorStop(0, "#ffffff");
+  blade.addColorStop(0.3, "#ffe4d8");
+  blade.addColorStop(0.55, "#ffa486");
+  blade.addColorStop(0.8, "#e0563c");
+  blade.addColorStop(1, "#962412");
+  g.filter = "blur(5px)"; // soft blade edges (reads as slight motion blur)
+  const n = 10;
   for (let i = 0; i < n; i++) {
     const a0 = (i / n) * Math.PI * 2;
     const r0 = R * 0.27;
@@ -196,6 +198,7 @@ export const makeFanTexture = () => {
     g.lineWidth = 3;
     g.stroke();
   }
+  g.filter = "none";
   // rim ring
   g.strokeStyle = "#7a2a12";
   g.lineWidth = R * 0.04;
@@ -219,7 +222,7 @@ export const makeScreenTexture = (seed: number) => {
     for (let x = 0; x < cells; x++) {
       const v = rand();
       const l = 62 + v * 30;
-      g.fillStyle = `hsl(${205 + rand() * 12}, ${70 + rand() * 25}%, ${l}%)`;
+      g.fillStyle = `hsl(${198 + rand() * 12}, ${35 + rand() * 25}%, ${l + 6}%)`;
       const w = rand() < 0.3 ? s * 2 - 3 : s - 3;
       g.fillRect(x * s + 1.5, y * s + 1.5, w, s - 3);
     }

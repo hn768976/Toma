@@ -66,7 +66,7 @@ export type BundleDef = {
 };
 
 export const TRACE_SPEED = 16; // units / s that a trace head (and tail) travels
-export const TRACE_WIDTH = 0.014; // units
+export const TRACE_WIDTH = 0.011; // units
 export const PULSE_SPEED = 3.2; // units / s for travelling bright pulses
 
 export const BUNDLES: BundleDef[] = [

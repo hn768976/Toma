@@ -111,7 +111,8 @@ void main() {
   float pulse = smoothstep(0.0, 0.03, p) * (1.0 - smoothstep(0.03, 0.22, p));
   vec3 base = vColor < 0.5 ? uOrange : uBlue;
   vec3 hot = vColor < 0.5 ? uOrangeCore : uBlueCore;
-  vec3 c = mix(base, hot, vLane.w * vLane.w * core * 0.8);
+  vec3 hotW = mix(hot, vec3(1.0), smoothstep(0.6, 0.85, vLane.w));
+  vec3 c = mix(base, hotW, vLane.w * vLane.w * core * 0.95);
   vec3 col = c * (core + halo) + hot * (pulse * 1.4 + hotHead) * core;
   gl_FragColor = vec4(col * uIntensity * (vColor < 0.5 ? 1.0 : 1.35) * vis, 1.0);
   #ifdef USE_FOG

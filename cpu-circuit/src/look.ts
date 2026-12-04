@@ -3,9 +3,9 @@
 
 export const LOOK = {
   // 1. exposure / tone mapping (ACES Filmic, sRGB out)
-  exposure: 0.67,
+  exposure: 0.7,
   saturation: 0.2, // HueSaturationEffect, -1..1
-  contrast: 0.035, // BrightnessContrastEffect (deepens the black level)
+  contrast: 0.05, // BrightnessContrastEffect (deepens the black level)
   brightness: 0.0,
 
   // 2. light
@@ -13,7 +13,19 @@ export const LOOK = {
   key: { color: "#d8c0b8", intensity: 0.17, dir: [-1.0, 0.55, 0.6] as [number, number, number] },
   envIntensity: 0.38, // RoomEnvironment reflections on ICs
   lidEnv: 0.04, // reflections on the chip lids / hub
-  fanLight: { color: "#ff6a28", intensity: 6.5, distance: 3.6, height: 1.4 },
+  fanLight: {
+    color: "#ff6a28",
+    intensity: 6.5,
+    distance: 3.6,
+    height: 1.4,
+    // intensity over time (s): low while seen from above (no orange pooling on
+    // the board), stronger in the low close-up where the reference board is warm-lit
+    intensityKeys: [
+      [0, 6.5],
+      [5.0, 7.5],
+      [10.0, 11.0],
+    ] as [number, number][],
+  },
   pinLight: { color: "#ff9a48", intensity: 0.8, distance: 3.2 },
   blueLight: { color: "#3c86ff", intensity: 1.6, distance: 2.6 },
   traceSpill: { orange: "#ff7a30", blue: "#3a8cff", intensity: 1.6, distance: 2.6 },
@@ -42,7 +54,7 @@ export const LOOK = {
   fanIntensity: 3.0,
   screenIntensity: 1.35,
   pinIntensity: 4.2,
-  smallPinIntensity: 0.45,
+  smallPinIntensity: 0.22,
   stripIntensity: 3.2,
   nLightIntensity: 7,
 
@@ -63,7 +75,7 @@ export const LOOK = {
       [7.0, 4.0],
       [10.0, 7.5],
     ] as [number, number][],
-    focusRange: 1.5, // world units of sharp zone
+    focusRange: 1.1, // world units of sharp zone
     height: 540,
   },
   vignette: { offset: 0.3, darkness: 0.24 },
