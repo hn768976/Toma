@@ -35,8 +35,10 @@ npx remotion render V1-neon-arc out/V1-neon-arc-4k.mp4 --codec=h264 --scale=1 --
 npx remotion render V2-neon-arc out/V2-neon-arc-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 # 1080p (what was delivered):
 npx remotion render V1-neon-arc out/03-V1-neon-arc.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
-# one 4K still, e.g. to check the install:
+npx remotion render V2-neon-arc out/04-V2-neon-arc.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+# one 4K still per composition, e.g. to check the install:
 npx remotion still V1-neon-arc out/frame.png --frame=75 --scale=1 --gl=angle
+npx remotion still V2-neon-arc out/frame-v2.png --frame=75 --scale=1 --gl=angle
 # preview / tweak:
 npm run dev
 ```
@@ -68,6 +70,15 @@ Every value is derived from `useCurrentFrame()`, and there's no randomness other
 
 `scripts/measure-look.py` (numpy and Pillow) contains the look measurements used to match the reference.
 
-## Render times (this build machine: 4 vCPU, software WebGL via SwiftShader)
+## Render times
 
-RENDER_TIMES
+Measured on this build machine (4 vCPU, no GPU: WebGL runs in software through SwiftShader), with nothing else running:
+
+| Composition | 1080p (`--scale=0.5`), measured | 4K (`--scale=1`), estimated |
+|---|---|---|
+| `V1-neon-arc` (302 frames) | **62 s** (0.20 s/frame) | **~6.5 min** (1.26 s/frame) |
+| `V2-neon-arc` (302 frames) | **63 s** (0.21 s/frame) | **~6.7 min** (1.30 s/frame) |
+
+The 4K estimate comes from a measured 30-frame 4K render (frames 0–29), scaled to 302 frames plus the measured
+start-up overhead (about 5 s). Each frame costs about 7× its 1080p cost: 4× the pixels, and at 1080p the shader is cheap enough
+that fixed per-frame costs dominate. On a machine with a real GPU, renders are several times faster.

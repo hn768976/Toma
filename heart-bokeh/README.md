@@ -40,8 +40,10 @@ npx remotion render V1-heart-bokeh out/V1-heart-bokeh-4k.mp4 --codec=h264 --scal
 npx remotion render V2-heart-bokeh out/V2-heart-bokeh-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 # 1080p (what was delivered):
 npx remotion render V1-heart-bokeh out/01-V1-heart-bokeh.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
-# one 4K still, e.g. to check the install:
+npx remotion render V2-heart-bokeh out/02-V2-heart-bokeh.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+# one 4K still per composition, e.g. to check the install:
 npx remotion still V1-heart-bokeh out/frame.png --frame=186 --scale=1 --gl=angle
+npx remotion still V2-heart-bokeh out/frame-v2.png --frame=186 --scale=1 --gl=angle
 # preview / tweak:
 npm run dev
 ```
@@ -73,6 +75,15 @@ The layouts and the per-frame exposure were fitted to the reference with a numpy
 copy of the shader. `scripts/measure-look.py` (numpy and Pillow) contains the look
 measurements used to match it.
 
-## Render times (this build machine: 4 vCPU, software WebGL via SwiftShader)
+## Render times
 
-RENDER_TIMES
+Measured on this build machine (4 vCPU, no GPU: WebGL runs in software through SwiftShader), with nothing else running:
+
+| Composition | 1080p (`--scale=0.5`), measured | 4K (`--scale=1`), estimated |
+|---|---|---|
+| `V1-heart-bokeh` (647 frames) | **528 s** (8.8 min, 0.82 s/frame) | **~45 min** (4.2 s/frame) |
+| `V2-heart-bokeh` (647 frames) | **528 s** (8.8 min, 0.82 s/frame) | **~41 min** (3.8 s/frame) |
+
+The 4K estimate comes from a measured 30-frame 4K render (frames 300–329), scaled to 647 frames plus the measured
+start-up overhead (about 7 s). Each frame costs about 5× its 1080p cost, because there are 4× the pixels plus larger PNG frames to encode.
+On a machine with a real GPU the shader time mostly disappears and renders are several times faster.
