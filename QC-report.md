@@ -68,7 +68,7 @@ Some of these changes came from sub-agent feedback (section 4):
 
 The LookCheck composition (5 frames with reference-like bulb states at 1, 3, 5, 7 and 9 s) scores **14/23**.
 
-### `hud-dashboard`: LookDev, 12/23 within tolerance
+### `hud-dashboard`: LookDev, 13/23 within tolerance
 
 | start | middle | peak |
 |---|---|---|
@@ -98,13 +98,13 @@ The LookCheck composition (5 frames with reference-like bulb states at 1, 3, 5, 
 
 | setting | value |
 |---|---|
-| exposure / widgetGain | 1.0 / 1.3 |
-| fogColor / fogDensity | `#101C66` / 0.015 |
-| hazeColor / hazeStrength / hazeRadius | `#2550D8` / 0.3 / 0.3 |
-| leftShade / blackLift / saturation | 0.5 / `#03071D` / 0.85 (shadows only) |
+| exposure / widgetGain | 0.8 / 1.3 |
+| fogColor / fogDensity | `#101C66` / 0.009 |
+| hazeColor / hazeStrength / hazeRadius | `#2550D8` / 0.22 / 0.3 |
+| leftShade / blackLift / saturation | 0.65 / `#03081F` / 0.65 (shadows only) |
 | focusRange / bokehScale | 2.8 / 8.0 |
-| bloomIntensity / bloomThreshold | 1.4 / 0.18 |
-| vignetteDarkness / vignetteOffset / grain | 1.1 / 0.32 / 0.1 |
+| bloomIntensity / bloomThreshold / bloomRadius | 1.4 / 0.18 / 0.85 |
+| vignetteDarkness / vignetteOffset / grain | 0.72 / 0.32 / 0.06 |
 
 ---
 
@@ -214,6 +214,22 @@ Each round used a **fresh** agent. It was shown only 3 reference frames and 3 re
 | 3 | Widgets now **1.5–2× too large**; strokes too bright; DOF too weak at the sides; mirrored histograms missing; mesh too coarse; darks lifted | Camera back to the original distance (this also fixes speed: closer gave 34.3 px/s vs the reference's 30.3); tighter panel padding; mirrored up/down bars (`wave`, orange downward); finer `MESH` (step 0.1, alpha 0.2); thinner strokes |
 
 The agents contradicted each other about widget scale: rounds 1–2 said too small, round 3 said too large. The final scale was set by measuring the camera speed and widget size against the reference frames, not by either note.
+
+**Final grade pass (after the 3 V1 rounds, measured rather than reviewed).** The first final V1 render scored only 8/23 on the 5-frame measure. Its shadows were far darker than the reference's lifted navy: 32 % of pixels below 5 % brightness, against 12 %. It was also too saturated and too heavily vignetted. The grade was re-tuned on the 5 check frames, rendered as stills:
+
+| setting | before → after |
+|---|---|
+| exposure | 1.0 → 0.8 |
+| blackLift | `#03071D` → `#03081F` |
+| fogDensity | 0.015 → 0.009 |
+| hazeStrength | 0.3 → 0.22 |
+| leftShade | 0.5 → 0.65 |
+| saturation | 0.85 → 0.65 |
+| bloomRadius | 0.7 → 0.85 |
+| vignetteDarkness | 1.1 → 0.72 |
+| grain | 0.1 → 0.06 |
+
+Result: 8/23 → 14/23 on the stills, and black levels within 3–8 %. This settles the agents' disagreement about the darks with the reference's measured values. The same pass found the camera drifting too fast (34.0 / 10.2 px/s against 30.3 / 7.2); its velocity was recalibrated from the projection geometry.
 
 **02 V2 `hud-dashboard`**
 
