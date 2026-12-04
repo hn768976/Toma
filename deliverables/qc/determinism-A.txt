@@ -1,0 +1,3 @@
+sequence frame: element-90.png sha256 5b8f8f2540e9308c
+cold still:     cold-V1-rating-dashboard-90.png sha256 5b8f8f2540e9308c
+file bytes identical: True; pixels identical: True; max abs diff: 0

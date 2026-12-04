@@ -1,0 +1,5 @@
+03 frame 0: out-of-tolerance 12
+03 frame 75: out-of-tolerance 7
+03 frame 150: out-of-tolerance 9
+03 frame 225: out-of-tolerance 13
+03 frame 299: out-of-tolerance 10
