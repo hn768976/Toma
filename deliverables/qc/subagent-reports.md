@@ -471,3 +471,55 @@ Visual differences, from largest effect on the overall look to smallest.
 **Is the camera change clearly visible?** Yes. Set 1 looks at the wall at a strong angle, with lines converging, and moves hard in the middle with heavy motion streaks. Set 2 looks at the wall almost head-on and drifts only gently.
 
 **Is everything else the same concept and quality?** No. The broad idea is the same (a blue cube wall with light pools and white glints on black), and set 2's render is clean. But it uses round spotlight discs instead of broad soft washes, glossy cubes instead of matte ones, more saturated colour, and much more black. It is missing the dense sparkle cluster, the streak rain, and the middle-frame scatter of single cubes.
+
+===== Visual match A V1 r3 =====
+Differences between set 1 (reference) and set 2 (reproduction), ordered by how much each affects the overall impression:
+
+1. **The brightness runs the wrong way over time.** Set 1 gets brighter as it plays. Frame 1 is about 50% bright bars. Frame 2 is about 50–55% bars with the deepest darks. Frame 3 is almost washed out: about 80–85% of the frame is white bars on a light-to-medium azure background (~#2f7fd0), with almost no dark areas. Set 2 does the opposite. Frame 1 is its brightest (about 70% bars). Frames 2 and 3 are darker, with about 40–45% of the frame in dark navy. The end-of-clip whiteout is missing from set 2.
+
+2. **The dark areas are a different kind of shape.**
+   - In set 1, the darks are the gaps between wave-like shapes. Columns hang from the top and rise from the bottom, and where they end they trace smooth, flowing crest lines that run horizontally or diagonally (frame 1: a diagonal bright band from upper right to lower left; frame 3: an undulating top edge). It reads like an equaliser or audio waveform.
+   - In set 2, the darks are round or elliptical soft blobs, about 250–450 px across, like a cloudy noise mask punched out of a full grid. The bright areas are simply whatever lies between the blobs. The waveform look is mostly missing.
+
+3. **How dark the darks are, and how much of the frame they take.**
+   - Set 2's dark cores are near-black navy with a slight purple cast (~#02082a). They form large connected areas: the right ~45% of frame 2, and the lower right plus the left edge of frame 3.
+   - In set 1, the darks are mostly deep navy to mid blue (~#001a40 at the centre, rising to ~#0a50a0). Only frame 2 reaches near-black, and only in smaller pockets (top left, middle right, bottom centre).
+   - Overall, set 2 has more empty dark space and more contrast late in the clip. In set 1, the "empty" background is usually still a visible blue, not black.
+
+4. **Colour and saturation of the glow.**
+   - Set 2's glow between the bars and around bright areas is a saturated cyan-azure (~#30a0ff). The halo around its dark blobs is a vivid royal blue (~#1050e0).
+   - Set 1's glow is more muted and slightly violet: periwinkle or steel blue (~#80a8e0 in the gaps between white bars, ~#1a5ad0 in the halo).
+   - Set 2 therefore looks more electric and cyan. Set 1 looks softer and more powdery blue.
+
+5. **Overall sharpness.**
+   - Set 2 is crisp and digital. Every dot is a hard-edged, perfectly round disc on an exact grid, and individual dots are clearly visible even inside bright bars.
+   - Set 1 is softer throughout. Dots blur together vertically into smooth glowing tubes with only a slight scalloped edge, and the whole image has a gentle haze.
+
+6. **Gaps between columns.**
+   - In set 1's bright regions, the bloom nearly fills the gaps. White bars are about 20–22 px wide and the gaps are about 8–10 px of pale, whitish blue, so bright areas read as almost solid white.
+   - In set 2, white bars are about 16–18 px wide with about 12 px saturated cyan gaps, so even the brightest areas read as distinct stripes. Column spacing is about the same in both (~30–31 px, roughly 41–42 columns across).
+
+7. **Column tips.**
+   - In set 1, columns taper into long, pointed or teardrop tips. The dots shrink and dim gradually over many dots, and blue strands hang or rise well into the dark areas. Examples: frame 1 top left and around x 900–1000, y 450–600; frame 2 top-left strands; frame 3 the pointed crests along the top.
+   - Set 2's tips are shorter and fade more abruptly, within about 3–5 dots, and fewer lone dim strands reach into the dark. Set 1's "dripping strand" look is much weaker in set 2.
+
+8. **Number of half-bright columns.**
+   - Set 1 has many medium-blue dot columns (dimmer, not white) in the transition zones over dark areas. This gives three or more brightness steps: white, light blue, mid blue dots, dark.
+   - Set 2 goes more directly from white bars, through a short band of light-blue discrete dots, to an empty dark core. Inside set 2's dark blobs there are no dots at all.
+
+9. **Edges of the bright areas.**
+   - Set 1's edges follow the column ends, so they are stepped or crested and fairly well defined along the wave line, with bloom spilling into the background.
+   - Set 2's edges are defined by Gaussian blobs with very wide soft gradients (~80–120 px). This makes the boundaries look smoother and blurrier than the bars themselves.
+
+10. **Where the bright shapes sit and how big they are.**
+    - Set 1, frame 2: one large central bright mass (x ≈ 420–900, nearly the full height), plus lower-left and lower-right masses.
+    - Set 2, frame 2: a bright left third (x ≈ 0–500), a smaller bright patch at top centre (x ≈ 620–950, y < 300), and a lower-right band. The right-centre is empty.
+    - Set 1, frame 3: bright almost everywhere, with small mid-blue gaps.
+    - Set 2, frame 3: bright upper half, darker lower half.
+    - Set 1 tends to arrange its bright areas as horizontal or diagonal bands (an upper band and a lower band). Set 2 has no such banding.
+
+11. **Stray specks.** Set 1 has occasional isolated small blue specks or dots in the dark areas (for example near x 1040, y 485 in frame 2, and around x 650, y 600 in frame 1). Set 2 has hardly any loose specks apart from the edges of the grid. This is a small difference.
+
+12. **Dot size and density.** The dots are about the same size in both (about 10 px). Set 1's vertical dot spacing is tighter and overlapping, so the dots merge into solid bars. Set 2's spacing is slightly looser (~12 px), with visible gaps between dots in the mid and dim zones, so its dim columns look like strings of beads.
+
+13. **Whites.** Both have near-pure white cores. Set 2's whites have a slightly more cyan halo hugging each bar. Set 1's whites bloom more widely and lift the surrounding background to a lighter blue, which is part of why set 1 feels brighter overall even when it has a similar share of bars.
