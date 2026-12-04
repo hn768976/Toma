@@ -69,7 +69,9 @@ Every pixel is a pure function of `useCurrentFrame()`. The deviation from the us
 
 Each project has a `LookDev-*` still composition that renders three moments (start, middle, peak). `scripts/lookdev.sh` renders them and writes `lookdev/compare-<moment>.png`. Each image shows reference | mine | 50 % overlay.
 
-Look-check sub-agents ran 3 rounds per project, using the exact brief text, each round on a fresh agent. Their reports are in `qc/subagent-reports.md`.
+Look-check sub-agents ran 3 rounds per project, using the exact brief text, each round on a fresh agent. Their reports are in `qc/subagent-reports.md`; section 5 summarises them and the fixes.
+
+The look table below compares the look-dev stills (V1 settings). Section 4 adds the same measurement over 5 frames of each final video.
 
 ### A: look-dev images
 
@@ -83,30 +85,164 @@ Look-check sub-agents ran 3 rounds per project, using the exact brief text, each
 
 | Metric | A ref | A mine | Δ | B ref | B mine | Δ |
 |---|---|---|---|---|---|---|
-| 1st percentile | 0.128 | 0.042 | -67 % | 0.000 | 0.000 | -0.000 |
-| 5th percentile | 0.190 | 0.051 | -73 % | 0.001 | 0.000 | -0.001 |
-| median | 0.729 | 0.650 | -11 % | 0.034 | 0.073 | +116 % |
-| 95th percentile | 0.991 | 1.000 | +1 % | 0.480 | 0.359 | -25 % |
-| 99th percentile | 0.996 | 1.000 | +0 % | 0.791 | 0.624 | -21 % |
-| mean luminance | 0.662 | 0.597 | -10 % | 0.109 | 0.113 | +4 % |
-| % of pixels > 90 % | 38.482 | 32.992 | -14 % | 2.651 | 0.214 | -92 % |
-| % of pixels < 5 % | 0.745 | 8.664 | +1063 % | 71.901 | 61.353 | -15 % |
-| mean saturation | 0.468 | 0.516 | +10 % | 0.579 | 0.453 | -22 % |
-| saturation of lit pixels | 0.465 | 0.471 | +1 % | 0.513 | 0.551 | +7 % |
-| hue, shadows (°) | 209.800 | 220.505 | +5 % | 240.124 | 229.084 | -5 % |
-| hue, mids (°) | 206.841 | 207.514 | +0 % | 234.230 | 230.196 | -2 % |
-| hue, highlights (°) | 192.312 | 204.002 | +6 % | 227.954 | 227.279 | -0 % |
-| glow radius to 50 % (px) | 27.765 | 24.647 | -11 % | 7.127 | 7.424 | +4 % |
-| glow radius to 25 % (px) | 28.174 | 28.062 | -0 % | 12.621 | 12.546 | -1 % |
+| 1st percentile | 0.128 | 0.101 | -21 % | 0.000 | 0.000 | -0.000 |
+| 5th percentile | 0.190 | 0.128 | -33 % | 0.001 | 0.000 | -0.001 |
+| median | 0.729 | 0.771 | +6 % | 0.034 | 0.049 | +44 % |
+| 95th percentile | 0.991 | 1.000 | +1 % | 0.480 | 0.504 | +5 % |
+| 99th percentile | 0.996 | 1.000 | +0 % | 0.791 | 0.705 | -11 % |
+| mean luminance | 0.662 | 0.671 | +1 % | 0.109 | 0.124 | +13 % |
+| % of pixels > 90 % | 38.482 | 44.089 | +15 % | 2.651 | 1.019 | -62 % |
+| % of pixels < 5 % | 0.745 | 6.259 | +740 % | 71.901 | 66.039 | -8 % |
+| mean saturation | 0.468 | 0.430 | -8 % | 0.579 | 0.430 | -26 % |
+| saturation of lit pixels | 0.465 | 0.396 | -15 % | 0.513 | 0.582 | +13 % |
+| hue, shadows (°) | 209.800 | 217.079 | +3 % | 240.124 | 227.485 | -5 % |
+| hue, mids (°) | 206.841 | 205.386 | -1 % | 234.230 | 224.750 | -4 % |
+| hue, highlights (°) | 192.312 | 198.747 | +3 % | 227.954 | 219.657 | -4 % |
+| glow radius to 50 % (px) | 27.765 | 25.241 | -9 % | 7.127 | 9.800 | +37 % |
+| glow radius to 25 % (px) | 28.174 | 28.062 | -0 % | 12.621 | 14.625 | +16 % |
 | glow radius to 10 % (px) | 28.174 | 28.062 | -0 % | 15.553 | 17.075 | +10 % |
-| local contrast, top | 0.847 | 0.803 | -5 % | 0.519 | 0.345 | -34 % |
-| local contrast, middle | 0.726 | 0.937 | +29 % | 0.255 | 0.272 | +6 % |
-| local contrast, bottom | 0.780 | 0.871 | +12 % | 0.536 | 0.442 | -18 % |
-| contrast, centre | 0.559 | 0.855 | +53 % | 0.320 | 0.267 | -17 % |
-| contrast, near border | 0.811 | 0.944 | +16 % | 0.554 | 0.337 | -39 % |
-| grain | 1.578 | 1.540 | -2 % | 5.590 | 10.721 | +92 % |
-| detail (Laplacian var.) | 1.557 | 0.882 | -43 % | 4.217 | 3.744 | -11 % |
-| vignette ratio (centre/edge) | 0.937 | 1.675 | +79 % | 1.717 | 0.611 | -64 % |
+| local contrast, top | 0.847 | 0.678 | -20 % | 0.519 | 0.465 | -10 % |
+| local contrast, middle | 0.726 | 0.849 | +17 % | 0.255 | 0.361 | +41 % |
+| local contrast, bottom | 0.780 | 0.817 | +5 % | 0.536 | 0.508 | -5 % |
+| contrast, centre | 0.559 | 0.771 | +38 % | 0.320 | 0.325 | +1 % |
+| contrast, near border | 0.811 | 0.881 | +9 % | 0.554 | 0.497 | -10 % |
+| grain | 1.578 | 1.545 | -2 % | 5.590 | 3.681 | -34 % |
+| detail (Laplacian var.) | 1.557 | 0.592 | -62 % | 4.217 | 2.292 | -46 % |
+| vignette ratio (centre/edge) | 0.937 | 1.651 | +76 % | 1.717 | 0.632 | -63 % |
 
 Luminance values are 0–1. Δ is relative, or absolute when the reference value is near zero.
 
+The biggest remaining gaps are explained in section 8. In short: A's voids get darker than the reference's (more pixels below 5 %) and its dots are crisper (less detail blur). B has fewer near-white pixels and less vignetting than the reference, which is softer and brighter at its peak.
+
+---
+
+## 4. Checks on the final videos (step 8)
+
+All four files were checked with `qc/verify.py`, `qc/loop-determinism.sh` and `qc/side-by-side.py`. Outputs are in `qc/out/` in the repository; the key images are copied into `qc/`.
+
+| Check | 01 V1 A | 02 V2 A | 03 V1 B | 04 V2 B |
+|---|---|---|---|---|
+| Specs: 1920×1080, H.264, yuv420p, 30 fps, no audio | pass | pass | pass | pass |
+| Duration = reference (frames / s) | 300 / 10.000 ✔ | 300 / 10.000 ✔ | ⟨B03dur⟩ | ⟨B04dur⟩ |
+| Full decode (`ffmpeg -v error`, no errors) | pass | pass | ⟨B03dec⟩ | ⟨B04dec⟩ |
+| Frame scan: black frames / frozen pairs | 0 / 0 | 0 / 0 | ⟨B03scan⟩ | ⟨B04scan⟩ |
+| Frame scan: flicker max, p99 (reference) | 7.6, 4.3 (4.5, 4.0) ¹ | 7.3, 4.6 (4.5, 4.0) ¹ | ⟨B03fl⟩ | ⟨B04fl⟩ |
+| Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | ⟨B03loop⟩ | ⟨B04loop⟩ |
+| Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | ⟨B03det⟩ | ⟨B04det⟩ |
+| Banding ×4 stretch, share of smooth gradient pixels | 0.64, no bands seen | 0.62, no bands seen | ⟨B03band⟩ | ⟨B04band⟩ |
+| 1-fps contact sheet | `qc/contact-01.png` | `qc/contact-02.png` | `qc/contact-03.png` | `qc/contact-04.png` |
+
+¹ The flicker peak sits at frame ~180, where a bright mass fades out quickly. It is a smooth fade over several frames, not a pop. The p99 is within the reference's range.
+
+The loop check renders the LookDev still at frame N (one past the end), which must equal frame 0 exactly. The determinism check renders frame N/2 alone in a fresh browser ("cold") and compares it byte for byte with the same frame from a multi-frame render, after decoding.
+
+Banding: each video's middle frame is stretched ×4 in contrast (`qc/banding-0X.png`). With the ±1/255 dither, gradients break into fine noise, not steps. B's dither is faded out on pure black, so the void stays exactly 0.
+
+### measure-look over 5 frames of each final (frames 0, 74, 149, 224, 299 for A; ⟨Bframes⟩ for B)
+
+| | mean (ref) | > 90 % (ref) | < 5 % (ref) | hue mids ° (ref) | saturation (ref) |
+|---|---|---|---|---|---|
+| 01 V1 A | 0.656 (0.628) | 40.9 (36.0) | 5.5 (0.9) | 205 (207) | 0.45 (0.51) |
+| 02 V2 A | 0.663 (0.628) | 41.3 (36.0) | 4.9 (0.9) | 33, amber (207) | 0.45 (0.51) |
+| 03 V1 B | ⟨B03look⟩ |
+| 04 V2 B | ⟨B04look⟩ |
+
+### V2 distinctness
+
+- `qc/distinct-A-V1-vs-V2.png`: V1 and V2 side by side at five moments. The layout, motion and brightness are the same; only the palette changes (blue → amber, matched in luminance).
+- `qc/distinct-B-V1-vs-V2.png`: V1 and V2 side by side at five moments. The lights, tiles and beats are the same; V2's camera glides on a steady level orbit and sees the wall obliquely, so each moment is framed differently.
+
+---
+
+## 5. Sub-agent notes and fixes
+
+Every round used a fresh sub-agent and the exact brief text. Full reports: `qc/subagent-reports.md`. The fixes column names the change made before the next round; the commit is given where one holds it.
+
+### Look-dev (stills, 3 rounds each)
+
+| Round | A: main findings | B: main findings |
+|---|---|---|
+| 1 | The reference's glow stretches vertically so dots merge into bars; the reference is brighter and hazier; mine is crisper, darker and more cyan | Mine lights too evenly with big round pools; the reference has tight hot pools and deep black |
+| 2 | Bloom too small; dots stay separate round points | Pools still too round and smooth; peak too flat |
+| 3 | The reference has far more and wider bloom, saturating to white where columns overlap; vertical streaking | Light should come from tiles and edges, not projected circles; less haze and wide bloom; sparser streaks; crisper blacks |
+
+Fixes from the look-dev rounds:
+- **A:** vertical core elongation of each dot (`coreSigmaX`), column stagger, wider bloom and a veiling glare that grows with the lit share, and a higher exposure.
+- **B:** blacks crushed, narrower hot cores, rougher and flatter tiles, single tiles glowing from within (`TILE_GLOW`), sparser glints, and a softening pass before bloom.
+
+### Visual match V1 (6 frames through the clip, 3 rounds each)
+
+| Round | A V1 findings | Fix | B V1 findings | Fix |
+|---|---|---|---|---|
+| 1 | Blocky stair-step mask; no tapered column tips | Dot size scales with brightness so lit LEDs merge into bars with tapered tips; background glow capped, so there is no blocky haze (`fd1ba1a`) | Round spotlight discs; glossy button-like cubes | Larger, flatter tiles with uneven reflectance; wider lens; vertical glints (`fd1ba1a`) |
+| 2 | Voids too blue and bright; less bright area | Field and dots reworked; darker background (`a07e9ef`) | Pools sit in different places; no small blue glints | Pools and glints reworked (`a07e9ef`) |
+| 3 | Brightness over time runs the wrong way (the reference brightens towards a whiteout) | `FIELD.brightnessCurve` fitted to the reference's brightness curve, correlation 0.92 (`50d4851`) | End colour lavender, not steel; peak not bright enough | Azure/steel palette, glowing single tiles, softening pass, softer pools (`dd2bc19`); seam light, fewer glints (`bdad6e9`) |
+
+### Visual match V2 (with the change question)
+
+| Version | Round | Change visible? | Same concept and quality? | Fix before the next round |
+|---|---|---|---|---|
+| A V2 | 1 | yes | no | Same fixes as V1 |
+| A V2 | 2 | yes | no | Same fixes as V1 |
+| A V2 | 3 | yes | no | Brightness curve (`50d4851`) |
+| A V2 | 4 | yes | no | Amber ramp rebuilt to match blue's luminance, because the voids were too black; veil and column stagger (`e49eb6c`) |
+| A V2 | 5 | **yes** | **yes** ("Yes, mostly") | none needed |
+| B V2 | 1 | yes | no | V1 fixes |
+| B V2 | 2 | no | no | V1 fixes |
+| B V2 | 3 | yes, moderately | no | V1 fixes (glowing tiles, seams, softer look) |
+| B V2 | 4 | no | no | Orbit filmed from across the sphere (`d0b43b7`) |
+| B V2 | 5 | yes | no (distant whole spheres instead of walls) | Oblique orbit close to the wall (`15435c7`) |
+| B V2 | 6 | yes | no (too dark, rain-like streaks, no seam lattice, weaker bloom) | Faint navy ambient, fewer glints, more bloom (`075f080`) |
+| B V2 | 7 | yes | no (rain-like streaks, seam lattice missing, crushed blacks) | Glints bunched into clusters; seam glows larger; more ambient |
+| B V2 | 8 | ⟨r8cam⟩ | ⟨r8concept⟩ | ⟨r8fix⟩ |
+
+---
+
+## 6. ZIP test
+
+Each project ZIP was extracted into a new, empty folder outside the repository. Then `npm ci` ran there, and one 4K frame (`--scale=1`) of each composition was rendered with `npx remotion still`.
+
+| Project | `npm ci` | V1 4K still | V2 4K still | Preview |
+|---|---|---|---|---|
+| led-dot-wave | 341 packages, 5 s, no errors | frame 150, 3840×2160, 7 s | frame 150, 3840×2160, 5 s | `qc/ziptest-A-4k-f150.png` |
+| cube-tile-tunnel | ⟨ZB⟩ |
+
+The ZIPs contain the source, both 4K compositions, `package.json` with pinned versions, `package-lock.json`, `remotion.config.ts`, the scripts and the README. They leave out `node_modules`, `.git`, `out/`, the reference clips and look-dev images made from them.
+
+---
+
+## 7. Render times
+
+The finals were rendered with exactly the brief's command (`--scale=0.5`, 1080p) on a 4-core cloud container with software GL (ANGLE/SwiftShader). Wall time includes the bundle and browser start.
+
+| Composition | Frames | Final render (wall) | Per frame, steady state |
+|---|---|---|---|
+| V1-led-dot-wave | 300 | 273.8 s | 0.92 s |
+| V2-led-dot-wave | 300 | 277.2 s | 0.96 s |
+| V1-cube-tile-tunnel | 240 | ⟨tB1⟩ | 1.49 s |
+| V2-cube-tile-tunnel | 240 | ⟨tB2⟩ | 1.70 s |
+
+Steady state was measured with `qc/time-frames.sh` (time for 40 frames minus time for 10, divided by 30), so startup is excluded. Some final renders ran alongside other jobs, so their wall times are longer than frames × steady-state time.
+
+4K (`--scale=1`) estimates, from short 4K renders (9 frames minus 3 frames): about **4.3 s per frame** for led-dot-wave (about 22 min for 300 frames) and about **4.6 s per frame** for cube-tile-tunnel (about 18–20 min for 240 frames). No 4K video was rendered, as the brief asks.
+
+---
+
+## 8. Not matched
+
+### A `led-dot-wave`
+
+- **Dark voids are round blobs.** In the reference they are gaps between columns of different heights, like an equalizer. The noise field gives soft cloud-shaped voids with tapered column tips at their edges, but the equalizer outline is weaker. The last V1 round still flagged this.
+- **Voids get darker.** 5–6 % of pixels fall below 5 %, against under 1 % in the reference.
+- **Dots are crisper.** The reference is softer, with dots merging into blurred bars (detail −62 %). The final has wide bloom but keeps each dot round.
+- **Frame 0 is a little less dark, and the end frame's top is a little washed out**, though the brightness over time follows the reference (correlation 0.92).
+- V1 used all 3 visual-match rounds; A V2 passed (yes / yes) in round 5.
+
+### B `cube-tile-tunnel`
+
+⟨Bnotmatched⟩
+
+### Technology
+
+- The brief's skills suggest React Three Fiber / `@remotion/three`. B uses three.js directly instead: one renderer and composer created once, rendered once per `useCurrentFrame()`. R3F's render loop (`useFrame`) and its scheduling are not frame-pure. The step-5 rules override the skills, so this was kept.
+- Rendering uses `--gl=angle` on a headless Chromium (software GL). The local browser path is read from `REMOTION_BROWSER_EXECUTABLE` in `remotion.config.ts`. Without it, Remotion downloads its own headless shell.

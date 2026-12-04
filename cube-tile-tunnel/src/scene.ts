@@ -161,8 +161,10 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
   // edges along the tile's local Y run vertically on the side walls: favour them
   float wy = vWorldP.y;
   float band = 0.5 + 0.5 * sin(wy * ${g.bandFreq.toFixed(3)} + 1.7 * sin(wy * 0.77));
-  // glints also bunch into a few patches around the sphere
-  float glintPatch = 0.5 + 0.5 * sin(vWorldP.x * 0.55 + 1.3) * sin(vWorldP.z * 0.6 + 0.4) * sin(wy * 0.5 + 2.1);
+  // glints bunch into clusters around the sphere (cubed, so most of the wall has
+  // almost none and a few patches have many), rather than an even rain over the void
+  float gp = 0.5 + 0.5 * sin(vWorldP.x * 0.55 + wy * 0.3 + 1.3) * sin(vWorldP.z * 0.6 - wy * 0.35 + 0.4);
+  float glintPatch = ${LOOK.glintCluster.toFixed(3)} * gp * gp * gp;
   float density = ${g.density.toFixed(4)} * mix(${g.otherEdges.toFixed(3)}, 1.0, e.x * e.z) * 4.0 * band * band * band * glintPatch;
   float on = step(glintHash(vInst + ${g.seed.toFixed(4)}, edgeId), density);
   // compare normal and view only across the edge, so a glint runs the edge's full length

@@ -1,8 +1,9 @@
 # cube-tile-tunnel
 
 An 8-second, seamlessly looping flight inside a sphere lined with bevelled metal cube tiles.
-Soft electric-blue and steel-white light pools bloom and fade across the walls. Sharp white
-glints run along the tile edges, and everything else falls away into a pure-black void. It is
+Soft electric-blue and steel-white light pools bloom and fade across the walls, single tiles
+flare blue, and light glows through the seams on a few beats. Sharp white glints run along
+the tile edges in clusters, and the unlit wall sinks to a faint navy grid on black. It is
 built in Remotion with three.js 0.178 and pmndrs `postprocessing`, rendered imperatively per
 frame. Every pixel is a pure function of the frame number.
 
@@ -70,7 +71,7 @@ angle alone would lose the sense of travel.
 | V2 orbit (radius, pitch, roll) | `src/config.ts` → `CAMERA_V2` |
 | Duration, fps, size, seed | `src/config.ts` → `COMP`, `SEED` |
 | Lens (field of view) | `src/config.ts` → `LENS` |
-| Look: exposure, material, edge glints, fog, softening, bloom, vignette, grain, dither | `src/look.ts` → `LOOK` |
+| Look: exposure, ambient fill, material, edge glints (density, clustering), fog, softening, bloom, vignette, grain, dither | `src/look.ts` → `LOOK` |
 | Scene build, shader patch for the edge glints | `src/scene.ts` |
 | Renderer, post-processing chain (soften, bloom + ACES, grain and dither) | `src/TileSphere.tsx` |
 

@@ -17,6 +17,7 @@ export const LOOK = {
   clearcoat: 1.0,
   clearcoatRoughness: 0.04,
   glintBand: 1.0, // clear coat only within this many bevel radii of a tile edge
+  glintCluster: 2.0, // glint density in a cluster vs on average (see scene.ts): higher = more bunched
 
   // environment used only for reflections / edge glints: black room with a few
   // thin light strips (cool white + blue)
@@ -48,7 +49,7 @@ export const LOOK = {
   },
 
   // faint deep-blue fill: unlit tiles read blue-black, not neutral (the void stays pure black)
-  ambient: { color: "#1030a0", intensity: 0.05 },
+  ambient: { color: "#1030a0", intensity: 0.07 },
 
   // atmosphere: black exponential fog = depth fade into the void
   fogDensity: 0.055,

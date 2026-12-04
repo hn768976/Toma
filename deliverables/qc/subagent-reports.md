@@ -810,3 +810,63 @@ I read all 12 frames. Watermark ignored. The differences are listed from largest
 **Is the camera change clearly visible?** Yes. Set 2 starts far back, looking at whole spheres, then moves in close. Set 1 stays up against the walls the whole time.
 
 **Is everything else the same concept and quality?** No. The rendering is clean, but the look is different. Set 2 uses distant whole spheres with soft round edges, a dense field of tiny dashes, hard round spotlights and pure-black empty space. Set 1 uses huge walls that fill the frame, glowing cross-shaped seams, a dim visible grid in the shadows and soft, blurred streaks. Set 2 also lacks set 1's blue/white alternation and adds its own arrow tiles and scattered loose cubes.
+
+===== Visual match B V2 r6 (six frames; camera a quarter turn round from where it looks) =====
+
+I compared set 1 (the reference) with set 2 (the reproduction), frame by frame. The differences are ordered from biggest effect to smallest.
+
+1. **Much more empty black in set 2.** In set 1 the tile walls stay faintly visible across most of the frame, even in the dark parts. The unlit tiles read as dark navy or grey squares, and the grid shows almost edge to edge (frames 1, 2, 3 and 6). In set 2 everything outside the lit pools is pure black, and the wall structure disappears. About 55–70% of each set 2 frame is black void with only streaks in it: the right half of frames 1, 2 and 4, and the middle and right of frame 6. Set 1 is closer to 35–45% truly dark. Set 1's shadows are lifted slightly to a navy-black; set 2's are crushed to 0.
+
+2. **Particles look different and there are many more.** Set 2 has roughly 80–150 thin, crisp white streaks per frame, with some blue ones. Each is about 2 px wide and 10–60 px long, mostly vertical. They are scattered fairly evenly over the black void and look like rain or a starfield. In set 1 the glints are fewer and fuzzier, and they cling to the tile grid. They appear as rows of short dashes along tile edges (frame 1 upper right, frame 4 at left and right) and as vertical streaks inside the grid gaps (frame 4 bottom). They clump in bands rather than filling empty space.
+
+3. **Set 1's light through the tile gaps is mostly missing.** In frame 3 of set 1, a bright white lattice of gap lines glows from behind the wall. In frame 6, blue and white plus-shaped glints sit at the grid crossings. Set 1 also has blue rim light running along the gaps (frame 5's vertical blue lines among the grey tiles, the blue dashes in frame 2). Set 2 has none of the white lattice or the plus-shaped glints. The only gap lighting is a few cyan horizontal lines in frame 6. They are more cyan, and there are far fewer of them.
+
+4. **Lighting shape.** Set 2 lights the tiles in soft, round spotlight pools that fade into black. Examples are the blue disc on the left in frames 1–2 and the big white hotspot in frame 5. Set 1 lights larger, more even patches of tiles, with the falloff into darker tiles still visible. Set 1 also has stronger bloom: bright white tiles flare and bleed (frame 2's white tile near (300,525), frame 5's white area at left). Set 2's highlights have a soft gradient but little halo.
+
+5. **Sharpness.** Set 2 is a crisp, clean render: hard cube edges, sharp speculars and needle-thin streaks. Set 1 is softer overall, with slight motion blur and compression softness. The glints and tile edges are a little smeared there.
+
+6. **Tile size and depth.**
+   - **Size:** In set 2's blue frames (1–3) the tiles are smaller, about 40–50 px. Set 1's are about 60–70 px. Set 2's frame 5 wall has large tiles, about 60–80 px, which is close to set 1's.
+   - **Depth:** Set 2's tiles read as chunky cubes with visible side faces. Their depth varies, with stair-stepping in frame 3 and single cubes pushed far out in frames 3 and 4. Set 1's tiles look flatter, like panels, with thin bevels.
+
+7. **Scattered tiles in frame 4.** Both sets show scattered lit blue tiles here. In set 1 they sit in a diagonal run on a dimly visible dark grid. In set 2 they float alone in black with no visible wall, and some are tilted or detached. Set 2 also has stray single protruding blue cubes in frame 3 ((820,390) and the large one at (1210,620)).
+
+8. **Colour timing.** Set 1 goes blue, then white/grey (frame 2), then mixed with a white lattice, then blue, then white/grey, then dark with blue and white crosses. Set 2 stays blue for three frames (1–3, with only a grey patch in frame 3), then scattered blue, then a big white/grey wall (frame 5), then dark with a grey patch and cyan lines. Set 1's first blue-to-white switch comes about one frame (about 1.3 s) earlier, so set 2 has more blue screen time early on.
+
+9. **Colours.** The blues are close: saturated royal blue with pale cyan-blue hot centres. Set 2's blue is slightly purer and more saturated in the cores and darker at the pool edges. Set 1's grey/white tiles have a cooler blue-grey cast with blue edge spill. Set 2's grey wall in frame 5 is a more neutral steel grey. Set 2's gap light in frame 6 is cyan, not set 1's medium blue and white.
+
+10. **Overall brightness.** The peak brightness of the lit areas is similar. Set 2's average frame brightness is lower because so much more of it is black.
+
+**Is the camera change clearly visible?** Yes. Set 2 has much stronger tunnel perspective: walls sweep past at steep angles and the lines converge toward a vanishing point (frames 2, 3 and 6). Set 1 mostly looks at the walls nearly head-on, with tilts and rolls.
+
+**Is everything else the same concept and quality?** No. The concept matches: a curved cube-tile tunnel with blue and grey pools of light and white glints on black. Render quality is as good or better (sharper). But set 2 is much darker and emptier, its streaks are rain-like rather than tied to the grid, set 1's glowing gap lattice and plus-shaped glints are missing, the bloom is weaker, and the tiles are smaller in the blue frames.
+
+===== Visual match B V2 r7 (six frames; faint navy ambient, fewer glints, more bloom) =====
+
+I compared set1-frame1..6 with set2-frame1..6. Differences are listed from largest to smallest effect on the overall impression.
+
+1. **Particles: there are far more of them and they behave differently.** Set 2 is covered in thin, sharp vertical white and blue dashes, about 60–100 per frame. They are spread fairly evenly over the whole frame, including the empty black areas, so they read like rain. In set 1 the light dashes are fewer and come in clusters, such as the right cluster in frame 1 and the rows in frame 4. They follow the grid's seams and perspective, so they read as light catching tile edges rather than free-floating particles. In set 2 the streaks are the most noticeable element in the dark frames (2, 4 and 6). In set 1 they are a minor element.
+
+2. **Set 2 is missing the glowing seams.** In set 1, light shines through the gaps between tiles. Frame 3 has a bright white cross-shaped lattice of seams in the centre. Frame 6 has glowing blue "+" crosses on the left and small white crosses in the centre. Frame 1 has a blue slit near the left middle. Set 2 does not have this backlit-seam effect. The closest thing is a few cyan horizontal tile-edge lines in frame 6. There is no bright lattice like the one in set 1 frame 3.
+
+3. **Set 2 is darker and has more empty space.** In set 1 a dim grey or navy tile grid is faintly visible across most of every frame (the right side of frames 3 and 6, the centre of frame 5), so the blacks are slightly raised. Set 2 has deep black. Frames 2, 4 and 6 are about 60–70% empty black with only streaks, and the walls behind are almost invisible. As a result, set 2 has more contrast and feels emptier, while set 1 reads as one continuous wall surrounding the viewer.
+
+4. **The tiles have a different shape and the grid looks different.** Set 1 has fairly flat square tiles of about 60–70 px with thick dark grid bars of about 8–12 px. It looks like a frontal wall or grille. Set 2 has smaller tiles, about 40–50 px in the blue areas, with thinner gaps. They are clearly separate 3D cubes with bevelled, shiny edges and varying depth, and they sit on strongly curved, bulging surfaces. Frame 2 looks almost like a sphere, and frame 1 has two dome-like bulges. Set 1 curves only slightly.
+
+5. **The lit patches are shaped differently.** Set 2 lights its tiles with round spotlight hotspots that fade softly from a near-white blue centre. Frame 2 in particular looks like a lit ball in a dark field. In set 1 the light is spread over rectangular blocks of tiles, with a gentler gradient and no circular edge. The blue colour itself is a close match: saturated medium blue, with light blue at the bright spots.
+
+6. **Set 2 is much sharper.** Set 1 is soft overall. It has compression softness, slight motion blur that stretches the seam highlights vertically (frame 4), and a mild bloom around bright tiles (the white tile in frame 2, the white wall in frame 5). Set 2 is clean, crisp CG with sharp cube edges, sharp single-pixel streaks and almost no motion blur. It still has bloom in its hotspots, for example frame 5.
+
+7. **The white and grey lit wall is bigger, brighter and on the other side.** In set 1 frame 5 it is on the left, covers about 40% of the frame and is bluish-grey with blue edges. In set 2 frame 5 it is on the right, covers about 60% and is brighter and more neutral white, with a strong hotspot. Set 2 frame 6 brings it back at the upper left.
+
+8. **The timing broadly matches, with a few exceptions.** The scattered loose blue tiles in frame 4 appear in both sets, as does the white wall in frame 5 and the blue patches in frames 1 and 3. The differences:
+   - Frame 2: set 1 shows a single glowing white tile in the lower left, while set 2 shows a blue patch.
+   - Frame 3: set 2 has no white seam-lattice moment.
+   - Frame 6: set 2 has no blue crosses.
+   - Set 2 adds large single blue tiles sticking out of the wall in frame 3 (centre right and bottom right), which set 1 does not show.
+
+9. **Small details.** The loose blue tiles in set 2 frame 4 are smaller and more scattered, while set 1's form a rough diagonal line through the centre. Set 2 mixes some blue into its streaks, while set 1's are mostly white. Set 1 has a slight purple-blue tint in its dark grey areas, while set 2's darks are neutral.
+
+**Is the camera change clearly visible?** Yes. Set 1 mostly looks straight at flat walls. Set 2 shows walls at steep angles that recede into the distance and strongly curved, bulging surfaces, which points to a different path or a wider lens. From six stills I can only judge it from the viewing angles, not from the motion itself.
+
+**Is everything else the same concept and quality?** No. It is clearly the same idea (a dark tunnel of cube tiles with blue and white light, light streaks, and loose blue tiles), and its render quality is equal or better: it is sharper and cleaner. But it drops set 1's glowing backlit seams, adds far denser rain-like streaks, crushes the blacks into large empty areas, and uses smaller bevelled cubes with round spotlight hotspots. The overall look is noticeably different.

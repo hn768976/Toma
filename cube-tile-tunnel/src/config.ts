@@ -132,8 +132,8 @@ export const LOOKDEV_MOMENTS = [0, 120, 180];
 // black gaps light up as a glowing grid (ladders and crosses) while the tile faces
 // stay dark. Directions as for LIGHTS (az, el), radius = patch size in degrees.
 export const SEAM_GLOWS = [
-  { color: STEEL_CORE, gain: 0.7, az: 50, el: -15, radius: 5, at: 40, width: 6 },
-  { color: STEEL_CORE, gain: 0.8, az: 125, el: 0, radius: 4.5, at: 80, width: 7 },
-  { color: BLUE_CORE, gain: 0.8, az: -62, el: 2, radius: 5, at: 200, width: 7 },
-  { color: STEEL_CORE, gain: 0.7, az: -45, el: -14, radius: 4, at: 206, width: 6 },
+  { color: STEEL_CORE, gain: 1.1, az: 50, el: -15, radius: 6.5, at: 40, width: 6 },
+  { color: STEEL_CORE, gain: 1.2, az: 125, el: 0, radius: 6, at: 80, width: 7 },
+  { color: BLUE_CORE, gain: 1.2, az: -62, el: 2, radius: 6.5, at: 200, width: 7 },
+  { color: STEEL_CORE, gain: 1.1, az: -45, el: -14, radius: 5.5, at: 206, width: 6 },
 ];
