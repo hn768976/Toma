@@ -9,5 +9,5 @@ cd /home/user/Toma/projects
 rm -f "/home/user/Toma/deliverables/$N-project.zip"
 zip -qr "/home/user/Toma/deliverables/$N-project.zip" "$N" \
   -x "$N/node_modules/*" "$N/.git/*" "$N/out/*" "$N/.agents/*" "$N/.claude/*" "$N/skills-lock.json" \
-     "$N/lookdev/ref-*" "$N/lookdev/pair-*" "$N/lookdev/compare-*" "$N/lookdev/report.txt" "*.mp4" "*.mov"
+     "$N/lookdev/ref-*" "$N/lookdev/pair-*" "$N/lookdev/compare-*" "$N/lookdev/report.txt" "*.mp4" "*.mov" "*/__pycache__/*"
 unzip -l "/home/user/Toma/deliverables/$N-project.zip" | tail -n +1

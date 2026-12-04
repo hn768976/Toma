@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from "postprocessing";
 import React, { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
+import { DURATION_FRAMES } from "../config";
 import { LOOK } from "../look";
 import { FinishEffect } from "./FinishEffect";
 import { SoftenEffect } from "./SoftenEffect";
@@ -37,7 +38,8 @@ export const PostFX: React.FC<{ camera: THREE.Camera; frame: number }> = ({ came
 
   useLayoutEffect(() => () => composer.dispose(), [composer]);
 
-  finish.setFrame(frame);
+  // grain repeats with the loop, so frame 510 is byte-identical to frame 0
+  finish.setFrame(frame % DURATION_FRAMES);
 
   useFrame(() => {
     composer.render(0);
