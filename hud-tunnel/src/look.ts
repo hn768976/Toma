@@ -80,21 +80,21 @@ export const LOOK = {
   //     samples through the ACES curve + grade (see QC report). ----------------
   /** glow centre in screen UV (0..1, y up) */
   glowUv: [0.76, 1.03] as [number, number],
-  glowRadius: 0.055, // fraction of frame width for the core falloff
+  glowRadius: 0.045, // fraction of frame width for the core falloff
   glowPower: 0.8,
   /** HDR gain of the glow core (lets it reach white through the tone curve) */
   glowGain: 2.8,
   /** horizontal stretch of the glow (1 = round) */
   glowStretch: 1.3,
-  midRadius: 0.35,
+  midRadius: 0.28,
 
   // --- 3. atmosphere -------------------------------------------------------
   /** exponential depth fog (density per world unit) that fades into the background */
-  fogDensity: 0.08,
+  fogDensity: 0.06,
   fogStart: 6.0,
   /** veil: light spilling over the foreground near the key (additive, screen space) */
   veil: 0.1,
-  wispOpacity: 0.45,
+  wispOpacity: 0.2,
   dustBrightness: 2.2,
 
   // --- 4. glow / bloom ----------------------------------------------------

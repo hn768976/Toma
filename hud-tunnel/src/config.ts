@@ -61,24 +61,26 @@ export type Layer = {
 
 /** floating notched rings above the cone tip (hand placed) */
 /** radius band of the bright slab ring; the generated rings leave it free */
-export const SLAB_BAND = [1.85, 1.97] as const;
+export const SLAB_BAND = [1.8, 2.12] as const;
 
 export const FLOATING: Layer[] = [
   { kind: "notchRing", r0: 1.02, r1: 1.13, z: 1.0, fold: 6, turn: 1, seed: 11, level: 1.4, spread: 0.1, density: 1 },
   { kind: "notchRing", r0: 0.88, r1: 0.98, z: 0.45, fold: 4, turn: -1, seed: 12, level: 1.2, spread: 0.1, density: 1 },
-  // the core under the floating rings: fine, bright concentric line work and tick "glyphs" (no hole)
-  { kind: "line", r0: 0.22, r1: 0.232, z: 0.12, fold: 8, turn: -1, seed: 20, level: 1.0, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 0.3, r1: 0.42, z: 0.12, fold: 8, turn: 1, seed: 21, level: 1.1, spread: 0.3, density: 5 },
-  { kind: "line", r0: 0.47, r1: 0.48, z: 0.11, fold: 8, turn: 1, seed: 22, level: 1.1, spread: 0.2, density: 1 },
-  { kind: "ticks", r0: 0.53, r1: 0.7, z: 0.11, fold: 8, turn: -1, seed: 23, level: 1.2, spread: 0.3, density: 6 },
-  { kind: "line", r0: 0.75, r1: 0.762, z: 0.1, fold: 8, turn: -1, seed: 24, level: 1.0, spread: 0.2, density: 3 },
-  { kind: "circuit", r0: 0.8, r1: 1.0, z: 0.09, fold: 8, turn: 1, seed: 25, level: 1.0, spread: 0.3, density: 6 },
-  { kind: "line", r0: 1.05, r1: 1.06, z: 0.08, fold: 8, turn: 1, seed: 26, level: 1.1, spread: 0.2, density: 1 },
-  { kind: "ticks", r0: 1.1, r1: 1.28, z: 0.07, fold: 10, turn: -1, seed: 27, level: 1.1, spread: 0.3, density: 7 },
-  { kind: "line", r0: 1.33, r1: 1.342, z: 0.06, fold: 10, turn: 1, seed: 28, level: 1.0, spread: 0.2, density: 2 },
-  { kind: "ticks", r0: 1.4, r1: 1.62, z: 0.05, fold: 10, turn: 1, seed: 29, level: 1.0, spread: 0.3, density: 8 },
+  { kind: "notchRing", r0: 0.7, r1: 0.79, z: -0.15, fold: 5, turn: 1, seed: 13, level: 1.3, spread: 0.1, density: 1 },
+  // the core under the floating rings: bright concentric tiers of line work and tick "glyphs",
+  // stepping down into a cone (the tunnel)
+  { kind: "line", r0: 0.22, r1: 0.232, z: -0.90, fold: 8, turn: -1, seed: 20, level: 1.40, spread: 0.2, density: 2 },
+  { kind: "ticks", r0: 0.3, r1: 0.42, z: -0.87, fold: 8, turn: 1, seed: 21, level: 1.54, spread: 0.3, density: 5 },
+  { kind: "line", r0: 0.47, r1: 0.48, z: -0.79, fold: 8, turn: 1, seed: 22, level: 1.54, spread: 0.2, density: 1 },
+  { kind: "ticks", r0: 0.53, r1: 0.7, z: -0.77, fold: 8, turn: -1, seed: 23, level: 1.68, spread: 0.3, density: 6 },
+  { kind: "line", r0: 0.75, r1: 0.762, z: -0.67, fold: 8, turn: -1, seed: 24, level: 1.40, spread: 0.2, density: 3 },
+  { kind: "circuit", r0: 0.8, r1: 1.0, z: -0.65, fold: 8, turn: 1, seed: 25, level: 1.40, spread: 0.3, density: 6 },
+  { kind: "line", r0: 1.05, r1: 1.06, z: -0.54, fold: 8, turn: 1, seed: 26, level: 1.54, spread: 0.2, density: 1 },
+  { kind: "ticks", r0: 1.1, r1: 1.28, z: -0.52, fold: 10, turn: -1, seed: 27, level: 1.54, spread: 0.3, density: 7 },
+  { kind: "line", r0: 1.33, r1: 1.342, z: -0.42, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 2 },
+  { kind: "ticks", r0: 1.4, r1: 1.62, z: -0.39, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 8 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: 0.04, fold: 12, turn: 1, seed: 30, level: 0.85, spread: 0.4, density: 1, backing: true },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.27, fold: 12, turn: 1, seed: 30, level: 1.1, spread: 0.25, density: 2, backing: true },
 ];
 
 /**
@@ -91,9 +93,9 @@ export const RING_START = 1.68;
 export const RING_END = 7.8;
 export const DETAIL = 3.2;
 export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
-  ["circuit", 0.36],
+  ["circuit", 0.22],
   ["line", 0.16],
-  ["blocks", 0.07],
+  ["blocks", 0.12],
   ["ticks", 0.26],
   ["dotgrid", 0.02],
   ["brackets", 0.04],
@@ -172,7 +174,7 @@ export const LAYERS: Layer[] = [...FLOATING, ...generateLayers()];
 
 /** Floating dust motes. */
 export const DUST = {
-  count: 320,
+  count: 200,
   seed: 77,
   /** box (world units) the motes live in, centred on the structure */
   min: [-2, 0, -2] as const,
@@ -181,12 +183,12 @@ export const DUST = {
   minCameraDistance: 7.5,
   /** orbit radius of each mote's loop drift */
   drift: 0.18,
-  size: [0.011, 0.026] as const,
+  size: [0.014, 0.03] as const,
 };
 
 /** Fine sparkle "particle haze" hugging the disc surface (the structure dissolving into specks). */
 export const SPARKLE = {
-  count: 160,
+  count: 80,
   seed: 78,
   /** radius range on the disc and height above the disc surface */
   r: [1.6, 10.5] as const,
@@ -225,4 +227,4 @@ export const FUNNEL = { slope: -0.16, power: 1.25 };
 export const funnelZ = (r: number) => FUNNEL.slope * Math.pow(r, FUNNEL.power);
 
 /** dark floor under the ring stack */
-export const FLOOR = { r0: 0.05, r1: 8.0, z: -0.32 };
+export const FLOOR = { r0: 1.66, r1: 8.0, z: -0.32 };
