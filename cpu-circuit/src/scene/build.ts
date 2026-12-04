@@ -327,10 +327,10 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
   fanDisc.position.set(0, 0.245, 0);
   chip.add(fanDisc);
   const hubMat = new THREE.MeshStandardMaterial({
-    color: "#3a404c",
-    roughness: 0.6,
-    metalness: 0.4,
-    envMapIntensity: 0.15,
+    color: "#262c36",
+    roughness: 0.35,
+    metalness: 0.6,
+    envMapIntensity: 0.3,
   });
   const hub = add(new THREE.CylinderGeometry(0.15, 0.16, 0.05, 48), hubMat, 0, 0.27, 0);
   hub.castShadow = false;
@@ -340,7 +340,7 @@ export const buildScene = (renderer: THREE.WebGLRenderer) => {
   const smallBandMat = new THREE.MeshBasicMaterial({ color: hdr([1.0, 0.7, 0.4], LOOK.smallPinIntensity) });
   const nTopMat = new THREE.MeshStandardMaterial({
     color: "#2a0f0a",
-    emissive: new THREE.Color(0.22, 0.035, 0.01),
+    emissive: new THREE.Color(0.07, 0.012, 0.004), // dark red-black body; the octagon core carries the glow
     roughness: 0.55,
     metalness: 0.4,
     envMapIntensity: LOOK.lidEnv,

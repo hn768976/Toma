@@ -261,7 +261,7 @@ export const FAN_SPEED_DEG_PER_S = 266; // counter-clockwise seen from above
 
 // ---------------------------------------------------------------- colours
 export const COLORS = {
-  board: "#1e1b23",
+  board: "#1b191b",
   boardLine: "#384a66",
   boardLineBright: "#4f7fb8",
   ic: "#121317",

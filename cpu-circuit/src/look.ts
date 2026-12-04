@@ -60,10 +60,10 @@ export const LOOK = {
 
   // atmosphere: floating dust (soft, out of focus, below the bloom threshold)
   dust: { size: 0.17, intensity: 0.75, bigShare: 0.1, bigSize: 0.5, bigIntensity: 0.2 },
-  boardLineGlow: 0.45, // emissive strength of the faint blue board grid
+  boardLineGlow: 0.38, // emissive strength of the faint blue board grid
 
   // 5. texture
-  grain: 0.015, // film grain amplitude (sRGB units), faded out in pure black
+  grain: 0.012, // film grain amplitude (sRGB units), faded out in pure black
 
   // 6. lens
   dof: {

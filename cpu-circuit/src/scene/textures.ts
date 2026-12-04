@@ -161,11 +161,11 @@ export const makeFanTexture = () => {
   g.fill();
 
   const blade = g.createRadialGradient(cx, cx, R * 0.2, cx, cx, R);
-  blade.addColorStop(0, "#ffffff");
-  blade.addColorStop(0.3, "#ffe4d8");
-  blade.addColorStop(0.55, "#ffa486");
-  blade.addColorStop(0.8, "#e0563c");
-  blade.addColorStop(1, "#962412");
+  blade.addColorStop(0, "#fff2e0");
+  blade.addColorStop(0.3, "#ffc8a8");
+  blade.addColorStop(0.55, "#ff8a5c");
+  blade.addColorStop(0.8, "#d8402a");
+  blade.addColorStop(1, "#8a1a0c");
   g.filter = "blur(5px)"; // soft blade edges (reads as slight motion blur)
   const n = 10;
   for (let i = 0; i < n; i++) {
