@@ -37,17 +37,29 @@ Preview in the browser with `npm run dev`.
 
 ### Render time
 
-<!--RENDER_TIMES_B-->
+Measured on the build machine (a shared cloud container, software GL through
+ANGLE, other jobs running at the same time), 1080p with `--scale=0.5`:
+
+| Composition | Frames | Wall time | Per frame |
+|---|---|---|---|
+| `V1-code-hologram` @ 1080p | 240 | 11 min 01 s | ≈ 2.8 s |
+| `V2-code-hologram` @ 1080p | 240 | 11 min 35 s | ≈ 2.9 s |
+| either @ 4K (estimate) | 240 | ≈ 45 min | ≈ 11 s |
+
+The 4K figure is an estimate: the nine depth-of-field slices and their blurs all
+scale with the pixel count, so about four times the 1080p time. A machine with a
+GPU renders much faster.
 
 ## What V2 changes, and why
 
 **V2 changes the camera movement only.** V1 trucks slowly sideways and up past
 the panels, like the reference. V2 starts from exactly the same pose and instead
-pushes straight in towards the left hero panel (an eased dolly-in of 4.6 units,
-no pan), pulling focus with the move so the panel stays sharp while everything
-else swells into bokeh. The reference is a real 3D space with depth of field, and
-a push-in shows that depth (parallax in z, panels growing, focus fall-off) in a
-way the lateral drift does not, while scene, colours and look are identical.
+pushes straight in towards the left hero panel (an eased dolly-in of 3.5 units,
+no pan), pulling focus with the move so the panel stays sharp and stopping the
+virtual lens down as focus comes closer, so the depth of field reads the same as
+in V1. The reference is a real 3D space with depth of field, and a push-in shows
+that depth (parallax in z, panels growing, the lattice sliding past) in a way the
+lateral drift does not, while scene, colours and look are identical.
 
 ## Where to change things
 

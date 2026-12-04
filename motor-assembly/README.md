@@ -35,7 +35,18 @@ Preview in the browser with `npm run dev`.
 
 ### Render time
 
-<!--RENDER_TIMES_A-->
+Measured on the build machine (a shared cloud container, software GL through
+ANGLE, other jobs running at the same time), 1080p with `--scale=0.5`:
+
+| Composition | Frames | Wall time | Per frame |
+|---|---|---|---|
+| `V1-motor-assembly` @ 1080p | 360 | 8 min 16 s | ≈ 1.4 s |
+| `V2-motor-assembly` @ 1080p | 360 | 8 min 03 s | ≈ 1.3 s |
+| either @ 4K (estimate) | 360 | ≈ 30–35 min | ≈ 5–6 s |
+
+The 4K figure is an estimate: four times the pixels, scaled from the 1080p
+times and checked against a single 4K still (see the QC report). A machine with
+a GPU renders much faster.
 
 ## What V2 changes, and why
 

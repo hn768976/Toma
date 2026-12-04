@@ -51,11 +51,14 @@ export class SliceDofPass extends Pass {
   private blurMat: THREE.ShaderMaterial;
   private addMat: THREE.ShaderMaterial;
   focus = 12;
+  /** Blur strength (cfg.cocScale by default); can be changed per frame. */
+  cocScale = 0;
   private h = 1080;
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, background: THREE.ShaderMaterial, cfg: DofConfig) {
     super("SliceDofPass");
     this.cfg = cfg;
+    this.cocScale = cfg.cocScale;
     this.sceneToRender = scene;
     this.cam = camera;
     this.needsSwap = false;
@@ -119,7 +122,7 @@ export class SliceDofPass extends Pass {
 
   /** CoC radius in render pixels for a depth given as 1/depth. */
   private coc(inv: number) {
-    const px = this.cfg.cocScale * Math.abs(1 / this.focus - inv);
+    const px = this.cocScale * Math.abs(1 / this.focus - inv);
     return Math.min(px, this.cfg.maxCoc) * (this.h / 1080);
   }
 

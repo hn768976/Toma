@@ -26,6 +26,10 @@ export const CodeHologramStage: React.FC<{ variant: Variant; frameMap?: (f: numb
         render: (frame) => {
           const f = frameMap ? frameMap(frame) : frame;
           dofPass.focus = update(f);
+          // V2: blur scales with the focus distance, like stopping the lens
+          // down while pulling focus closer, so the depth of field reads the
+          // same throughout the push-in.
+          if (path.stopDown) dofPass.cocScale = dof.cocScale * (dofPass.focus / path.focusFrom);
           post.render(f);
         },
         dispose: () => post.dispose(),

@@ -63,6 +63,8 @@ export interface CameraPath {
   focusFrom: number;
   focusTo: number;
   ease: "linear" | "inOut";
+  /** Scale the blur with the focus distance (stop the lens down while pulling focus). */
+  stopDown?: boolean;
 }
 
 /**
@@ -88,13 +90,14 @@ export const CAMERA_V1: CameraPath = {
  */
 export const CAMERA_V2: CameraPath = {
   from: [-3.4, -0.6, 10.0], // same start pose as V1
-  to: [-1.6, 0.03, 5.81], // 4.6 units straight along the view axis
+  to: [-2.03, -0.12, 6.81], // 3.5 units straight along the view axis
   lookFrom: [0.9, 0.9, 0.0],
   lookTo: [0.9, 0.9, 0.0], // no pan: a pure push-in
   fov: 40,
   focusFrom: 10.2,
-  focusTo: 5.6, // focus pulled with the move so the hero panel stays sharp
+  focusTo: 6.7, // focus pulled with the move so the hero panel stays sharp
   ease: "inOut",
+  stopDown: true, // blur stays as strong as in V1 instead of growing as focus comes closer
 };
 
 /**

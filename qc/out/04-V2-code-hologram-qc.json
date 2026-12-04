@@ -1,0 +1,46 @@
+{
+ "file": "04-V2-code-hologram.mp4",
+ "probe": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "frames": 240,
+  "duration_s": 8.0,
+  "video_duration_s": 8.0,
+  "audio_streams": 0
+ },
+ "checks": {
+  "resolution_1920x1080": true,
+  "codec_h264": true,
+  "pix_fmt_yuv420p": true,
+  "fps_30_1": true,
+  "frame_count": true,
+  "no_audio": true,
+  "duration_within_1_frame": true,
+  "full_decode_clean": true,
+  "no_black_frames": true,
+  "no_frozen_runs": true,
+  "no_flicker": true,
+  "no_banding_gaps": true
+ },
+ "decode_errors": "",
+ "frame_scan": {
+  "black_frames": [],
+  "frozen_runs": [],
+  "longest_static_run": 0,
+  "flicker_frames": [],
+  "mean_luma_min": 0.17816950380802155,
+  "mean_luma_max": 0.19275397062301636,
+  "mean_abs_frame_diff_255": 1.9547674655914307,
+  "max_abs_frame_diff_255": 5.150413513183594
+ },
+ "banding": {
+  "flat_fraction": 0.258783275462963,
+  "levels_used": 63,
+  "levels_span": 63
+ },
+ "look_times": "0.000,1.992,3.983,5.975,7.950"
+}

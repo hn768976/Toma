@@ -22,7 +22,7 @@ def stats(im):
     import colorsys
     m = a.reshape(-1, 3)[(sat.reshape(-1) > 0.25)].mean(0)
     h = colorsys.rgb_to_hsv(*m)[0] * 360
-    return {"mean_rgb": [round(float(x) * 255, 1) for x in a.reshape(-1, 3).mean(0)], "dominant_hue_deg": round(h, 1)}
+    return {"mean_rgb": [round(float(x) * 255, 1) for x in a.reshape(-1, 3).mean(0)], "dominant_hue_deg": round(float(h), 1)}
 
 
 v1, v2, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
