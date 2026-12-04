@@ -1,0 +1,7 @@
+01-V1-neon-coming-soon.mp4 rc=0 seconds=694
+-- restart: satin first (neon V1/V2 re-render after timing fix)
+03-V1-satin-folds.mp4 rc=0 seconds=2303
+-- final queue 12:16
+03-V1-satin-folds.mp4 rc=0 seconds=2325
+04-V2-satin-folds.mp4 rc=0 seconds=2639
+01-V1-neon-coming-soon.mp4 rc=0 seconds=651

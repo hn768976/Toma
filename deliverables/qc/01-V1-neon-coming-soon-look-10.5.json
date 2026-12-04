@@ -1,0 +1,42 @@
+[
+ {
+  "file": "deliverables/qc/01-V1-neon-coming-soon-t10.5.png",
+  "size": [
+   596,
+   336
+  ],
+  "p1": 0.0,
+  "p5": 0.0,
+  "p50": 0.0,
+  "p95": 0.0,
+  "p99": 0.09524662745098153,
+  "mean": 0.0034731388858998537,
+  "pct_above_90": 0.0,
+  "pct_below_5": 98.79082824238658,
+  "mean_sat": 0.029969493951309382,
+  "hue_shadows": NaN,
+  "hue_mids": NaN,
+  "hue_highs": 202.30418143999398,
+  "glow_center": [
+   298,
+   151
+  ],
+  "glow_r50": 0.02348993288590604,
+  "glow_r25": 0.03691275167785235,
+  "glow_r10": 0.05536912751677853,
+  "contrast_top": 0.0,
+  "contrast_mid": 0.01740549019607843,
+  "contrast_bot": 0.0,
+  "contrast_center": 0.14580392156862745,
+  "contrast_border": 0.0,
+  "grain": 0.0,
+  "grain_flat_mean_L": 0.0,
+  "detail_lapvar_e3": 0.19708300279972413,
+  "vignette_corner_over_center": 4.218056275321205e-07,
+  "mean_rgb": [
+   0.0022718018511261903,
+   0.0037187879903511126,
+   0.00457723880403405
+  ]
+ }
+]
