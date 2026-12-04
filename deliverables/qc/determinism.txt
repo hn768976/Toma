@@ -1,4 +1,4 @@
-V1-neon-coming-soon frame 173: cold=0b31a13dd7dd239c sequence=0b31a13dd7dd239c identical=True
-V2-neon-coming-soon frame 173: cold=55791cd8c03eeabd sequence=55791cd8c03eeabd identical=True
+V1-neon-coming-soon frame 173: cold=d1b94916f4bfdf4f sequence=d1b94916f4bfdf4f identical=True
+V2-neon-coming-soon frame 173: cold=98d5e2f25d8de004 sequence=98d5e2f25d8de004 identical=True
 V1-satin-folds frame 225: cold=b0e9bd3328ae7cc8 sequence=b0e9bd3328ae7cc8 identical=True
 V2-satin-folds frame 225: cold=fee6d26713c36242 sequence=fee6d26713c36242 identical=True

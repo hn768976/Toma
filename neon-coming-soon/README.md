@@ -47,8 +47,8 @@ Always pass `--gl=angle`. The renderer is WebGL 2; WebGPU is not used.
 
 | | per frame | whole clip |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | __A_1080_PF__ | __A_1080_TOTAL__ |
-| 4K (`--scale=1`), estimated (×4 pixels, the shader cost scales with pixels) | __A_4K_PF__ | __A_4K_TOTAL__ |
+| 1080p (`--scale=0.5`), measured | 2.2 s (V1), 2.3 s (V2) | 13 min (V1), 13 min (V2) |
+| 4K (`--scale=1`), estimated: 1080p time × 1.04, measured on a 60-frame test (the shader always draws the full 3840×2160 canvas; `--scale=0.5` only downsizes the capture) | ≈ 2.3 s (V1), 2.4 s (V2) | ≈ 13 min (V1), 14 min (V2) |
 
 On a machine with a real GPU behind ANGLE, both are many times faster.
 

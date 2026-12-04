@@ -1,6 +1,10 @@
-neon-coming-soon-project.zip: 838 files, 2.10 MB; satin-folds-project.zip: 834 files, 2.07 MB.
-Each unzipped into a fresh empty folder; `npm ci` rc=0 (7 s each). Then one 4K frame per composition:
-V1-neon-coming-soon frame 180 --scale=1: rc=0, 3840x2160 PNG, mean 35.3/255, max 255, 5s (incl. bundling + browser start)
-V2-neon-coming-soon frame 180 --scale=1: rc=0, 3840x2160 PNG, mean 34.2/255, max 255, 5s (incl. bundling + browser start)
-V1-satin-folds frame 225 --scale=1: rc=0, 3840x2160 PNG, mean 69.5/255, max 253, 9s (incl. bundling + browser start)
-V2-satin-folds frame 225 --scale=1: rc=0, 3840x2160 PNG, mean 72.8/255, max 254, 10s (incl. bundling + browser start)
+neon-coming-soon-project.zip: 838 files, 1.1M; satin-folds-project.zip: 834 files, 1008K.
+Contents checked: no node_modules, .git, out/, look-dev renders or reference clips: 0 matching entries.
+neon/neon-coming-soon: unzipped into a fresh empty folder, npm ci rc=0 (6 s)
+satin/satin-folds: unzipped into a fresh empty folder, npm ci rc=0 (6 s)
+  npx remotion still V1-neon-coming-soon --frame=180 --scale=1 --gl=angle: rc=0, 3840x2160 PNG, mean 36.4/255, 5 s incl. bundling + browser start
+  npx remotion still V2-neon-coming-soon --frame=180 --scale=1 --gl=angle: rc=0, 3840x2160 PNG, mean 35.4/255, 6 s incl. bundling + browser start
+  npx remotion still V1-satin-folds --frame=225 --scale=1 --gl=angle: rc=0, 3840x2160 PNG, mean 69.5/255, 9 s incl. bundling + browser start
+  npx remotion still V2-satin-folds --frame=225 --scale=1 --gl=angle: rc=0, 3840x2160 PNG, mean 72.8/255, 9 s incl. bundling + browser start
+
+Re-check after the final README edits: both ZIPs were rebuilt from the same source. Only README.md text changed. Contents were re-checked: 0 excluded entries. The npm ci and 4K still results above still apply.

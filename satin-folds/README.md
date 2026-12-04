@@ -44,8 +44,8 @@ Always pass `--gl=angle`. The renderer is WebGL 2; WebGPU is not used.
 
 | | per frame | whole clip |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | __B_1080_PF__ | __B_1080_TOTAL__ |
-| 4K (`--scale=1`), estimated (×4 pixels, the shader cost scales with pixels) | __B_4K_PF__ | __B_4K_TOTAL__ |
+| 1080p (`--scale=0.5`), measured | 5.2 s (V1), 5.9 s (V2) | 39 min (V1), 44 min (V2) |
+| 4K (`--scale=1`), estimated: 1080p time × 1.00, measured on a 60-frame test (the shader always draws the full 3840×2160 canvas; `--scale=0.5` only downsizes the capture) | ≈ 5.2 s (V1), 5.9 s (V2) | ≈ 39 min (V1), 44 min (V2) |
 
 ## What V2 changes, and why
 
