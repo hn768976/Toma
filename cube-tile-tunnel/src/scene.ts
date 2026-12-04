@@ -192,8 +192,7 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
         const pos = p.clone().multiplyScalar(R + depth / 2 + push);
         m.compose(pos, q, new THREE.Vector3(1, 1, 1));
         mesh.setMatrixAt(idx, m);
-        const r = rand();
-        const g = 1 - SPHERE.colorJitter / 2 + r * r * SPHERE.colorJitter * 1.5;
+        const g = SPHERE.tileAlbedoMin + SPHERE.tileAlbedoRange * Math.pow(rand(), SPHERE.tileAlbedoPower);
         col.setRGB(g, g, g);
         mesh.setColorAt(idx, col);
         idx++;

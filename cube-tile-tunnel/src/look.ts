@@ -2,7 +2,7 @@
 export const LOOK = {
   // exposure: global multiplier on every light and the environment
   exposure: 1.7,
-  lightScale: 0.145, // converts the light table's intensities to scene units
+  lightScale: 0.17, // converts the light table's intensities to scene units
   penumbra: 1.0,
   // every pool has a narrow hot core in a paler colour (LIGHTS[].coreColor), so the
   // centre tiles burn to cyan/steel-white while the rim stays saturated
@@ -41,8 +41,8 @@ export const LOOK = {
     blueShare: 0.2,
     gain: 3.5,
     power: 200,
-    density: 0.045,
-    otherEdges: 0.1, // horizontal edges glint far less than vertical ones
+    density: 0.08,
+    otherEdges: 0.03, // horizontal edges glint far less than vertical ones
     bandFreq: 1.9, // glints cluster in horizontal bands (world height)
     seed: 0.618,
   },
