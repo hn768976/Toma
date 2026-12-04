@@ -1,0 +1,44 @@
+{
+ "A_cold_vs_full_f151": {
+  "a": "A-seq/element-151.png",
+  "b": "A-cold-151.png",
+  "size": [
+   1080,
+   1920,
+   4
+  ],
+  "pixels_identical": true,
+  "max_abs_diff": 0,
+  "file_hash_a": "56e1eb9bc157096b",
+  "file_hash_b": "56e1eb9bc157096b",
+  "file_identical": true
+ },
+ "A_loop_after_last_vs_f0": {
+  "a": "A-after-last.png",
+  "b": "A-seq/element-000.png",
+  "size": [
+   1080,
+   1920,
+   4
+  ],
+  "pixels_identical": true,
+  "max_abs_diff": 0,
+  "file_hash_a": "b9474590cf72a788",
+  "file_hash_b": "b9474590cf72a788",
+  "file_identical": true
+ },
+ "B_cold_vs_full_f161": {
+  "a": "B-seq/element-161.png",
+  "b": "B-cold-161.png",
+  "size": [
+   1080,
+   1920,
+   4
+  ],
+  "pixels_identical": true,
+  "max_abs_diff": 0,
+  "file_hash_a": "1c67b2be1a7e3af4",
+  "file_hash_b": "1c67b2be1a7e3af4",
+  "file_identical": true
+ }
+}

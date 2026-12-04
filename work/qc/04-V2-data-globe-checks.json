@@ -1,0 +1,48 @@
+{
+ "video": "04-V2-data-globe.mp4",
+ "specs": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "frames": 322,
+  "duration": 10.733333,
+  "audio_streams": 0
+ },
+ "ref": {
+  "duration": 10.733333,
+  "frames": 322,
+  "fps": "30/1"
+ },
+ "check1_specs": true,
+ "duration_diff_s": 0.0,
+ "check2_duration": true,
+ "decode_errors": "",
+ "check3_integrity": true,
+ "frame_scan": {
+  "mean_lum_min": 0.07777609676122665,
+  "mean_lum_max": 0.11545725166797638,
+  "black_frames": [],
+  "identical_consecutive": [],
+  "max_mean_jump": 0.003957487642765045,
+  "median_mean_jump": 0.0002631247043609619,
+  "max_motion": 0.018348222598433495,
+  "min_motion": 0.007290032226592302,
+  "median_motion": 0.008933188393712044
+ },
+ "check4_frames": true,
+ "look_fails": [],
+ "look_fails_per_frame": [
+  [],
+  [
+   "lum_p99"
+  ],
+  [],
+  [
+   "lum_p99"
+  ],
+  []
+ ]
+}

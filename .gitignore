@@ -1,0 +1,15 @@
+node_modules/
+work/refs/
+work/out/
+work/*/out/
+work/qc/determinism/
+work/*/lookdev/ref/
+work/*/lookdev/ours-*.png
+work/*/.agents/
+work/*/.claude/
+work/*/skills-lock.json
+__pycache__/
+work/scripts/_*
+work/qc/*-ref?.png
+work/qc/*-look?.png
+work/qc/FINAL*

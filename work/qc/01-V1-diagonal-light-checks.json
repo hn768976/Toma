@@ -1,0 +1,66 @@
+{
+ "video": "01-V1-diagonal-light.mp4",
+ "specs": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "frames": 302,
+  "duration": 10.066667,
+  "audio_streams": 0
+ },
+ "ref": {
+  "duration": 10.051708,
+  "frames": 241,
+  "fps": "24000/1001"
+ },
+ "check1_specs": true,
+ "duration_diff_s": 0.014959000000001055,
+ "check2_duration": true,
+ "decode_errors": "",
+ "check3_integrity": true,
+ "frame_scan": {
+  "mean_lum_min": 0.15084612369537354,
+  "mean_lum_max": 0.15970908105373383,
+  "black_frames": [],
+  "identical_consecutive": [],
+  "max_mean_jump": 0.0005313903093338013,
+  "median_mean_jump": 8.453428745269775e-05,
+  "max_motion": 0.0024351850152015686,
+  "min_motion": 0.0017818628111854196,
+  "median_motion": 0.002063362393528223
+ },
+ "check4_frames": true,
+ "look_fails": [
+  "detail_lapvar"
+ ],
+ "look_fails_per_frame": [
+  [
+   "glow_r25",
+   "detail_lapvar"
+  ],
+  [
+   "glow_r50",
+   "contrast_bot",
+   "detail_lapvar"
+  ],
+  [
+   "glow_r25",
+   "contrast_centre",
+   "detail_lapvar"
+  ],
+  [
+   "lum_p99",
+   "glow_r50",
+   "contrast_top",
+   "contrast_bot",
+   "detail_lapvar"
+  ],
+  [
+   "lum_p50",
+   "detail_lapvar"
+  ]
+ ]
+}
