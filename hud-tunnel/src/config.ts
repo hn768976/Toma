@@ -98,7 +98,7 @@ export const RING_END = 7.8;
 export const DETAIL = 3.2;
 export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
   ["circuit", 0.22],
-  ["line", 0.16],
+  ["line", 0.26],
   ["blocks", 0.12],
   ["ticks", 0.26],
   ["dotgrid", 0.02],
@@ -166,7 +166,7 @@ const generateLayers = (): Layer[] => {
     const perSector = kind === "dots" || kind === "dotgrid" ? density : Math.max(1, Math.round((density * 5.5) / fold));
     out.push({ kind, r0: r, r1: r + width, z: 0, fold, turn, seed: seed++, level, spread: 0.4, density: perSector, backing: kind === "blocks" || kind === "brackets" });
     // long spokes that cross several rings
-    if (rng() < 0.25 && r > 1.5) {
+    if (rng() < 0.35 && r > 1.5) {
       out.push({ kind: "radials", r0: r, r1: r + 1.5 + rng() * 3, z: 0.01, fold: Math.max(8, Math.round(r * 6)), turn: rng() < 0.5 ? -1 : 1, seed: seed++, level: 0.55 + rng() * 0.3, spread: 0.3, density: 1 });
     }
     r += width + (0.025 + rng() * 0.09) * (1 + r * 0.06) / DETAIL;
