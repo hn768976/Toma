@@ -191,7 +191,10 @@ export const createTunnelScene =
           }
           float d = distance(vWorld, uKeyPos);
           float key = uKeyIntensity / (1.0 + (d / uKeyRadius) * (d / uKeyRadius));
-          vec3 lit = base * (uAmbient + key * uLight);
+          // the key keeps most of its brightness but only 30 % of its tint, so a coloured key
+          // (V2's amber) does not mute lines of a contrasting colour
+          vec3 keyCol = mix(vec3(dot(uLight, vec3(0.2126, 0.7152, 0.0722))), uLight, 0.3);
+          vec3 lit = base * (uAmbient + key * keyCol);
           float fog = 1.0 - exp(-uFogDensity * max(vDepth - uFogStart, 0.0));
           vec3 col = mix(lit, bgColor(gl_FragCoord.xy) * uHaze, clamp(fog, 0.0, 1.0));
           gl_FragColor = vec4(col, 1.0);

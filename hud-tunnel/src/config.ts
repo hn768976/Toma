@@ -79,6 +79,8 @@ export const FLOATING: Layer[] = [
   { kind: "blocks", r0: 1.43, r1: 1.66, z: -0.69, fold: 10, turn: -1, seed: 27, level: 1.2, spread: 0.3, density: 10 },
   { kind: "line", r0: 1.73, r1: 1.74, z: -0.58, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 3 },
   { kind: "ticks", r0: 1.82, r1: 2.11, z: -0.55, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 12 },
+  // light tiles on the rim of the cone, so no dark gap opens between the core and the slab band
+  { kind: "blocks", r0: 1.76, r1: 2.12, z: -0.5, fold: 12, turn: 1, seed: 32, level: 1.1, spread: 0.2, density: 4 },
   // fine tick work under and around the slab band, so the band reads as a lit tier, not a gap
   { kind: "ticks", r0: 2.13, r1: 2.66, z: -0.22, fold: 14, turn: -1, seed: 31, level: 1.1, spread: 0.3, density: 12 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
@@ -176,7 +178,7 @@ export const LAYERS: Layer[] = [...FLOATING, ...generateLayers()];
 
 /** Floating dust motes. */
 export const DUST = {
-  count: 200,
+  count: 140,
   seed: 77,
   /** box (world units) the motes live in, centred on the structure */
   min: [-2, 0, -2] as const,

@@ -50,7 +50,7 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
     line: "#a6f0ff",
     panel: "#123441",
     light: "#ffb35c",
-    bgCore: "#ffc27a",
+    bgCore: "#ffd9a6",
     bgMid: "#3e2819",
     bgFar: "#0a1218",
     haze: "#ffd2a0",
