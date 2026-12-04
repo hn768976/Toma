@@ -68,12 +68,12 @@ export const PALETTE_V1: Palette = {
 
 export const SWEEP = {
   /** Envelope of the travelling light (s): fade in, full, fade out. */
-  start: 4.1,
-  full: [6.2, 7.3] as const,
-  end: 8.7,
+  start: 3.6,
+  full: [6.0, 7.0] as const,
+  end: 8.3,
   /** Path (u along the bottom of the frame, right to left), as fractions of frame width. */
   pathX: [1.08, 0.7, 0.3, -0.12] as const,
-  pathT: [4.1, 6.0, 7.4, 8.7] as const,
+  pathT: [3.6, 5.8, 7.1, 8.3] as const,
   pathY: 0.86,
   height: 0.12,
 };
