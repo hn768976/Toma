@@ -1,0 +1,6 @@
+ZIP test stock-candles-project.zip (fresh folder: scratchpad/ziptest-sc)
+unzip -> npm ci: OK, added 340 packages in 5.4 s, no errors
+npx remotion still V1-stock-candles --frame=150 --scale=1: OK 3840x2160 RGB, 4.07 s incl. bundling + browser start
+npx remotion still V2-stock-candles --frame=150 --scale=1: OK 3840x2160 RGB, 4.85 s incl. bundling + browser start
+second V1 4K still (frame 60): 4.61 s
+4K still downscaled to 1080p vs MP4 frame 150: mean abs diff V1 1.32, V2 1.67 (h264 crf16 + resample) -> same picture

@@ -1,0 +1,8 @@
+B determinism: cold frame 150 == sequence frame 150 (byte-identical PNG)
+B loop: frame 300 == frame 0 (byte-identical PNG)
+61cb5ec784947ddeda1951906c1120956948cef28b4882262bfb98e6c459d8d3  cold150.png
+61cb5ec784947ddeda1951906c1120956948cef28b4882262bfb98e6c459d8d3  seq/element-150.png
+d72fdbb208c9b9c97d9648a27fc7c93aca21ef800da6e38a57028980d94d8c02  f300.png
+d72fdbb208c9b9c97d9648a27fc7c93aca21ef800da6e38a57028980d94d8c02  seq/element-000.png
+
+B loop (MP4 level, 480x270 gray): V1 seam f299->f0 = 0.465 (median step 0.342, p95 0.756, max 0.956); V2 seam 0.475 (median 0.362, p95 0.959, max 1.437) -> seam within normal frame-to-frame motion

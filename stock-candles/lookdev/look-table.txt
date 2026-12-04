@@ -1,0 +1,78 @@
+=== start (t=1.0 s)
+measure                       reference             test       diff
+lum_p1                            0.000            0.000      +0.0%  OK
+lum_p5                            0.000            0.000      +0.0%  OK
+lum_p50                           3.000            4.570     +52.3%  OFF
+lum_p95                          69.930           73.850      +5.6%  OK
+lum_p99                          96.930           99.930      +3.1%  OK
+lum_mean                         15.390           15.510      +0.8%  OK
+pct_above_90                      0.000            0.000      +0.0%  OK
+pct_below_5                      64.424           66.264      +2.9%  OK
+sat_mean                          0.285            0.120     -57.8%  OFF
+hue_shadows                        None             None
+hue_mids                         289.70           290.00      +0.3°  OK
+hue_highlights                   296.70           293.90      -2.8°  OK
+glow_r50_pctW                     1.000            0.670     -33.0%  OFF
+glow_r25_pctW                     1.340            1.110     -17.2%  OFF
+glow_r10_pctW                     2.560            2.120     -17.2%  OFF
+glow_peak                       136.900          193.600     +41.4%  OFF
+glow_center_xy         [np.float64(0.295), np.float64(0.338)] [np.float64(0.411), np.float64(0.648)]
+contrast_top                     67.930           69.850      +2.8%  OK
+contrast_mid                     79.930           83.930      +5.0%  OK
+contrast_bot                     60.500           65.640      +8.5%  OK
+haze_far_near_ratio               1.123            1.064      -5.3%  OK
+grain_std                         0.184            0.281     +52.7%  OFF
+detail_lapvar                   197.190          267.500     +35.7%  OFF
+vignette_ratio                    0.374            0.372      -0.5%  OK
+=== middle (t=5.0 s)
+measure                       reference             test       diff
+lum_p1                            0.000            0.000      +0.0%  OK
+lum_p5                            0.000            0.000      +0.0%  OK
+lum_p50                           6.000            7.000     +16.7%  OFF
+lum_p95                          80.060           84.850      +6.0%  OK
+lum_p99                         171.330          168.570      -1.6%  OK
+lum_mean                         19.790           20.180      +2.0%  OK
+pct_above_90                      0.001            0.000    -100.0%  OK
+pct_below_5                      60.293           61.239      +1.6%  OK
+sat_mean                          0.322            0.170     -47.4%  OFF
+hue_shadows                        None             None
+hue_mids                         311.40           310.70      -0.7°  OK
+hue_highlights                   344.60           333.90     -10.7°  OFF
+glow_r50_pctW                     0.450            0.450      +0.0%  OK
+glow_r25_pctW                     0.780            0.780      +0.0%  OK
+glow_r10_pctW                    11.250            8.910     -20.8%  OFF
+glow_peak                       169.100          203.600     +20.4%  OFF
+glow_center_xy         [np.float64(0.34), np.float64(0.553)] [np.float64(0.339), np.float64(0.547)]
+contrast_top                     70.930           72.930      +2.8%  OK
+contrast_mid                    103.890          105.640      +1.7%  OK
+contrast_bot                     68.380           74.930      +9.6%  OK
+haze_far_near_ratio               1.037            0.973      -6.2%  OK
+grain_std                         0.671            0.366     -45.5%  OFF
+detail_lapvar                  1612.170         1556.380      -3.5%  OK
+vignette_ratio                    0.304            0.288      -5.3%  OK
+=== peak (t=8.4 s)
+measure                       reference             test       diff
+lum_p1                            0.000            0.000      +0.0%  OK
+lum_p5                            0.000            0.000      +0.0%  OK
+lum_p50                           4.130            6.000     +45.3%  OFF
+lum_p95                          72.500           78.850      +8.8%  OK
+lum_p99                         112.640          114.640      +1.8%  OK
+lum_mean                         17.050           17.650      +3.5%  OK
+pct_above_90                      0.001            0.000    -100.0%  OK
+pct_below_5                      62.345           63.662      +2.1%  OK
+sat_mean                          0.315            0.152     -51.8%  OFF
+hue_shadows                        None             None
+hue_mids                         308.30           304.40      -3.9°  OK
+hue_highlights                   336.20           323.60     -12.6°  OFF
+glow_r50_pctW                     0.890            0.670     -24.7%  OFF
+glow_r25_pctW                     1.340            2.900    +116.4%  OFF
+glow_r10_pctW                    24.830            6.010     -75.8%  OFF
+glow_peak                        94.500          106.900     +13.1%  OFF
+glow_center_xy         [np.float64(0.594), np.float64(0.571)] [np.float64(0.298), np.float64(0.489)]
+contrast_top                     64.930           68.850      +6.0%  OK
+contrast_mid                     86.210           93.140      +8.0%  OK
+contrast_bot                     64.930           73.850     +13.7%  OFF
+haze_far_near_ratio               1.000            0.932      -6.8%  OK
+grain_std                         0.209            0.281     +34.4%  OFF
+detail_lapvar                   794.270          653.430     -17.7%  OFF
+vignette_ratio                    0.361            0.349      -3.3%  OK

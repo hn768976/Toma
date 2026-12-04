@@ -1,0 +1,60 @@
+// Look settings shared by V1 and V2: exposure, light, atmosphere, glow,
+// texture and lens. Tuned against the reference with scripts/measure-look.py.
+
+export const LOOK = {
+  // 1. exposure / tone mapping (ACES Filmic, sRGB out)
+  exposure: 0.67,
+  saturation: 0.2, // HueSaturationEffect, -1..1
+  contrast: 0.035, // BrightnessContrastEffect (deepens the black level)
+  brightness: 0.0,
+
+  // 2. light
+  hemi: { sky: "#3a3444", ground: "#0b0909", intensity: 0.12 },
+  key: { color: "#d8c0b8", intensity: 0.17, dir: [-1.0, 0.55, 0.6] as [number, number, number] },
+  envIntensity: 0.38, // RoomEnvironment reflections on ICs
+  lidEnv: 0.04, // reflections on the chip lids / hub
+  fanLight: { color: "#ff6a28", intensity: 6.5, distance: 3.6, height: 1.4 },
+  pinLight: { color: "#ff9a48", intensity: 0.8, distance: 3.2 },
+  blueLight: { color: "#3c86ff", intensity: 1.6, distance: 2.6 },
+  traceSpill: { orange: "#ff7a30", blue: "#3a8cff", intensity: 1.6, distance: 2.6 },
+  nChipLight: { color: "#ff6a2c", intensity: 3.5, distance: 2.4 },
+
+  // 3. atmosphere
+  fog: { color: "#0b0707", density: 0.04 },
+
+  // 4. glow / bloom (mip-map bloom, fixed internal height = resolution independent)
+  bloom: { threshold: 0.7, smoothing: 0.3, intensity: 0.85, radius: 0.62, height: 540 },
+
+  // emissive multipliers (linear HDR)
+  traceIntensity: 2.0,
+  dotIntensity: 1.7,
+  fanIntensity: 3.0,
+  screenIntensity: 1.35,
+  pinIntensity: 4.2,
+  smallPinIntensity: 0.45,
+  stripIntensity: 3.2,
+  nLightIntensity: 7,
+
+  // atmosphere: floating dust (soft, out of focus, below the bloom threshold)
+  dust: { size: 0.22, intensity: 0.9, bigShare: 0.12, bigSize: 0.75, bigIntensity: 0.35 },
+  boardLineGlow: 0.45, // emissive strength of the faint blue board grid
+
+  // 5. texture
+  grain: 0.015, // film grain amplitude (sRGB units), faded out in pure black
+
+  // 6. lens
+  dof: {
+    // bokeh scale over time (s) for V1; V2 uses the same curve
+    scaleKeys: [
+      [0, 0.0],
+      [3.0, 0.3],
+      [5.0, 2.0],
+      [7.0, 4.0],
+      [10.0, 7.5],
+    ] as [number, number][],
+    focusRange: 1.5, // world units of sharp zone
+    height: 540,
+  },
+  vignette: { offset: 0.3, darkness: 0.24 },
+  chromaticAberration: 0.0003,
+};

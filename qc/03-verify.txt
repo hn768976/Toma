@@ -1,0 +1,39 @@
+{
+ "specs": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "nb_frames": 300,
+  "audio_streams": 0
+ },
+ "specs_pass": true,
+ "duration": {
+  "video": 10.0,
+  "reference": 10.0,
+  "diff_s": 0.0
+ },
+ "duration_pass": true,
+ "decode_pass": true,
+ "scan": {
+  "mean_min": 15.11,
+  "mean_max": 20.92,
+  "ref_mean_min": 15.12,
+  "ref_mean_max": 20.21,
+  "black_frames": [],
+  "frozen_runs_start": [],
+  "max_mean_jump": 0.278,
+  "ref_max_mean_jump": 0.183,
+  "flicker_frames": [],
+  "median_motion": 0.329,
+  "ref_median_motion": 0.371
+ },
+ "scan_pass": true
+}
+look over time (ref, ours, diff%/deg):
+  0.5 {'lum_p5': 0.0, 'lum_p50': 36.5, 'lum_p95': 5.7, 'lum_mean': -1.5, 'contrast_top': 4.5, 'contrast_mid': 3.8, 'contrast_bot': 9.8, 'detail_lapvar': 8.7, 'vignette_ratio': -1.7, 'sat_mean': -65.8, 'hue_mids': -5.4, 'hue_highlights': -11.9}
+  2.5 {'lum_p5': 0.0, 'lum_p50': 10.1, 'lum_p95': 1.9, 'lum_mean': -3.1, 'contrast_top': -1.4, 'contrast_mid': 1.0, 'contrast_bot': 3.5, 'detail_lapvar': -3.5, 'vignette_ratio': 5.3, 'sat_mean': -57.4, 'hue_mids': -7.2, 'hue_highlights': -20.6}
+  5.0 {'lum_p5': 0.0, 'lum_p50': 6.0, 'lum_p95': 4.8, 'lum_mean': -0.5, 'contrast_top': 1.4, 'contrast_mid': 0.6, 'contrast_bot': 8.1, 'detail_lapvar': -3.6, 'vignette_ratio': -6.9, 'sat_mean': -51.4, 'hue_mids': -5.8, 'hue_highlights': -13.0}
+  7.5 {'lum_p5': 0.0, 'lum_p50': 17.0, 'lum_p95': 3.9, 'lum_mean': -0.8, 'contrast_top': 3.5, 'contrast_mid': 2.0, 'contrast_bot': 8.0, 'detail_lapvar': -11.8, 'vignette_ratio': 3.1, 'sat_mean': -51.9, 'hue_mids': -8.4, 'hue_highlights': -12.8}
+  9.5 {'lum_p5': 0.0, 'lum_p50': 33.3, 'lum_p95': 7.9, 'lum_mean': -0.5, 'contrast_top': 3.0, 'contrast_mid': 6.8, 'contrast_bot': 6.4, 'detail_lapvar': -42.6, 'vignette_ratio': -2.7, 'sat_mean': -66.7, 'hue_mids': -7.0, 'hue_highlights': -18.1}

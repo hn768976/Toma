@@ -1,0 +1,272 @@
+{
+ "file": "04-V2-stock-candles.mp4",
+ "specs": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "nb_frames": 300,
+  "audio_streams": 0
+ },
+ "specs_pass": true,
+ "duration": {
+  "video": 10.0,
+  "reference": 10.0,
+  "diff_s": 0.0
+ },
+ "duration_pass": true,
+ "decode_errors": "",
+ "decode_pass": true,
+ "scan": {
+  "mean_min": 15.45,
+  "mean_max": 24.18,
+  "ref_mean_min": 15.12,
+  "ref_mean_max": 20.21,
+  "black_frames": [],
+  "frozen_runs_start": [],
+  "max_mean_jump": 0.59,
+  "ref_max_mean_jump": 0.183,
+  "flicker_frames": [],
+  "median_motion": 0.351,
+  "ref_median_motion": 0.371
+ },
+ "scan_pass": true,
+ "look_over_time": {
+  "0.5": {
+   "lum_p5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lum_p50": [
+    2.93,
+    4.08,
+    39.2
+   ],
+   "lum_p95": [
+    69.0,
+    73.17,
+    6.0
+   ],
+   "lum_mean": [
+    14.95,
+    15.39,
+    2.9
+   ],
+   "contrast_top": [
+    66.93,
+    70.03,
+    4.6
+   ],
+   "contrast_mid": [
+    77.93,
+    81.47,
+    4.5
+   ],
+   "contrast_bot": [
+    60.93,
+    67.03,
+    10.0
+   ],
+   "detail_lapvar": [
+    108.86,
+    132.85,
+    22.0
+   ],
+   "vignette_ratio": [
+    0.414,
+    0.424,
+    2.4
+   ]
+  },
+  "2.5": {
+   "lum_p5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lum_p50": [
+    4.93,
+    6.44,
+    30.6
+   ],
+   "lum_p95": [
+    77.43,
+    87.9,
+    13.5
+   ],
+   "lum_mean": [
+    18.38,
+    20.3,
+    10.4
+   ],
+   "contrast_top": [
+    71.93,
+    72.46,
+    0.7
+   ],
+   "contrast_mid": [
+    96.0,
+    136.39,
+    42.1
+   ],
+   "contrast_bot": [
+    64.64,
+    70.67,
+    9.3
+   ],
+   "detail_lapvar": [
+    1192.92,
+    1382.44,
+    15.9
+   ],
+   "vignette_ratio": [
+    0.282,
+    0.254,
+    -9.9
+   ]
+  },
+  "5.0": {
+   "lum_p5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lum_p50": [
+    6.0,
+    7.93,
+    32.2
+   ],
+   "lum_p95": [
+    80.06,
+    106.55,
+    33.1
+   ],
+   "lum_mean": [
+    19.79,
+    23.96,
+    21.1
+   ],
+   "contrast_top": [
+    70.93,
+    74.46,
+    5.0
+   ],
+   "contrast_mid": [
+    103.89,
+    167.46,
+    61.2
+   ],
+   "contrast_bot": [
+    68.38,
+    93.33,
+    36.5
+   ],
+   "detail_lapvar": [
+    1612.17,
+    1782.77,
+    10.6
+   ],
+   "vignette_ratio": [
+    0.304,
+    0.241,
+    -20.7
+   ]
+  },
+  "7.5": {
+   "lum_p5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lum_p50": [
+    5.0,
+    7.15,
+    43.0
+   ],
+   "lum_p95": [
+    76.93,
+    96.93,
+    26.0
+   ],
+   "lum_mean": [
+    18.56,
+    22.44,
+    20.9
+   ],
+   "contrast_top": [
+    68.5,
+    73.46,
+    7.2
+   ],
+   "contrast_mid": [
+    93.06,
+    151.65,
+    63.0
+   ],
+   "contrast_bot": [
+    67.5,
+    89.76,
+    33.0
+   ],
+   "detail_lapvar": [
+    1187.84,
+    1186.62,
+    -0.1
+   ],
+   "vignette_ratio": [
+    0.35,
+    0.297,
+    -15.1
+   ]
+  },
+  "9.5": {
+   "lum_p5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lum_p50": [
+    3.0,
+    4.29,
+    43.0
+   ],
+   "lum_p95": [
+    68.5,
+    75.46,
+    10.2
+   ],
+   "lum_mean": [
+    15.04,
+    16.0,
+    6.4
+   ],
+   "contrast_top": [
+    65.93,
+    68.17,
+    3.4
+   ],
+   "contrast_mid": [
+    77.64,
+    84.04,
+    8.2
+   ],
+   "contrast_bot": [
+    63.83,
+    72.25,
+    13.2
+   ],
+   "detail_lapvar": [
+    170.28,
+    108.06,
+    -36.5
+   ],
+   "vignette_ratio": [
+    0.415,
+    0.421,
+    1.4
+   ]
+  }
+ }
+}
