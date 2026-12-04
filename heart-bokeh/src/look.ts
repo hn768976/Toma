@@ -84,7 +84,7 @@ export const LAYOUT_LOOK: Record<1 | 2, LayoutLook> = {
 
 export const LOOK = {
   /** Film grain amplitude in palette units (faded out in black). */
-  grain: 0.014,
+  grain: 0.011,
   /** Final dither amplitude in 8-bit steps (±1/255, triangular). */
   dither: 1.0,
   /** The ambient haze fades as exposure^ambientFade (it lags the hearts on fade-in, as in the reference). */
@@ -94,5 +94,5 @@ export const LOOK = {
   /** Multiplies every heart's fitted lobe asymmetry (1 = as fitted, 0 = symmetric icon hearts). */
   lobeAsym: 1.0,
   /** Pushes the brightest overlaps toward the top (yellow-white) of the palette, 0 = off. */
-  highlightLift: 0.5,
+  highlightLift: 0.25,
 };
