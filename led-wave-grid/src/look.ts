@@ -27,7 +27,7 @@ export const LOOK = {
   // exposure: multiplies the band intensity before the ramp (1 = plateau hits ramp top)
   exposure: 1.06,
   // per-LED emission when off (idle lamp face barely visible)
-  offEmission: 0.04,
+  offEmission: 0.012,
   // floor intensity applied to every lamp (ambient spill from the rig)
   ambient: 0.0,
   // lamp face

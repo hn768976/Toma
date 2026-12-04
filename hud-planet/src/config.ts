@@ -27,8 +27,8 @@ export const PLANET = {
   lightUp: [1.62, 1.8] as Span, // ink splash bursts out, planet lights up
   splashCentre: [279, 182] as Vec2, // splash on the planet (design units)
   splashRadius: 66,
-  coreCentre: [274, 188] as Vec2,
-  coreRadius: 32,
+  coreCentre: [272, 183] as Vec2,
+  coreRadius: 25,
   spinDegPerSec: 1.6, // slow rotation of the surface texture
   rings: {
     rim: [1.6, 1.85] as Span,
@@ -44,10 +44,10 @@ export const DIAMOND = {
   ring: { r: 66.5, span: [0.25, 0.45] as Span },
   redRing: { r: 75, from: 115, to: 395, span: [0.6, 0.9] as Span },
   halfDiag: 42,
-  outline: [0.45, 0.7] as Span,
+  outline: [0.62, 0.88] as Span,
   cubeR: 25,
-  cube: [0.5, 0.75] as Span,
-  splash: [0.4, 0.8] as Span, // ink growth
+  cube: [0.7, 0.95] as Span,
+  splash: [0.42, 1.1] as Span, // ink growth (starts as scattered shards)
   dots: { at: [[468, 275], [492, 299], [460, 307]] as Vec2[], span: [0.5, 0.7] as Span },
   smallRing: { at: [473, 292] as Vec2, r: 5, span: [0.55, 0.7] as Span },
 };
@@ -81,9 +81,9 @@ export const EMBLEM = {
   degPerSec: 6,
 };
 
-export const RIGHT_TRIANGLE = { centre: [720, 352] as Vec2, size: 64, span: [1.0, 1.3] as Span };
-export const MOLECULE = { centre: [272, 438] as Vec2, r: 15, span: [1.0, 1.35] as Span };
-export const ICONS = { at: [[370, 412], [410, 412], [447, 412]] as Vec2[], size: 24, span: [1.3, 1.6] as Span };
+export const RIGHT_TRIANGLE = { centre: [720, 352] as Vec2, size: 64, span: [1.0, 1.3] as Span, fill: [4.5, 6.5] as Span };
+export const MOLECULE = { centre: [272, 438] as Vec2, r: 15, span: [1.0, 1.35] as Span, inner: [5.0, 6.5] as Span };
+export const ICONS = { at: [[370, 412], [410, 412], [447, 412]] as Vec2[], size: 24, span: [1.3, 1.6] as Span, morph: [9.5, 10.2] as Span };
 
 export const PANEL_TR = {
   box: [633, 75, 768, 165] as [number, number, number, number],
@@ -139,7 +139,7 @@ export const TEXTS: TextBlock[] = [
   // top-right panel
   { at: [645, 88], size: 3.2, n: 16, color: "accent", span: [1.9, 2.3], seed: 11 },
   { at: [645, 96], size: 2.4, n: 30, color: "dim", span: [1.95, 2.35], seed: 12 },
-  { at: [645, 106], size: 2.6, n: 11, lines: 7, lineGap: 7.2, color: "accent", span: [2.0, 2.6], seed: 13, blink: 3.7 },
+  { at: [645, 106], size: 2.6, n: 11, lines: 7, lineGap: 7.2, color: "dim", span: [2.0, 2.6], seed: 13, blink: 3.7 },
   { at: [719, 126], size: 3.4, n: 7, color: "line", span: [2.2, 2.5], seed: 14 },
   // right text block
   { at: [713, 198], size: 6, n: 15, color: "line", span: [3.4, 3.7], seed: 15 },
@@ -155,8 +155,19 @@ export const TEXTS: TextBlock[] = [
   // bottom left
   { at: [212, 370], size: 5, n: 11, color: "accent", span: [1.6, 2.0], seed: 24 },
   { at: [212, 380], size: 2.4, n: 18, color: "line", span: [1.7, 2.1], seed: 25 },
+  { at: [236, 389], size: 2.2, n: 10, lines: 7, lineGap: 5.5, color: "dim", span: [1.9, 2.5], seed: 28 },
   { at: [214, 389], size: 2.2, n: 9, lines: 7, lineGap: 5.5, color: "dim", span: [1.8, 2.4], seed: 26 },
   { at: [292, 388], size: 5, n: 10, color: "accent", span: [1.3, 1.7], seed: 27 },
+];
+
+// Soft coloured glow pools behind dials (additive, linear light). They fade in
+// with their element; colour keys refer to the palette.
+export const GLOW_POOLS: { at: Vec2; r: number; amount: number; color: "accent" | "line" | "ink"; span: Span }[] = [
+  { at: [566, 272], r: 70, amount: 0.05, color: "accent", span: [0.6, 1.2] },
+  { at: [485, 122], r: 50, amount: 0.035, color: "accent", span: [1.5, 2.2] },
+  { at: [720, 360], r: 34, amount: 0.03, color: "accent", span: [4.5, 6.5] },
+  { at: [272, 438], r: 22, amount: 0.025, color: "accent", span: [5.0, 6.5] },
+  { at: [565, 400], r: 55, amount: 0.03, color: "ink", span: [1.4, 2.2] },
 ];
 
 // Background nebula: anisotropic Gaussian colour blobs (fitted to the
@@ -200,17 +211,17 @@ export type Palette = {
 };
 
 export const PALETTE_V1: Palette = {
-  line: "#5ee6e2",
-  lineDim: "#4fa6b8",
-  accent: "#d8485a",
+  line: "#64def4",
+  lineDim: "#8cb4c2",
+  accent: "#e0606a",
   bar: "#4fe0c4",
   gearFill: "#1d4a55",
   planetDeep: "#020a18",
   planetBase: "#2a86f4",
   planetLight: "#4ab2fa",
-  planetSplash: "#4aaaf0",
+  planetSplash: "#6cbcf2",
   planetCore: "#00004e",
-  diamondSplash: "#46aaf4",
+  diamondSplash: "#5cb8f4",
   flareCore: "#ffffff",
   flareHalo: "#d0a0dc",
   nebulaMatrix: [0.88, 0, 0, 0, 1.0, 0, 0, 0, 1.1], // slight blue bias (look-over-time check: shadows read too violet)

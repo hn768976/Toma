@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
-import { DESIGN, DIAMOND, FLARE, FPS, NEBULA_BLOBS, Palette, PALETTE_V1, PALETTE_V2, PLANET, Span } from "./config";
+import { DESIGN, DIAMOND, FLARE, FPS, GLOW_POOLS, NEBULA_BLOBS, Palette, PALETTE_V1, PALETTE_V2, PLANET, Span } from "./config";
 import { drawHud } from "./hud";
 import { lin, LOOK } from "./look";
 
@@ -48,6 +48,9 @@ uniform sampler2D uHud, uGlow1, uGlow2; uniform vec2 uGlowAmt;
 uniform float uGrain, uDither;
 uniform vec3 uBlackLift;
 uniform vec2 uAtmo; // planet atmosphere glow: amount, width
+uniform float uLimb;
+uniform vec4 uPools[${GLOW_POOLS.length}];   // x, y, radius, strength (already faded in)
+uniform vec3 uPoolCol[${GLOW_POOLS.length}];
 out vec4 outColor;
 
 float hash(vec3 p){
@@ -79,12 +82,13 @@ float ink(vec2 q, float R, float g, float s, float aa, out float fib){
   vec2 w = q / R;
   float r = length(w) + 1e-4;
   float ang = atan(w.y, w.x);
-  float n1 = fbm(w * 1.25 + s * 3.7 + vec2(uT * 0.01, 0.0));
-  float n2 = fbm(w * 3.1 + s * 1.3);
-  float field = (g * 0.7 - r) + 2.6 * (n1 - 0.5) + 0.45 * (n2 - 0.5);
+  float n1 = fbm(w * 1.25 + s * 3.7 + vec2(uT * 0.03, uT * 0.017));
+  float n2 = fbm(w * 3.1 + s * 1.3 + vec2(0.0, uT * 0.02));
+  float spike = vnoise(vec2(ang * 22.0 + s * 5.0, 0.5)) * 0.6 + vnoise(vec2(ang * 47.0 - s, 1.5)) * 0.4;
+  float field = (g * 0.7 - r) + 2.6 * (n1 - 0.5) + 0.3 * (n2 - 0.5) + 0.16 * r * (spike - 0.45);
   float streak = vnoise(vec2(ang * 70.0 + s * 9.0, r * 2.0)) * 0.65 + vnoise(vec2(ang * 140.0, r * 4.0 + s)) * 0.35;
   float px = aa / R;
-  float core = smoothstep(-px - 0.06, px + 0.02, field);
+  float core = smoothstep(-px - 0.09, px + 0.03, field);
   float fr = smoothstep(-0.3, 0.0, field + 0.08 * (streak - 0.5)) * mix(0.45, 0.9, streak);
   fib = vnoise(vec2(ang * 34.0 + s, r * 6.0)) * 0.6 + vnoise(w * 9.0 + s) * 0.4;
   return max(core, fr * 0.85) * step(0.001, g);
@@ -108,6 +112,12 @@ void main(){
   neb *= 1.0 - smoothstep(1.0 - uMaskSoft, 1.0, length(m));
   vec3 col = neb + uBlackLift;
 
+  // ---- glow pools behind HUD elements ---------------------------------------
+  for (int i = 0; i < ${GLOW_POOLS.length}; i++){
+    vec2 d = (p - uPools[i].xy) / uPools[i].z;
+    col += uPoolCol[i] * uPools[i].w * exp(-dot(d, d));
+  }
+
   // ---- planet ---------------------------------------------------------------
   vec2 dq = (p - uPC) / uPR;
   float pr = length(dq);
@@ -126,12 +136,13 @@ void main(){
     pc *= shade * mix(uPlanetLook.y, uPlanetLook.z, uPLit);
     pc *= mix(vec3(0.8, 0.72, 1.25), vec3(1.0), uPLit);   // before the light-up: royal blue, leaning violet
     pc += uPLight * 0.25 * smoothstep(0.66, 0.85, fbm3(ns * uPlanetLook.w * 4.0 + 2.0)) * clamp(shade - 0.2, 0.0, 1.0); // bright streaks
+    pc *= mix(uLimb, 1.0, sqrt(z));                     // limb darkening (3D read)
     pc += uPLight * pow(1.0 - z, 4.0) * uPlanetLook2.x * clamp(shade, 0.2, 1.0);
     // ink splash and dark core (screen-space decal)
     if (uSplash > 0.0){
       float fib, fib2;
       float a = ink(p - uSC, uSR, uSplash, 1.0, aa, fib);
-      vec3 sc = mix(uPSplash, uPSplash * 1.45 + 0.03, uPlanetLook2.y * fib);
+      vec3 sc = mix(uPSplash, mix(uPSplash, vec3(0.75, 0.9, 1.0) * dot(uPSplash, vec3(0.3, 0.5, 0.2)) * 2.2, 0.5), uPlanetLook2.y * fib);
       pc = mix(pc, sc, a * 0.96);
       float c = ink(p - uCC, uCR, smoothstep(0.15, 0.8, uSplash), 7.0, aa, fib2);
       pc = mix(pc, uPCore, c);
@@ -146,7 +157,7 @@ void main(){
   if (uSplash > 0.0){
     for (int i = 0; i < NW; i++){
       float fib;
-      float a = ink(p - uWisps[i].xy, uWisps[i].z, uSplash, uWisps[i].w, aa, fib);
+      float a = ink(p - uWisps[i].xy, uWisps[i].z, uSplash, uWisps[i].w, aa * 5.0, fib);
       col = mix(col, uPSplash * (0.75 + 0.45 * fib), a * 0.7);
     }
   }
@@ -158,13 +169,13 @@ void main(){
     float dd = abs(q.x) + abs(q.y);
     float e = (dd - uDH) / uDLook.x;              // 0 on the outline, 1 at full reach
     float ang = atan(q.y, q.x);
-    float n1 = fbm(q * 0.045 + 4.0 + vec2(uT * 0.008, 0.0));
+    float n1 = fbm(q * 0.045 + 4.0 + vec2(uT * 0.025, uT * 0.012));
     float n2 = fbm(q * 0.13 + 9.0);
-    float field = uDGrow * (0.3 + 3.4 * (n1 - 0.5)) - e + 0.3 * (n2 - 0.5);
+    float field = uDGrow * (0.3 + 6.0 * (n1 - 0.5)) - e + 0.3 * (n2 - 0.5) - 0.3 * (1.0 - uDGrow);
     float streak = vnoise(vec2(ang * 60.0, dd * 0.06)) * 0.65 + vnoise(vec2(ang * 130.0, 2.0)) * 0.35;
     float px = 0.8 / uS / uDLook.x;
     float a = smoothstep(-px - 0.06, px + 0.02, field);
-    a = max(a, smoothstep(-0.25, 0.0, field + 0.05 * (streak - 0.5)) * mix(0.55, 0.85, streak));
+    a = max(a, smoothstep(-0.1, 0.0, field + 0.08 * (streak - 0.5)) * mix(0.5, 0.9, streak));
     a *= smoothstep(uDH - 4.0, uDH - 1.5, dd);   // the diamond's inside stays clear
     a *= 1.0 - smoothstep(60.0, 64.0, r);
     float fib = vnoise(vec2(ang * 30.0, dd * 0.15)) * 0.6 + 0.4 * vnoise(q * 0.9);
@@ -394,6 +405,15 @@ export const HudPlanet: React.FC<{ variant: "v1" | "v2"; frameOverride?: number 
     gl.uniform2f(loc("uGlowAmt"), LOOK.glowTight.amount, LOOK.glowWide.amount);
     gl.uniform1f(loc("uGrain"), LOOK.grain);
     gl.uniform3fv(loc("uBlackLift"), LOOK.blackLift);
+    gl.uniform1f(loc("uLimb"), LOOK.planet.limb);
+    const pools = new Float32Array(GLOW_POOLS.length * 4);
+    const poolCol = new Float32Array(GLOW_POOLS.length * 3);
+    GLOW_POOLS.forEach((g, i) => {
+      pools.set([g.at[0], g.at[1], g.r, g.amount * LOOK.poolGain * smooth(ramp(t, g.span))], i * 4);
+      poolCol.set(lin(g.color === "accent" ? pal.accent : g.color === "line" ? pal.line : pal.diamondSplash), i * 3);
+    });
+    gl.uniform4fv(loc("uPools"), pools);
+    gl.uniform3fv(loc("uPoolCol"), poolCol);
     gl.uniform2f(loc("uAtmo"), LOOK.planet.atmosphere, LOOK.planet.atmosphereWidth);
     gl.uniform1f(loc("uDither"), LOOK.dither);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

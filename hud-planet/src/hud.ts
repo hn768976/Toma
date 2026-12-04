@@ -148,7 +148,7 @@ const drawPlanetRings = (ctx: Ctx, t: number, pal: Palette) => {
   // dashed red ring, slowly rotating
   const pd = prog(t, R.redDash.span);
   if (pd > 0) {
-    style(ctx, pal.accent, LOOK.lineWidth, flick(t, R.redDash.span, 3));
+    style(ctx, pal.accent, LOOK.thinWidth, flick(t, R.redDash.span, 3));
     const n = R.redDash.dashes;
     const rot = t * R.redDash.degPerSec;
     for (let i = 0; i < Math.floor(n * pd); i++) {
@@ -197,7 +197,9 @@ const drawDiamond = (ctx: Ctx, t: number, pal: Palette) => {
   const c = DIAMOND.centre;
   style(ctx, pal.line, LOOK.lineWidth * 1.25, flick(t, DIAMOND.ring.span, 10));
   circleP(ctx, c, DIAMOND.ring.r, prog(t, DIAMOND.ring.span), -90);
-  style(ctx, pal.accent, LOOK.lineWidth * 0.9, flick(t, DIAMOND.redRing.span, 11));
+  style(ctx, pal.lineDim, LOOK.thinWidth * 0.8, 0.6 * flick(t, [0.3, 0.5], 18));
+  arcP(ctx, c, 82, -75, -25, prog(t, [0.3, 0.5]));
+  style(ctx, pal.accent, LOOK.thinWidth * 1.2, flick(t, DIAMOND.redRing.span, 11));
   arcP(ctx, c, DIAMOND.redRing.r, DIAMOND.redRing.from, DIAMOND.redRing.to, prog(t, DIAMOND.redRing.span));
   // diamond outline (+ partial second outline)
   const h = DIAMOND.halfDiag;
@@ -318,6 +320,9 @@ const drawEmblem = (ctx: Ctx, t: number, pal: Palette) => {
     polyP(ctx, tri, po, true);
     tri.forEach((p) => circleP(ctx, p, 9, po));
     circleP(ctx, c, 13, po, 0);
+    circleP(ctx, [c[0] + 8, c[1] - 6], 22, po, 30);
+    circleP(ctx, [c[0] - 9, c[1] + 5], 17, po, 200);
+    polyP(ctx, [[140, 150], [140, 155]], po);
     style(ctx, pal.accent, 1, po);
     dot(ctx, [140, 158], 2.2);
     dot(ctx, [139, 172], 2.2);
@@ -344,6 +349,15 @@ const drawRightTriangle = (ctx: Ctx, t: number, pal: Palette) => {
     polyP(ctx, regular([c[0], c[1] + 6], r, 3, -90), p, true);
     ctx.lineWidth = LOOK.thinWidth;
   }
+  const pf = prog(t, RIGHT_TRIANGLE.fill);
+  if (pf > 0) {
+    ctx.globalAlpha = 0.12 * pf * LOOK.hudOpacity;
+    const tri = regular([c[0], c[1] + 6], (s / Math.sqrt(3)) * 0.84, 3, -90);
+    ctx.beginPath();
+    tri.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+    ctx.closePath();
+    ctx.fill();
+  }
   // inner label "> < <"
   style(ctx, pal.line, 0.9, p);
   [CHEVRON_R, CHEVRON_L, CHEVRON_L].forEach((g, i) => drawGlyph(ctx, g, c[0] - 10 + i * 7, c[1] + 1, 7));
@@ -359,6 +373,16 @@ const drawMolecule = (ctx: Ctx, t: number, pal: Palette) => {
   style(ctx, pal.accent, LOOK.lineWidth, flick(t, MOLECULE.span, 60));
   const hex = regular(c, MOLECULE.r, 6, -90 + t * 1.5);
   polyP(ctx, hex, p, true);
+  const pin = prog(t, MOLECULE.inner);
+  if (pin > 0) {
+    ctx.globalAlpha = 0.14 * pin * LOOK.hudOpacity;
+    ctx.beginPath();
+    hex.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+    ctx.closePath();
+    ctx.fill();
+    style(ctx, pal.accent, LOOK.thinWidth, pin);
+    polyP(ctx, regular(c, MOLECULE.r * 0.7, 6, -90 + t * 1.5), pin, true);
+  }
   style(ctx, pal.accent, LOOK.thinWidth, p);
   polyP(ctx, [hex[0], [285, 398]], p);
   circleP(ctx, [285, 395], 3, p);
@@ -380,7 +404,18 @@ const drawIcons = (ctx: Ctx, t: number, pal: Palette) => {
     const h = ICONS.size / 2;
     style(ctx, pal.line, LOOK.thinWidth * 1.2, flick(t, span, 70 + i));
     if (i === 0) {
-      circleP(ctx, c, h * 0.8, p);
+      const m = prog(t, ICONS.morph);
+      if (m < 1) {
+        ctx.globalAlpha *= 1 - m;
+        circleP(ctx, c, h * 0.8, p);
+      }
+      if (m > 0) {
+        ctx.globalAlpha = LOOK.hudOpacity * m;
+        ctx.beginPath();
+        ctx.roundRect(c[0] - h, c[1] - h, 2 * h, 2 * h, 5);
+        ctx.stroke();
+        ctx.fillRect(c[0] - 6, c[1] + h + 3, 12, 1.4);
+      }
       circleP(ctx, [c[0] - 2, c[1] + 2], 2.5, p);
     } else if (i === 1) {
       polyP(ctx, [[c[0] - h, c[1] - h + 4], [c[0] - h + 4, c[1] - h], [c[0] + h, c[1] - h], [c[0] + h, c[1] + h], [c[0] - h, c[1] + h]], p, true);

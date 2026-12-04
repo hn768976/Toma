@@ -11,14 +11,16 @@ export const LOOK = {
   hudCrisp: 0.45, // share of the un-blurred strokes laid back over the soft ones
   // glow around HUD strokes: two blurred copies added on top (linear light)
   glowTight: { blur: 2.2, amount: 0.665 },
-  glowWide: { blur: 8.0, amount: 0.35 },
+  glowWide: { blur: 9.0, amount: 0.6 },
+  // soft coloured glow pools behind dials (config: GLOW_POOLS)
+  poolGain: 1.0,
   // nebula
   nebulaGain: 0.85,
   nebulaNoise: 0.5, // cloudy modulation depth
   nebulaNoiseScale: 0.011, // per design unit
   nebulaDrift: 0.6, // design units per second (very slow)
   // black surround: elliptical mask (design units)
-  mask: { cx: 452, cy: 250, rx: 470, ry: 268, soft: 0.2 },
+  mask: { cx: 452, cy: 250, rx: 480, ry: 280, soft: 0.35 },
   // planet shading
   planet: {
     light: [0.85, 0.3, 0.35] as [number, number, number], // light dir (x right, y up, z towards viewer)
@@ -27,12 +29,13 @@ export const LOOK = {
     exposureLit: 1.5,
     surfaceScale: 3.2,
     rimGlow: 0.35,
+    limb: 0.45, // brightness at the limb relative to the disc centre
     atmosphere: 0.05, // soft blue glow just outside the planet limb
     atmosphereWidth: 6,
     splashSoft: 0.12,
     splashFibre: 0.55, // streaky fibre contrast inside the ink
   },
-  diamondSplash: { reach: 30, fibre: 0.5, soft: 0.1, alpha: 0.95 },
+  diamondSplash: { reach: 36, fibre: 0.5, soft: 0.1, alpha: 0.95 },
   flare: { core: 6.5, halo: 36, wide: 120, coreGain: 5.0, haloGain: 0.6, wideGain: 0.05 },
   // film grain (sRGB std-dev) and banding dither
   grain: 0.0049,
