@@ -1,7 +1,9 @@
+led-wall npm ci OK 4 s
 V1-led-wall OK 4 s (3840, 2160)
-V2-led-wall OK 4 s (3840, 2160)
-LookDev-led-wall OK 3 s (3840, 2160)
-LookCheck-led-wall OK 4 s (3840, 2160)
-V1-hud-dashboard OK 8 s (3840, 2160)
-V2-hud-dashboard OK 9 s (3840, 2160)
+V2-led-wall OK 3 s (3840, 2160)
+LookDev-led-wall OK 4 s (3840, 2160)
+LookCheck-led-wall OK 3 s (3840, 2160)
+hud-dashboard npm ci OK 5 s
+V1-hud-dashboard OK 7 s (3840, 2160)
+V2-hud-dashboard OK 6 s (3840, 2160)
 LookDev-hud-dashboard OK 7 s (3840, 2160)

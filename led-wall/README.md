@@ -80,9 +80,9 @@ Measured on a 4-core cloud container with software (SwiftShader/ANGLE) WebGL, no
 
 | render | frames | measured time | per frame |
 |---|---|---|---|
-| 1080p (`--scale=0.5`), V1 | 301 | __LV1__ s | __LV1F__ s |
-| 1080p (`--scale=0.5`), V2 | 301 | __LV2__ s | __LV2F__ s |
-| 4K (`--scale=1`), estimated | 301 | ≈ __L4K__ s | ≈ __L4KF__ s |
+| 1080p (`--scale=0.5`), V1 | 301 | 155 s | 0.51 s |
+| 1080p (`--scale=0.5`), V2 | 301 | 152 s | 0.50 s |
+| 4K (`--scale=1`), estimated | 301 | ≈ 675 s | ≈ 2.2 s |
 
 4K is estimated as 4× the pixels of 1080p at the measured per-frame time, plus 10% for encoding: the
 bulb, bloom and composite passes all scale with pixel count. On a machine with a GPU, expect it to be much faster.

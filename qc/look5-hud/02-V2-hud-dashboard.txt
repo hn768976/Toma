@@ -1,25 +1,25 @@
-mean_lum         ref    0.1161  out    0.1273     +10% 
-lum_p1           ref   0.03155  out   0.03418      +8% 
-lum_p5           ref   0.03945  out   0.03839      -3% 
-lum_p50          ref   0.08528  out   0.08338      -2% 
-lum_p95          ref    0.3201  out    0.3663     +14%   <-- off
-lum_p99          ref    0.6404  out    0.5741     -10%   <-- off
+mean_lum         ref    0.1161  out    0.1214      +5% 
+lum_p1           ref   0.03155  out   0.03412      +8% 
+lum_p5           ref   0.03945  out   0.03827      -3% 
+lum_p50          ref   0.08528  out   0.08019      -6% 
+lum_p95          ref    0.3201  out    0.3399      +6% 
+lum_p99          ref    0.6404  out    0.5623     -12%   <-- off
 pct_above_90     ref  0.003389  out         0   -0.003 
-pct_below_05     ref     12.45  out     14.16     +14%   <-- off
-mean_sat         ref    0.7026  out    0.7769     +11%   <-- off
-hue_shadows      ref     232.2  out     229.7      -3° 
-hue_mids         ref     231.3  out     228.7      -3° 
-hue_highs        ref     222.2  out     221.5      -1° 
+pct_below_05     ref     12.45  out     15.23     +22%   <-- off
+mean_sat         ref    0.7026  out    0.7843     +12%   <-- off
+hue_shadows      ref     232.2  out     229.8      -2° 
+hue_mids         ref     231.3  out     228.9      -2° 
+hue_highs        ref     222.2  out     222.2      +0° 
 glow_r50_pctW    ref     1.581  out     1.247     -21%   <-- off
-glow_r25_pctW    ref     2.361  out     2.561      +8% 
+glow_r25_pctW    ref     2.361  out     2.539      +8% 
 glow_r10_pctW    ref     10.47  out      9.71      -7% 
-contrast_top     ref    0.3006  out    0.2992      -0% 
-contrast_mid     ref    0.3091  out    0.3526     +14%   <-- off
-contrast_bot     ref    0.2174  out    0.3295     +52%   <-- off
-contrast_near    ref    0.2531  out    0.3512     +39%   <-- off
-contrast_far     ref    0.2965  out    0.2984      +1% 
-grain_std        ref    0.4975  out    0.6479     +30%   <-- off
-detail_lapvar    ref      17.6  out     23.39     +33%   <-- off
-vignette_ratio   ref    0.5601  out    0.6831     +22%   <-- off
+contrast_top     ref    0.3006  out    0.2781      -7% 
+contrast_mid     ref    0.3091  out    0.3289      +6% 
+contrast_bot     ref    0.2174  out    0.2969     +37%   <-- off
+contrast_near    ref    0.2531  out     0.325     +28%   <-- off
+contrast_far     ref    0.2965  out    0.2831      -5% 
+grain_std        ref    0.4975  out    0.6477     +30%   <-- off
+detail_lapvar    ref      17.6  out     23.24     +32%   <-- off
+vignette_ratio   ref    0.5601  out    0.7189     +28%   <-- off
 
-12/23 measures within tolerance
+14/23 measures within tolerance

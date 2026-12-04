@@ -417,3 +417,17 @@ No light rays or dust are visible in either image.
 9. **Particles.** Neither set has floating particles. Both have a dot or line grid, and the reference's grid is a little more visible.
 
 The camera change is clearly visible. The attempt moves from a steep oblique angle (frame 1) to a more frontal, downward-tilted view (frame 3), while the reference keeps a steady oblique drift. The concept is the same (a perspective HUD data wall with depth of field in blue, cyan and orange), but the quality is not equal. The attempt is cruder and more repetitive, with thick strokes, muted colour and flatter lighting.
+
+## Visual match HUD V2 round 3
+
+1. **Scale and density of widgets.** The reference packs many small, delicate widgets with thin strokes, tiny labels and lots of fine numbers, edge to edge. The attempt's widgets are larger and chunkier, with thick rounded bars and big gauges (87, 75, MAX, CORE 22/35). In frames 2–3 there are fewer elements per frame and more empty dark gaps, for example the upper-left of attempt-3 and between gauges.
+2. **Variety.** The reference never visibly repeats a widget. The attempt repeats the same modules (MAX ring, CORE ring, SYNC list, orange/blue donut, wavy area chart), so it reads as tiled.
+3. **Colour.** The reference uses saturated electric cyan, royal blue and vivid orange. The attempt's cyans are paler and more grey-teal, and its blues are more muted, so the overall look is slightly washed out.
+4. **Dark areas and vignette.** The reference has near-black corners and edges, a strong vignette, and a bright blue-violet light haze at the top right. The attempt's background is a flatter, lighter navy everywhere and its vignette is weaker. The top-right haze is only faintly there in attempt-1 and missing in frames 2–3.
+5. **Depth-of-field character.** In the reference, the blur is a soft smear of out-of-focus panels on the left and right. In attempt-1, the blurred far side turns into a dense mosaic of round glowing bokeh blobs, many of them orange. These read as particles, which the reference does not have.
+6. **Sharpness.** The reference's in-focus band is still slightly soft and video-like, and its text is small and thin. The attempt's in-focus elements are crisp, clean vector shapes with large, highly legible text, which makes it look more synthetic.
+7. **Panel structure.** The reference shows clear rectangular panel frames with fine grid lines plus a dot grid. The attempt has a dot grid with only faint panel cells, so the structure is less defined.
+8. **Glow.** The reference has a subtle bloom on its bright cyan elements. The attempt's bloom is similar but a little weaker on sharp elements.
+9. **Fine detail that is missing.** The attempt lacks the thin multi-line charts, tiny axis numbers, small "DATA 12" style captions and the wide horizontal-bar stacks with labels.
+
+**Answers to your two questions:** Yes, the camera change is clearly visible. In the reference, the wall pans with the near side blurred on the left. The attempt starts with the plane receding hard to the right, then moves to a closer, more frontal top-tilted view. Everything else is the same concept (dark-navy HUD dashboard wall, cyan/blue/orange palette, shallow depth of field), but not the same quality. The attempt is coarser and more repetitive, lower in contrast and desaturated, missing the deep vignette and the top-right light haze, and it adds bokeh-blob particles that the reference does not have.

@@ -15,8 +15,8 @@
  "flicker_events": 0,
  "flicker_frames": [],
  "mean_luma_range": [
-  30.1,
-  37.7
+  28.8,
+  36.1
  ],
- "banding_flat_ratio": 0.52
+ "banding_flat_ratio": 0.521
 }

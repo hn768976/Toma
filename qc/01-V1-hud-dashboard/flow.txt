@@ -1,2 +1,2 @@
-01-V1-hud-dashboard.mp4 fps 30.0 centre flow px/s @898w [29.7  7. ]
+01-V1-hud-dashboard.mp4 fps 30.0 centre flow px/s @898w [29.5  6.8]
 3466722117.mp4 fps 25.0 centre flow px/s @898w [30.3  7.2]
