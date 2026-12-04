@@ -112,8 +112,9 @@ yuv420p previews at **25 fps** with a stock-agency watermark, which is ignored.
   - Post-processing adds a depth of field patched to a diagonal (tilted) focus plane, bloom, tone
     mapping, grade, grain, sharpening and dither.
 - **Version 2 choice: camera angle.** Its character is the steep perspective and the diagonal
-  sweep of the rows. Mirroring the sweep from the lower left, with a longer lens, a slight barrel
-  bend and the opposite roll, gives a clearly different composition. Cells, colours, light and data stay identical. A
+  sweep of the rows. Moving the camera up to look steeply down onto the table, with the rows
+  sloping the other way, gives a clearly different composition while the ticker column stays in
+  view. Cells, colours, light and data stay identical. A
   palette change would lose the silver-blue look that defines it, and a different camera movement
   would barely show against the reference's very slow drift.
 <!--/ANALYSIS-->

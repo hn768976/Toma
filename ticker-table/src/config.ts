@@ -158,7 +158,7 @@ export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
   // column widths above were measured from the same fit. The reference rows are
   // straight, so there is no lens distortion.
   v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 16.8 },
-  v2: { fov: 24, k: -0.012, position: [-2.5, -7.0, 9.5], target: [4.2, 6.0, 0], roll: -18, focus: 18.5 },
+  v2: { fov: 30, k: 0, position: [15.0, 1.0, 19.0], target: [10.5, 6.5, 0], roll: 24, focus: 19.5 },
 };
 
 /**

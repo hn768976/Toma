@@ -59,9 +59,9 @@ npx remotion still V1-ticker-table out/V1-frame150-4k.png --frame=150 --scale=1 
 
 **The camera angle.** V1 uses the camera solved from the reference (`scripts/fit-camera-B.py`, which needs
 Python 3 with numpy, ffmpeg and the reference clip): a 30.5° vertical lens from the lower right, looking up-left across the table,
-so the rows fan out toward the left. V2 (`CAMERAS.v2` in `src/config.ts`) moves to the lower left,
-closer, with a 24° lens, a slight barrel bend and the opposite roll. The rows now climb steeply to
-the right, and the near cells are large and close.
+so the rows fan out toward the left. V2 (`CAMERAS.v2` in `src/config.ts`) rises above the table
+and looks steeply down onto it, with a 30° lens and a roll of 24°. The rows now slope down to the
+right in a flatter, overhead perspective, and the ticker column with its arrows sits right of centre.
 
 Everything else is identical: the table, data, timing, drift, lighting and the whole look. Only the
 focus distance follows the new camera, so the sharp band still crosses the middle of the frame.
