@@ -109,7 +109,9 @@ export const neonMaterial = (
       void main() {
         // soft ends so the reveal never pops
         float endSoft = ${reflection ? "0.25" : "0.02"};
-        float vis = smoothstep(uTail - endSoft, uTail + endSoft, vS) * (1.0 - smoothstep(uHead - endSoft, uHead + endSoft, vS));
+        // the erasing tail fades out over a longer stretch (never a blunt cut)
+        float tailSoft = ${reflection ? "0.25" : LOOK.neon.tailFade.toFixed(3)};
+        float vis = smoothstep(uTail, uTail + 2.0 * tailSoft, vS) * (1.0 - smoothstep(uHead - endSoft, uHead + endSoft, vS));
         if (vis <= 0.0) discard;
         float d = abs(vSide);
         vec3 c;
@@ -121,7 +123,7 @@ export const neonMaterial = (
                float core = 1.0 - smoothstep(${LOOK.neon.coreWidth.toFixed(4)} - aa, ${LOOK.neon.coreWidth.toFixed(4)} + aa, d);
                float glow = exp(-0.5 * pow(d / ${LOOK.neon.glowWidth.toFixed(4)}, 2.0));
                float inner = exp(-0.5 * pow(d / ${innerWidth.toFixed(4)}, 2.0)) * ${LOOK.neon.innerGain.toFixed(3)};
-               float halo = exp(-d / ${(LOOK.neon.glowWidth * 1.6).toFixed(4)}) * 0.2 * ${haloGain.toFixed(3)};
+               float halo = exp(-d / ${LOOK.neon.haloWidth.toFixed(4)}) * 0.5 * ${haloGain.toFixed(3)};
                glow *= ${haloGain.toFixed(3)};
                float win = 1.0 - smoothstep(${(LOOK.neon.ribbonHalfWidth * 0.55).toFixed(4)}, ${LOOK.neon.ribbonHalfWidth.toFixed(4)}, d);
                // white-hot core · tight saturated band · dim wide halo
@@ -141,7 +143,7 @@ export const neonMaterial = (
   });
 
 /** Arrowhead: filled notched triangle drawn as a signed-distance field on a quad. */
-export const arrowMaterial = (core: number[], glow: number[], reflection = false, reflGain = 0, innerWidth = 0.036) =>
+export const arrowMaterial = (core: number[], glow: number[], reflection = false, reflGain = 0, puffWhite = 1) =>
   new THREE.ShaderMaterial({
     uniforms: {
       uCore: { value: new THREE.Vector3(...core) },
@@ -194,7 +196,7 @@ export const arrowMaterial = (core: number[], glow: number[], reflection = false
         ${
           reflection
             ? `float g = 1.0 - smoothstep(-0.02, 0.06, sd);
-               c = (vec3(0.9) + uGlow * 0.6) * g * ${reflGain.toFixed(4)};`
+               c = (vec3(0.25) + uGlow * 1.6) * g * ${reflGain.toFixed(4)};`
             : `float aa = fwidth(sd) * 0.75;
                float core = 1.0 - smoothstep(-aa, aa, sd);
                float glow = exp(-0.5 * pow(max(sd, 0.0) / ${LOOK.neon.glowWidth.toFixed(4)}, 2.0));
@@ -203,7 +205,9 @@ export const arrowMaterial = (core: number[], glow: number[], reflection = false
                // soft whitish smoke puff trailing the arrowhead (stronger while it moves)
                vec2 q = vP - vec2(-${(0.9).toFixed(2)} * uL * uScale, 0.0);
                float puff = exp(-dot(q, q) / (2.0 * ${LOOK.neon.arrowFlare.radius.toFixed(3)} * ${LOOK.neon.arrowFlare.radius.toFixed(3)}));
-               c = max(c, (vec3(0.5) + uGlow * 0.04) * puff * uFlare);`
+               // red: a whitish-grey smoke puff; green: a saturated green bloom
+               vec3 puffCol = vec3(0.5) * ${puffWhite.toFixed(3)} + uGlow * (0.04 + 0.5 * ${(1 - puffWhite).toFixed(3)});
+               c = max(c, puffCol * puff * uFlare);`
         }
         gl_FragColor = vec4(c, 1.0);
       }

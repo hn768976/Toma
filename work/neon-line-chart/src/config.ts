@@ -64,9 +64,9 @@ export const LINES: LineDef[] = [
 export const LINE_FLOAT = linePaths.floatHeight;
 
 export const ARROW = {
-  length: 0.85, // tip to wing (world)
-  halfWidth: 0.36,
-  notch: 0.2, // how far the back is cut in
+  length: 0.8, // tip to wing (world)
+  halfWidth: 0.42,
+  notch: 0.14, // how far the back is cut in
 };
 
 export const DUST = {

@@ -118,7 +118,7 @@ const build = (canvas: HTMLCanvasElement, width: number, height: number, pr: num
     const span = ARROW.length + 0.5;
     const quad = new THREE.PlaneGeometry(span + 0.5, ARROW.halfWidth * 2 + 1.0);
     quad.translate(-span / 2 + 0.25, 0, 0);
-    const aMat = arrowMaterial(c.core, c.glow, false, 0, c.innerWidth);
+    const aMat = arrowMaterial(c.core, c.glow, false, 0, c.puffWhite);
     const arrow = new THREE.Mesh(quad, aMat);
     arrow.renderOrder = 5;
     const quadR = new THREE.PlaneGeometry(span + 2.2, ARROW.halfWidth * 2 + 2.2);

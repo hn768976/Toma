@@ -10,8 +10,9 @@ export const buildLabels = () => {
     ...LABELS.x.map((l) => ({ ...l, h: LABELS.xHeight })),
     ...LABELS.y.map((l) => ({ ...l, h: LABELS.yHeight })),
   ];
-  const cellW = 256;
-  const cellH = 160;
+  // wide gutters so far-away (heavily mip-mapped) labels never pick up their neighbours
+  const cellW = 384;
+  const cellH = 288;
   const cols = 8;
   const rows = Math.ceil(all.length / cols);
   const canvas = document.createElement("canvas");
