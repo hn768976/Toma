@@ -70,7 +70,10 @@ export const PALETTE_V1: Palette = {
  * palette becomes a warm "industrial amber" one (orange parts, copper-brown
  * metal and floor, amber holograms and HUD). Every V1 colour was hue-mapped
  * (cyan -> amber, blue -> orange, teal -> warm brown) keeping its lightness and
- * saturation, so brightness and contrast match V1 exactly.
+ * saturation (h' = 38 - (h - 188) * 0.6 degrees), so brightness and contrast
+ * match V1. Two entries were mapped from earlier V1 values and kept after the
+ * V2 review: part (#ff7412, mapping of the current V1 gives #ff740a) and
+ * metalDark (#84612a, a little darker than the mapped #886d3d).
  */
 export const PALETTE_V2: Palette = {
   name: "industrial amber",
