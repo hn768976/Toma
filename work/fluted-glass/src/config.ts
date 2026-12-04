@@ -25,10 +25,10 @@ export const FLUTES = {
  */
 export const BLOBS = {
   seed: 9,
-  count: 40,
-  sizeX: [0.06, 0.18] as [number, number], // gaussian radius across (fraction of width)
-  sizeY: [0.035, 0.08] as [number, number], // gaussian radius up/down (fraction of height)
-  intensity: [0.065, 0.19] as [number, number],
+  count: 26,
+  sizeX: [0.12, 0.32] as [number, number], // gaussian radius across (fraction of width)
+  sizeY: [0.06, 0.13] as [number, number], // gaussian radius up/down (fraction of height)
+  intensity: [0.05, 0.13] as [number, number],
   laps: [-1, 1, 1, 2, -1, 1], // horizontal drift: whole laps of the wrap domain per loop
   wrapFrom: -0.45, // the drift wraps around this horizontal span (off-screen at both ends)
   wrapSpan: 1.9,
@@ -43,22 +43,22 @@ export const BLOBS = {
  */
 export const HOTSPOTS = [
   // 1 s: lavender hot spot lower-left of centre, light in the upper right, a band on the right, a left-edge spot
-  { time: 1.0, x: 0.33, y: 0.66, sizeX: 0.05, sizeY: 0.13, intensity: 0.79, width: 0.7, driftX: 0.04 },
-  { time: 1.0, x: 0.77, y: 0.13, sizeX: 0.08, sizeY: 0.12, intensity: 0.44, width: 0.8, driftX: 0.03 },
-  { time: 1.0, x: 0.8, y: 0.52, sizeX: 0.16, sizeY: 0.045, intensity: 0.32, width: 0.8, driftX: 0.03 },
-  { time: 1.0, x: 0.0, y: 0.19, sizeX: 0.04, sizeY: 0.09, intensity: 0.72, width: 0.7, driftX: 0.0 },
-  { time: 2.0, x: 0.46, y: 0.08, sizeX: 0.06, sizeY: 0.07, intensity: 0.72, width: 0.8, driftX: 0.06 },
-  { time: 3.3, x: 0.84, y: 0.1, sizeX: 0.05, sizeY: 0.07, intensity: 0.65, width: 0.6, driftX: 0.04 },
+  { time: 1.0, x: 0.33, y: 0.66, sizeX: 0.05, sizeY: 0.13, intensity: 1.11, width: 0.7, driftX: 0.04 },
+  { time: 1.0, x: 0.77, y: 0.13, sizeX: 0.08, sizeY: 0.12, intensity: 0.62, width: 0.8, driftX: 0.03 },
+  { time: 1.0, x: 0.8, y: 0.52, sizeX: 0.16, sizeY: 0.045, intensity: 0.45, width: 0.8, driftX: 0.03 },
+  { time: 1.0, x: 0.0, y: 0.19, sizeX: 0.04, sizeY: 0.09, intensity: 1.01, width: 0.7, driftX: 0.0 },
+  { time: 2.0, x: 0.46, y: 0.08, sizeX: 0.06, sizeY: 0.07, intensity: 1.01, width: 0.8, driftX: 0.06 },
+  { time: 3.3, x: 0.84, y: 0.1, sizeX: 0.05, sizeY: 0.07, intensity: 0.91, width: 0.6, driftX: 0.04 },
   // 5 s: white-lavender top left, a second lavender band centre, two hot spots on the left edge
-  { time: 4.9, x: 0.19, y: 0.1, sizeX: 0.06, sizeY: 0.09, intensity: 0.86, width: 0.8, driftX: 0.05 },
-  { time: 5.0, x: 0.56, y: 0.31, sizeX: 0.1, sizeY: 0.05, intensity: 0.48, width: 0.8, driftX: 0.04 },
-  { time: 5.0, x: 0.0, y: 0.19, sizeX: 0.04, sizeY: 0.09, intensity: 1.04, width: 0.9, driftX: 0.0 },
-  { time: 5.0, x: 0.0, y: 0.77, sizeX: 0.04, sizeY: 0.09, intensity: 1.04, width: 0.9, driftX: 0.0 },
-  { time: 6.1, x: 0.04, y: 0.55, sizeX: 0.04, sizeY: 0.12, intensity: 0.65, width: 0.8, driftX: 0.03 },
+  { time: 4.9, x: 0.19, y: 0.1, sizeX: 0.06, sizeY: 0.09, intensity: 1.20, width: 0.8, driftX: 0.05 },
+  { time: 5.0, x: 0.56, y: 0.31, sizeX: 0.1, sizeY: 0.05, intensity: 0.67, width: 0.8, driftX: 0.04 },
+  { time: 5.0, x: 0.0, y: 0.19, sizeX: 0.04, sizeY: 0.09, intensity: 1.46, width: 0.9, driftX: 0.0 },
+  { time: 5.0, x: 0.0, y: 0.77, sizeX: 0.04, sizeY: 0.09, intensity: 1.46, width: 0.9, driftX: 0.0 },
+  { time: 6.1, x: 0.04, y: 0.55, sizeX: 0.04, sizeY: 0.12, intensity: 0.91, width: 0.8, driftX: 0.03 },
   // 9 s: a wide band across the middle, light top centre-right, a lavender spot mid-left
-  { time: 9.0, x: 0.14, y: 0.67, sizeX: 0.04, sizeY: 0.08, intensity: 0.54, width: 0.8, driftX: 0.03 },
-  { time: 9.0, x: 0.45, y: 0.46, sizeX: 0.32, sizeY: 0.08, intensity: 0.32, width: 0.9, driftX: 0.03 },
-  { time: 9.0, x: 0.55, y: 0.12, sizeX: 0.14, sizeY: 0.08, intensity: 0.32, width: 0.8, driftX: 0.02 },
+  { time: 9.0, x: 0.14, y: 0.67, sizeX: 0.04, sizeY: 0.08, intensity: 0.76, width: 0.8, driftX: 0.03 },
+  { time: 9.0, x: 0.45, y: 0.46, sizeX: 0.32, sizeY: 0.08, intensity: 0.45, width: 0.9, driftX: 0.03 },
+  { time: 9.0, x: 0.55, y: 0.12, sizeX: 0.14, sizeY: 0.08, intensity: 0.45, width: 0.8, driftX: 0.02 },
   // the left-most slat keeps glowing (as in the reference)
   { time: 5.0, x: 0.006, y: 0.5, sizeX: 0.01, sizeY: 0.4, intensity: 0.35, width: 6.0, driftX: 0.0 },
 ];

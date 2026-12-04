@@ -53,7 +53,16 @@ keeps the same glass, motion and timing. The only difference is `PALETTES.v2` in
 
 ## Render times (this build machine, CPU-only SwiftShader WebGL)
 
-RENDER_TIMES
+Measured on the build machine (CPU-only, software WebGL via ANGLE/SwiftShader, no GPU):
+
+| Output | Measured | Per frame |
+|---|---|---|
+| 1080p (`--scale=0.5`), 300 frames | about 9 min 30 s on its own; 11–12 min while another render ran | ≈ 1.9–2.4 s |
+| 4K (`--scale=1`), 30-frame sample from the ZIP test | 221 s marginal for 28 frames (while another render ran) | ≈ 7.9 s (estimate) |
+
+Estimated full 4K render: about 300 × 7.9 s ≈ **40 min per composition** on the same machine. The cost is
+the per-pixel loop over every light in the fragment shader; a machine with a GPU-backed Chrome renders it in a
+fraction of that time.
 
 ## Notes
 
