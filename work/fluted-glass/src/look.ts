@@ -19,16 +19,17 @@ export const LOOK = {
   glass: {
     minify: 3.0, // each flute shows a slice this many flute-widths wide, mirrored
     curve: 0.2, // cylindrical-lens distortion (0 = flat prism)
-    offsetJitter: 2.5, // random sideways shift of each flute's view (in flute widths)
+    offsetJitter: 4.0, // random sideways shift of each flute's view (in flute widths)
     gainJitter: 0.4, // random brightness of each flute
-    yJitter: 0.04, // random vertical shift of each flute's view (fraction of height)
-    glintFloor: 0.08, // rims catch a little light even in dark areas
+    yJitter: 0.09, // random vertical shift of each flute's view (fraction of height)
+    glintFloor: 0.004, // rims all but vanish where there is no light behind them
     glintColorGain: 0.9, // how strongly the glint is tinted with the palette's glint colour
     seamDark: 0.6, // brightness right at a seam (0 = black line)
     seamWidth: 0.06, // fade-in from the seam (fraction of the flute)
     glint: 3.5, // bright thin highlight next to each seam (refracted light)
     glintPos: 0.07,
-    glintWidth: 0.013,
+    glintWidth: 0.024, // varies per flute with its gain
+    shade: 0.6, // each flute is darker on its left edge, brighter on its right (a rounded strip)
     verticalSoft: 0.03, // vertical smear inside the glass (fraction of height)
   },
 

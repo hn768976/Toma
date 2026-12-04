@@ -28,6 +28,8 @@ export const FLUTE_LAYOUT: FluteLayout = (() => {
   if (edges.length > FLUTES.maxCount) throw new Error("Too many flutes for the shader array");
   const n = edges.length - 1;
   const offset = Array.from({ length: n }, () => (rnd() * 2 - 1) * LOOK.glass.offsetJitter);
+  // the left-most flute looks straight back, so the light at the frame's left edge shows in it
+  offset[0] = 0;
   const gain = Array.from({ length: n }, () => 1 + (rnd() * 2 - 1) * LOOK.glass.gainJitter);
   const yOffset = Array.from({ length: n }, () => (rnd() * 2 - 1) * LOOK.glass.yJitter);
   return { edges, offset, gain, yOffset };

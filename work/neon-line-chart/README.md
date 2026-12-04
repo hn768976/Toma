@@ -51,7 +51,15 @@ timing, lines and look are untouched (`src/camera.ts`, `V2_ORBIT`).
 
 ## Render times (this build machine, CPU-only SwiftShader WebGL)
 
-RENDER_TIMES
+Measured on the build machine (CPU-only, software WebGL via ANGLE/SwiftShader, no GPU):
+
+| Output | Measured | Per frame |
+|---|---|---|
+| 1080p (`--scale=0.5`), 300 frames | 3 min 08 s on its own; 3 min 23 s while another render ran | ≈ 0.63–0.68 s |
+| 4K (`--scale=1`), 30-frame sample from the ZIP test | 80 s marginal for 28 frames (while another render ran) | ≈ 2.85 s (estimate) |
+
+Estimated full 4K render: about 300 × 2.85 s ≈ **14 min per composition** on the same machine; a
+machine with a GPU-backed Chrome is much faster.
 
 ## Notes
 

@@ -66,7 +66,9 @@ void main() {
   // dark seam fading into the flute, and a thin bright glint just inside the seam
   float seam = smoothstep(0.0, ${f(LOOK.glass.seamWidth)}, u) * smoothstep(0.0, ${f(LOOK.glass.seamWidth * 0.6)}, 1.0 - u);
   light *= mix(${f(LOOK.glass.seamDark)}, 1.0, seam);
-  float g = (u - ${f(LOOK.glass.glintPos)}) / ${f(LOOK.glass.glintWidth)};
+  // rounded strip: shaded across its width
+  light *= mix(${f(LOOK.glass.shade)}, 1.0, smoothstep(0.0, 1.0, u));
+  float g = (u - ${f(LOOK.glass.glintPos)}) / (${f(LOOK.glass.glintWidth)} * fl.z);
   float glint = exp(-g * g) * (${f(LOOK.glass.glint)} * field(vec2(a + fl.y * ${f(FLUTES.period)}, p.y)) * fl.z + ${f(LOOK.glass.glintFloor)});
   light += glint;
   outColor = vec4(light, glint, 0.0, 1.0);
