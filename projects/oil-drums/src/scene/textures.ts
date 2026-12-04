@@ -141,11 +141,19 @@ const drawLabel = (ctx: CanvasRenderingContext2D, mask: boolean) => {
   ctx.textBaseline = "middle";
   ctx.save();
   ctx.translate(cx, ovalCy + th * 0.02);
-  ctx.scale(0.86, 1);
+  ctx.scale(1.0, 1);
   // letter-spaced
   const letters = LABEL.text.split("");
   const spacing = th * LABEL.letterSpacing;
-  letters.forEach((ch, i) => ctx.fillText(ch, (i - (letters.length - 1) / 2) * spacing, 0));
+  // a stroke in the label colour makes the condensed face read wider and bolder
+  ctx.strokeStyle = COLORS.label;
+  ctx.lineWidth = th * 0.07;
+  ctx.lineJoin = "round";
+  letters.forEach((ch, i) => {
+    const x = (i - (letters.length - 1) / 2) * spacing;
+    ctx.fillText(ch, x, 0);
+    ctx.strokeText(ch, x, 0);
+  });
   ctx.restore();
 
   // hazard diamond
@@ -155,11 +163,12 @@ const drawLabel = (ctx: CanvasRenderingContext2D, mask: boolean) => {
   ctx.save();
   ctx.translate(cx, dcy);
   ctx.scale(1, dsv / ds);
-  const grad = ctx.createLinearGradient(0, -ds, 0, ds);
-  grad.addColorStop(0, "#dc6a22");
+  // amber with a lighter, almost glowing centre
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, ds);
+  grad.addColorStop(0, "#f7a64a");
   grad.addColorStop(1, COLORS.diamond);
   ctx.fillStyle = grad;
-  ctx.globalAlpha = mask ? 0.3 : 1;
+  ctx.globalAlpha = mask ? 0.5 : 1;
   ctx.beginPath();
   ctx.moveTo(0, -ds);
   ctx.lineTo(ds, 0);

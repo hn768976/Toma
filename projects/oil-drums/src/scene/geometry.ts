@@ -11,7 +11,7 @@ const profile = (y: number) => {
   // rolling hoops at 1/3 and 2/3 (soft bulge with a crease either side)
   for (const c of HOOPS_V.map((v) => v * H)) {
     const x = (y - c) / 0.011;
-    d += 0.0032 * Math.exp(-x * x) - 0.001 * Math.exp(-((Math.abs(x) - 2.1) ** 2) * 1.5);
+    d += 0.0024 * Math.exp(-x * x) - 0.001 * Math.exp(-((Math.abs(x) - 2.1) ** 2) * 1.5);
   }
   // chimes (rolled rims) at top and bottom
   const top = (y - (H - 0.012)) / 0.008;
