@@ -92,4 +92,4 @@ export const CAMERA = {
 export const MOVE_V1 = { shift: [4.95, -0.15] as [number, number], easeStart: -0.12, easeEnd: 12.12 };
 
 /** V2: same start framing, but the camera orbits round the focus point and pushes in. */
-export const MOVE_V2 = { orbitDeg: -30, pushIn: 0.17, liftDeg: -9, easeStart: -0.12, easeEnd: 12.12, drift: [2.4, 0.9] as [number, number] };
+export const MOVE_V2 = { orbitDeg: -24, pushIn: 0.12, liftDeg: -9, easeStart: -0.12, easeEnd: 12.12, drift: [6.2, 0.6] as [number, number] };

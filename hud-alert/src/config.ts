@@ -71,13 +71,13 @@ export const LAYOUT = {
   bottomTab: { x0: -8, x1: 92, inset: 9, height: 16 },
   number: { cx: 20, cy: -81, size: 14 },
   triangle: { cx: -86, cy: -5, h: 72, w: 52, stroke: 3.0 },
-  alert: { x: -38, baseline: 27, size: 114, tracking: 1.5, scaleX: 0.75, weight: 500 },
+  alert: { x: -40, baseline: 26, size: 106, tracking: 1.5, scaleX: 0.75, weight: 500 },
   extrude: { dx: -2.6, dy: 2.4, strength: 0.32 },
   glyphThin: 0.9, // erodes the font strokes (units) for the thin neon letter look,
   bars: { x0: 200, colW: 27, gap: 27, y0: -150, y1: 104, segH: 7, segGap: 4.5, bandTop: -235, bandBottom: 140, bandAlpha: 0.34 },
   dots: { x0: 50, y0: -150, cols: 16, rows: 12, step: 8, size: 2.4 },
   dots2: { x0: 176, y0: 30, cols: 3, rows: 9, step: 8, size: 2.2 }, // short dot column right of the panel's lower corner
-  code: { x0: -222, lineH: 15, size: 7.0, scrollPerSecond: 16, mipBias: 1.9 },
+  code: { x0: -222, lineH: 15, size: 7.0, scrollPerSecond: 16, mipBias: 2.3 },
   spot: { x: -164, y: -114, r: 6, halo: 24 },
 };
 
@@ -85,7 +85,7 @@ export const LAYOUT = {
  *  "procedural": seeded hold-based flicker using TIMING.alert / TIMING.triangle below. */
 export const FLICKER_SOURCE: "measured" | "procedural" = "measured";
 /** Contrast curve applied to the measured envelopes (>1 makes the dim states darker, full states unchanged). */
-export const FLICKER_GAMMA = 1.5;
+export const FLICKER_GAMMA = { alert: 1.0, triangle: 1.5 };
 
 /** Flicker / update timings measured from the reference. */
 export const TIMING = {
@@ -103,6 +103,6 @@ export const CAMERA = {
   panelScreen: [-37, -4] as [number, number], // panel centre offset from screen centre (units, y up)
   yawDeg: 20, // right side of the HUD recedes
   pitchDeg: -2,
-  pushIn: 0.075, // fraction of distance over the clip
+  pushIn: 0.035, // fraction of distance over the clip
   swingDeg: 0.6,
 };

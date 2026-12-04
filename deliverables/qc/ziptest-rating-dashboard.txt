@@ -1,0 +1,6 @@
+files: 31
+npm ci: OK (6 s)
+V1-rating-dashboard frame 195: OK, 3840x2160, 22.192394596 s (includes bundling + browser start)
+V2-rating-dashboard frame 195: OK, 3840x2160, 22.409119823 s (includes bundling + browser start)
+LookDev-rating-dashboard frame 1: OK, 3840x2160, 21.796007865 s (includes bundling + browser start)
+V1-rating-dashboard frame 195 at 1080p (reference for overhead): OK, 6.820162169 s

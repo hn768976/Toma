@@ -62,7 +62,7 @@ const roundRect = (ctx: Ctx, x0: number, y0: number, x1: number, y1: number, r: 
 
 /**
  * Original person pictogram (flat-bottomed bust: suit + shirt V + tie, or bob
- * hair + V collar), sized to sit inside the card's white circle of radius r.
+ * long hair with a white face + V collar), sized to sit inside the card's white circle of radius r.
  */
 const avatar = (ctx: Ctx, cx: number, cy: number, r: number, kind: "man" | "woman") => {
   // flat-bottomed head-and-shoulders silhouette sitting high in the disc
@@ -82,25 +82,23 @@ const avatar = (ctx: Ctx, cx: number, cy: number, r: number, kind: "man" | "woma
   ctx.lineTo(...P(0.64, bottom));
   ctx.closePath();
   ctx.fill();
-  // white shirt collar V (man only)
-  if (kind === "man") {
-    ctx.fillStyle = w;
-    ctx.beginPath();
-    ctx.moveTo(...P(-0.17, top - 0.01));
-    ctx.lineTo(...P(0, 0.36));
-    ctx.lineTo(...P(0.17, top - 0.01));
-    ctx.closePath();
-    ctx.fill();
-  }
+  // white collar V (both): shirt for the man, open blouse for the woman
+  ctx.fillStyle = w;
+  ctx.beginPath();
+  ctx.moveTo(...P(-0.21, top - 0.01));
+  ctx.lineTo(...P(0, 0.4));
+  ctx.lineTo(...P(0.21, top - 0.01));
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = c;
   if (kind === "man") {
     // tie
     ctx.beginPath();
-    ctx.moveTo(...P(-0.04, top + 0.04));
-    ctx.lineTo(...P(0.04, top + 0.04));
-    ctx.lineTo(...P(0.065, 0.26));
-    ctx.lineTo(...P(0, 0.36));
-    ctx.lineTo(...P(-0.065, 0.26));
+    ctx.moveTo(...P(-0.035, top + 0.05));
+    ctx.lineTo(...P(0.035, top + 0.05));
+    ctx.lineTo(...P(0.055, 0.25));
+    ctx.lineTo(...P(0, 0.34));
+    ctx.lineTo(...P(-0.055, 0.25));
     ctx.closePath();
     ctx.fill();
     // head (solid), slightly squared on top for short hair
@@ -111,30 +109,40 @@ const avatar = (ctx: Ctx, cx: number, cy: number, r: number, kind: "man" | "woma
     ctx.roundRect(...P(-0.245, -0.63), r * 0.49, r * 0.26, r * 0.13);
     ctx.fill();
   } else {
-    // shoulder-length hair over the shoulders, outlined in white so it separates from them
+    // small blue blouse V inside the white collar
     ctx.beginPath();
-    ctx.moveTo(...P(-0.42, 0.2));
-    ctx.quadraticCurveTo(...P(-0.36, 0.02), ...P(-0.4, -0.3));
-    ctx.quadraticCurveTo(...P(-0.42, -0.72), ...P(0, -0.72));
-    ctx.quadraticCurveTo(...P(0.42, -0.72), ...P(0.4, -0.3));
-    ctx.quadraticCurveTo(...P(0.36, 0.02), ...P(0.42, 0.2));
-    ctx.quadraticCurveTo(...P(0.2, 0.14), ...P(0, 0.16));
-    ctx.quadraticCurveTo(...P(-0.2, 0.14), ...P(-0.42, 0.2));
+    ctx.moveTo(...P(-0.07, top + 0.06));
+    ctx.lineTo(...P(0, 0.26));
+    ctx.lineTo(...P(0.07, top + 0.06));
     ctx.closePath();
-    ctx.lineWidth = r * 0.06;
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = w;
-    ctx.stroke();
-    ctx.fillStyle = c;
     ctx.fill();
-    // face: a white gap all round the face oval separates it from the hair
+    // long hair: a solid shape from the crown down over the shoulders
+    ctx.beginPath();
+    ctx.moveTo(...P(-0.44, 0.2));
+    ctx.quadraticCurveTo(...P(-0.36, -0.02), ...P(-0.38, -0.3));
+    ctx.quadraticCurveTo(...P(-0.38, -0.72), ...P(0, -0.72));
+    ctx.quadraticCurveTo(...P(0.38, -0.72), ...P(0.38, -0.3));
+    ctx.quadraticCurveTo(...P(0.36, -0.02), ...P(0.44, 0.2));
+    ctx.lineTo(...P(0.2, 0.2));
+    ctx.lineTo(...P(0.13, 0.0));
+    ctx.lineTo(...P(-0.13, 0.0));
+    ctx.lineTo(...P(-0.2, 0.2));
+    ctx.closePath();
+    ctx.fill();
+    // face and neck in white (negative space), joining the collar
     ctx.fillStyle = w;
     ctx.beginPath();
-    ctx.ellipse(...P(0, -0.27), r * 0.235, r * 0.29, 0, 0, Math.PI * 2);
+    ctx.ellipse(...P(0, -0.25), r * 0.2, r * 0.27, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillRect(...P(-0.09, -0.1), r * 0.18, r * 0.12);
+    // side-swept fringe across the top of the face
     ctx.fillStyle = c;
     ctx.beginPath();
-    ctx.ellipse(...P(0, -0.26), r * 0.19, r * 0.245, 0, 0, Math.PI * 2);
+    ctx.moveTo(...P(-0.24, -0.36));
+    ctx.quadraticCurveTo(...P(-0.02, -0.4), ...P(0.24, -0.5));
+    ctx.lineTo(...P(0.24, -0.62));
+    ctx.lineTo(...P(-0.24, -0.62));
+    ctx.closePath();
     ctx.fill();
   }
 };

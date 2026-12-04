@@ -42,8 +42,8 @@ The look is resolution-independent: every blur radius, grain cell and line width
 
 Render time, measured on a 4-core CPU-only container (software WebGL through ANGLE/SwiftShader):
 
-- 1080p: about {A_1080} s per frame.
-- 4K: about {A_4K} s per frame (measured on single frames; that is roughly 4× the pixels).
+- 1080p: about 4.4 s per frame with one render running (about 4.9 s per frame per render when four renders share the four cores). The full 390-frame V1 took 31.5 min with four renders in parallel.
+- 4K: about 20 s per frame (a single-frame 4K still, minus the measured bundling and browser start-up; 4× the pixels of 1080p).
 
 On a machine with a real GPU it will be much faster.
 
@@ -53,11 +53,11 @@ On a machine with a real GPU it will be much faster.
 
 V2 keeps the same design, content, timing and look but moves the camera differently:
 
-- a 30° orbit around the panel normal;
-- a 17 % push-in, plus a slow drift of the focus point toward the review cards;
+- a 24° orbit around the panel normal;
+- a 12 % push-in, plus a drift of the focus point from the rating block to the review cards (it ends on three complete cards);
 - a 9° lift.
 
-The camera swings across the dashboard and closes in on the rating column, instead of sliding sideways. Because the depth of field follows the camera, the focus band now sweeps diagonally across the UI. A camera-movement change shows most clearly what V2 is, while staying obviously the same piece.
+The camera rolls round the dashboard and closes in on the review cards, instead of sliding sideways. Because the depth of field follows the camera, the focus band now sweeps diagonally across the UI. A camera-movement change shows most clearly what V2 is, while staying obviously the same piece.
 
 ## Where to edit
 

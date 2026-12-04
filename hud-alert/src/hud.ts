@@ -175,11 +175,13 @@ export const drawStatic = (ctx: Ctx, pal: Palette) => {
   ctx.fillStyle = pal.dust;
   ctx.strokeStyle = pal.dust;
   for (let i = 0; i < 320; i++) {
-    const cluster = rnd() < 0.45; // a dense patch at the panel's top-left corner, the rest spread thinly
-    const cx = cluster ? -150 + (rnd() - 0.5) * 50 : -175 + Math.pow(rnd(), 1.6) * 330;
-    const cy = cluster ? -52 + (rnd() - 0.5) * 40 : -105 + Math.pow(rnd(), 1.5) * 170;
-    ctx.globalAlpha = 0.15 + rnd() * 0.45;
-    if (rnd() < 0.8) {
+    const cluster = rnd() < 0.5; // a soft round patch at the panel's top-left corner, the rest spread thinly
+    const ang = rnd() * Math.PI * 2;
+    const rad = 30 * Math.pow(rnd(), 1.4); // dense centre, feathered edge
+    const cx = cluster ? -148 + Math.cos(ang) * rad : -175 + Math.pow(rnd(), 1.6) * 330;
+    const cy = cluster ? -54 + Math.sin(ang) * rad * 0.75 : -105 + Math.pow(rnd(), 1.5) * 170;
+    ctx.globalAlpha = cluster ? (0.25 + rnd() * 0.55) * (1 - (rad / 30) * 0.6) : 0.08 + rnd() * 0.22;
+    if (rnd() < 0.8 || !cluster) {
       ctx.beginPath();
       ctx.arc(cx, cy, 0.25 + rnd() * 0.75, 0, Math.PI * 2);
       ctx.fill();
@@ -281,7 +283,7 @@ const stepValue = (frame: number, seed: number, minHold: number, maxHold: number
 };
 
 export const alertLevel = (frame: number) => {
-  if (FLICKER_SOURCE === "measured") return Math.pow(Math.min(1, ALERT_ENVELOPE[Math.min(frame, ALERT_ENVELOPE.length - 1)]), FLICKER_GAMMA);
+  if (FLICKER_SOURCE === "measured") return Math.pow(Math.min(1, ALERT_ENVELOPE[Math.min(frame, ALERT_ENVELOPE.length - 1)]), FLICKER_GAMMA.alert);
   const T = TIMING.alert;
   return stepValue(frame, T.seed, T.minHold, T.maxHold, (k) => {
     const u = hash(T.seed, k, 2);
@@ -293,7 +295,7 @@ export const alertLevel = (frame: number) => {
 };
 
 export const triangleLevel = (frame: number) => {
-  if (FLICKER_SOURCE === "measured") return Math.pow(Math.min(1, TRIANGLE_ENVELOPE[Math.min(frame, TRIANGLE_ENVELOPE.length - 1)]), FLICKER_GAMMA);
+  if (FLICKER_SOURCE === "measured") return Math.pow(Math.min(1, TRIANGLE_ENVELOPE[Math.min(frame, TRIANGLE_ENVELOPE.length - 1)]), FLICKER_GAMMA.triangle);
   const T = TIMING.triangle;
   return stepValue(frame, T.seed, T.minHold, T.maxHold, (k) => (hash(T.seed, k, 2) < T.pFull ? 0.92 + 0.08 * hash(T.seed, k, 3) : T.dim)).v;
 };
@@ -308,7 +310,7 @@ const barLevel = (frame: number, col: number) => {
   const T = TIMING.bars;
   const s = stepValue(frame, T.seed + col * 17, T.minHold, T.maxHold, (k) => {
     const lo = [0.32, 0.22, 0.28][col];
-    const hi = [0.95, 0.9, 0.8][col];
+    const hi = [0.78, 0.82, 0.72][col];
     return lo + (hi - lo) * hash(T.seed, col, k);
   });
   const blend = Math.min(1, (frame - s.start) / 2);

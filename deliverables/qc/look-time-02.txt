@@ -1,5 +1,5 @@
 02 frame 0: out-of-tolerance 4
-02 frame 97: out-of-tolerance 7
-02 frame 195: out-of-tolerance 6
+02 frame 97: out-of-tolerance 5
+02 frame 195: out-of-tolerance 7
 02 frame 292: out-of-tolerance 7
-02 frame 389: out-of-tolerance 8
+02 frame 389: out-of-tolerance 5

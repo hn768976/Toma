@@ -34,7 +34,7 @@ uniform vec3 cBgL, cBgR, cSpot, cCode, cAlert, cHaze;
 uniform vec2 uSpot; uniform vec2 uSpotR;
 uniform float gBg, gCode, gHud, gAlert, gDyn, gSpot, gHalo, uHaloLod;
 uniform vec4 uStreak; uniform float uTime; uniform vec3 uGrid;
-uniform vec2 uRes; uniform float uBgFall; uniform vec4 uPool; uniform vec2 uHudHalo;
+uniform vec2 uRes; uniform float uCodeInPanel; uniform float uBgFall; uniform vec4 uPool; uniform vec2 uHudHalo;
 
 float hash2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -74,6 +74,9 @@ void main(){
   vec2 cuv = vec2((vPlane.x - uCode.x) / uCode.z, 1.0 - (vPlane.y - uExt.y + uScroll) / uCode.w);
   float cm = step(0.0, cuv.x) * step(cuv.x, 1.0);
   vec4 code = texture(tCode, cuv, uCodeBias); // biased mip: the code sits on a soft, distant layer
+  // behind the panel glass the code is held back so the ALERT sits on a calm dark field
+  float pan = clamp(texture(tHud, rectUv(vPlane, uExt), 2.0).a / max(${SURFACE.panelShade.toFixed(3)}, 1e-3), 0.0, 1.0);
+  cm *= 1.0 - uCodeInPanel * pan;
   vec3 c = bg * (1.0 - code.a * cm) + code.rgb * gCode * cm;
   // faint display mesh on the screen surface (under the emissive HUD layers)
   vec2 gp = abs(fract(vPlane / uGrid.x) - 0.5) * 2.0;
@@ -178,6 +181,7 @@ export const makeFactory = (variant: Variant, frameMap?: (f: number) => number):
       uGly: { value: rect(GLY) },
       uScroll: { value: 0 },
       uCodeBias: { value: LAYOUT.code.mipBias },
+      uCodeInPanel: { value: SURFACE.codeInPanel },
       uAlert: { value: 1 },
       uTri: { value: 1 },
       uExtrude: { value: LAYOUT.extrude.strength },

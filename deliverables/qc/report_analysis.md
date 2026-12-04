@@ -13,7 +13,7 @@
 | Timing beats | Pan eases in from 0 s and settles at about 12.1 s. The counters run continuously (5★ ≈ 626/s, 4★ ≈ 186/s, 3★ ≈ 11/s, 2★ ≈ 4/s, 1★ ≈ 0.3/s). The badge decimal flips every 9–12 frames throughout. |
 | Light / atmosphere / texture (measure-look.py, 5 frames) | Flat, even UI light with no key light. A screen-anchored milky haze lifts the top-right toward #62899B. Effectively no grain (std ≈ 0.000–0.0013; compression removes it). Mild sharpening. Strong tilt-shift style depth of field: a steep sharp band across the centre, with blur growing toward the left and right. Corners are slightly brighter than the centre at the start (vignette ratio 1.20) because of the haze. |
 | Tech choice | three.js (WebGL2 via ANGLE). One textured plane carries canvas-drawn UI (static layer plus a per-frame dynamic layer). A custom HDR post chain adds depth of field with a camera-fixed tilt band, bloom, chromatic aberration, limited-overshoot sharpen, grain and dither. Everything is driven by `useCurrentFrame()`. |
-| V2 choice | **Camera movement.** A's identity is its sliding telephoto move, so V2 orbits 30°, lifts 9° and pushes in 17% (with a small drift toward the cards) instead of sliding. |
+| V2 choice | **Camera movement.** A's identity is its sliding telephoto move, so V2 orbits 24°, lifts 9°, pushes in 12% and drifts from the rating block to the review cards instead of sliding. |
 
 ### Reference B: `hud-alert`
 

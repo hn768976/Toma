@@ -50,8 +50,8 @@ All blur radii, grain cells and line widths scale with the frame height, so a 4K
 
 Render time, measured on a 4-core CPU-only container (software WebGL):
 
-- 1080p: about {B_1080} s per frame.
-- 4K: about {B_4K} s per frame (measured on single frames).
+- 1080p: about 5.8 s per frame with one render running (about 6.5 s per frame per render when four renders share the four cores). The full 300-frame V1 took 32.3 min with four renders in parallel.
+- 4K: about 26 s per frame (a single-frame 4K still, minus the measured bundling and browser start-up).
 
 ## What V2 changes, and why
 
@@ -66,10 +66,11 @@ Render time, measured on a 4-core CPU-only container (software WebGL):
   - `FLICKER_SOURCE`:
     - `"measured"` (default): ALERT and triangle brightness follow the per-frame envelopes in `src/flicker.ts`, which were measured from the reference timing.
     - `"procedural"`: seeded flicker instead.
+  - `FLICKER_GAMMA`: shapes the measured envelopes (ALERT 1.0, triangle 1.5, so the triangle stays faint at the start).
   - `CAMERA`: field of view, distance, yaw/pitch, push-in and swing.
   - `FPS`, `DURATION_FRAMES`.
 - **`src/look.ts`**: every look setting, shared by V1 and V2.
-  - `SURFACE`: layer gains, background pool, smudge, streak, glyph halo, screen mesh.
+  - `SURFACE`: layer gains (`alertGain` is the sharp neon core, `glyphHalo` its soft glow), background pool, smudge, streak, screen mesh, and `codeInPanel` (how much of the background code is held back behind the panel glass).
   - `LOOK`: exposure and tone map, depth of field, bloom, chromatic aberration, vignette, grain, dither.
 - **`src/hud.ts`**: how each layer is drawn: code, frame, glyph masks, readout, bars, dots.
 - **`src/scene.ts`**: the plane shader that composites the layers, and the camera.

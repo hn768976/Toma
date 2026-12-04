@@ -1,0 +1,6 @@
+files: 33
+npm ci: OK (7 s)
+V1-hud-alert frame 150: OK, 3840x2160, 29.127416189 s (includes bundling + browser start)
+V2-hud-alert frame 150: OK, 3840x2160, 27.701168913 s (includes bundling + browser start)
+LookDev-hud-alert frame 1: OK, 3840x2160, 27.130803331 s (includes bundling + browser start)
+V1-hud-alert frame 150 at 1080p (reference for overhead): OK, 8.652452442 s
