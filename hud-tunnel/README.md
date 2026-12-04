@@ -1,7 +1,8 @@
 # hud-tunnel
 
 A monochrome sci-fi HUD "funnel": stepped rings of circuit traces, ticks, blocks and spokes form a
-cone that points up toward a soft white key light. Two notched rings float above the core, while
+cone that points up toward a soft white key light. The core is dense, fine line work ringed by a band
+of light slabs. Two notched rings float above the core, while
 dust, fine sparkle and thin smoke drift through a shallow depth of field. Every ring turns by one
 repeat of its own pattern over the clip, so the 10.03 s video (301 frames at 30 fps) loops seamlessly.
 
@@ -77,7 +78,8 @@ at a glance. A camera change would hide the design that makes this piece recogni
 - **Counts and structure:** `src/config.ts`.
   - `RING_SEED`, `RING_START`, `RING_END` and `DETAIL` control the procedural rings.
   - `KIND_WEIGHTS` sets the mix of pattern types.
-  - `FLOATING` holds the floating rings.
+  - `FLOATING` holds the hand-placed parts: the two floating rings, the fine line work of the core
+    and the band of light slabs (`SLAB_BAND`).
   - `DUST`, `SPARKLE` and `BOKEH` set particle counts and sizes.
   - `WISPS` controls the smoke.
   - `FUNNEL` sets the cone shape.

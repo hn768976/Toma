@@ -67,7 +67,7 @@ rows = [
     ("frozen runs", lambda d, l: "PASS (none)" if not d['scan']['frozen_runs_start'] else f"FAIL {d['scan']['frozen_runs_start'][:5]}"),
     ("flicker (brightness jumps)", lambda d, l: ("PASS" if not d['scan']['flicker_frames'] else "FAIL") + f" (max jump {d['scan']['max_brightness_jump']:.2f}/255)"),
     ("mean frame-to-frame change", lambda d, l: f"{d['scan']['frame_diff_mean']:.2f}/255 (min {d['scan']['frame_diff_min']:.2f})"),
-    ("loop: frame after last == frame 0", lambda d, l: ("PASS (identical)" if l['loop_identical'] else f"FAIL (max diff {l['loop_max_abs_diff']})")),
+    ("loop: frame after last == frame 0", lambda d, l: ("n/a (reference does not loop; see analysis)" if not l.get('loops', True) else "PASS (identical)" if l['loop_identical'] else f"FAIL (max diff {l['loop_max_abs_diff']})")),
     ("determinism: cold == warm (middle frame)", lambda d, l: ("PASS (identical)" if l['det_identical'] else f"FAIL (max diff {l['det_max_abs_diff']})") + f"; vs MP4 {l['cold_vs_mp4_psnr_db']} dB"),
     ("look over time in range", lambda d, l: f"{d['look']['in_range']}/{d['look']['measured']}"),
     ("stability p50 / grain (std over 1 s)", lambda d, l: f"{d['look']['stability']['p50']['std']:.4f} / {d['look']['stability']['grain']['std']:.3f}"),
