@@ -55,18 +55,20 @@ sets ANGLE as the default.
 
 | What | Where |
 |---|---|
-| Hearts: position, size, rotation, brightness, defocus, lobe asymmetry (one row per heart) | `src/config.ts`: `LAYOUT_1`, `LAYOUT_2` |
+| Hearts: position, size, rotation, brightness, defocus, lobe asymmetry (one row per heart; the asymmetry only shows if `LOOK.lobeAsym` > 0) | `src/config.ts`: `LAYOUT_1`, `LAYOUT_2` |
 | Timing: which layout shows when, and the fade (exposure) keyframes | `src/config.ts`: `SEGMENTS` |
 | Length, fps | `src/config.ts`: `DURATION_IN_FRAMES`, `FPS` |
 | Colours | `src/look.ts`: `PALETTE_RED` (V1, sampled from the reference) and `GOLD` / `PALETTE_GOLD` (V2) |
-| Heart shape (squash, bulge, rounding, blunt tip `tipCut`), halo, rim, ambient haze, tone curve | `src/look.ts`: `LAYOUT_LOOK` |
+| Heart shape (squash, bulge, rounding, blunt tip `tipCut`; all neutral = a perfect classic heart), halo, rim, ambient haze, tone curve | `src/look.ts`: `LAYOUT_LOOK` |
 | Grain, dither, global edge crispness (`edgeSharpen`) and lopsidedness (`lobeAsym`), highlight lift, how the haze fades with the hearts (`ambientFade`) | `src/look.ts`: `LOOK` |
 
 ## How it works
 
 `src/gl/renderer.ts` draws in two passes:
 
-1. **Scene pass:** sums the light energy of every heart into an RGBA16F (half-float) target. Each heart is a signed-distance heart, made lopsided like real lens bokeh (one lobe narrower, a blunt bottom), with a defocused edge, a faint inner rim and a little halo, sitting on ambient haze blobs.
+1. **Scene pass:** sums the light energy of every heart into an RGBA16F (half-float) target. Each heart is a perfect, symmetric signed-distance heart (two equal round lobes and a pointed tip), with a defocused edge, a faint inner rim and a little halo, sitting on ambient haze blobs.
+
+   *Heart shape:* the hearts were first fitted to the reference's lopsided lens bokeh (per-heart lobe asymmetry, squash, bulge and a blunt tip). At the client's request they are now perfect, symmetric hearts: `LOOK.lobeAsym = 0`, and `squash 1`, `bulge 0`, `tipCut 0` in `LAYOUT_LOOK`. To bring the fitted lopsided shapes back, set `lobeAsym` to 1 and restore squash 1.128/1.048, bulge 0.055/0.106 and tipCut 0.05/0.05 for layouts 1/2.
 2. **Final pass:** applies the shoulder `s = 1 - exp(-toneK * exposure * E)` (plus a small lift of the brightest overlaps), then the palette ramp, so overlapping hearts clip from red through orange to yellow as they do in the reference. It then adds film grain and a ±1/255 dither.
 
 Every value is derived from `useCurrentFrame()`, and there's no randomness other than a hash of the pixel and the frame. A frame rendered on its own is therefore byte-identical to the same frame in a full render.
