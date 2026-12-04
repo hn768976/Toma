@@ -168,7 +168,7 @@ export const createTableScene =
         uBright: { value: LOOK.dustBrightness },
         uFocus: { value: cam.focus },
         uTilt: { value: LOOK.dof.tilt },
-        uRange: { value: LOOK.dof.focusRange },
+        uRange: { value: cam.range ?? LOOK.dof.focusRange },
         uBlurPx: { value: (LOOK.dof.bokehScale * pixelRatio * 0.7) / (LOOK.dof.resolutionScale * 4) },
         uMinPx: { value: Math.max(1.0, 2.0 * pixelRatio) },
       },
@@ -213,7 +213,7 @@ export const createTableScene =
     composer.addPass(new RenderPass(scene, camera));
     const dof = new DepthOfFieldEffect(camera, {
       focusDistance: cam.focus,
-      focusRange: LOOK.dof.focusRange,
+      focusRange: cam.range ?? LOOK.dof.focusRange,
       bokehScale: LOOK.dof.bokehScale * pixelRatio,
       resolutionScale: LOOK.dof.resolutionScale,
     });

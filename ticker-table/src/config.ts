@@ -150,6 +150,8 @@ export type CameraSetup = {
   roll: number;
   /** distance (world units) the lens is focused at; the depth of field itself is in look.ts */
   focus: number;
+  /** optional depth of field range for this camera (default LOOK.dof.focusRange) */
+  range?: number;
 };
 
 export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
@@ -158,7 +160,8 @@ export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
   // column widths above were measured from the same fit. The reference rows are
   // straight, so there is no lens distortion.
   v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 16.8 },
-  v2: { fov: 30, k: 0, position: [15.0, 1.0, 19.0], target: [10.5, 6.5, 0], roll: 24, focus: 19.5 },
+  // v2: a narrower sharp band, so the near rows at the bottom right blur as the reference's do
+  v2: { fov: 30, k: 0, position: [15.0, 1.0, 19.0], target: [10.5, 6.5, 0], roll: 24, focus: 20.5, range: 2.8 },
 };
 
 /**
