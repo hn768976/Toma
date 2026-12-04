@@ -78,8 +78,8 @@ export type LayoutLook = {
 };
 
 export const LAYOUT_LOOK: Record<1 | 2, LayoutLook> = {
-  1: { toneK: 1.273, squash: 1.162, bulge: 0.000, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.575, vignette: 0.000, tipCut: 0.155, ambient: [[0.562, 0.541, 0.528, 0.586], [0.404, 0.053, 0.100, 0.503]] },
-  2: { toneK: 1.408, squash: 1.077, bulge: 0.010, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.552, vignette: 0.000, tipCut: 0.200, ambient: [[0.560, 0.994, 0.509, 0.518], [0.471, 0.000, 0.523, 0.203]] },
+  1: { toneK: 1.146, squash: 1.128, bulge: 0.055, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.612, vignette: 0.000, tipCut: 0.050, ambient: [[0.566, 0.542, 0.548, 0.572], [0.411, 0.055, 0.101, 0.543]] },
+  2: { toneK: 1.091, squash: 1.048, bulge: 0.106, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.546, vignette: 0.000, tipCut: 0.050, ambient: [[0.547, 0.957, 0.573, 0.488], [0.477, 0.053, 0.454, 0.261]] },
 };
 
 export const LOOK = {
