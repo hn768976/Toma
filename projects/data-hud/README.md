@@ -83,6 +83,16 @@ and one sparse, contrasting marker colour.
 - Grain and the ±1/255 dither are a hash of the pixel position and frame number.
 - Bloom and depth-of-field targets are half-float.
 
+## Look-dev
+
+`scripts/measure-look.py` measures exposure, colour, glow, haze, grain, detail and
+vignette for a frame or a video, optionally against a reference
+(`--ref` / `--ref-video`). `scripts/lookdev-compare.py` renders nothing itself: it compares
+the `LookDev-*` still sequence with reference frames and writes `lookdev/`.
+`lookdev/final-table.txt` and `lookdev/measures.json` hold the frozen look numbers. The
+side-by-side images contain frames of the third-party reference clip, so they are not
+part of this ZIP. They are in the repository and in `QC-report.md`.
+
 ## Render times
 
 These were measured in a 4-core cloud container with no GPU (SwiftShader
