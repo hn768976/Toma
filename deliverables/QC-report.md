@@ -35,7 +35,7 @@ Both references are stock preview clips: 898 × 506, H.264, yuv420p, 30 fps, no 
   - Middle: almost dark, a few lone blue tiles plus many thin white edge glints.
   - Peak: a steel-white wash across most of the wall, with hot spots at the top right and bottom left.
 - **Glints.** Long, thin, mostly vertical white streaks along tile edges, scattered over the dark wall. They carry the middle of the clip.
-- **Colour.** The blues lean electric (about 230–240°), and the whites lean slightly lavender. The void is pure black. Tiles are flat-faced and fairly matte.
+- **Colour.** The blues lean electric (about 230–240°), and the whites lean slightly lavender. The deepest void is pure black, but a faint grey-navy grid shows over much of the unlit wall. Tiles are flat-faced and fairly matte.
 - **Atmosphere.** Some softness, small bloom, and slight depth fog.
 
 ---
@@ -112,7 +112,7 @@ The look table below compares the look-dev stills (V1 settings). Section 4 adds 
 
 Luminance values are 0–1. Δ is relative, or absolute when the reference value is near zero.
 
-The biggest remaining gaps are explained in section 8. In short: A's voids get darker than the reference's (more pixels below 5 %) and its dots are crisper (less detail blur). B has fewer near-white pixels and less vignetting than the reference, which is softer and brighter at its peak.
+The biggest remaining gaps are explained in section 8. In short: A's voids get darker than the reference's (more pixels below 5 %). The sub-agents also see A's dots as crisper, although the Laplacian detail measure comes out lower than the reference's; that measure also counts grain and compression noise. B has fewer near-white pixels and less vignetting than the reference, which is softer and brighter at its peak.
 
 ---
 
@@ -209,7 +209,7 @@ Each project ZIP was extracted into a new, empty folder outside the repository. 
 | Project | `npm ci` | V1 4K still | V2 4K still | Preview |
 |---|---|---|---|---|
 | led-dot-wave | 341 packages, 5 s, no errors | frame 150, 3840×2160, 7 s | frame 150, 3840×2160, 5 s | `qc/ziptest-A-4k-f150.png` |
-| cube-tile-tunnel | ⟨ZB⟩ |
+| cube-tile-tunnel | 349 packages, 6 s, no errors | frame 180, 3840×2160, 9 s | frame 180, 3840×2160, 8 s | `qc/ziptest-B-4k-f180.png` |
 
 The ZIPs contain the source, both 4K compositions, `package.json` with pinned versions, `package-lock.json`, `remotion.config.ts`, the scripts and the README. They leave out `node_modules`, `.git`, `out/`, the reference clips and look-dev images made from them.
 
@@ -238,7 +238,7 @@ Steady state was measured with `qc/time-frames.sh` (time for 40 frames minus tim
 
 - **Dark voids are round blobs.** In the reference they are gaps between columns of different heights, like an equalizer. The noise field gives soft cloud-shaped voids with tapered column tips at their edges, but the equalizer outline is weaker. The last V1 round still flagged this.
 - **Voids get darker.** 5–6 % of pixels fall below 5 %, against under 1 % in the reference.
-- **Dots are crisper.** The reference is softer, with dots merging into blurred bars (detail −62 %). The final has wide bloom but keeps each dot round.
+- **Dots are crisper.** The reference is softer, with dots merging into blurred bars. The final has wide bloom but keeps each dot round. (The Laplacian detail measure is still lower than the reference’s, −62 %; it likely also picks up the reference’s compression noise, so it does not track crispness here.)
 - **Frame 0 is a little less dark, and the end frame's top is a little washed out**, though the brightness over time follows the reference (correlation 0.92).
 - V1 used all 3 visual-match rounds; A V2 passed (yes / yes) in round 5.
 
@@ -251,7 +251,7 @@ Steady state was measured with `qc/time-frames.sh` (time for 40 frames minus tim
 - **Glints are sharper and spread more evenly.** The reference's streaks are soft and follow the seams in rows. Mine are now bunched into clusters but still read partly as rain over the dark areas.
 - **Seam light is weaker.** The reference has a white lattice of glowing seams at about 2.7 s and blue plus shapes near the end. Mine has the seam glows at those beats, but smaller and seen at an angle.
 - **The image is crisper.** The reference is softer, with compression smear and motion-blurred streaks. Mine has a softening pass but stays a clean CG render, and it has fewer near-white pixels (0.7 % against 2.0 %).
-- V1 used all 3 visual-match rounds; its last report noted an end colour that leaned lavender and a weak peak, which were fixed after it.
+- V1 used all 3 visual-match rounds; its last report noted an end colour that leaned lavender and a weak peak. Both were addressed afterwards (neutral steel whites, stronger peak cores), but V1 had no further round to confirm it.
 
 ### Technology
 
