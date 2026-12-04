@@ -6,7 +6,7 @@ export const LOOK = {
   /** Global exposure multiplier on every flare (1 = as fitted). */
   exposure: 1.0,
   /** Animated grain in 1/255 units (faded out in pure black). */
-  grain: 0.6,
+  grain: 1.7,
   /** Independent per-channel grain in 1/255 units (codec-like colour noise). */
   grainChroma: 2.0,
   /** Highlight shoulder start (0–1); values above roll off softly to white. 1 = hard clip. */

@@ -26,13 +26,23 @@ export const setHue = (c: RGB, hueDeg: number): RGB => {
   }
 };
 
-/** Apply a new hue to every colour of a flare (shapes untouched). */
-export const recolour = (p: FlareParams, hueDeg: number): FlareParams => ({
-  ...p,
-  w: setHue(p.w, hueDeg),
-  g: setHue(p.g, hueDeg),
-  c: setHue(p.c, hueDeg),
-  d: setHue(p.d, hueDeg),
-  f: setHue(p.f, hueDeg),
-  s: setHue(p.s, hueDeg),
-});
+/** HSV hue (degrees) of an RGB triple; 0 for greys. */
+export const hueOf = (c: RGB): number => {
+  const [r, g, b] = c;
+  const mx = Math.max(r, g, b);
+  const d = mx - Math.min(r, g, b);
+  if (d <= 1e-9) return 0;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+};
+
+/**
+ * Rotate every colour of a flare so its wash lands on hueDeg. Each component
+ * keeps its hue offset from the wash (so e.g. a cyan streak on a violet wash
+ * still contrasts), its saturation and its value. Shapes are untouched.
+ */
+export const recolour = (p: FlareParams, hueDeg: number): FlareParams => {
+  const shift = hueDeg - hueOf(p.w);
+  const rot = (c: RGB): RGB => setHue(c, hueOf(c) + shift);
+  return { ...p, w: rot(p.w), g: rot(p.g), c: rot(p.c), d: rot(p.d), f: rot(p.f), s: rot(p.s) };
+};

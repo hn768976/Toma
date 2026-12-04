@@ -12,9 +12,10 @@ STREAK = ['s_r','s_g','s_b',
           'r_a','r_dy','r_len','r_w']
 NAMES = BROAD + STREAK
 
-def ell(u, v, cx, cy, sx, sy, p):
-    r = np.sqrt(((u-cx)/sx)**2 + ((v-cy)/sy)**2)
-    return np.exp(-np.power(r, p))
+def ell(u, v, cx, cy, sx, sy, p, dia=0.0):
+    qx, qy = (u-cx)/sx, (v-cy)/sy
+    r = (1-dia)*np.sqrt(qx**2 + qy**2) + dia*(np.abs(qx) + np.abs(qy))  # dia: 0 ellipse .. 1 diamond
+    return np.exp(-np.power(np.maximum(r, 1e-6), p))
 
 def streak(u, v, ang, w, length, hw, ha, tap=0.0, tapl=0.1):
     ca, sa = np.cos(ang), np.sin(ang)
@@ -25,9 +26,10 @@ def streak(u, v, ang, w, length, hw, ha, tap=0.0, tapl=0.1):
     return np.exp(-np.abs(al)/length)*(np.exp(-(pe/ww)**2) + ha*np.exp(-np.abs(pe)/hh))
 
 def parts(d, u, v):
-    wash = ell(u, v, d['w_cx'], d['w_cy'], d['w_sx'], d['w_sy'], d['w_p'])
-    glow = ell(u, v, 0, 0, d['g_s']*d['g_asp'], d['g_s'], d['g_p'])
-    core = ell(u, v, 0, 0, d['c_s']*d['c_asp'], d['c_s'], d['c_p'])
+    cd, wd = d.get('cdia', 0.0), d.get('cdia', 0.0) * d.get('wdia', 0.0)
+    wash = ell(u, v, d['w_cx'], d['w_cy'], d['w_sx'], d['w_sy'], d['w_p'], wd)
+    glow = ell(u, v, 0, 0, d['g_s']*d['g_asp'], d['g_s'], d['g_p'], wd)
+    core = ell(u, v, 0, 0, d['c_s']*d['c_asp'], d['c_s'], d['c_p'], cd)
     rd = np.sqrt((u/d['d_sx'])**2 + (v/d['d_sy'])**2)
     disc = 1/(1+np.exp((rd-1)/max(d['d_edge'],1e-3)))
     sa = streak(u, v, d['a_ang'], d['a_w'], d['a_len'], d['a_hw'], d['a_ha'], d['a_tap'], d['a_tapl'])

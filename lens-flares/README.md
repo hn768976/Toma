@@ -11,8 +11,9 @@ Two compositions at **3840×2160, 30 fps, 270 frames (9.000 s)**:
 **Why a palette change for V2:** in the reference, the only thing that changes from one beat to the next
 is colour. Shape, position and timing are a fixed pattern, and the camera is locked on a centred source.
 Re-hueing the six flares makes a new, usable set of flashes that reads as different at a glance while every
-shape, streak, fade curve and exposure stays identical. Only the HSV hue of each fitted colour moves;
-saturation and brightness are kept. A camera move would fight the reference's centred, symmetric design.
+shape, streak, fade curve and exposure stays identical. Each flash's colours are rotated together so its wash
+lands on the target hue; every component keeps its hue offset from the wash (so a cyan streak on a violet
+wash still contrasts), and its HSV saturation and value. Shapes are untouched. A camera move would fight the reference's centred, symmetric design.
 
 ## Install
 
@@ -47,7 +48,7 @@ A single 4K still: `npx remotion still V1-lens-flares out/f134.png --frame=134 -
 
 | What | File |
 |---|---|
-| V2 hues (one per flare) | `src/config.ts` → `V2_HUES` |
+| V2 hues (target wash hue per flare) | `src/config.ts` → `V2_HUES`; the rotation itself is in `src/palette.ts` |
 | Length of the pop-in, composition size/duration | `src/config.ts` |
 | Every flare's shape and colour, start/end frames and per-frame fade curve | `src/flares.data.ts` (generated; edit by hand or regenerate) |
 | Hand trims applied on top of the fits (violet glow/core/floor, green core size, green core irregularity) | `scripts/fit-flares/gen_data.py` → `TRIM`, `LUMP`, then re-run it |
@@ -73,4 +74,11 @@ in `src/random.ts`) and nothing on a clock.
 
 ## Render times
 
-RENDER_TIMES_PLACEHOLDER
+Measured on the build machine (4 shared vCPUs, software WebGL via ANGLE, no GPU). Includes encoding.
+
+| Composition | 1080p (`--scale=0.5`), full render | 1080p per frame | 4K (`--scale=1`) per frame | 4K full render (estimate) |
+|---|---|---|---|---|
+| `V1-lens-flares` | 60.5 s for 270 frames | ≈ 0.22 s | ≈ 1.1 s (60-frame test: 67.3 s) | ≈ 5 min |
+| `V2-lens-flares` | 60.1 s for 270 frames | ≈ 0.22 s | ≈ 1.1 s (60-frame test: 67.2 s) | ≈ 5 min |
+
+The 4K figures come from a timed 60-frame segment (frames 60–119) rendered at `--scale=1`, which includes about 5 s of bundling. The shader takes 4 samples per pixel; setting `supersample: 1` in `src/look.ts` makes it about 3× faster, at the cost of slightly more aliased streaks.

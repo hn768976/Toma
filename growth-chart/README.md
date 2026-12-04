@@ -73,4 +73,11 @@ synchronous inside a `delayRender` / `continueRender` pair.
 
 ## Render times
 
-RENDER_TIMES_PLACEHOLDER
+Measured on the build machine (4 shared vCPUs, software WebGL via ANGLE, no GPU). Includes encoding.
+
+| Composition | 1080p (`--scale=0.5`), full render | 1080p per frame | 4K (`--scale=1`) per frame | 4K full render (estimate) |
+|---|---|---|---|---|
+| `V1-growth-chart` | 206.6 s for 210 frames | ≈ 0.98 s | ≈ 2.5 s (60-frame test: 153.0 s) | ≈ 9 min |
+| `V2-growth-chart` | 192.5 s for 210 frames | ≈ 0.92 s | ≈ 2.6 s (60-frame test: 154.5 s) | ≈ 9 min |
+
+The 4K figures come from a timed 60-frame segment (frames 60–119) rendered at `--scale=1`, which includes about 5 s of bundling. A machine with a GPU will be much faster.
