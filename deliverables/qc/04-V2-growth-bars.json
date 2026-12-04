@@ -20,13 +20,13 @@
  "blank_frames": [],
  "freeze_starts": [],
  "flicker_frames": [],
- "max_abs_delta_mean": 0.0033,
- "median_frame_diff": 0.00463,
+ "max_abs_delta_mean": 0.0037,
+ "median_frame_diff": 0.00381,
  "scan_ok": true,
  "contact_sheet": "deliverables/qc/04-V2-growth-bars-sheet.png",
  "banding_plateau_fraction": {
-  "2.0s": 0.1481,
-  "10.0s": 0.1023,
-  "18.0s": 0.1111
+  "2.0s": 0.1448,
+  "10.0s": 0.0964,
+  "18.0s": 0.1078
  }
 }
