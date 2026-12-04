@@ -1,0 +1,39 @@
+start   mean_lum         0.07601   0.08106      +7% 
+start   lum_p1          0.002265  0.005899   +0.004 
+start   lum_p5          0.003382  0.008137   +0.005 
+start   lum_p50          0.01429   0.01374   -0.001 
+start   lum_p95           0.4438    0.4604      +4% 
+start   pct_above_90      0.5231    0.5885     +13% <--off
+start   pct_below_05       73.93     76.43      +3% 
+start   mean_sat          0.7049    0.6988      -1% 
+start   hue_shadows        246.6     257.7    +11° <--off
+start   hue_mids           251.5       258     +7° 
+start   hue_highs          308.2     351.4    +43° <--off
+start   grain_std          7.331     14.37     +96% <--off
+start   detail_lapvar      130.8     109.1     -17% <--off
+middle  mean_lum          0.4384    0.4307      -2% 
+middle  lum_p1          0.007319  0.007854   +0.001 
+middle  lum_p5           0.03085   0.01289     -58% <--off
+middle  lum_p50           0.4013    0.3769      -6% 
+middle  lum_p95           0.9259    0.9137      -1% 
+middle  pct_above_90       7.488     6.466     -14% <--off
+middle  pct_below_05       9.051     11.71     +29% <--off
+middle  mean_sat          0.2434    0.2505      +3% 
+middle  hue_shadows        278.1     312.6    +35° <--off
+middle  hue_mids           2.792     20.23    +17° <--off
+middle  hue_highs          36.73     35.01     -2° 
+middle  grain_std          7.169     16.89    +136% <--off
+middle  detail_lapvar      244.1     319.1     +31% <--off
+peak    mean_lum          0.7091    0.7473      +5% 
+peak    lum_p1            0.1101    0.1714     +56% <--off
+peak    lum_p5            0.1843    0.2929     +59% <--off
+peak    lum_p50           0.7518    0.8225      +9% 
+peak    lum_p95           0.9737    0.9722      -0% 
+peak    pct_above_90       22.67     27.77     +23% <--off
+peak    pct_below_05     0.07747         0    -100% <--off
+peak    mean_sat          0.1819    0.1391     -24% <--off
+peak    hue_shadows        13.99     24.42    +10° <--off
+peak    hue_mids           36.19     34.94     -1° 
+peak    hue_highs          43.68     39.64     -4° 
+peak    grain_std          4.362      4.34      -1% 
+peak    detail_lapvar      81.99     98.29     +20% <--off

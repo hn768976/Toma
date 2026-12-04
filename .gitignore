@@ -1,0 +1,8 @@
+refs/
+node_modules/
+**/out/
+analysis/lookdev*/r*/
+analysis/lookdev*/final/frames/
+*.npy
+**/.agents/
+**/.claude/skills/
