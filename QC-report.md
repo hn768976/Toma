@@ -31,8 +31,8 @@ yuv420p previews at **25 fps** with a stock-agency watermark, which is ignored.
   the clip, and the dust and smoke run two 5 s cycles. Frame 301 equals frame 0.
 - **What it shows.**
   - A HUD/sci-fi "funnel": stepped rings of circuit traces, tick marks, small blocks, dot grids
-    and radial spokes, which form a cone narrowing up-right toward a bright white core.
-  - Two notched rings float above the core.
+    and radial spokes: a wide disc whose centre steps down in bright tiers into a cone (the tunnel).
+  - Notched rings float above the core.
   - Around them: fine dust, sparkle, a few soft bokeh discs and thin smoke.
   - The clip is near-monochrome cool grey. The hex values are sampled from frame 0:
     - darkest 2 %: `#040404`
