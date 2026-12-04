@@ -57,4 +57,17 @@ Keep `cyclesPerLoop` a whole number so the loop stays seamless.
 
 ## Render time
 
-{{RENDER_TIMES}}
+Measured in a cloud container with **no GPU** (WebGL through ANGLE/SwiftShader software rendering). A machine with a GPU will be much faster.
+
+| | per frame | whole clip (301 frames) |
+|---|---|---|
+| 1080p (`--scale=0.5`), V1 | 1.18 s | 5.9 min |
+| 1080p (`--scale=0.5`), V2 | 1.21 s | 6.0 min |
+| 4K (`--scale=1`), estimate | 5.28 s | about 26 min |
+
+The 1080p figures are measured full renders, including bundling and start-up. The 4K figure is (60-frame render − 30-frame render) / 30, measured on V1; V2 costs the same.
+
+
+## Assets
+
+None: everything is procedural (shader). `public/` is intentionally empty. There is no audio, footage or images.

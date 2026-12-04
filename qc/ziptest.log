@@ -1,0 +1,8 @@
+== ribbed-curtain: npm ci
+npm ci ok
+V1-ribbed-curtain 4K still: 3840x2160 in 8.1 s
+V2-ribbed-curtain 4K still: 3840x2160 in 7.0 s
+== neon-tubes: npm ci
+npm ci ok
+V1-neon-tubes 4K still: 3840x2160 in 6.0 s
+V2-neon-tubes 4K still: 3840x2160 in 5.4 s

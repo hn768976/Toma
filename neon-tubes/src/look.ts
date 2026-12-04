@@ -3,7 +3,7 @@
  * Tuned in the LookDev composition against the reference (see lookdev/).
  */
 export const LOOK = {
-  // 1. Exposure & tone mapping (ACES filmic in the post chain, sRGB output)
+  // 1. Exposure & tone mapping (neutral tone mapping in the post chain, sRGB output; ACES bleached the neon hues)
   exposure: 1.0,
   toneMapping: "neutral" as "neutral" | "aces",
 
@@ -11,8 +11,8 @@ export const LOOK = {
   tubeIntensity: 5.2, // HDR multiplier of the tube body
   coreIntensity: 0.9, // HDR multiplier of the white-hot core line
   spillStrength: 0.004,
-  slabStrength: 0.95, // flat-topped coloured wash on the wall behind each tube
-  slabWidth: 0.36, // metres // diffuse light the tubes throw on wall and floor
+  slabStrength: 0.95, // soft coloured wash the tubes throw on the wall behind them
+  slabWidth: 0.36, // metres: width scale of the wall wash
   // studio ambient (the room is visible even with every tube off)
   ambientColour: "#4a07b4",
   ambientWall: 0.37,

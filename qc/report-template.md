@@ -46,7 +46,7 @@ placeholders, so the names describe what each clip shows.
 | Loop | **Yes.** The clip starts dark and ends dark, so frame 301 ≡ frame 0. |
 | Contents | Two mirrored groups at x = 0.104 / 0.181 / 0.272 and 0.716 / 0.805 / 0.898 of the width: blue, magenta, cyan (mirrored). Tops are at 0.14 H, bottoms at the floor. Each tube has a thin near-white core, a coloured halo, a wash of light on the wall and a glossy floor reflection. |
 | Colours | Wall centre #1E0359, edges #0A0020. Blue core #3EC4D4 with halo #1352FF. Magenta core #FFA4FF with halo #C918FF. Cyan core #68FFFF with halo #04BAEC. |
-| Beats | f0–13: blue tubes grow top-down (ease-out). f9–29: magenta. f18–36: cyan. Then a steady ±1.5 % hum. Flicker bursts at f61–69, f174–182 and f287–300, where the tubes drop out in a fixed pattern. The clip ends with all tubes off. Measured frame by frame from the reference: 26 brightness jumps above 3 levels, all inside the bursts. |
+| Beats | Tubes grow top-down with an ease-out, fitted to the lit length measured at f5/10/15/20/25: blue f0–20, magenta f9–29, cyan f18–36. Then a steady ±1.5 % hum. Flicker bursts at f61–69, f174–182 and f287–300, where the tubes drop out in a fixed pattern. The clip ends with all tubes off. Measured frame by frame from the reference: 26 brightness jumps above 3 levels, all inside the bursts. |
 | Light / atmosphere / texture | Dark: median luminance about 16. Very saturated (about 0.94). Hue 245–260°. Clean CG with grain std about 0.02. Bloom halo; the vignette comes from the soft-box falloff. |
 | Tech choice | **Imperative three.js 0.178** (WebGL 2) with custom GLSL: analytic line-light spill, a wall wash, glossy floor reflection from the reflected ray's closest approach to the tube axis, and an emissive tube shader. Post-processing uses **pmndrs postprocessing 6.39.6**: half-float composer, 4× MSAA, mip-map bloom, neutral tone mapping, vignette and ±1/255 dither. |
 | V2 choice | **Camera movement.** A slow orbit (±1.1 m), a rise (+0.25 m) and a push-in (0.8 m) over the loop, returning to the V1 pose at the loop point. Why: the scene is real 3D, and parallax between tubes, wall and reflections shows that. It also keeps the palette and flicker choreography that define the clip. |
@@ -110,7 +110,7 @@ Look-dev was then reopened after the visual-match reviews (§4). The final table
 
 - A1–A4 come from `scripts/qc-video.py` (ffprobe, full decode, frame scan, contact sheets `qc/sheet-0N.png`).
 - A5 and A6 come from `scripts/det-loop-check.py`:
-  - A5 renders `LoopCheck-<short>` (timeline frames 0 and 301) as PNG stills.
+  - A5 renders `LoopCheck-<short>` (timeline frames 0 and 301) as PNG stills. V1 and V2 share one timeline. The ribbed loop comp uses the V1 palette; the palette does not affect timing. The neon loop comp uses the V2 camera move, the superset, since V1's camera is static.
   - A6 compares a cold single-frame render of frame 150 with frame 150 inside a continuous 11-frame sequence render, byte for byte on the RGB data.
 - A7 comes from `scripts/look-over-time.py` (frames 15/75/150/225/285 of the final vs the reference). The tables are in §3.1.
 - A8 comes from `scripts/banding-check.py`. It takes the smoothest 320×180 region at frames 75/150/225 and stretches levels ×4; the images are `qc/banding-0N.png`.
@@ -125,14 +125,20 @@ Look-dev was then reopened after the visual-match reviews (§4). The final table
 {{LOOK_TABLES}}
 
 **Reading the A7 tables:**
-- *ribbed-curtain V1*: luminance, saturation and all three hues are within tolerance.
-  - **Out of tolerance:** glow radii, which are noise on this content (there is no glow source, so the 50/25/10 % radii jump between one rib and the next). Also contrast per third, which is lower than the reference.
-  - **Grain and Laplacian** are lower because the reference's fine texture is mostly H.264 compression noise at 898 px. Raising our grain to match made the sub-agents call it "grainy" (look-check round 1), so the eye was preferred over the metric.
-- *ribbed-curtain V2*: hue and saturation are skipped (the palette is the intended change). Luminance and contrast also differ partly because of the palette: equal luma per stop, but the Helmholtz–Kohlrausch effect and different saturation change the per-third p95–p5. They are reported, not skipped.
-- *neon-tubes V1*: luminance median, saturation and hues are within tolerance.
-  - Corner/centre **vignette** and **centre contrast** differ because the reference's corner patches catch more floor-reflection light and its centre box contains compression texture.
-  - The Laplacian difference is again compression detail in the reference.
-- *neon-tubes V2*: glow radii, all contrast-by-region measures and vignette are skipped because the camera move changes framing.
+- *ribbed-curtain V1*: luminance (all percentiles), saturation, all three hues, and top and middle contrast are within tolerance.
+  - **Out of tolerance:**
+    - Glow radii: noise on this content. There is no glow source, so the 50/25/10 % radii jump between one rib and the next (per-frame values swing from −90 % to +2000 %).
+    - Edge contrast +42 %: our right edge has the brighter lavender ribs.
+    - Bottom contrast −13 %.
+    - Grain −20 % and Laplacian −23 %: the reference's fine texture is mostly H.264 compression noise. Raising our grain further made the reviewers call it "grainy" (look-check round 1).
+- *ribbed-curtain V2*: hue and saturation are skipped because the palette is the intended change. Luminance stays within tolerance because each V2 stop has the same luma as its V1 stop. The contrast and glow differences are the same as V1's.
+- *neon-tubes V1*: median and highlight luminance, saturation, all three hues, top and middle contrast, and the empty-room levels are within tolerance.
+  - **Out of tolerance:**
+    - Deepest shadows (p1/p5): +14 to +15 %, which is about 0.7 code values.
+    - Corner/centre vignette (−45 %) and centre contrast (−43 %): the reference's corner patches catch more floor-reflection light, and its centre box carries compression texture. Darkening our corners further made reviewers call the wall "too dark/plum".
+    - Bottom contrast −21 %: our reflections are softer, a deliberate post-round-3 trade against the "mirror-like" note.
+    - Laplacian −66 %: compression detail in the 596-px reference.
+- *neon-tubes V2*: glow radii, all contrast-by-region measures and vignette are skipped because the camera move changes framing. The remaining misses are the same shadow-level and texture items as V1.
 
 ---
 
@@ -175,7 +181,7 @@ verified with the look-dev metrics and by eye, but **not** by a further sub-agen
 
 ## 6. What could not be matched, and why
 
-- **ribbed-curtain fine texture:** the reference's grain and Laplacian detail are mostly compression noise in an 898-px stock preview. Matching them numerically made the shader look grainy to every reviewer, so ours is cleaner (grain −40 to −55 %, Laplacian lower).
+- **ribbed-curtain fine texture:** the reference's grain and Laplacian detail are mostly compression noise in an 898-px stock preview. Matching them numerically made the shader look grainy to the reviewers, so ours is slightly cleaner (grain −20 %, Laplacian −23 %).
 - **ribbed-curtain rib irregularity:** the reference's ribs are real glass with slightly irregular spacing (reviewers disagree on whether it gets denser to the left or the right). Ours are procedural and slightly more regular.
 - **V2 ribbed "same quality" not reached within 3 rounds:**
   - The last reviewer still saw the x≈655 line. After the fix it is one crisp catch-line at column peak 152 against a median rib peak of 119, no longer a seam.
@@ -187,6 +193,6 @@ verified with the look-dev metrics and by eye, but **not** by a further sub-agen
   - bloom
 
   Three reviewers in a row asked for softer, more "photographic" halos. The final version removes the hard pill edges, but the bloom is still more uniform than path-traced light.
-- **neon-tubes vignette and centre contrast metrics** (−45 to −50 %): partly how the metric is defined (the corner patches include reflection light in the reference). Darkening our corners further made the wall read "too dark/plum" to reviewers.
+- **neon-tubes vignette and centre contrast metrics** (−43 to −45 %): partly how the metric is defined (the corner patches include reflection light in the reference). Darkening our corners further made the wall read "too dark/plum" to reviewers.
 - **Wall texture:** the reference wall shows faint tile or blocking. Most of it is compression, and it was not reproduced.
 - **No AI or stock footage** was used. Everything is procedural, there are no image assets (`public/` is empty), and there is no audio.
