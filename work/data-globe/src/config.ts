@@ -123,6 +123,8 @@ export const MOTION = {
  * hidden before its first keyframe.
  */
 export const RINGS = {
+  /** Show the two orbit lines (white arcs). Off: removed from both versions on request. */
+  enabled: false as boolean,
   altitude: 0.006,
   /** Tube radius (world units) and HDR brightness (bloom makes the glow). */
   thickness: 0.00008,

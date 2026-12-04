@@ -342,7 +342,7 @@ export const createGlobe = (
   const placeRings = (frame: number) => {
     RINGS.lines.forEach((L, i) => {
       const m = rings[i];
-      m.visible = frame >= L.frames[0];
+      m.visible = RINGS.enabled && frame >= L.frames[0];
       halos[i].visible = false;
       if (!m.visible) return;
       if (m.geometry !== ringGeos[i]) m.geometry = ringGeos[i];

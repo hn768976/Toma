@@ -24,6 +24,8 @@ the intentionally different words).
 
 ### 4.2 Visual match (step 10)
 
+**Note:** after delivery, the orbit lines were removed from 03 and 04 at your request. The rounds below were run while they were still in, so arc notes refer to that earlier state. The tables in sections 2 and 3.2 are from the re-rendered videos without lines.
+
 **03 — V1 data-globe** (three rounds; rounds 2 and 3 were run on 1080p stills of the same frames, which are identical to the video frames because rendering is deterministic)
 
 | Round | Main notes | Fixes |

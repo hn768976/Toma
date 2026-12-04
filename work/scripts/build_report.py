@@ -121,7 +121,7 @@ w()
 w('- **A:** ultramarine vs violet/magenta. The light, panels and motion are frame-for-frame the same. They')
 w('  read as two colourways of one design, and nobody would mistake one for the other.')
 w('- **B:** an immersive, frame-filling wall of code vs a globe with its curved horizon against dark space.')
-w('  Glyphs, keywords, orbit lines, timing and finish are the same. The two are distinct at a glance in every')
+w('  Glyphs, keywords, timing and finish are the same. The two are distinct at a glance in every')
 w('  frame.')
 w()
 

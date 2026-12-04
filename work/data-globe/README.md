@@ -2,7 +2,7 @@
 
 A close, oblique camera skims over a huge globe covered in glowing monospace glyphs. Rows of
 characters flicker and change. Cyan `>KEYWORD<` tags drift past, a soft blue light pool sits in
-the upper right, and two thin, bright orbit lines sweep in. It is original content: the words, glyphs and
+the upper right. It is original content: the words, glyphs and
 layout data are our own, and the font is IBM Plex Mono (SIL OFL, included in `public/fonts`).
 
 three.js (WebGL 2) with pmndrs `postprocessing`:
@@ -70,7 +70,7 @@ top quarter of the frame.
 The reference is a strongly 3D shot: a lens skimming across a curved surface, so low and steep that
 the globe reads as an endless plane. Lifting the gaze to the horizon shows that it is a globe. That
 is the clearest single change that keeps the design: same glyph globe, glyph size, keywords, light,
-orbit lines, timing and look. The look settings that depend on depth are measured against the
+timing and look. The look settings that depend on depth are measured against the
 middle of the *visible surface*, not the frame centre:
 - focus distance;
 - foreground dimming;
@@ -90,7 +90,7 @@ fills the frame, the two are the same thing.
   - Keywords: the words and where/when they appear.
   - Cameras: `CAMERA_V1` and `CAMERA_V2`.
   - Rotation speed: `MOTION`.
-  - Orbit lines: `RINGS`, with radius, brightness and keyframed paths.
+  - Orbit lines: `RINGS`. They are switched **off** (`enabled: false`) because they were removed from both versions on request. Set `enabled: true` to bring back the two white arcs, which follow fitted keyframed paths.
 - **`src/look.ts`**
   - Exposure, glyph and keyword brightness.
   - Key-light position, size and power, and fill.
@@ -99,7 +99,7 @@ fills the frame, the two are the same thing.
   - Bloom.
   - Grade gamma, grain and vignette.
 - **`src/sphereShader.ts`**: the globe's surface shader (glyph atlas lookup, flicker, grid lines, lighting, fog).
-- **`src/scene.ts`**: scene, camera rig, orbit lines and the post-processing chain.
+- **`src/scene.ts`**: scene, camera rig, orbit lines (off by default) and the post-processing chain.
 
 ## Determinism
 

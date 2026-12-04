@@ -41,4 +41,5 @@ Assumptions:
 - The stock watermark is ignored.
 - The keyword words are replaced with our own generic ones: Mobile, Stream, Strategy, Insights, Firewall and others.
 - The font is IBM Plex Mono (OFL), not the reference's font.
+- The reference's two white orbit lines were built and matched first. At your request they were then **removed** from both versions (`RINGS.enabled = false`); the code and fitted paths are kept.
 - Output is 16:9 as required, while reference B is 1.90:1, so there is a small framing difference at the sides.
