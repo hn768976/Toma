@@ -1,61 +1,84 @@
-# Remotion + React Three Fiber Starter Template
+# motor-assembly
 
-<p align="center">
-    <img src="demo.gif" style="border-radius: 5px">
-</p>
+An exploded electric-motor assembly drifting past the camera on a dark technical
+floor: blue plastic parts, dark metal, chrome rings and bolts, cyan holographic
+sleeves, and floor HUD graphics (blueprint outline, ruler, a counting number and
+animated dash bars). Built with Remotion and three.js (WebGL 2), all original
+geometry, no external models, images or footage.
 
-[This is a template repository, click "Use this template" to create a repository based off this template!](https://github.com/remotion-dev/remotion-template-three/generate)
+| Composition | Size | FPS | Frames | Length |
+|---|---|---|---|---|
+| `V1-motor-assembly` | 3840×2160 | 30 | 360 | 12.000 s |
+| `V2-motor-assembly` | 3840×2160 | 30 | 360 | 12.000 s |
+| `LookDev-motor-assembly` | 3840×2160 | 30 | 3 | the three look-dev moments (frames 0, 180, 357) |
 
-This is a lightweight boilerplate for [Remotion](https://github.com/remotion-dev/remotion) with [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [@remotion/three](https://remotion.dev/docs/three) preinstalled.
+## Install
 
-- [Remotion documentation](https://remotion.dev)
-- [React Three Fiber documentation](https://docs.pmnd.rs/react-three-fiber)
-- [@remotion/three documentation](https://remotion.dev/docs/three)
+Node 20.19+ (or 22.13+ / 24+).
 
-This example features a phone with a screen. You can easily switch out the video and change a series of parameters, like size, color, aspect ratio, corner radius etc. of the phone.
-
-You can also simply delete everything inside the canvas to start off with your own 3D project.
-
-## Commands
-
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
+```bash
+npm ci
 ```
 
-**Start Preview**
+## Render in 4K
 
-```console
-npm run dev
+```bash
+npx remotion render V1-motor-assembly out/V1-motor-assembly-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V2-motor-assembly out/V2-motor-assembly-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-**Render MP4 video**
+(`npm run render:v1` / `npm run render:v2` run the same commands.) For 1080p,
+use `--scale=0.5` instead (`npm run render:v1:1080`). The scene renders at the
+output size, so `--scale=0.5` is a real 1920×1080 render, not a downscale.
 
-```console
-npx remotion render
-```
+Preview in the browser with `npm run dev`.
 
-**Upgrade Remotion**
+### Render time
 
-```console
-npx remotion upgrade
-```
+<!--RENDER_TIMES_A-->
 
-## Docs
+## What V2 changes, and why
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+**V2 changes the colour palette only.** The camera, models, motion, lights and
+the whole look chain are shared; only `PALETTE_V2` replaces `PALETTE_V1`. The
+blue-and-cyan scheme is the reference's single most defining trait, so swapping
+it for an "industrial amber" scheme (orange plastic, warm grey metal, amber
+holograms and HUD, warm brown floor) gives a clearly different film while the
+composition and timing stay frame-for-frame identical, which makes the change
+easy to read side by side.
 
-## Help
+## Where to change things
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+- **Colours:** `src/config.ts` → `PALETTE_V1` (reference match) and `PALETTE_V2`.
+- **Counts** (bolts, holes, gear teeth, rotor bars, hologram streak columns, HUD
+  dash lines, ruler ticks…): `src/config.ts` → `COUNTS`.
+- **Timings** (camera acceleration and stop, wire and gear spin, hologram scroll,
+  number counter step and start value, HUD fade-ins): `src/config.ts` → `TIMING`.
+- **Layout / camera keys:** `src/config.ts` → `LAYOUT`.
+- **Look** (exposure, tone mapping, bloom, grain, vignette, lens softness, depth of
+  field, light strengths, fog, material response): `src/look.ts`.
+- Scene construction: `src/scene/motor.ts`, materials: `src/scene/materials.ts`,
+  post chain: `src/engine/post.ts`.
 
-## Issues
+## Determinism
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+Every visual is a pure function of the frame number (`useCurrentFrame()`): no
+`Math.random` (seeded mulberry32 in `src/engine/rng.ts`), no
+`requestAnimationFrame`, clocks or React state driving motion, and the effect
+composer is always rendered with delta 0. Fonts load behind `delayRender`. A
+frame rendered on its own is byte-identical to the same frame inside a full
+render. The final pass works on half-float buffers and adds ±1/255 dither to
+avoid banding.
 
-## License
+## Look development
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+`scripts/measure-look.py` (numpy + Pillow) measures brightness percentiles,
+saturation and hue by tonal range, glow falloff, haze/contrast by region, grain,
+detail and vignette. `scripts/lookdev.sh <reference.mp4> <outdir>` renders the
+LookDev composition and writes side-by-side comparisons; the final ones are in
+`lookdev/` (`compare-<frame>.png`: reference | render | difference) with the
+measured tables per round.
 
-The content of this template is licensed under MIT.
+## Fonts
+
+Share Tech Mono (SIL Open Font License 1.1, `public/fonts/OFL-ShareTechMono.txt`).

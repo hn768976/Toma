@@ -279,6 +279,8 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
     roughness: L.materials.partRoughness,
     clearcoat: L.materials.partClearcoat,
   });
+  // a little self-light keeps the plastic vivid in shade, like the reference
+  partMat.emissive.copy(C(pal.part)).multiplyScalar(L.materials.partGlow);
   const metalMat = new THREE.MeshPhysicalMaterial({
     color: C(pal.metalDark),
     roughness: L.materials.metalRoughness,
@@ -298,9 +300,9 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
   chromeMat.envMapIntensity = L.lights.chromeEnv;
   const bossMat = new THREE.MeshPhysicalMaterial({ color: C(pal.boss), roughness: 0.35, metalness: 0.6 });
   const slotMat = new THREE.MeshStandardMaterial({
-    color: C(pal.metalDark).multiplyScalar(0.6),
+    color: C(pal.metalDark).multiplyScalar(0.25),
     emissive: C(pal.slotGlow),
-    emissiveIntensity: 1.1,
+    emissiveIntensity: 0.9,
     roughness: 0.6,
   });
   const whiteSlabMat = new THREE.MeshStandardMaterial({
@@ -325,7 +327,7 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
   add(shaft, shaftMat);
 
   /* blue end cap + chrome washer */
-  add(lathe([[0, -0.95], [0.12, -0.93], [0.19, -0.86], [0.21, -0.76], [0.21, -0.42], [0, -0.42]], 64), partMat);
+  add(lathe([[0, -1.2], [0.16, -1.17], [0.26, -1.07], [0.29, -0.92], [0.29, -0.42], [0, -0.42]], 64), partMat);
   add(ringGeo(0.34, 0.2, -0.46, -0.38, 0.02), chromeMat);
 
   /* flange plate with bolt holes */
@@ -422,9 +424,9 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
         [1.0, 7.66],
         [1.05, 7.6],
         [1.12, 7.58],
-        [1.66, 7.58],
-        [1.75, 7.66],
-        [1.77, 7.8],
+        [1.72, 7.58],
+        [1.765, 7.61],
+        [1.77, 7.66],
         [1.77, 9.4],
         [0.62, 9.4],
       ],
@@ -443,8 +445,8 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
   }
   for (let i = 0; i < COUNTS.housingSlots; i++) {
     const a = (i / COUNTS.housingSlots) * Math.PI * 2 + 0.15;
-    const slot = new RoundedBoxGeometry(0.62, 0.05, 0.17, 3, 0.02);
-    slot.translate(7.95 + (i % 2) * 0.5, 1.772, 0);
+    const slot = new RoundedBoxGeometry(0.7, 0.09, 0.26, 3, 0.03);
+    slot.translate(7.95 + (i % 2) * 0.5, 1.768, 0); // sunk into the drum: reads as a groove
     slot.rotateX(a);
     add(slot, slotMat, housingGrp);
   }
@@ -489,11 +491,11 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
     m.renderOrder = 10;
     return m;
   };
-  holo(0.8, 0.15, 2.28, 11, 0.0, 5.0, 0.03, 0.07, 420, 1.6, 1.0);
-  glow(0.78, 0.15, 2.28, 0.4);
+  holo(0.8, 0.15, 2.28, 11, 0.0, 5.0, 0.03, 0.05, 560, 2.4, 1.0);
+  glow(0.78, 0.15, 2.28, 0.75);
   glow(1.0, 3.45, 6.25, 0.08);
   holo(0.64, 0.3, 2.1, 23, 0.0, 0.55);
-  holo(1.03, 3.45, 6.25, 37, 0.7, 0.75, 0.03, 0.07, 420, 1.6, 0.0);
+  holo(1.03, 3.45, 6.25, 37, 0.7, 0.75, 0.03, 0.05, 560, 2.4, 0.0);
   holo(0.8, 3.92, 5.64, 41, 0.6, 0.12);
 
   /* floor */
@@ -516,14 +518,14 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
       void main(){
         // light pool in front of the assembly, darker away from it
         float pool = exp(-pow(max(vW.z - 1.6, 0.0) / 6.0, 2.0)) * smoothstep(-3.0, 1.0, vW.z);
-        vec3 col = mix(uFar, uFloor, pool);
+        vec3 col = mix(uFar, uFloor * 1.3, pool);
         // soft contact shadow under the assembly
         float sh = exp(-vW.z * vW.z / 3.2) * smoothstep(-2.0, 0.0, vW.x) * smoothstep(10.5, 8.5, vW.x);
         col *= 1.0 - 0.2 * sh;
         // hatched tiles behind the assembly
         float behind = smoothstep(-1.1, -1.5, vW.z);
-        float hatch = aaLine((vW.x + vW.z) * 2.6, 0.22);
-        vec3 hcol = mix(uHatch, uHatch * 2.6, hatch);
+        float hatch = aaLine((vW.x + vW.z) * 7.0, 0.3);
+        vec3 hcol = mix(uHatch * 1.05, uLine * 1.05, hatch);
         col = mix(col, hcol, behind);
         // fine woven (carbon-like) texture over the whole floor
         float wa = aaLine((vW.x + vW.z) * 11.0, 0.18);
@@ -532,7 +534,7 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
         col *= 1.0 + uWeave * (0.55 * cell - 0.25 + 0.35 * max(wa, wb));
         // tile seams (3 unit grid)
         float seam = max(aaLine(vW.x / 3.0 + 0.5, 0.485), aaLine(vW.z / 3.0 + 0.5, 0.485));
-        col = mix(col, uLine, seam * (0.35 + 0.45 * behind));
+        col = mix(col, mix(uLine, uHatch * 0.35, behind), seam * (0.35 + 0.55 * behind));
         float fog = 1.0 - exp(-uFogDensity * uFogDensity * vD * vD);
         gl_FragColor = vec4(mix(col * uGain, uFog, fog), 1.0);
       }`,
@@ -568,8 +570,8 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
   }
   /* HUD: counting number */
   const num = canvasTex(1024, 256);
-  const numMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), makeHudMaterial(num.tex, 1, 3.6));
-  onFloor(numMesh, 2.5, 0.55, 0.0);
+  const numMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), makeHudMaterial(num.tex, 1, 2.4));
+  onFloor(numMesh, 2.5, 0.55, -0.42);
   let lastNum = "";
   const drawNumber = (s: string) => {
     if (s === lastNum) return;
@@ -582,14 +584,17 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
     const chars = s.split("");
     let x = 60;
     for (const ch of chars) {
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = pal.hudNumber;
+      ctx.strokeText(ch, x, 128);
       ctx.fillText(ch, x, 128);
-      x += ch === "." ? 120 : 190;
+      x += ch === "." ? 80 : 118;
     }
     num.tex.needsUpdate = true;
   };
   /* HUD: dash indicator lines (cyan bars slide along thin lines) */
   const dash = canvasTex(2048, 1024);
-  const dashMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), makeHudMaterial(dash.tex, 1, 3.2));
+  const dashMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), makeHudMaterial(dash.tex, 1, 2.4));
   onFloor(dashMesh, 5.75, 0.8);
   const dashSeeds = Array.from({ length: COUNTS.dashLines }, () => [rng(), rng(), rng()]);
   const drawDashes = (t: number) => {
@@ -598,7 +603,7 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < COUNTS.dashLines; i++) {
-      const y = h * (0.12 + i * 0.19);
+      const y = h * (0.14 + i * 0.24);
       const [s0, s1, s2] = dashSeeds[i];
       const x0 = w * (0.02 + 0.1 * s0);
       const x1 = w * 0.97;
@@ -609,17 +614,18 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
       ctx.moveTo(x0, y);
       ctx.lineTo(x1, y);
       ctx.stroke();
-      ctx.fillStyle = pal.hudCyan;
+      ctx.fillStyle = pal.hudWhite;
       ctx.beginPath();
-      ctx.arc(x1, y, 11, 0, Math.PI * 2);
+      ctx.arc(x1, y, 24, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.fillStyle = pal.hudCyan;
       const p = 0.5 + 0.5 * Math.sin(t * (0.6 + s1 * 0.8) + s2 * 6.28);
       const bx = x0 + (x1 - x0) * (0.12 + 0.45 * p);
       const bl = w * (0.08 + 0.1 * s1);
-      ctx.fillRect(bx, y - 16, bl, 32);
-      if (s2 > 0.4) ctx.fillRect(bx + bl + w * 0.05, y - 16, bl * 0.5, 32);
+      ctx.beginPath();
+      ctx.roundRect(bx, y - 20, bl, 40, 20);
+      ctx.fill();
     }
     dash.tex.needsUpdate = true;
   };
@@ -657,7 +663,7 @@ export async function buildMotorScene(renderer: THREE.WebGLRenderer, width: numb
     camera.lookAt(target);
     camera.updateMatrixWorld();
 
-    wire.rotation.x = 0.55 + t * TIMING.wireSpin;
+    wire.rotation.x = LAYOUT.wireStart + t * TIMING.wireSpin;
     gear.rotation.x = t * TIMING.gearSpin;
     for (const m of holoMats) {
       m.uniforms.uTime.value = t;

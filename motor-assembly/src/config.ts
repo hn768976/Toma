@@ -40,9 +40,9 @@ export interface Palette {
 export const PALETTE_V1: Palette = {
   name: "reference blue",
   background: "#0a1c26",
-  part: "#1288ff", // lit appearance ≈ #3992ef, shade ≈ #316fbb in the reference
+  part: "#0a8cff", // lit appearance ≈ #3992ef, shade ≈ #316fbb in the reference
   partStripe: "#8fd8ff",
-  metalDark: "#1e5f6c", // flange #133c4a, housing #10313e
+  metalDark: "#2c7d80", // flange #133c4a, housing #10313e
   shaft: "#123a48",
   boss: "#3f7590",
   chromeTint: "#d6ecf7",
@@ -67,35 +67,37 @@ export const PALETTE_V1: Palette = {
 
 /**
  * V2 — the one change: palette. Same scene, camera and timing; the blue/cyan
- * product palette becomes a warm "industrial amber" palette (safety-orange parts,
- * graphite metal, amber holograms) at matched brightness.
+ * palette becomes a warm "industrial amber" one (orange parts, copper-brown
+ * metal and floor, amber holograms and HUD). Every V1 colour was hue-mapped
+ * (cyan -> amber, blue -> orange, teal -> warm brown) keeping its lightness and
+ * saturation, so brightness and contrast match V1 exactly.
  */
 export const PALETTE_V2: Palette = {
   name: "industrial amber",
-  background: "#231a15",
-  part: "#e0601a",
-  partStripe: "#ffd9a8",
-  metalDark: "#3a3633",
-  shaft: "#262321",
-  boss: "#8a7f74",
-  chromeTint: "#fff1e2",
-  holo: "#ffae3a",
-  holoBright: "#fff0c8",
-  slotGlow: "#ff8a2a",
-  floor: "#4a3a30",
-  floorFar: "#382c24",
-  floorHatch: "#2a201b",
-  floorLine: "#6a5242",
-  hudWhite: "#fff0e0",
-  hudCyan: "#ffb648",
-  hudNumber: "#ffa63a",
-  envTop: "#8a6a52",
-  envBottom: "#1c1410",
-  envStrip: "#fff6ea",
-  keyLight: "#fff0dc",
-  fillSky: "#f0c49a",
-  fillGround: "#2a1e16",
-  rimLight: "#ffc070",
+  background: "#26180a",
+  part: "#ff7412",
+  partStripe: "#ffc78f",
+  metalDark: "#84612a",
+  shaft: "#483012",
+  boss: "#90693f",
+  chromeTint: "#f7e7d6",
+  holo: "#d88700",
+  holoBright: "#ffb738",
+  slotGlow: "#c4672a",
+  floor: "#60401e",
+  floorFar: "#32200f",
+  floorHatch: "#26170c",
+  floorLine: "#724f2a",
+  hudWhite: "#f6e9d9",
+  hudCyan: "#f0b543",
+  hudNumber: "#dca22b",
+  envTop: "#946a3c",
+  envBottom: "#241608",
+  envStrip: "#fff3e8",
+  keyLight: "#ffcba8",
+  fillSky: "#d89847",
+  fillGround: "#302916",
+  rimLight: "#ffb959",
 };
 
 export const COUNTS = {
@@ -110,7 +112,7 @@ export const COUNTS = {
   housingBolts: 8,
   housingSlots: 10,
   innerSlabs: 6,
-  dashLines: 5,
+  dashLines: 4,
   rulerTicks: 9,
 };
 
@@ -143,9 +145,10 @@ export const LAYOUT = {
    * and the camera fitted (see QC report). `at` is a frame; the camera moves
    * between keys along the measured speed profile (TIMING.cam*).
    */
+  wireStart: 2.1, // initial roll of the chrome wire loop (radians)
   camKeys: [
-    { at: 0, target: [1.05, -0.25, 0.0], offset: [-6.58, 5.01, 7.06], fov: 16.5 },
+    { at: 0, target: [1.05, -0.25, 0.0], offset: [-6.58, 5.01, 7.06], fov: 17.3 },
     { at: 180, target: [5.57, -0.25, 0.0], offset: [-6.14, 5.56, 7.07], fov: 16.5 },
-    { at: 357, target: [7.6, -0.2, 0.0], offset: [-3.6, 4.6, 5.2], fov: 18.5 },
+    { at: 357, target: [7.6, -0.2, 0.0], offset: [-5.4, 6.6, 7.6], fov: 17.5 },
   ] as { at: number; target: [number, number, number]; offset: [number, number, number]; fov: number }[],
 };

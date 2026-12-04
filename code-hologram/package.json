@@ -1,7 +1,7 @@
 {
   "name": "code-hologram",
   "version": "1.0.0",
-  "description": "A React Three Fiber Project",
+  "description": "Floating code-panel hologram with depth of field (Remotion + three.js)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -30,7 +30,11 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "render:v1": "remotion render V1-code-hologram out/V1-code-hologram-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v2": "remotion render V2-code-hologram out/V2-code-hologram-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v1:1080": "remotion render V1-code-hologram out/V1-code-hologram.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v2:1080": "remotion render V2-code-hologram out/V2-code-hologram.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p"
   },
   "allowScripts": {
     "esbuild": false

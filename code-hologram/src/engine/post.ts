@@ -151,14 +151,15 @@ export function createPost(
   scene: THREE.Scene,
   camera: THREE.Camera,
   look: PostLook,
-  opts: { multisampling?: number; extraPasses?: Pass[] } = {},
+  opts: { multisampling?: number; extraPasses?: Pass[]; headPass?: Pass } = {},
 ): PostChain {
   const composer = new EffectComposer(renderer, {
     frameBufferType: THREE.HalfFloatType,
     multisampling: opts.multisampling ?? 4,
   });
+  // headPass (e.g. the depth-sliced DOF pass) replaces the plain scene render
   const renderPass = new RenderPass(scene, camera);
-  composer.addPass(renderPass);
+  composer.addPass(opts.headPass ?? renderPass);
   for (const p of opts.extraPasses ?? []) composer.addPass(p);
 
   const bloom = new BloomEffect({

@@ -1,7 +1,7 @@
 {
   "name": "motor-assembly",
   "version": "1.0.0",
-  "description": "A React Three Fiber Project",
+  "description": "Exploded motor assembly with hologram sleeves (Remotion + three.js)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -31,7 +31,11 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "render:v1": "remotion render V1-motor-assembly out/V1-motor-assembly-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v2": "remotion render V2-motor-assembly out/V2-motor-assembly-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v1:1080": "remotion render V1-motor-assembly out/V1-motor-assembly.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p",
+    "render:v2:1080": "remotion render V2-motor-assembly out/V2-motor-assembly.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p"
   },
   "allowScripts": {
     "esbuild": false

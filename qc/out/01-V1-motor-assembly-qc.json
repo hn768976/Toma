@@ -1,0 +1,46 @@
+{
+ "file": "01-V1-motor-assembly.mp4",
+ "probe": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "frames": 360,
+  "duration_s": 12.0,
+  "video_duration_s": 12.0,
+  "audio_streams": 0
+ },
+ "checks": {
+  "resolution_1920x1080": true,
+  "codec_h264": true,
+  "pix_fmt_yuv420p": true,
+  "fps_30_1": true,
+  "frame_count": true,
+  "no_audio": true,
+  "duration_within_1_frame": true,
+  "full_decode_clean": true,
+  "no_black_frames": true,
+  "no_frozen_runs": true,
+  "no_flicker": true,
+  "no_banding_gaps": true
+ },
+ "decode_errors": "",
+ "frame_scan": {
+  "black_frames": [],
+  "frozen_runs": [],
+  "longest_static_run": 0,
+  "flicker_frames": [],
+  "mean_luma_min": 0.2061951458454132,
+  "mean_luma_max": 0.28317365050315857,
+  "mean_abs_frame_diff_255": 3.8274388313293457,
+  "max_abs_frame_diff_255": 5.437162399291992
+ },
+ "banding": {
+  "flat_fraction": 0.05282407407407407,
+  "levels_used": 128,
+  "levels_span": 128
+ },
+ "look_times": "0.000,2.992,5.983,8.975,11.950"
+}

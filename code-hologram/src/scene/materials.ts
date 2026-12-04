@@ -208,7 +208,7 @@ export function makeBackgroundMaterial(c: { edge: THREE.Color; centre: THREE.Col
       uCentre: { value: c.centre },
       uLow: { value: c.low },
       uGain: { value: c.gain },
-      uHaze: { value: new THREE.Vector2(0.55, 0.62) },
+      uHaze: { value: new THREE.Vector2(0.62, 1.05) }, // light from the top, like the reference
       uAspect: { value: 16 / 9 },
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
@@ -216,7 +216,7 @@ export function makeBackgroundMaterial(c: { edge: THREE.Color; centre: THREE.Col
       uniform vec3 uEdge, uCentre, uLow; uniform float uGain, uAspect; uniform vec2 uHaze; varying vec2 vUv;
       void main(){
         vec2 d = (vUv - uHaze) * vec2(uAspect, 1.0);
-        float h = exp(-dot(d, d) * 1.6);
+        float h = exp(-(d.x * d.x * 0.35 + d.y * d.y * 1.2));
         vec3 c = mix(uEdge, uCentre, h);
         c = mix(uLow, c, smoothstep(0.0, 0.55, vUv.y));
         gl_FragColor = vec4(c * uGain, 1.0);
