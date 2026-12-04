@@ -12,13 +12,22 @@ Every composition is 3840×2160 at 30 fps. The finals were rendered at 1080p wit
 Stack: Remotion 4.0.548, React 19.3.1, TypeScript 5.9.3, WebGL 2 through ANGLE. There's no WebGPU, no self-clocked
 library, no AI or stock media, no audio and no MCP server. All versions are pinned in `package.json` and `package-lock.json`.
 
+> **Update after delivery: perfect hearts.** At the client's request ("heart shape should be perfect"), the hearts in 01 and 02
+> are now clean, symmetric classic hearts: two equal round lobes and a pointed tip. The per-heart lobe asymmetry, squash, bulge and
+> blunt tip fitted to the reference's lopsided lens bokeh are switched off (`LOOK.lobeAsym = 0`; `squash 1`, `bulge 0`, `tipCut 0`
+> in `LAYOUT_LOOK`). Layout, sizes, positions, defocus, colour, timing and the V2 palette are unchanged. Both heart finals were
+> re-rendered, and the A1–A8 checks, B11 pair, look tables and the heart ZIP were redone. These shapes deliberately no longer follow the
+> reference outlines, so the pixel error against the reference rose from about 6 to about 8/255 (section 2a). B10 was not re-run:
+> 01 had used its three rounds, and the shape is now set by the client's direction rather than by the reference.
+> The neon-arc videos (03, 04) are unchanged.
+
 **Summary**
 - All four videos pass the technical checks A1–A6, A8 and A9: specs, exact frame counts, a clean decode, a seamless neon loop, byte-identical cold-start frames, no visible banding, and clean-install ZIPs.
 - Visual review (B10):
   - **03 (neon V1)** matched the reference by round 3.
   - **04 (neon V2)** passed both questions (change visible, same concept and quality) in round 8.
   - **02 (heart V2)** passed both questions in round 1.
-  - **01 (heart V1)** did **not** get a "matches" verdict in its three allowed rounds. Colour, layout, brightness curve, timing and dark areas match closely; the remaining gap is the reference's irregular real-lens bokeh outlines (section 7). A final depth-of-field and shape refit was made after round 3 and is what was delivered.
+  - **01 (heart V1)** did **not** get a "matches" verdict in its three allowed rounds. Colour, layout, brightness curve, timing and dark areas match closely; the remaining gap is the reference's irregular real-lens bokeh outlines (section 7). A final depth-of-field and shape refit was made after round 3; after delivery the shapes were made perfect, symmetric hearts at the client's request (see the note above).
 - B11: both V1/V2 pairs differ at a glance and are clearly the same design.
 
 Fit names in the notes: `fit1c`…`fit1f` / `fit2c`…`fit2f` are successive per-heart layout fits of the two heart layouts. They come from a numpy copy of the shader fitted with L-BFGS-B
@@ -82,27 +91,27 @@ is left out of every measure. Targets: ±10% on the measures and ±10° on hue; 
 
 ### 2a. Look-dev stills vs reference (per moment)
 
-**heart-bokeh** (LookDev stills at 2.0 / 6.2 / 15.4 s; mean absolute pixel difference 5.82 / 6.20 / 5.99)
+**heart-bokeh** (LookDev stills at 2.0 / 6.2 / 15.4 s; mean absolute pixel difference 7.52 / 8.89 / 8.37 with the perfect hearts; 5.82 / 6.20 / 5.99 with the fitted lens-bokeh shapes)
 
 | measure | start (2.0 s): ref / render / diff | middle (6.2 s): ref / render / diff | peak (15.4 s): ref / render / diff |
 |---|---|---|---|
 | p5 | 0.016 / 0.017 / +9% | 0.043 / 0.043 / -1% | 0.042 / 0.043 / +1% |
-| p50 | 0.068 / 0.069 / +1% | 0.165 / 0.164 / -1% | 0.198 / 0.194 / -2% |
-| p95 | 0.262 / 0.247 / -6% | 0.519 / 0.581 / +12% ✗ | 0.375 / 0.373 / -0% |
-| p99 | 0.309 / 0.335 / +9% | 0.753 / 0.690 / -8% | 0.759 / 0.735 / -3% |
-| sat | 0.944 / 0.942 / -0% | 0.892 / 0.895 / +0% | 0.901 / 0.903 / +0% |
-| hue_sh | 359.5 / 359.5 / -0.0° | 358.5 / 358.8 / +0.2° | 358.5 / 358.8 / +0.3° |
-| hue_mid | 359.0 / 358.7 / -0.2° | 359.4 / 359.5 / +0.0° | 359.6 / 359.8 / +0.2° |
-| hue_hi | 359.8 / 359.7 / -0.1° | 5.3 / 5.0 / -0.3° | 3.7 / 3.6 / -0.0° |
-| glow50 | 0.245 / 0.120 / -51% ✗ | 0.205 / 0.225 / +10% | 0.165 / 0.175 / +6% |
-| glow25 | 0.570 / 0.265 / -54% ✗ | 0.515 / 0.535 / +4% | 0.265 / 0.410 / +55% ✗ |
-| glow10 | 0.950 / 0.965 / +2% | 0.955 / 0.980 / +3% | 1.000 / 0.920 / -8% |
-| haze_top | 0.223 / 0.266 / +19% ✗ | 0.404 / 0.571 / +42% ✗ | 0.316 / 0.289 / -8% |
-| haze_mid | 0.240 / 0.185 / -23% ✗ | 0.449 / 0.436 / -3% | 0.656 / 0.666 / +1% |
-| haze_bot | 0.262 / 0.260 / -1% | 0.572 / 0.591 / +3% | 0.292 / 0.265 / -9% |
-| grain | 0.533 / 0.709 / +33% ✗ | 0.544 / 0.753 / +39% ✗ | 0.698 / 0.764 / +9% |
-| detail | 0.040 / 0.031 / -22% ✗ | 0.098 / 0.095 / -3% | 0.069 / 0.072 / +5% |
-| vignette | 0.150 / 0.221 / +47% ✗ | 0.190 / 0.185 / -3% | 0.202 / 0.234 / +16% ✗ |
+| p50 | 0.068 / 0.066 / -4% | 0.165 / 0.153 / -7% | 0.198 / 0.159 / -20% ✗ |
+| p95 | 0.262 / 0.214 / -18% ✗ | 0.519 / 0.495 / -5% | 0.375 / 0.342 / -9% |
+| p99 | 0.309 / 0.332 / +8% | 0.753 / 0.684 / -9% | 0.759 / 0.729 / -4% |
+| sat | 0.944 / 0.945 / +0% | 0.892 / 0.902 / +1% | 0.901 / 0.908 / +1% |
+| hue_sh | 359.5 / 359.5 / -0.0° | 358.5 / 358.7 / +0.2° | 358.5 / 358.7 / +0.2° |
+| hue_mid | 359.0 / 358.6 / -0.4° | 359.4 / 359.4 / -0.0° | 359.6 / 359.7 / +0.0° |
+| hue_hi | 359.8 / 359.7 / -0.1° | 5.3 / 4.0 / -1.2° | 3.7 / 3.0 / -0.7° |
+| glow50 | 0.245 / 0.095 / -61% ✗ | 0.205 / 0.215 / +5% | 0.165 / 0.150 / -9% |
+| glow25 | 0.570 / 0.250 / -56% ✗ | 0.515 / 0.450 / -13% ✗ | 0.265 / 0.310 / +17% ✗ |
+| glow10 | 0.950 / 0.965 / +2% | 0.955 / 0.985 / +3% | 1.000 / 0.965 / -4% |
+| haze_top | 0.223 / 0.266 / +19% ✗ | 0.404 / 0.574 / +42% ✗ | 0.316 / 0.289 / -8% |
+| haze_mid | 0.240 / 0.184 / -23% ✗ | 0.449 / 0.429 / -4% | 0.656 / 0.621 / -5% |
+| haze_bot | 0.262 / 0.219 / -17% ✗ | 0.572 / 0.515 / -10% | 0.292 / 0.265 / -9% |
+| grain | 0.533 / 0.707 / +33% ✗ | 0.544 / 0.753 / +39% ✗ | 0.698 / 0.748 / +7% |
+| detail | 0.040 / 0.030 / -26% ✗ | 0.098 / 0.090 / -8% | 0.069 / 0.068 / -1% |
+| vignette | 0.150 / 0.245 / +63% ✗ | 0.190 / 0.206 / +8% | 0.202 / 0.250 / +23% ✗ |
 
 **neon-arc** (LookDev stills at 0 / 1.5 / 2.5 s; mean absolute pixel difference 3.94 / 1.73 / 1.67)
 
@@ -146,50 +155,50 @@ Frames: heart 2.0, 6.2, 10.0, 15.4, 20.5 s; neon 0, 1.5, 2.5, 3.5, 4.5 s. V2 ski
 | measure | reference | render | difference | within target |
 |---|---|---|---|---|
 | p5 | 0.030 | 0.027 | -9% | yes |
-| p50 | 0.128 | 0.124 | -4% | yes |
-| p95 | 0.370 | 0.385 | +4% | yes |
-| p99 | 0.533 | 0.550 | +3% | yes |
-| lo05 | 21.674 | 20.621 | -5% | yes |
-| sat | 0.920 | 0.934 | +2% | yes |
-| hue_sh | 358.883 | 359.199 | +0.3° | yes |
-| hue_mid | 359.305 | 359.151 | -0.2° | yes |
-| hue_hi | 2.134 | 2.038 | -0.1° | yes |
-| glow50 | 0.213 | 0.155 | -27% | no |
-| glow25 | 0.487 | 0.341 | -30% | no |
-| glow10 | 0.962 | 0.959 | -0% | yes |
-| haze_top | 0.302 | 0.384 | +27% | no |
-| haze_mid | 0.394 | 0.362 | -8% | yes |
-| haze_bot | 0.364 | 0.383 | +5% | yes |
-| haze_near | 0.362 | 0.318 | -12% | no |
-| haze_far | 0.336 | 0.362 | +8% | yes |
-| grain | 0.534 | 0.642 | +20% | no |
-| detail | 0.062 | 0.055 | -12% | no |
-| vignette | 0.176 | 0.199 | +13% | no |
+| p50 | 0.128 | 0.111 | -13% | no |
+| p95 | 0.370 | 0.328 | -11% | no |
+| p99 | 0.533 | 0.546 | +2% | yes |
+| lo05 | 21.674 | 21.291 | -2% | yes |
+| sat | 0.920 | 0.939 | +2% | yes |
+| hue_sh | 358.883 | 359.200 | +0.3° | yes |
+| hue_mid | 359.305 | 359.083 | -0.2° | yes |
+| hue_hi | 2.134 | 1.569 | -0.6° | yes |
+| glow50 | 0.213 | 0.132 | -38% | no |
+| glow25 | 0.487 | 0.306 | -37% | no |
+| glow10 | 0.962 | 0.973 | +1% | yes |
+| haze_top | 0.302 | 0.386 | +28% | no |
+| haze_mid | 0.394 | 0.350 | -11% | no |
+| haze_bot | 0.364 | 0.331 | -9% | yes |
+| haze_near | 0.362 | 0.302 | -17% | no |
+| haze_far | 0.336 | 0.315 | -6% | yes |
+| grain | 0.534 | 0.628 | +18% | no |
+| detail | 0.062 | 0.053 | -15% | no |
+| vignette | 0.176 | 0.220 | +25% | no |
 
 **02-V2-heart-bokeh** (palette change; the colour and brightness measures it changes are skipped)
 
 | measure | reference | render | difference | within target |
 |---|---|---|---|---|
-| p5 | 0.030 | 0.059 | +97% | skipped (V2 change) |
-| p50 | 0.128 | 0.302 | +135% | skipped (V2 change) |
-| p95 | 0.370 | 0.724 | +96% | skipped (V2 change) |
-| p99 | 0.533 | 0.807 | +51% | skipped (V2 change) |
-| lo05 | 21.674 | 7.250 | -67% | skipped (V2 change) |
-| sat | 0.920 | 0.894 | -3% | skipped (V2 change) |
-| hue_sh | 358.883 | 22.926 | +24.0° | skipped (V2 change) |
-| hue_mid | 359.305 | 31.508 | +32.2° | skipped (V2 change) |
-| hue_hi | 2.134 | 36.789 | +34.7° | skipped (V2 change) |
-| glow50 | 0.213 | 0.365 | +71% | no |
-| glow25 | 0.487 | 0.796 | +63% | no |
-| glow10 | 0.962 | 0.985 | +2% | yes |
-| haze_top | 0.302 | 0.684 | +127% | skipped (V2 change) |
-| haze_mid | 0.394 | 0.628 | +59% | skipped (V2 change) |
-| haze_bot | 0.364 | 0.686 | +89% | skipped (V2 change) |
-| haze_near | 0.362 | 0.486 | +34% | skipped (V2 change) |
-| haze_far | 0.336 | 0.670 | +100% | skipped (V2 change) |
-| grain | 0.534 | 0.972 | +82% | no |
-| detail | 0.062 | 0.059 | -5% | yes |
-| vignette | 0.176 | 0.204 | +16% | no |
+| p5 | 0.030 | 0.059 | +98% | skipped (V2 change) |
+| p50 | 0.128 | 0.272 | +112% | skipped (V2 change) |
+| p95 | 0.370 | 0.675 | +82% | skipped (V2 change) |
+| p99 | 0.533 | 0.806 | +51% | skipped (V2 change) |
+| lo05 | 21.674 | 7.271 | -66% | skipped (V2 change) |
+| sat | 0.920 | 0.904 | -2% | skipped (V2 change) |
+| hue_sh | 358.883 | 22.860 | +24.0° | skipped (V2 change) |
+| hue_mid | 359.305 | 30.929 | +31.6° | skipped (V2 change) |
+| hue_hi | 2.134 | 36.372 | +34.2° | skipped (V2 change) |
+| glow50 | 0.213 | 0.335 | +57% | no |
+| glow25 | 0.487 | 0.794 | +63% | no |
+| glow10 | 0.962 | 0.996 | +4% | yes |
+| haze_top | 0.302 | 0.685 | +127% | skipped (V2 change) |
+| haze_mid | 0.394 | 0.623 | +58% | skipped (V2 change) |
+| haze_bot | 0.364 | 0.648 | +78% | skipped (V2 change) |
+| haze_near | 0.362 | 0.474 | +31% | skipped (V2 change) |
+| haze_far | 0.336 | 0.633 | +89% | skipped (V2 change) |
+| grain | 0.534 | 0.971 | +82% | no |
+| detail | 0.062 | 0.060 | -3% | yes |
+| vignette | 0.176 | 0.220 | +25% | no |
 
 The glow and grain rows above are luma-based, so the brighter gold ramp also moves them. Against **V1** (same design, only the palette differs):
 
@@ -266,12 +275,12 @@ Each item had at most 3 attempts. The attempt that passed is listed.
 | **A1 specs** (1920×1080, h264, yuv420p, 30/1, no audio) | PASS | PASS | PASS | PASS |
 | **A2 duration** (exact frame count) | PASS: 647 frames = 21.567 s (ref 21.563 s, +0.0035 s) | PASS: 647 frames, +0.0035 s | PASS: 302 frames = 10.067 s (ref 10.083 s, −0.017 s = half a 30 fps frame) | PASS: 302 frames, −0.017 s |
 | **A3 full decode** (`ffmpeg -v error`, every frame) | PASS: no errors | PASS: no errors | PASS: no errors | PASS: no errors |
-| **A4 frame scans** (black/frozen frames, jumps) + 1-fps contact sheet | PASS: 51 near-black frames (reference 49) in the intended black gaps at 0, 12.1 and 18.2 s; frozen runs only in those gaps; largest step 2.58/255 at frame 560 (the third fade-in; the reference also steps there). Sheet: `qc/contact-sheet-01-…png` | PASS: 49 near-black frames, same gaps, largest step 3.58/255 at frame 560 (brighter palette). Sheet: `qc/contact-sheet-02-…png` | PASS: no black or frozen frames, largest step 0.41/255. Sheet: `qc/contact-sheet-03-…png` | PASS: no black or frozen frames, largest step 0.45/255. Sheet: `qc/contact-sheet-04-…png` |
+| **A4 frame scans** (black/frozen frames, jumps) + 1-fps contact sheet | PASS: 52 near-black frames (reference 49) in the intended black gaps at 0, 12.1 and 18.2 s; frozen runs only in those gaps; largest step 2.32/255 at frame 560 (the third fade-in; the reference also steps there). Sheet: `qc/contact-sheet-01-…png` | PASS: 50 near-black frames, same gaps, largest step 3.19/255 at frame 560 (brighter palette). Sheet: `qc/contact-sheet-02-…png` | PASS: no black or frozen frames, largest step 0.41/255. Sheet: `qc/contact-sheet-03-…png` | PASS: no black or frozen frames, largest step 0.45/255. Sheet: `qc/contact-sheet-04-…png` |
 | **A5 loop** (frame after the last == frame 0) | n/a: the reference doesn't loop (it starts black and ends bright) | n/a | PASS: frame 302 vs frame 0, 0 pixels differ. In the MP4 the last→first step is 0.21 vs a typical 0.28 | PASS: 0 pixels differ; MP4 last→first step 0.25 vs typical 0.28 |
 | **A6 determinism** (cold still == the same frame of a full PNG-sequence render, byte for byte) | PASS: frame 323 identical (647-frame sequence) | PASS: frame 323 identical | PASS: frame 151 identical (302-frame sequence) | PASS: frame 151 identical |
-| **A7 look** (5 frames vs the reference; section 2b) | 13/20 measures within ±10% / ±10°; misses explained in section 7 | colour measures skipped (palette); structure measures vs V1 in section 2b | 11/20 within ±10% / ±10°; misses explained in section 7 | 7/9 non-skipped measures within target |
-| **A7 flicker** (99th-percentile frame-to-frame step of mean / haze / grain, vs the reference) | PASS: 0.0056 / 0.0144 / 0.00023 vs ref 0.0094 / 0.0251 / 0.00020 | PASS: 0.0133 / 0.0347 / 0.00032. The steps are larger only because the gold image is about 2× brighter in luma; relative to level, 4.7% vs the reference's 7.2% | PASS: 0.00055 / 0.0031 / 0.00020 vs ref 0.00084 / 0.0031 / 0.00034 | PASS: 0.00060 / 0.0028 / 0.00022 |
-| **A8 banding** (levels ×4, flat-run scan) | PASS: no visible steps at ×4 (`qc/levels4-heart-bokeh.png`). Flat runs ≤121 px sit inside smooth fills and are broken up by the dither | PASS: longest flat run 73 px, no visible steps | PASS: no visible steps. The longest flat runs (356 px) are the exact `#000021` background (17.6% of the frame), with no gradient to band | PASS: longest flat run 33 px |
+| **A7 look** (5 frames vs the reference; section 2b) | 10/20 measures within ±10% / ±10° (13/20 with the fitted lens shapes); the perfect hearts cover a little less area than the reference's wide lens bokeh, so p50/p95 and the glow radii read lower. Other misses explained in section 7 | colour measures skipped (palette); structure measures vs V1 in section 2b | 11/20 within ±10% / ±10°; misses explained in section 7 | 7/9 non-skipped measures within target |
+| **A7 flicker** (99th-percentile frame-to-frame step of mean / haze / grain, vs the reference) | PASS: 0.0052 / 0.0131 / 0.00015 vs ref 0.0094 / 0.0251 / 0.00020 | PASS: 0.0122 / 0.0317 / 0.00031. The steps are larger only because the gold image is about 2× brighter in luma; relative to level, 4.6% vs the reference's 7.2% | PASS: 0.00055 / 0.0031 / 0.00020 vs ref 0.00084 / 0.0031 / 0.00034 | PASS: 0.00060 / 0.0028 / 0.00022 |
+| **A8 banding** (levels ×4, flat-run scan) | PASS: no visible steps at ×4 (`qc/levels4-heart-bokeh.png`). Flat runs ≤133 px sit inside smooth fills and are broken up by the dither | PASS: longest flat run 106 px inside smooth fills, no visible steps | PASS: no visible steps. The longest flat runs (356 px) are the exact `#000021` background (17.6% of the frame), with no gradient to band | PASS: longest flat run 33 px |
 | **A9 ZIP test** (fresh folder, `npm ci`, one 4K frame per composition with the README commands) | see section 5 | see section 5 | see section 5 | see section 5 |
 
 ### B10/B11 (visual)
@@ -279,7 +288,7 @@ Each item had at most 3 attempts. The attempt that passed is listed.
 | Check | 01-V1-heart-bokeh | 02-V2-heart-bokeh | 03-V1-neon-arc | 04-V2-neon-arc |
 |---|---|---|---|---|
 | **B10** (fresh sub-agent, 3 + 3 frames, exact brief) | Rounds 1–3: "overall impression matches: **no**". Colour, brightness curve, timing, layout and dark areas matched closely from round 1; the remaining gap is heart shape and depth of field. A further fix was made after round 3 (section 4); no round 4 was allowed. **Not passed.** | Round 1: (1) palette change clearly visible **YES**; (2) same concept and quality **YES**. **PASS** | Round 3: "overall impression matches: **yes**". **PASS** | Round 8: (1) camera change clearly visible **YES**; (2) same concept and quality **YES**. **PASS** (rounds 1–6 failed; see section 4) |
-| **B11** (V1/V2 side by side) | `qc/B11-heart-bokeh-V1-vs-V2.png`: PASS. Red vs champagne gold reads at a glance; identical layout, timing and light | (same image) | `qc/B11-neon-arc-V1-vs-V2.png`: PASS. The tilted (Dutch) horizon, leaning arch and re-angled ribbon line read at a glance; same shapes, glow and timing | (same image) |
+| **B11** (V1/V2 side by side) | `qc/B11-heart-bokeh-V1-vs-V2.png`: PASS. Red vs champagne gold reads at a glance; identical perfect heart shapes, layout, timing and light | (same image) | `qc/B11-neon-arc-V1-vs-V2.png`: PASS. The tilted (Dutch) horizon, leaning arch and re-angled ribbon line read at a glance; same shapes, glow and timing | (same image) |
 
 
 ## 4. Sub-agent notes and what was fixed
@@ -459,7 +468,7 @@ V2-neon-arc frame 75 (4K): clean-install still byte-identical to the working pro
 ZIP contents: `src/`, `package.json`, `package-lock.json`, `remotion.config.ts`, `tsconfig.json`, ESLint/Prettier config, `public/`
 (empty: no external assets, everything is procedural), `scripts/measure-look.py`, `lookdev/compare-*.png` and `README.md`.
 They exclude node_modules, .git, out/, the reference clips and the editor-agent skill folders.
-Sizes: heart-bokeh-project.zip 3.3 MB, neon-arc-project.zip 1.7 MB (mostly the look-dev PNGs).
+Sizes: heart-bokeh-project.zip 3.3 MB (rebuilt and re-tested after the perfect-heart change: clean `npm ci`, both 4K stills byte-identical), neon-arc-project.zip 1.7 MB (mostly the look-dev PNGs).
 
 ## 6. Render times
 
@@ -467,22 +476,23 @@ Build machine: 4 vCPU, no GPU (WebGL runs in software through SwiftShader/ANGLE)
 
 | Video | Frames | 1080p render (measured) | Per frame | 4K render (estimated) | 4K per frame (measured on 30 frames) |
 |---|---|---|---|---|---|
-| 01-V1-heart-bokeh | 647 | **528 s** (8.8 min) | 0.82 s | **~45 min** | 4.16 s |
-| 02-V2-heart-bokeh | 647 | **528 s** (8.8 min) | 0.82 s | **~41 min** | 3.77 s |
+| 01-V1-heart-bokeh | 647 | **355 s** (5.9 min) | 0.55 s | **~45 min** | 4.16 s |
+| 02-V2-heart-bokeh | 647 | **353 s** (5.9 min) | 0.55 s | **~41 min** | 3.77 s |
 | 03-V1-neon-arc | 302 | **62 s** | 0.20 s | **~6.5 min** | 1.26 s |
 | 04-V2-neon-arc | 302 | **63 s** | 0.21 s | **~6.7 min** | 1.30 s |
 
 Method: a timed full 1080p render. The same 30 frames were then rendered at 1080p and at 4K; that separates the start-up overhead (5–9 s)
 from the per-frame cost, and gives 4K estimate = overhead + frames × measured 4K seconds per frame.
 Re-rendering 03 and 04 for the timing gave MP4s byte-identical to the delivered files. On a machine with a GPU, expect renders several times faster.
+The heart 1080p times are from the perfect-heart re-render. The earlier fitted-shape renders took 528 s each. The heart 4K estimates come from the earlier 30-frame 4K measurement, so they are probably on the high side.
 
 ## 7. What could not be matched, and why
 
 **heart-bokeh**
-- **Heart shapes (the main reason B10 V1 never said "matches").** The reference hearts are real lens bokeh: light through a heart-shaped
+- **Heart shapes (the main reason B10 V1 never said "matches"; since delivery, perfect symmetric hearts by client request).** The reference hearts are real lens bokeh: light through a heart-shaped
   aperture, with irregular, lopsided outlines, crescent "flick" lobes, deep V notches and onion-ring rims from the lens.
-  - Ours are a parametric signed-distance heart with fitted squash, bulge, lobe asymmetry and tip cut, fitted per heart to the reference frames.
-    That gets within about 6/255 mean pixel error and the same layout, but it can't reproduce each lens outline.
+  - Ours are a parametric signed-distance heart. It was first fitted per heart to the reference frames (squash, bulge, lobe asymmetry, tip cut), which got within about 6/255 mean pixel error and the same layout but couldn't reproduce each lens outline.
+  - The client then asked for perfect heart shapes, so the delivered hearts are symmetric classic hearts (about 8/255). Setting `LOOK.lobeAsym = 1` and the fitted shape values in `look.ts` (listed in the README) restores the lens-bokeh fit.
   - Matching it more closely would mean drawing about 40 bespoke outlines, i.e. tracing the reference's content.
   - The three B10 rounds also disagreed with each other on tips: round 2 asked for blunter bottoms, round 3 for pointed ones.
 - **Depth-of-field balance.** Background hearts take their blur from the soft fit and foreground hearts are capped crisp.

@@ -83,9 +83,9 @@ Measured on this build machine (4 vCPU, no GPU: WebGL runs in software through S
 
 | Composition | 1080p (`--scale=0.5`), measured | 4K (`--scale=1`), estimated |
 |---|---|---|
-| `V1-heart-bokeh` (647 frames) | **528 s** (8.8 min, 0.82 s/frame) | **~45 min** (4.2 s/frame) |
-| `V2-heart-bokeh` (647 frames) | **528 s** (8.8 min, 0.82 s/frame) | **~41 min** (3.8 s/frame) |
+| `V1-heart-bokeh` (647 frames) | **355 s** (5.9 min, 0.55 s/frame) | **~45 min** (4.2 s/frame) |
+| `V2-heart-bokeh` (647 frames) | **353 s** (5.9 min, 0.55 s/frame) | **~41 min** (3.8 s/frame) |
 
 The 4K estimate comes from a measured 30-frame 4K render (frames 300–329), scaled to 647 frames plus the measured
-start-up overhead (about 7 s). Each frame costs about 5× its 1080p cost, because there are 4× the pixels plus larger PNG frames to encode.
+start-up overhead (about 7 s). It was measured before the switch to perfect hearts, when 1080p took 528 s, so it is probably on the high side. Each frame costs about 5× its 1080p cost, because there are 4× the pixels plus larger PNG frames to encode.
 On a machine with a real GPU the shader time mostly disappears and renders are several times faster.
