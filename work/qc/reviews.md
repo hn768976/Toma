@@ -45,13 +45,32 @@ look-dev pairs.
     - oval 0.44×0.26 and letters 0.13 with lighter weight and wider spacing;
     - hoops 0.0016;
     - softness 2.0.
-- **Round 3:** see below.
+- **Round 3 ("mostly"), the last allowed V1 round.** "The layout, sizes and motion match":
+  - two rows with the seam at 35–36%;
+  - drums 18% of the frame width, about 5.5 across;
+  - hoops, oval (about 70% of the drum, 43–45% down) and diamond (74–75% down) at matching positions;
+  - pan of 6.7% of the frame width between samples in both.
+
+  Remaining notes:
+  - the drums are darker and flatter than the reference's broad sheen;
+  - no spot-like fall-off towards the right edge and corners, so the labels are equally bright everywhere;
+  - the diamonds are more amber than red-orange;
+  - an apparent selective blur on edge-cut labels, which comes from the softness pass and the curvature.
+
+  **Not changed.** Three rounds are used up. This is listed under "could not be matched".
 
 **02-V2-oil-drums**
 - **Round 1.** *Is the change clearly visible?* **Yes** ("straight-on and frontal" against "a three-quarter perspective").
   *Is everything else the same?* **No**: the same notes as V1 (dark matte drums, big red placards, uniform labels,
   missing third row, vignette). V1 and V2 share the scene, look and labels, so the V1 fixes apply to V2 as well.
-- **Round 2:** see below.
+- **Round 2** (after the V1 round-1 and round-2 fixes):
+  - *Is the camera-angle change clearly visible?* **Yes**: "near drums about 2.5× as wide as far ones,
+    the line between the rows slopes".
+  - *Is everything else the same concept?* **Yes.**
+  - *Same quality?* **Yes**: "at least as good: cleaner and sharper".
+
+  Its remaining look notes match the V1 round-3 notes (label proportions, flatter shading, light fall-off),
+  so they are listed under "could not be matched". **Both V2 answers are yes, so this passes.**
 
 **03-V1-data-hud**
 - **Round 1 ("mostly").** Focus band much too narrow with huge bokeh, too many orange "pearl" rows, lifted milky

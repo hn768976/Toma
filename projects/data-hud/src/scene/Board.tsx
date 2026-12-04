@@ -1,7 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import React, { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
-import { BOARD, CAMERA, DOF, FPS, PALETTES, Variant } from "../config";
+import { BOARD, CAMERA, DOF, FAR_EDGE, FPS, PALETTES, Variant } from "../config";
 import { LOOK } from "../look";
 import { drawTile, layoutBoard } from "./hud";
 import { mulberry32 } from "../random";
@@ -137,6 +137,16 @@ export const BoardScene: React.FC<{ frame: number; variant: Variant; aspect: num
     );
     mist.position.set(BOARD.origin[0] + bw / 2, BOARD.origin[1] + bh / 2, LOOK.mist.height);
     g.add(mist);
+    // far-edge mask: background-coloured, unfogged, just above the mist, covering the
+    // board beyond a line parallel to the camera path
+    const ex = (x: number) => FAR_EDGE.y0 + FAR_EDGE.slope * (x - CAMERA.target[0]);
+    const xa = BOARD.origin[0] - 50;
+    const xb = BOARD.origin[0] + bw + 50;
+    const far = BOARD.origin[1] + bh + 50;
+    const shape = new THREE.Shape([new THREE.Vector2(xa, ex(xa)), new THREE.Vector2(xb, ex(xb)), new THREE.Vector2(xb, far), new THREE.Vector2(xa, far)]);
+    const mask = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: pal.background, fog: false }));
+    mask.position.z = LOOK.mist.height + 0.05;
+    g.add(mask);
     return g;
   }, [variant, pal]);
 

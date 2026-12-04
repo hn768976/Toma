@@ -34,7 +34,7 @@ const WEIGHTS: [Module["kind"], number][] = [
   ["bars", 2.2],
   ["hbars", 2],
   ["text", 3],
-  ["gauges", 0.7],
+  ["gauges", 0.35],
   ["poly", 1],
   ["area", 1.8],
   ["dots", 0.8],
@@ -102,7 +102,7 @@ export const layoutBoard = () => {
   }
   // translucent panels overlap other modules (drawn first, underneath)
   const panels: Module[] = [];
-  for (let i = 0; i < W * H * 0.15; i++) {
+  for (let i = 0; i < W * H * 0.14; i++) {
     const sz = SIZES.panel[Math.floor(rnd() * SIZES.panel.length)];
     panels.push({ kind: "panel", x: Math.floor(rnd() * W), y: Math.floor(rnd() * H), w: sz[0], h: sz[1], seed: Math.floor(rnd() * 1e9) });
   }
@@ -141,7 +141,7 @@ export const drawTile = (ctx: CanvasRenderingContext2D, tx: number, ty: number, 
 
   // grid
   if (!glow) {
-    ctx.strokeStyle = hexA(pal.grid, 0.75);
+    ctx.strokeStyle = hexA(pal.grid, 0.5);
     ctx.lineWidth = C * 0.014;
     ctx.beginPath();
     for (let i = tx * N; i <= (tx + 1) * N; i++) {
@@ -164,7 +164,7 @@ export const drawTile = (ctx: CanvasRenderingContext2D, tx: number, ty: number, 
       const warm = dr() < 0.06;
       if (i < tx * N - 1 || i > (tx + 1) * N + 1 || j < ty * N - 1 || j > (ty + 1) * N + 1) continue;
       const col = warm ? pal.alert : pal.gridDot;
-      if (glow && !warm && v > 0.35) continue;
+      if (glow && !warm && v > 0.1) continue;
       ctx.fillStyle = hexA(col, glow ? 0.9 : 0.85);
       ctx.beginPath();
       ctx.arc(i * C, j * C, C * (warm ? 0.03 : 0.022), 0, Math.PI * 2);

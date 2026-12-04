@@ -11,20 +11,20 @@
  "expected_duration_s": 20.0,
  "duration_err_frames": 0.0,
  "audio_streams": 0,
- "size_MB": 12.77,
- "bitrate_Mbps": 5.11,
+ "size_MB": 11.63,
+ "bitrate_Mbps": 4.65,
  "decode_errors": "none",
  "black_or_blank_frames": 0,
  "longest_frozen_run": 0,
- "frame_diff_mean": 0.00852,
- "frame_diff_max": 0.00886,
- "flicker_max_luma_dev": 0.00032,
+ "frame_diff_mean": 0.01043,
+ "frame_diff_max": 0.01178,
+ "flicker_max_luma_dev": 0.00027,
  "flicker_frames_over_0.01": 0,
  "luma_mean_range": [
-  0.0949,
-  0.1059
+  0.1044,
+  0.1212
  ],
- "banding_flat_dark_blocks": 120,
+ "banding_flat_dark_blocks": 3,
  "banding_step_edges": 0,
- "pure_black_pixels_pct": 0.0
+ "pure_black_pixels_pct": 0.13
 }

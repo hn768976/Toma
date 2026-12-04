@@ -12,7 +12,7 @@ export const BOARD = {
   cellsPerTile: 8,
   pxPerCell: 192, // canvas resolution (192 px per cell is crisp at 4K)
   tilesX: 6,
-  tilesY: 3, // far edge at y = 4: the empty dark wedge top-left, as in the reference
+  tilesY: 4,
   origin: [-16, -20] as [number, number], // world position of the board's lower-left corner
   seed: 20261204,
 };
@@ -34,7 +34,14 @@ export const CAMERA = {
 };
 
 /** Depth of field (world units). */
-export const DOF = { focusOffset: 0.0, focusRange: 2.6, bokehScale: 7.5 };
+/**
+ * Far edge of the board: a line parallel to the camera's travel, so the empty dark
+ * wedge in the top-left keeps its size for the whole shot (as in the reference).
+ * Points with y > farEdge.y0 + slope * (x - target.x) are covered by background.
+ */
+export const FAR_EDGE = { y0: 2.4, slope: -0.2 / 0.807 };
+
+export const DOF = { focusOffset: 0.0, focusRange: 3.6, bokehScale: 7.5 };
 
 export type Variant = "v1" | "v2";
 
@@ -64,8 +71,8 @@ export const PALETTES: Record<Variant, Palette> = {
     panel: "#123f86",
     primary: "#1572c8",
     primaryBright: "#4cc2ff",
-    accent: "#ffae3a",
-    accentBright: "#ffd98a",
+    accent: "#ff9630",
+    accentBright: "#ffc070",
     text: "#6fb6dd",
     alert: "#e8603a",
   },
@@ -75,8 +82,8 @@ export const PALETTES: Record<Variant, Palette> = {
     board: "#0a0307",
     grid: "#93406a",
     gridDot: "#e06a98",
-    panel: "#7c2452",
-    primary: "#e04a8a",
+    panel: "#5e1c40",
+    primary: "#c8407a",
     primaryBright: "#ff8ebd",
     accent: "#3ff0c0",
     accentBright: "#b8fff0",
