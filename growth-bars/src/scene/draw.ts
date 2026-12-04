@@ -142,7 +142,20 @@ const mapLayer = (ctx: CanvasRenderingContext2D) => {
 export const drawScene = (ctx: CanvasRenderingContext2D, t: number, variant: Variant, px: number) => {
   const W = ctx.canvas.width,
     H = ctx.canvas.height;
+  // start every frame from the default 2D state, so nothing set while drawing the previous frame
+  // (line caps, dashes, filters…) can leak into this one: a cold frame must equal a warm frame
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = "none";
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "miter";
+  ctx.miterLimit = 10;
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "rgba(0,0,0,0)";
+  ctx.imageSmoothingEnabled = true;
   ctx.clearRect(0, 0, W, H);
   const use = (layer: Layer) => {
     const x = layerXf(variant, layer, t);
