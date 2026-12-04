@@ -396,6 +396,18 @@ export const createTunnelScene =
       bokehScale: LOOK.dof.bokehScale * pixelRatio,
       resolutionScale: LOOK.dof.resolutionScale,
     });
+    // focus sphere: the circle of confusion grows with the 3D distance from the core
+    // (LOOK.dof.focusPoint), not with depth along the view axis. The core, the slab band and
+    // the floating rings stay sharp while the outer rings blur toward the frame edges,
+    // including the lower-left foreground, as in the reference.
+    const fp = new Vector3(...LOOK.dof.focusPoint).applyMatrix4(camera.matrixWorldInverse);
+    const coc = dof.cocMaterial;
+    if (!coc.fragmentShader.includes("float distance=getDistance(viewPosition);")) throw new Error("DOF shader changed: cannot set the focus sphere");
+    coc.fragmentShader = coc.fragmentShader.replace(
+      "float distance=getDistance(viewPosition);",
+      `float distance=${LOOK.dof.focusDistance.toFixed(4)}+length(viewPosition-vec3(${fp.x.toFixed(4)},${fp.y.toFixed(4)},${fp.z.toFixed(4)}));`,
+    );
+    coc.needsUpdate = true;
     composer.addPass(new EffectPass(camera, dof));
     const dustPass = new RenderPass(dustScene, camera);
     dustPass.clearPass.enabled = false;
