@@ -15,9 +15,9 @@ export type HeartBokehProps = {
 const packLayout = (hearts: Heart[], aspect: number) => {
   const geo = new Float32Array(MAX_HEARTS * 4);
   const mat = new Float32Array(MAX_HEARTS * 4);
-  hearts.slice(0, MAX_HEARTS).forEach(([x, y, w, rot, intensity, blur], i) => {
+  hearts.slice(0, MAX_HEARTS).forEach(([x, y, w, rot, intensity, blur, asym = 0], i) => {
     geo.set([x * aspect, y, w * aspect, (rot * Math.PI) / 180], i * 4);
-    mat.set([intensity, Math.max(blur * LOOK.edgeSharpen, 0.0015), 0, 0], i * 4);
+    mat.set([intensity, Math.max(blur * LOOK.edgeSharpen, 0.0015), asym * LOOK.lobeAsym, 0], i * 4);
   });
   return { geo, mat, count: Math.min(hearts.length, MAX_HEARTS) };
 };
@@ -66,6 +66,7 @@ export const HeartBokeh: React.FC<HeartBokehProps> = ({ palette, stillAtSeconds 
           uRim: ["1f", look.rimAmount],
           uRimW: ["1f", look.rimWidth],
           uHalo: ["1f", look.haloAmount],
+          uTipCut: ["1f", look.tipCut],
           uHaloR: ["1f", look.haloRadius],
           uVig: ["1f", look.vignette],
           uSquash: ["1f", look.squash],

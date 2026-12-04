@@ -10,12 +10,14 @@ precision highp float;
 uniform vec2 uRes;
 uniform int uCount;
 uniform vec4 uGeo[${MAX_HEARTS}];   // cx, cy (H units, y down), width (H units), rotation (rad)
-uniform vec4 uMat[${MAX_HEARTS}];   // intensity, blur (H units), unused, unused
+uniform vec4 uMat[${MAX_HEARTS}];   // intensity, blur (H units), lobe asymmetry (signed), unused
 uniform vec4 uAmb[${MAX_AMBIENT}];  // cx, cy, radius, amount
 uniform int uAmbCount;
 // ambient haze builds up more slowly than the hearts during a fade: exposure^ambientFade
 uniform float uAmbScale;
 uniform float uRim, uRimW, uHalo, uHaloR, uVig, uSquash, uBulge, uRound;
+// blunt, cut-off tip: height of the cut above the point (heart-shape units, 0 = sharp point)
+uniform float uTipCut;
 out vec4 o;
 
 float dot2(vec2 v) { return dot(v, v); }
@@ -40,9 +42,15 @@ void main() {
     vec2 q = vec2(c * d.x + sn * d.y, -sn * d.x + c * d.y) / s;   // rotate clockwise on screen
     q.y = -q.y / uSquash + 0.55;         // lobes up, centre the shape (squash = height scale)
     // fuller, convex lower sides (bulge) and softened corners (round), as in the reference bokeh
+    // lopsided bokeh: one lobe narrower than the other (sign and amount per heart)
+    q.x *= 1.0 + m.z * sign(q.x);
     float gy = clamp(q.y / 0.7, 0.0, 1.0);
     float fac = 1.0 + uBulge * 4.0 * gy * (1.0 - gy);
     float sd = (sdHeart(vec2(q.x / fac * (1.0 + uRound), (q.y - 0.55) * (1.0 + uRound) + 0.55)) / (1.0 + uRound) - uRound * 0.5) * s;
+    // blunt the bottom point: smooth max with a horizontal cut just above it
+    float cut = (uTipCut - q.y) * s;
+    float kk = 0.06 * s;
+    sd = 0.5 * (sd + cut + sqrt((sd - cut) * (sd - cut) + kk * kk));
     float b = max(m.y, 0.0015);
     float fill = 1.0 - smoothstep(-b, b, sd);
     float rim = exp(-pow((sd + uRimW * b * 0.5) / (uRimW * b * 0.5), 2.0));

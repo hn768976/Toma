@@ -7,6 +7,7 @@
  *   rotation  : degrees, positive = clockwise on screen
  *   intensity : relative light output (1 = a normal heart; overlaps add up)
  *   blur      : edge defocus as a fraction of frame height
+ *   asym      : lobe asymmetry, -0.45..0.45 (lopsided lens bokeh: + narrows the right lobe, - the left; 0 = symmetric)
  */
 export const FPS = 30;
 /** Reference: 21.563 s -> round(21.563 * 30) = 647 frames. */
@@ -14,7 +15,7 @@ export const DURATION_IN_FRAMES = 647;
 export const WIDTH = 3840;
 export const HEIGHT = 2160;
 
-export type Heart = [number, number, number, number, number, number];
+export type Heart = [number, number, number, number, number, number, number?];
 
 /** Layout 1 (seen 0.55-12 s and again 18.6 s-end). */
 export const LAYOUT_1: Heart[] = [

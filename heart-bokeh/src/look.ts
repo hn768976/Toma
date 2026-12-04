@@ -65,20 +65,21 @@ export const PALETTE_GOLD: [number, number, number][] = PALETTE_RED.map(([r, g, 
  *   squash     heart height scale (1 = classic heart)
  *   bulge      fuller, convex lower sides (0 = straight)
  *   round      corner/tip rounding (0 = sharp)
- *   rim*       extra brightness just inside each bokeh edge
+ *   rim*       extra brightness just inside each bokeh edge (the lens-bokeh double edge)
+ *   tipCut     blunt bottom point: height of the cut above the tip (heart units, 0 = sharp V)
  *   halo*      wide soft scatter around each heart (radius x heart width)
  *   vignette   corner darkening before the tone curve
  *   ambient    red haze blobs behind the cluster: [x (frac W), y (frac H), radius (frac H), amount]
  */
 export type LayoutLook = {
   toneK: number; squash: number; bulge: number; round: number; rimAmount: number; rimWidth: number;
-  haloAmount: number; haloRadius: number; vignette: number;
+  haloAmount: number; haloRadius: number; vignette: number; tipCut: number;
   ambient: [number, number, number, number][];
 };
 
 export const LAYOUT_LOOK: Record<1 | 2, LayoutLook> = {
-  1: { toneK: 0.687, squash: 1.044, bulge: 0.040, round: 0.000, rimAmount: 0.000, rimWidth: 1.850, haloAmount: 0.498, haloRadius: 0.464, vignette: 0.000, ambient: [[0.611, 0.674, 0.721, 0.600], [0.427, 0.049, 0.179, 0.600]] },
-  2: { toneK: 0.786, squash: 0.903, bulge: 0.117, round: 0.000, rimAmount: 0.000, rimWidth: 1.921, haloAmount: 0.600, haloRadius: 0.367, vignette: 0.000, ambient: [[0.536, 0.890, 0.613, 0.600], [0.441, 0.000, 0.431, 0.298]] },
+  1: { toneK: 0.687, squash: 1.044, bulge: 0.040, round: 0.000, rimAmount: 0.000, rimWidth: 1.850, haloAmount: 0.498, haloRadius: 0.464, vignette: 0.000, tipCut: 0.000, ambient: [[0.611, 0.674, 0.721, 0.600], [0.427, 0.049, 0.179, 0.600]] },
+  2: { toneK: 0.786, squash: 0.903, bulge: 0.117, round: 0.000, rimAmount: 0.000, rimWidth: 1.921, haloAmount: 0.600, haloRadius: 0.367, vignette: 0.000, tipCut: 0.000, ambient: [[0.536, 0.890, 0.613, 0.600], [0.441, 0.000, 0.431, 0.298]] },
 };
 
 export const LOOK = {
@@ -88,8 +89,10 @@ export const LOOK = {
   dither: 1.0,
   /** The ambient haze fades as exposure^ambientFade (it lags the hearts on fade-in, as in the reference). */
   ambientFade: 1.8,
-  /** Multiplies every heart's fitted edge blur: < 1 gives crisper bokeh edges (the reference's are crisp). */
-  edgeSharpen: 0.85,
+  /** Multiplies every heart's fitted edge blur (1 = as fitted; < 1 crisper, > 1 softer). */
+  edgeSharpen: 1.0,
+  /** Multiplies every heart's fitted lobe asymmetry (1 = as fitted, 0 = symmetric icon hearts). */
+  lobeAsym: 1.0,
   /** Pushes the brightest overlaps toward the top (yellow-white) of the palette, 0 = off. */
   highlightLift: 0.5,
 };

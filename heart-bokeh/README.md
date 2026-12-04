@@ -53,18 +53,18 @@ sets ANGLE as the default.
 
 | What | Where |
 |---|---|
-| Hearts: position, size, rotation, brightness, defocus (one row per heart) | `src/config.ts`: `LAYOUT_1`, `LAYOUT_2` |
+| Hearts: position, size, rotation, brightness, defocus, lobe asymmetry (one row per heart) | `src/config.ts`: `LAYOUT_1`, `LAYOUT_2` |
 | Timing: which layout shows when, and the fade (exposure) keyframes | `src/config.ts`: `SEGMENTS` |
 | Length, fps | `src/config.ts`: `DURATION_IN_FRAMES`, `FPS` |
 | Colours | `src/look.ts`: `PALETTE_RED` (V1, sampled from the reference) and `GOLD` / `PALETTE_GOLD` (V2) |
-| Heart shape (squash, bulge, rounding), halo, rim, ambient haze, tone curve | `src/look.ts`: `LAYOUT_LOOK` |
-| Grain, dither, edge crispness (`edgeSharpen`), highlight lift, how the haze fades with the hearts (`ambientFade`) | `src/look.ts`: `LOOK` |
+| Heart shape (squash, bulge, rounding, blunt tip `tipCut`), halo, rim, ambient haze, tone curve | `src/look.ts`: `LAYOUT_LOOK` |
+| Grain, dither, global edge crispness (`edgeSharpen`) and lopsidedness (`lobeAsym`), highlight lift, how the haze fades with the hearts (`ambientFade`) | `src/look.ts`: `LOOK` |
 
 ## How it works
 
 `src/gl/renderer.ts` draws in two passes:
 
-1. **Scene pass:** sums the light energy of every heart into an RGBA16F (half-float) target. Each heart is a signed-distance heart with a defocused edge and a soft halo, sitting on ambient haze blobs.
+1. **Scene pass:** sums the light energy of every heart into an RGBA16F (half-float) target. Each heart is a signed-distance heart, made lopsided like real lens bokeh (one lobe narrower, a blunt bottom), with a defocused edge, a faint inner rim and a little halo, sitting on ambient haze blobs.
 2. **Final pass:** applies the shoulder `s = 1 - exp(-toneK * exposure * E)` (plus a small lift of the brightest overlaps), then the palette ramp, so overlapping hearts clip from red through orange to yellow as they do in the reference. It then adds film grain and a ±1/255 dither.
 
 Every value is derived from `useCurrentFrame()`, and there's no randomness other than a hash of the pixel and the frame. A frame rendered on its own is therefore byte-identical to the same frame in a full render.
