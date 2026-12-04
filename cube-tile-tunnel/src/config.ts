@@ -18,7 +18,7 @@ export const SPHERE = {
   tileDepth: 0.6, // tile depth as a fraction of its cell
   bevel: 0.05, // bevel radius as a fraction of the cell
   insetJitter: 0.12, // random push-back of tiles (fraction of cell)
-  protrudeChance: 0.05, // share of tiles that stick out towards the centre
+  protrudeChance: 0.03, // share of tiles that stick out towards the centre
   protrudeMin: 0.25,
   protrudeMax: 0.8,
   tiltJitterDeg: 2.5,
@@ -126,3 +126,14 @@ export const LENS = {
 
 // Look-dev moments (frames) used for still matching: start, middle, peak.
 export const LOOKDEV_MOMENTS = [0, 120, 180];
+
+// Light glowing through the seams between the tiles: a shell just behind the tile
+// wall carries a few soft patches of light that pulse on their own beats, so the
+// black gaps light up as a glowing grid (ladders and crosses) while the tile faces
+// stay dark. Directions as for LIGHTS (az, el), radius = patch size in degrees.
+export const SEAM_GLOWS = [
+  { color: STEEL_CORE, gain: 0.7, az: 50, el: -15, radius: 5, at: 40, width: 6 },
+  { color: STEEL_CORE, gain: 0.8, az: 125, el: 0, radius: 4.5, at: 80, width: 7 },
+  { color: BLUE_CORE, gain: 0.8, az: -62, el: 2, radius: 5, at: 200, width: 7 },
+  { color: STEEL_CORE, gain: 0.7, az: -45, el: -14, radius: 4, at: 206, width: 6 },
+];

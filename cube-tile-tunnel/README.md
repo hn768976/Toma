@@ -63,6 +63,7 @@ angle alone would lose the sense of travel.
 | Light pools: colour, brightness, position, size (cone), hot core, beat timing (`pulseAt`, `pulseWidth`) | `src/config.ts` → `LIGHTS` (`BLUE`, `STEEL`, `*_CORE` colours) |
 | Tile sphere: tiles per face (count), gap, depth, bevel, jitter, protruding tiles | `src/config.ts` → `SPHERE` |
 | Single glowing tiles: share of tiles, colour, strength, beats and stagger | `src/config.ts` → `TILE_GLOW` |
+| Light glowing through the seams: patch direction, size, colour, strength and beat | `src/config.ts` → `SEAM_GLOWS` |
 | V1 camera keyframes (seconds, yaw, pitch, roll, offset) | `src/config.ts` → `CAMERA_V1` |
 | V2 orbit (radius, pitch, roll) | `src/config.ts` → `CAMERA_V2` |
 | Duration, fps, size, seed | `src/config.ts` → `COMP`, `SEED` |

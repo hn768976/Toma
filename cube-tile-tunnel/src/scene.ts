@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { COMP, LIGHTS, SEED, SPHERE, TILE_GLOW } from "./config";
+import { COMP, LIGHTS, SEAM_GLOWS, SEED, SPHERE, TILE_GLOW } from "./config";
 import { dirFromAzEl } from "./camera-path";
 import { LOOK } from "./look";
 import { mulberry32 } from "./random";
@@ -11,6 +11,7 @@ export type BuiltScene = {
   scene: THREE.Scene;
   lights: THREE.SpotLight[];
   glowFrame: { value: number }; // set to the loop frame before each render
+  updateSeams: (frame: number) => void;
   dispose: () => void;
 };
 
@@ -242,6 +243,41 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   scene.add(mesh);
 
+  // Seam glow: a shell just behind the tiles, seen only through the gaps
+  const nSeam = Math.max(1, SEAM_GLOWS.length);
+  const seamAmp = { value: new Array<number>(nSeam).fill(0) };
+  const shellR = R + depth + 0.3 * cell;
+  const shellGeo = new THREE.SphereGeometry(shellR, 128, 64);
+  const seamDefs = SEAM_GLOWS.map((s) => {
+    const d = dirFromAzEl(s.az, s.el);
+    const c = new THREE.Color(s.color).multiplyScalar(s.gain * LOOK.exposure);
+    return `  c += vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)}) * uSeamAmp[${SEAM_GLOWS.indexOf(s)}] * seamPatch(d, vec3(${d.x.toFixed(5)}, ${d.y.toFixed(5)}, ${d.z.toFixed(5)}), ${((s.radius * Math.PI) / 180).toFixed(5)});`;
+  });
+  const shellMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { uSeamAmp: seamAmp },
+    vertexShader: /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = normalize(position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`,
+    fragmentShader: /* glsl */ `
+uniform float uSeamAmp[${nSeam}];
+varying vec3 vDir;
+float seamPatch(vec3 d, vec3 c, float r) {
+  float a = acos(clamp(dot(d, c), -1.0, 1.0));
+  return exp(-0.5 * (a / r) * (a / r));
+}
+void main() {
+  vec3 d = normalize(vDir);
+  vec3 c = vec3(0.0);
+${seamDefs.join("\n")}
+  gl_FragColor = vec4(c, 1.0);
+}`,
+  });
+  scene.add(new THREE.Mesh(shellGeo, shellMat));
+
   // Soft-edged spotlights: an evenly lit pool of tiles with a soft rim, black
   // outside it, plus a narrow whiter core. Intensities are normalised by the
   // distance to the wall, so `intensity` / `core` are the pool's brightness.
@@ -265,8 +301,15 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
     scene,
     lights,
     glowFrame,
+    updateSeams: (frame: number) => {
+      SEAM_GLOWS.forEach((s, i) => {
+        seamAmp.value[i] = pulse(frame, s.at, s.width);
+      });
+    },
     dispose: () => {
       geo.dispose();
+      shellGeo.dispose();
+      shellMat.dispose();
       mat.dispose();
       envRT.dispose();
     },

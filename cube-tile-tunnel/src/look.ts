@@ -41,7 +41,7 @@ export const LOOK = {
     blueShare: 0.2,
     gain: 5,
     power: 200,
-    density: 0.16,
+    density: 0.11,
     otherEdges: 0.03, // horizontal edges glint far less than vertical ones
     bandFreq: 1.9, // glints cluster in horizontal bands (world height)
     seed: 0.618,
@@ -62,7 +62,7 @@ export const LOOK = {
   // soften: a small tent blur on the HDR image before bloom (radius in 1080p pixels,
   // scaled with resolution): takes off the raw-CG crispness and the stair-stepping of
   // the thin glints, like the reference's slightly soft camera image
-  soften: 1.0,
+  soften: 1.5,
 
   // final pass (display space, faded out to exactly 0 on pure black)
   grain: 0.004,

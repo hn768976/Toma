@@ -662,3 +662,43 @@ I compared the three frames of each set by eye only. Set 1 is the blue original 
 **Is the palette change clearly visible?** Yes. Blue/navy with white highlights becomes orange/amber with white highlights and dark brown-black shadows, which is obvious in every frame.
 
 **Is everything else the same concept and quality?** No. The overall idea and level of polish are close: blooming LED dot columns of the same spacing with drifting dark regions. But set 2 reads as dark blobs laid over a fully lit grid rather than equalizer-like columns changing length. Its darks are much blacker, it lacks set 1's end-of-clip brightening, its columns are thinner with more visible gaps, and its glow is narrower.
+
+===== Visual match B V2 r3 (six frames) =====
+I read all 12 frames. The differences are listed from largest to smallest effect on the overall impression.
+
+1. **Light shining through the gaps between cubes is missing in set 2.** In set 1, light comes through the seams between cubes in several frames:
+   - Frame 3 has a bright white glowing ladder grid in the centre, from about x 680–850, running the full height.
+   - Frame 6 has glowing blue and white cross shapes (blue at the left around x 110–450, y 250–330; white at the centre-bottom).
+   - Frame 2 has lit seams on the lower-left cubes.
+   Set 2 has none of this. Its gaps are always plain black, and the only light on its edges is thin highlights on the cube edges.
+
+2. **Set 2 has much more lit area and far less empty frame in the first half.** In set 1, frames 1 and 2 are roughly 65–75% near-black, and the lit cubes sit in small patches (upper-left cluster and bottom-right corner in frame 1; a lower-left patch in frame 2). Set 2 frame 1 has blue cubes over about 55–60% of the frame, with a large bright cluster from x 650–1280, y 300–720. Set 2 frame 2 has a big blue wall filling the centre, about x 400–1100 by the full height. Set 2's lit regions are also brighter and evenly lit, while set 1's are dimmer with a falloff.
+
+3. **The blue and white phases happen at different times.** Each list goes frame 1 to 6:
+   - Set 1: blue, white/grey, mixed blue + white seams, scattered blue, large white/grey wall at the left, dark with seam crosses.
+   - Set 2: blue, blue, half grey and half blue, scattered blue, grey floor at the bottom, grey wall at the upper-left.
+   The white/grey phase starts about 1.3 s late in set 2 (frame 3 instead of frame 2), and set 2 stays blue in frame 2 where set 1 is already white. Set 1's large white wall with a hotspot appears in frame 5 (left-centre). Set 2's matching shot comes in frame 6 (upper-left) instead.
+
+4. **Sharpness and softness differ.** Set 1 is soft overall, with compression blur, slight motion smear on the streaks, and soft bloom round bright cubes (for example the frame 2 white cube and the frame 5 hotspot). Set 2 is crisp everywhere: sharp cube edges, sharp streaks, little bloom. Set 2's light pools are smooth radial gradients with hard-edged tiles, whereas set 1 glows into its surroundings.
+
+5. **The cubes look different.** In set 1 the cubes are flat tiles with thin, even dark gaps and look almost like a screen surface. In set 2 they are glossy, rounded and bevelled, with visible side faces and specular edge lines. Their depth offsets are also much stronger: frame 3 has cubes sticking out unevenly in a staircase. Set 2 looks like a cleaner CG render; set 1 looks like a moodier, flatter one.
+
+6. **The particles and streaks differ.**
+   - Set 2 has many more of them, spread fairly evenly over the whole frame, including every dark area.
+   - Set 1 has fewer, and they come in clusters that follow the grid perspective, such as horizontal rows of dashes at the upper-right in frame 1 and the left and right bands in frame 4.
+   - Set 2's streaks are longer vertical dashes, about 20–60 px, all the same brightness. Set 1's are shorter and vary more, and some look like speckle.
+   - Both are mostly white with a few blue. Set 2 adds faint blue dot speckles in frame 5.
+
+7. **The isolated lit cubes in frame 4 differ.** Set 1 has about 8–10 blue cubes in a clustered diagonal staircase at the centre, in a mix of brightnesses, including a pale cyan cube at the bottom. Set 2 has only 4 cubes, widely scattered (upper-left, left, right, bottom-centre). They are more saturated and brighter than their surroundings, and sit over a faint dark-blue grid patch that set 1 doesn't have.
+
+8. **The colours differ slightly.** Set 1's blue highlights go to a pale cyan-white (frame 1, upper-left), and its whites look neutral to cool. Set 2's blues are a more saturated royal blue, the highlights a lighter sky blue, and the greys a cool blue-grey. Overall set 2 is more saturated and higher in contrast within the lit areas.
+
+9. **The shadows are about equally dark.** Both have near-black shadows. In set 1, a faint grid structure stays visible in the dark regions (frame 2 top, frame 5 right) because of the slightly raised, compressed blacks. Set 2's shadows are crushed purer black, and the only thing that breaks them up is the streaks.
+
+10. **The wall is curved more in set 1.** Set 1 shows strong curved, sphere-interior warping of the grid, with steep oblique angles (frames 2, 3, 5). Set 2 curves gently and is mostly flat and head-on in frames 1, 2 and 4.
+
+(I ignored the watermark in set 1.)
+
+**Is the camera change clearly visible? Yes, but only moderately.** Set 2 is more face-on and steadier in frames 1, 2 and 4, with less roll and tilt than set 1's constant oblique, rolling views. Because the content also differs at the same times, the camera change is not the only obvious difference.
+
+**Is everything else the same concept and quality? No.** It is the same concept: a curved wall of cubes, blue and white light phases, isolated lit cubes, and white streaks on dark. But set 2 is missing the light glowing through the gaps, has much more lit area early on, starts the white phase about one frame late, has denser streaks spread everywhere, and is rendered sharper and glossier with less bloom than set 1's soft, moody look.

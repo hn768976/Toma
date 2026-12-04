@@ -152,6 +152,7 @@ export const TileSphere: React.FC<{
     camera.updateMatrixWorld();
     updateLights(built.lights, loopFrame);
     built.glowFrame.value = loopFrame;
+    built.updateSeams(loopFrame);
     grain.uniforms.get("uFrame")!.value = loopFrame;
     composer.render(0);
     st.current.renderer.getContext().finish();
