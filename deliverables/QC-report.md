@@ -123,29 +123,33 @@ All four files were checked with `qc/verify.py`, `qc/loop-determinism.sh` and `q
 | Check | 01 V1 A | 02 V2 A | 03 V1 B | 04 V2 B |
 |---|---|---|---|---|
 | Specs: 1920×1080, H.264, yuv420p, 30 fps, no audio | pass | pass | pass | pass |
-| Duration = reference (frames / s) | 300 / 10.000 ✔ | 300 / 10.000 ✔ | ⟨B03dur⟩ | ⟨B04dur⟩ |
-| Full decode (`ffmpeg -v error`, no errors) | pass | pass | ⟨B03dec⟩ | ⟨B04dec⟩ |
-| Frame scan: black frames / frozen pairs | 0 / 0 | 0 / 0 | ⟨B03scan⟩ | ⟨B04scan⟩ |
-| Frame scan: flicker max, p99 (reference) | 7.6, 4.3 (4.5, 4.0) ¹ | 7.3, 4.6 (4.5, 4.0) ¹ | ⟨B03fl⟩ | ⟨B04fl⟩ |
+| Duration = reference (frames / s) | 300 / 10.000 ✔ | 300 / 10.000 ✔ | 240 / 8.000 ✔ | 240 / 8.000 ✔ |
+| Full decode (`ffmpeg -v error`, no errors) | pass | pass | pass | pass |
+| Frame scan: black frames / frozen pairs | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Frame scan: flicker max, p99 (reference) | 7.6, 4.3 (4.5, 4.0) ¹ | 7.3, 4.6 (4.5, 4.0) ¹ | 1.0, 0.8 (15.6, 7.7) ² | 0.7, 0.5 (15.6, 7.7) ² |
 | Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | ⟨B03loop⟩ | ⟨B04loop⟩ |
 | Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | ⟨B03det⟩ | ⟨B04det⟩ |
-| Banding ×4 stretch, share of smooth gradient pixels | 0.64, no bands seen | 0.62, no bands seen | ⟨B03band⟩ | ⟨B04band⟩ |
+| Banding ×4 stretch, share of smooth gradient pixels | 0.64, no bands seen | 0.62, no bands seen | 0.97, no bands seen | 0.98, no bands seen |
 | 1-fps contact sheet | `qc/contact-01.png` | `qc/contact-02.png` | `qc/contact-03.png` | `qc/contact-04.png` |
 
-¹ The flicker peak sits at frame ~180, where a bright mass fades out quickly. It is a smooth fade over several frames, not a pop. The p99 is within the reference's range.
+¹ A's flicker peak is at frame ~180, where a bright mass fades out quickly. It is a smooth fade over several frames, not a pop. The p99 is close to the reference's (4.3–4.6 against 4.0).
+
+² The reference changes brightness abruptly on its light beats (flicker max 15.6). Mine fades its beats smoothly, so it flickers less. No frame pops.
 
 The loop check renders the LookDev still at frame N (one past the end), which must equal frame 0 exactly. The determinism check renders frame N/2 alone in a fresh browser ("cold") and compares it byte for byte with the same frame from a multi-frame render, after decoding.
 
 Banding: each video's middle frame is stretched ×4 in contrast (`qc/banding-0X.png`). With the ±1/255 dither, gradients break into fine noise, not steps. B's dither is faded out on pure black, so the void stays exactly 0.
 
-### measure-look over 5 frames of each final (frames 0, 74, 149, 224, 299 for A; ⟨Bframes⟩ for B)
+### measure-look over 5 frames of each final (frames 0, 74, 149, 224, 299 for A; 0, 59, 119, 179, 239 for B)
 
 | | mean (ref) | > 90 % (ref) | < 5 % (ref) | hue mids ° (ref) | saturation (ref) |
 |---|---|---|---|---|---|
 | 01 V1 A | 0.656 (0.628) | 40.9 (36.0) | 5.5 (0.9) | 205 (207) | 0.45 (0.51) |
 | 02 V2 A | 0.663 (0.628) | 41.3 (36.0) | 4.9 (0.9) | 33, amber (207) | 0.45 (0.51) |
-| 03 V1 B | ⟨B03look⟩ |
-| 04 V2 B | ⟨B04look⟩ |
+| 03 V1 B | 0.101 (0.091) | 0.7 (2.0) | 69.4 (74.9) | 228 (234) | 0.44 (0.60) |
+| 04 V2 B | 0.052 (0.091) | 0.4 (2.0) | 82.3 (74.9) | 232 (234) | 0.37 (0.60) |
+
+V2 B is darker than V1 B on these five frames because its oblique camera sees more of the unlit wall at the same moments.
 
 ### V2 distinctness
 
