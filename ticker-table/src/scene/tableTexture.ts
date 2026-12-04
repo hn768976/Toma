@@ -33,6 +33,13 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
   const tl = lefts[TICKER_COL];
   ctx.fillStyle = PALETTE.groove;
   ctx.fillRect((tl - TICKER_GAP - COL_GAP) * px, 0, (TICKER_GAP + COL_GAP) * px, H);
+  // column seams are thin light-silver bevels (rows keep the dark gap as their shadow line)
+  ctx.fillStyle = PALETTE.seam;
+  lefts.forEach((l, c) => {
+    if (c === 0) return;
+    const gap = c === TICKER_COL ? TICKER_GAP + COL_GAP : COL_GAP;
+    ctx.fillRect((l - gap) * px, 0, gap * px, H);
+  });
   for (let row = 0; row < ROWS; row++) {
     const light = row % 2 === 0;
     const yTop = H - (row + 1) * px + (ROW_GAP * px) / 2;
@@ -55,7 +62,7 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
       ctx.fillRect(x, yTop, w, bev * 2.2);
       const gs = ctx.createLinearGradient(0, yTop + h - bev * 1.6, 0, yTop + h);
       gs.addColorStop(0, "rgba(10,18,30,0)");
-      gs.addColorStop(1, "rgba(6,10,18,0.6)");
+      gs.addColorStop(1, "rgba(6,10,18,0.35)");
       ctx.fillStyle = gs;
       ctx.fillRect(x, yTop + h - bev * 1.6, w, bev * 1.6);
       ctx.fillStyle = light ? "rgba(235,242,250,0.55)" : "rgba(170,195,225,0.45)";
@@ -76,7 +83,7 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
         ctx.fillText(cell.text, x + w * 0.56, cy);
       } else if (kind === "ticker") {
         // arrow
-        const ax = x + w * 0.16;
+        const ax = x + w * 0.1;
         const s = fs * 0.24;
         ctx.fillStyle = light ? PALETTE.arrowOnLight : PALETTE.arrowOnBlue;
         ctx.beginPath();
@@ -93,10 +100,14 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
         ctx.fill();
         ctx.fillStyle = light ? PALETTE.text : PALETTE.textOnBlue;
         ctx.textAlign = "right";
-        ctx.fillText(cell.text, x + w * 0.93, cy);
+        ctx.fillText(cell.text, x + w * 0.6, cy);
       } else {
         ctx.textAlign = "center";
         ctx.fillText(cell.text, x + w * 0.52, cy);
+        // a little extra weight (medium instead of regular) so the text stays dark when minified
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = fs * (kind === "id" || kind === "price4" ? 0.045 : 0.03);
+        ctx.strokeText(cell.text, x + w * 0.52, cy);
       }
     }
   }

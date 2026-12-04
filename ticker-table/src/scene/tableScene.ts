@@ -110,7 +110,9 @@ export const createTableScene =
           vec3 V = normalize(cameraPosition - vWorld);
           vec3 Hh = normalize(L + V);
           float spec = pow(max(Hh.z, 0.0), 24.0);
-          vec3 col = base * (uAmbient + uKeyIntensity * diff * fall * uLight) + uSheen * spec * fall * uLight;
+          vec3 col = base * (uAmbient + uKeyIntensity * diff * fall * uLight) + uSheen * spec * fall * uLight
+            // the coat's sheen is weaker on the dark print, so text stays dark under the highlight
+            * mix(0.15, 1.0, smoothstep(0.01, 0.12, dot(base, vec3(0.2126, 0.7152, 0.0722))));
           float fog = 1.0 - exp(-uFogDensity * max(vDepth - uFogStart, 0.0));
           col = mix(col, uHaze, clamp(fog, 0.0, 1.0));
           // veil: a soft blue-grey haze over everything (lifts blacks, flattens contrast)

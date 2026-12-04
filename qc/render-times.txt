@@ -1,3 +1,2 @@
-01-V1-hud-tunnel.mp4 328s
-02-V2-hud-tunnel.mp4 349s
 03-V1-ticker-table.mp4 346s
+04-V2-ticker-table.mp4 321s

@@ -16,9 +16,11 @@ export const PALETTE = {
   bevel: "#dfe8f2",
   /** the wider channel left of the ticker column */
   groove: "#232d3b",
+  /** thin column seams (light bevel lines) */
+  seam: "#a7b6c8",
   text: "#05080d",
   /** arrows in the ticker column: light, not black */
-  arrowOnLight: "#7f93ad",
+  arrowOnLight: "#4f6f97",
   arrowOnBlue: "#e9f0f8",
   textOnBlue: "#04070c",
   dust: "#e8f0ff",
@@ -43,10 +45,10 @@ export const LOOK = {
   fogDensity: 0.02,
   fogStart: 40.0,
   /** 0..1 mix toward PALETTE.veil everywhere */
-  veil: 0.035,
+  veil: 0.06,
   // 4. glow / bloom (very light - the reference has no hard glows)
   bloomThreshold: 0.72,
-  bloomIntensity: 0.35,
+  bloomIntensity: 0.5,
   bloomRadius: 0.6,
   // 5. texture
   grain: 0.005,
@@ -56,7 +58,7 @@ export const LOOK = {
   grade: { black: 0.055, lift: 0.0, white: 1.0, gamma: 1.0, saturation: 0.9, shadowTint: "#ffffff", highlightTint: "#ffffff" },
   // 6. lens
   /** depth of field; the focus distance belongs to each camera (config.ts CAMERAS) */
-  dof: { focusRange: 4.0, bokehScale: 5.0, resolutionScale: 0.25, tilt: 0.0 },
+  dof: { focusRange: 5.0, bokehScale: 5.0, resolutionScale: 0.25, tilt: 0.0 },
   /** unsharp mask (amount, radius in 1080p pixels) */
   sharpen: { amount: 1.0, radius: 1.0 },
   vignetteOffset: 0.35,

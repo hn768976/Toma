@@ -34,7 +34,7 @@ export const COL_KINDS: CellKind[] = ["id", "id", "id", "price4", "pct", "price3
 export const TICKER_COL = COL_KINDS.indexOf("ticker");
 
 /** text size as a fraction of the row height, per column */
-export const TEXT_SIZE = [0.34, 0.34, 0.34, 0.38, 0.38, 0.44, 0.46, 0.38, 0.38, 0.44] as const;
+export const TEXT_SIZE = [0.34, 0.34, 0.34, 0.38, 0.38, 0.44, 0.42, 0.38, 0.38, 0.44] as const;
 
 // ---------------------------------------------------------------- data timing
 /** each data cell changes its value at random intervals in this range (frames) */
@@ -157,7 +157,7 @@ export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
   // across the whole frame (rms 1.2 px) plus the price-column edge landmarks; the
   // column widths above were measured from the same fit. The reference rows are
   // straight, so there is no lens distortion.
-  v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 15.6 },
+  v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 16.8 },
   v2: { fov: 24, k: -0.012, position: [-2.5, -7.0, 9.5], target: [4.2, 6.0, 0], roll: -18, focus: 16.5 },
 };
 
@@ -185,4 +185,4 @@ export const driftAt = (frame: number) => fourierAt(DRIFT_FOURIER, frame);
 export const driftXAt = (frame: number) => fourierAt(DRIFT_X_FOURIER, frame);
 
 /** floating dust (bokeh specks) */
-export const DUST = { count: 150, seed: 99, drift: 0.25, size: [0.014, 0.035] as const };
+export const DUST = { count: 70, seed: 99, drift: 0.25, size: [0.03, 0.07] as const };
