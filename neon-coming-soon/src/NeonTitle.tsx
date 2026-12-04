@@ -123,7 +123,8 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const frameParams = (t: number, frame: number, W: number, H: number, palette: Palette): FrameParams => {
   // the first fragments catch light almost at once, then the rest of the letters fill in
   const reveal = interpolate(t, [TIMING.revealStart, TIMING.revealStart + 0.1, TIMING.revealStart + 0.25, 2.1, TIMING.revealEnd - 0.3], [0, 0.4, 0.44, 0.56, 1], clamp);
-  const fill = interpolate(t, [TIMING.revealStart + 0.15, TIMING.revealEnd], [0, 1], {
+  // the glass fills in only once the tubes have lit (an early fill reads as doubled letters)
+  const fill = interpolate(t, [TIMING.revealEnd - 0.6, TIMING.revealEnd + 0.2], [0, 1], {
     ...clamp,
     easing: Easing.inOut(Easing.quad),
   });
@@ -145,7 +146,10 @@ export const frameParams = (t: number, frame: number, W: number, H: number, pale
     outroR,
     // letters come in dim and smoky, reaching full brightness as the flares hit
     gain: interpolate(t, [TIMING.revealStart, TIMING.revealStart + 0.25, 2.0, TIMING.revealEnd], [0.6, 0.3, 0.18, 1], clamp),
-    revealGhost: interpolate(t, [TIMING.revealStart, 2.2, TIMING.revealEnd], [1.3, 1.0, 0], clamp),
+    // smoky ghosting while the letters flicker on, and again while they dissolve
+    revealGhost:
+      interpolate(t, [TIMING.revealStart, 2.2, TIMING.revealEnd], [1.3, 1.0, 0], clamp) +
+      interpolate(t, [TIMING.outroStart, 9.9, TIMING.outroEnd + 0.15], [0, 0.55, 0], clamp),
     flareA,
     flareB,
     haze: flareI * 0.8 + 0.2 * fill * off,

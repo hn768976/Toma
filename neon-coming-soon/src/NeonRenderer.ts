@@ -56,7 +56,8 @@ void main() {
   vec3 t = texture(uText, vUv).rgb;
 
   // reveal: vertically stretched noise -> fragments of the outline light up first
-  vec2 q = vec2(px.x / (0.011 * uRes.x), px.y / (0.085 * uRes.y));
+  // coarse chunks, so the inner and outer contour of a letter light up together
+  vec2 q = vec2(px.x / (0.04 * uRes.x), px.y / (0.07 * uRes.y));
   float n = fbm(q + vec2(uRevealStep * 0.37, uRevealStep * 0.11) * step(uReveal, 0.999));
   float thr = mix(0.86, 0.12, uReveal);
   float m = smoothstep(thr - 0.05, thr + 0.05, n);
@@ -66,18 +67,22 @@ void main() {
   float gn = fbm(gq + 4.0);
   float glass = mix(1.0, 0.15 + 3.2 * gn * gn, uFillStreaks);
   // glass is brighter close to its outline (light trapped near the edges), darker in the middle
-  float edge = 0.0;
+  // smooth proximity to the outline: a blurred (mip-mapped) copy of the stroke channel,
+  // averaged over a few jittered taps so no shifted copies of the outline appear
   float er = 0.022 * uRes.y;
-  for (int k = 0; k < 8; k++) {
-    float a = float(k) * 0.7853982;
-    edge += texture(uText, vUv + vec2(cos(a), sin(a)) * er / uRes).r;
+  float lod = log2(er) - 0.5;
+  float edge = 0.0;
+  for (int k = 0; k < 5; k++) {
+    float a = float(k) * 1.2566371 + 0.3;
+    vec2 off = k == 0 ? vec2(0.0) : vec2(cos(a), sin(a)) * 0.35 * er / uRes;
+    edge += textureLod(uText, vUv + off, lod).r;
   }
-  edge = min(edge / 8.0 * 2.2, 1.0);
+  edge = min(edge / 5.0 * 2.2, 1.0);
   glass *= 0.35 + 1.3 * edge;
 
   // outro: fade from both ends towards the centre
   float dx = abs(px.x - uTextBox.x) / uRes.x;
-  float fade = smoothstep(uOutroR, uOutroR - 0.07, dx);
+  float fade = 1.0 - smoothstep(uOutroR - 0.17, uOutroR + 0.07, dx);
 
   vec3 e = uStroke * uStrokeGain * t.r * m
          + uCore * uCoreGain * t.b * m
@@ -193,8 +198,8 @@ void main() {
 
   // outro ghosting: the fading ends are seen through a blur
   float dx = abs(px.x - uTextBox.x) / uRes.x;
-  float ghost = (1.0 - smoothstep(uOutroR, uOutroR - 0.07, dx)) * smoothstep(uOutroR + 0.16, uOutroR, dx);
-  em += texture(uSoft, vUv).rgb * ghost * 0.9 * step(uOutroR, 0.5);
+  float ghost = smoothstep(uOutroR - 0.17, uOutroR + 0.07, dx) * (1.0 - smoothstep(uOutroR + 0.02, uOutroR + 0.24, dx));
+  em += texture(uSoft, vUv).rgb * ghost * 1.1 * step(uOutroR, 0.5);
 
   // overall softness (the reference is a slightly soft, compressed video)
   em = mix(em, texture(uHalf, vUv).rgb, uSoften);
@@ -275,7 +280,7 @@ export class NeonRenderer {
 
     this.textTex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.textTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -322,6 +327,7 @@ export class NeonRenderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
 
     // y in GL is bottom-up: convert the text box centre
     const box: [number, number, number, number] = [p.textBox[0], this.h - p.textBox[1], p.textBox[2], p.textBox[3]];
@@ -390,7 +396,8 @@ export class NeonRenderer {
     bindTex(gl, 0, this.emission.tex, f.uEmission);
     bindTex(gl, 1, this.up[0].tex, f.uBloom);
     bindTex(gl, 2, this.down[1].tex, f.uSoft);
-    bindTex(gl, 3, this.down[3].tex, f.uSmoke);
+    // the smoke uses a coarse level: finer mips alias the thin tube strokes into letter-shaped blobs
+    bindTex(gl, 3, this.down[4].tex, f.uSmoke);
     bindTex(gl, 4, this.down[0].tex, f.uHalf);
     gl.uniform1f(f.uSmokeAmt, LOOK.smoke);
     gl.uniform1f(f.uSoften, LOOK.soften);
