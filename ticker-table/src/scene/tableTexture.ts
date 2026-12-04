@@ -106,7 +106,7 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
         ctx.fillText(cell.text, x + w * 0.52, cy);
         // a little extra weight (medium instead of regular) so the text stays dark when minified
         ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = fs * (kind === "id" || kind === "price4" ? 0.03 : 0.02);
+        ctx.lineWidth = fs * (kind === "id" ? 0.03 : 0.02);
         ctx.strokeText(cell.text, x + w * 0.52, cy);
       }
     }

@@ -145,7 +145,7 @@ export const createTableScene =
     camera.getWorldDirection(fwd);
     for (let i = 0; i < n; i++) {
       // place motes in a box in front of the camera, between 5 and 22 units away
-      const dist = range(drng, 18, 60);
+      const dist = i < DUST.blobs ? range(drng, 6, 10) : range(drng, 18, 60);
       const sx = range(drng, -1, 1) * dist * 0.62;
       const sy = range(drng, -1, 1) * dist * 0.36;
       const right = new Vector3().crossVectors(fwd, camera.up).normalize();

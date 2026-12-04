@@ -30,7 +30,7 @@ export const TICKER_GAP = 0.05;
 
 export type CellKind = "id" | "price4" | "pct" | "price3" | "ticker";
 export const COL_KINDS: CellKind[] = ["id", "id", "id", "price4", "pct", "price3", "ticker", "price4", "pct", "price3"];
-/** the ticker column repeats the price3 value (the column left of it) of the row below */
+/** the ticker column: its own values, with an up/down arrow against the price3 value left of it */
 export const TICKER_COL = COL_KINDS.indexOf("ticker");
 
 /** text size as a fraction of the row height, per column */
@@ -55,7 +55,7 @@ export const formatValue = (kind: CellKind, r: () => number): string => {
     case "price3":
       return `${pad(Math.floor(r() * (r() < 0.5 ? 100 : 1000)), r() < 0.25 ? 3 : 2)}.${pad(Math.floor(r() * 1000), 3)}`;
     case "ticker":
-      return "";
+      return `${pad(Math.floor(r() * (r() < 0.5 ? 100 : 1000)), r() < 0.25 ? 3 : 2)}.${pad(Math.floor(r() * 1000), 3)}`;
   }
 };
 
@@ -104,17 +104,17 @@ const valueAt = (s: Schedule, frame: number) => {
 export type CellState = { text: string; arrow: 0 | 1 | -1 };
 
 /**
- * All cell texts for a frame. The ticker column (4) repeats the price3 value of
- * the row below it, with an up/down arrow from comparing it to this row's price.
+ * All cell texts for a frame. The ticker column has its own values; its up/down arrow
+ * compares that value with this row's price3 value (the column left of it).
  */
 export const tableStateAt = (frame: number): CellState[][] => {
   const rows: CellState[][] = [];
   for (let row = 0; row < ROWS; row++) {
     const cells: CellState[] = [];
     for (let c = 0; c < COL_KINDS.length; c++) cells.push({ text: valueAt(SCHEDULES[row][c], frame), arrow: 0 });
-    const below = valueAt(SCHEDULES[(row + 1) % ROWS][TICKER_COL - 1], frame);
+    const own = cells[TICKER_COL].text;
     const mine = cells[TICKER_COL - 1].text;
-    cells[TICKER_COL] = { text: below, arrow: parseFloat(below) >= parseFloat(mine) ? 1 : -1 };
+    cells[TICKER_COL] = { text: own, arrow: parseFloat(own) >= parseFloat(mine) ? 1 : -1 };
     rows.push(cells);
   }
   return rows;
@@ -188,4 +188,5 @@ export const driftAt = (frame: number) => fourierAt(DRIFT_FOURIER, frame);
 export const driftXAt = (frame: number) => fourierAt(DRIFT_X_FOURIER, frame);
 
 /** floating dust (bokeh specks) */
-export const DUST = { count: 30, seed: 99, drift: 0.25, size: [0.05, 0.12] as const };
+/** dust motes; the first `blobs` of them float close to the lens, so they read as large, faint bokeh */
+export const DUST = { count: 30, blobs: 4, seed: 99, drift: 0.25, size: [0.05, 0.12] as const };

@@ -1,8 +1,8 @@
 # ticker-table
 
 A glossy 3D table of financial-style numbers, seen in steep perspective. Silver and steel-blue tiles
-alternate row by row. Values flip at random moments, the ticker column repeats the price of the row
-below with an up or down arrow, and the camera drifts slowly in a shallow depth of field.
+alternate row by row. Values flip at random moments, the ticker column shows its own values with an up or
+down arrow, and the camera drifts slowly in a shallow depth of field.
 The clip is 10 s (300 frames at 30 fps). Like the reference, it is not a seamless loop: the
 camera drift returns to its start, but the numbers keep changing, so the last frame shows new values.
 
