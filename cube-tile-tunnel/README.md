@@ -94,8 +94,8 @@ loop, and light beats use periodic Gaussian envelopes, so the clip always closes
 
 | Resolution | Time per frame |
 |---|---|
-| 1080p (`--scale=0.5`) | RT1080 |
-| 4K (`--scale=1`, estimated) | RT4K |
+| 1080p (`--scale=0.5`) | 1.49 s (V1), 1.70 s (V2): a full 240-frame render takes about 6–7 min |
+| 4K (`--scale=1`, estimated) | about 4.6 s, so about 18–20 min for 240 frames (from a short 4K test: 3 vs 9 frames, startup excluded) |
 
 ## Files
 

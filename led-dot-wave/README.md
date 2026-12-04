@@ -82,8 +82,8 @@ included. Edit or empty the coefficients by hand to change the rhythm.
 
 | Resolution | Time per frame |
 |---|---|
-| 1080p (`--scale=0.5`) | RT1080 |
-| 4K (`--scale=1`, estimated) | RT4K |
+| 1080p (`--scale=0.5`) | 0.92 s (V1), 0.96 s (V2): a full 300-frame render takes about 4.6–4.8 min |
+| 4K (`--scale=1`, estimated) | about 4.3 s, so about 22 min for 300 frames (from a short 4K test: 3 vs 9 frames, startup excluded) |
 
 ## Files
 

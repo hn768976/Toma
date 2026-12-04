@@ -41,20 +41,20 @@ export const LOOK = {
     blueShare: 0.2,
     gain: 5,
     power: 200,
-    density: 0.11,
+    density: 0.075,
     otherEdges: 0.03, // horizontal edges glint far less than vertical ones
     bandFreq: 1.9, // glints cluster in horizontal bands (world height)
     seed: 0.618,
   },
 
   // faint deep-blue fill: unlit tiles read blue-black, not neutral (the void stays pure black)
-  ambient: { color: "#1030a0", intensity: 0.012 },
+  ambient: { color: "#1030a0", intensity: 0.05 },
 
   // atmosphere: black exponential fog = depth fade into the void
   fogDensity: 0.055,
 
   // bloom: tight core + wide soft halo (mipmap blur)
-  bloomIntensity: 1.3,
+  bloomIntensity: 1.5,
   bloomThreshold: 0.55,
   bloomSmoothing: 0.3,
   bloomRadius: 0.75,

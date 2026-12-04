@@ -1,4 +1,2 @@
 V1-led-dot-wave 273.8
 V2-led-dot-wave 277.2
-V1-cube-tile-tunnel 380.2
-V2-cube-tile-tunnel 384.7
