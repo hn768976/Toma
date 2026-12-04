@@ -98,8 +98,8 @@ export const RING_END = 7.8;
 export const DETAIL = 3.2;
 export const KIND_WEIGHTS: Array<[LayerKind, number]> = [
   ["circuit", 0.22],
-  ["line", 0.26],
-  ["blocks", 0.12],
+  ["line", 0.32],
+  ["blocks", 0.06],
   ["ticks", 0.26],
   ["dotgrid", 0.02],
   ["brackets", 0.04],
@@ -164,7 +164,7 @@ const generateLayers = (): Layer[] => {
                   : Math.round(300 * r);
     // densities above were designed per sector for ~5.5 sectors; keep the count per ring
     const perSector = kind === "dots" || kind === "dotgrid" ? density : Math.max(1, Math.round((density * 5.5) / fold));
-    out.push({ kind, r0: r, r1: r + width, z: 0, fold, turn, seed: seed++, level, spread: 0.4, density: perSector, backing: kind === "blocks" || kind === "brackets" });
+    out.push({ kind, r0: r, r1: r + width, z: 0, fold, turn, seed: seed++, level, spread: 0.4, density: perSector, backing: false });
     // long spokes that cross several rings
     if (rng() < 0.35 && r > 1.5) {
       out.push({ kind: "radials", r0: r, r1: r + 1.5 + rng() * 3, z: 0.01, fold: Math.max(8, Math.round(r * 6)), turn: rng() < 0.5 ? -1 : 1, seed: seed++, level: 0.55 + rng() * 0.3, spread: 0.3, density: 1 });
@@ -231,4 +231,5 @@ export const FUNNEL = { slope: -0.16, power: 1.25 };
 export const funnelZ = (r: number) => FUNNEL.slope * Math.pow(r, FUNNEL.power);
 
 /** dark floor under the ring stack */
-export const FLOOR = { r0: 2.14, r1: 8.0, z: -0.32 };
+/** dark floor under the outer rings; off, so the disc reads as see-through line work */
+export const FLOOR = { enabled: false, r0: 2.14, r1: 8.0, z: -0.32 };

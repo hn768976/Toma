@@ -211,7 +211,7 @@ export const createTunnelScene =
       ringGroups.push({ g, fold: L.fold, turn: L.turn });
     }
     // stepped floor following the funnel (one annulus per layer band)
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; FLOOR.enabled && i < 24; i++) {
       const r0 = FLOOR.r0 + ((FLOOR.r1 - FLOOR.r0) * i) / 24;
       const r1 = FLOOR.r0 + ((FLOOR.r1 - FLOOR.r0) * (i + 1)) / 24 + 0.02;
       const m = new Mesh(buildFloorGeometry(r0, r1, FLOOR.z), hudMat);
