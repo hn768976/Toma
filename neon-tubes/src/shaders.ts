@@ -64,8 +64,8 @@ void main() {
       // running the full lit length (reads as light flooding the wall, not a round bloom)
       float u = abs(P.x - (t.x + sign(t.x) * uTubeShift[i]));
       float slab = exp(-pow(u / (uSlabWidth * 0.32), 1.6));
-      // long soft fades at both ends: light, not a capsule
-      float vy = smoothstep(t.z - 0.35, t.z + 0.3, P.y) * (1.0 - smoothstep(t.w - 0.3, t.w + 0.25, P.y));
+      // the wash stops about where the tube ends (short fades: a soft bar of light, not a capsule)
+      float vy = smoothstep(t.z - 0.08, t.z + 0.18, P.y) * (1.0 - smoothstep(t.w - 0.15, t.w + 0.06, P.y));
       col += c * uSlab * uTubeWash[i] * slab * vy;
     }
 

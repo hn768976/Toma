@@ -12,14 +12,14 @@ export const LOOK = {
   coreIntensity: 0.9, // HDR multiplier of the white-hot core line
   spillStrength: 0.004,
   slabStrength: 0.75, // flat-topped coloured wash on the wall behind each tube
-  slabWidth: 0.42, // metres // diffuse light the tubes throw on wall and floor
+  slabWidth: 0.36, // metres // diffuse light the tubes throw on wall and floor
   // studio ambient (the room is visible even with every tube off)
   ambientColour: "#4a07b4",
   ambientWall: 0.37,
   ambientFloor: 0.42,
   ambientSpread: [2.7, 2.1] as [number, number], // soft-box size on the wall (x, y), metres
   ambientCentreY: 1.6,
-  cornerShadow: 0.18, // darkening where floor meets wall
+  cornerShadow: 0.08, // darkening where floor meets wall
   cornerShadowWidth: 0.06, // metres
 
   // floor reflection (two lobes: a tight one under the tube, a wide blurry one)
