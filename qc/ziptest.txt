@@ -1,1 +1,8 @@
 == hud-tunnel: 26 files, node_modules present: no
+npm ci: OK in 6 s
+V1-hud-tunnel still frame 150: (3840, 2160) mean 88.8 std 56.4 OK (9 s)
+V2-hud-tunnel still frame 150: (3840, 2160) mean 72.5 std 47.8 OK (8 s)
+== ticker-table: 30 files, node_modules present: no
+npm ci: OK in 6 s
+V1-ticker-table still frame 150: (3840, 2160) mean 115.7 std 53.3 OK (9 s)
+V2-ticker-table still frame 150: (3840, 2160) mean 115.7 std 54.0 OK (7 s)

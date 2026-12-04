@@ -5,9 +5,9 @@
 set -e
 cd /home/user/Toma
 for P in hud-tunnel ticker-table; do
-  rm -f $P-project.zip
-  zip -qr $P-project.zip $P \
+  mkdir -p deliverables; rm -f deliverables/$P-project.zip
+  zip -qr deliverables/$P-project.zip $P \
     -x "$P/node_modules/*" "$P/.git/*" "$P/out/*" "$P/.agents/*" "$P/.claude/*" "$P/skills-lock.json" \
        "$P/lookdev/compare-*" "*/.DS_Store" "*/.cache/*"
-  echo "$P-project.zip: $(unzip -l $P-project.zip | tail -1)"
+  echo "$P-project.zip: $(unzip -l deliverables/$P-project.zip | tail -1)"
 done
