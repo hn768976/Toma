@@ -45,15 +45,14 @@ export const CHEVRON = {
   family: { lambda: 6.4, dir: 1, phase: -0.13472, ids: [-43, -2] } as Family,
   phaseLate: -0.02085, // phase after the fold (small re-sync seen in the reference)
   phaseRamp: [106, 130] as [number, number], // frames over which phase -> phaseLate
-  // mirror line keyframes [frame, x-position in cells]; 99 = no mirror
+  // mirror line: x-position in cells (99 = no mirror). The pattern cross-fades
+  // between mirror positions over [startFrame, endFrame] (the reference blends
+  // smoothly here rather than sweeping the fold across the wall).
   mirror: [
-    [0, 99],
-    [122, 99],
-    [122, 24],
-    [130, XC],
-    [242, XC],
-    [250, -1.3],
-  ] as [number, number][],
+    // [startFrame, endFrame, from, to]
+    [122, 130, 99, XC],
+    [242, 250, XC, -1.3],
+  ] as [number, number, number, number][],
 };
 
 // Family 4: horizontal bands converging on the middle row from top and bottom.

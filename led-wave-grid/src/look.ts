@@ -27,7 +27,7 @@ export const LOOK = {
   // exposure: multiplies the band intensity before the ramp (1 = plateau hits ramp top)
   exposure: 1.06,
   // per-LED emission when off (idle lamp face barely visible)
-  offEmission: 0.03,
+  offEmission: 0.04,
   // floor intensity applied to every lamp (ambient spill from the rig)
   ambient: 0.0,
   // lamp face
@@ -46,7 +46,7 @@ export const LOOK = {
   haloTight: { sigma: 0.92, amount: 0.192 },
   haloWide: { sigma: 1.2, amount: 0.0769 },
   // background behind the lamps (linear add); the reference is near-black purple
-  background: "#060509",
+  background: "#030205",
   // film grain (std-dev in sRGB units), faded out towards black
   grain: 0.004,
   // ±1/255 dither in the final pass (banding control)

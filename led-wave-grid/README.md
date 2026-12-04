@@ -1,54 +1,98 @@
-# Remotion video
+# led-wave-grid
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+A 24 × 14 wall of round LED lamps playing a sequence of travelling wave
+patterns: chevrons sweeping right, a mirrored converging X, chevrons sweeping
+left, bands closing on the middle row, expanding rings, and wide ellipses. It
+starts and ends on the dark wall. 22.6 s, 678 frames at 30 fps.
 
-Welcome to your Remotion project!
+Everything is procedural. A WebGL2 fragment shader draws the lamps, glow,
+lens texture, grain and dither. A pure function of the frame number drives
+every lamp (`src/waves.ts`). There is no randomness, clock, texture or font to
+load.
 
-## Commands
+| Composition | What it is |
+|---|---|
+| `V1-led-wave-grid` | Version 1: front view, matching the reference (3840 × 2160, 30 fps, 678 frames) |
+| `V2-led-wave-grid` | Version 2: the same wall and animation seen from an oblique 3D camera |
+| `LookDev-led-wave-grid` | the 3 look-development stills (frames 60, 186, 549) |
 
-**Install Dependencies**
+## Install
 
-```console
-npm i --loglevel=error
-```
-
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
+Needs Node 20.19+, 22.13+ or 24+.
 
 ```console
-npx remotion render
+npm ci
 ```
 
-**Upgrade Remotion**
+## Render
+
+4K masters (full resolution):
 
 ```console
-npx remotion upgrade
+npx remotion render V1-led-wave-grid out/V1-led-wave-grid-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V2-led-wave-grid out/V2-led-wave-grid-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-## Docs
+1080p (the delivered files):
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+```console
+npx remotion render V1-led-wave-grid out/01-V1-led-wave-grid.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V2-led-wave-grid out/02-V2-led-wave-grid.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+```
 
-## Help
+One 4K still: `npx remotion render V1-led-wave-grid out/still.png --frames=300 --sequence --image-format=png --scale=1 --gl=angle`
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+Preview in the Studio: `npm run dev`.
 
-## Issues
+`--gl=angle` is required, because the scene is a WebGL2 shader. `remotion.config.ts` also sets it, and uses a
+locally installed `chrome-headless-shell` when one exists at the path written there.
+Otherwise Remotion downloads its own browser on first run.
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+**Render time per frame** (4-core cloud VM, software GL through SwiftShader, no GPU):
+see `RENDER_TIMES` at the end of this file. 4K is about 4× the 1080p cost, because the
+shader runs once per output pixel. A machine with a GPU is much faster.
 
-## License
+## Where to change things
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+| What | File |
+|---|---|
+| Grid size, wave speed, every wave family (wavelength, direction, phase, which bands are lit), the mirror-line keyframes, timing beats | `src/config.ts` |
+| Camera for Version 2 (position, target, field of view) | `src/config.ts` → `CAMERA_V2` |
+| Lamp colour ramp (dim violet → pink → peach → warm white) | `src/look.ts` → `LAMP_RAMP` |
+| Exposure, lamp size and softness, hot centre, lens texture, glow colours and sizes, veil, grain, dither, vignette | `src/look.ts` → `LOOK` |
+| Per-lamp brightness variation (seeded) | `src/config.ts` → `LED_VARIATION` |
+| The intensity model (how the waves combine) | `src/waves.ts` |
+| The shader | `src/LedWall.tsx` |
+
+## Version 2: what changes and why
+
+**V2 changes the camera angle.** The wall, the animation, the colours and the
+look settings are identical to V1. V2 views the wall from an oblique 3D camera
+low on the left: a real ray–plane intersection in the shader, not a 2D skew.
+The wall recedes to the right, with true perspective foreshortening of the
+lamps and their glow.
+
+An LED wall is a physical object in a room, so seeing it from an angle is the
+most natural alternative view. It also makes the travelling waves read as depth
+(they run towards and away from the camera). A palette change would fight the
+reference's identity, which is the violet-to-warm-white lamp ramp. A camera
+movement would compete with the motion of the waves themselves.
+
+## Determinism
+
+- Every value comes from `useCurrentFrame()`: no `Math.random`, `Date.now`,
+  `requestAnimationFrame` or state-driven animation.
+- The per-lamp variation uses a mulberry32 generator seeded at module level.
+- The shader is drawn synchronously in `useLayoutEffect` with
+  `preserveDrawingBuffer` and `gl.finish()`, so any frame rendered on its own
+  matches the same frame of a full render byte for byte.
+- Banding: ±1/255 triangular dither in the final pass, never applied to pure black.
+
+## How the motion was derived
+
+The reference's lamp brightness was sampled at every lamp centre in every frame
+(24 × 14 × 678). Each pattern was then fitted with a phase-wave model by least
+squares. All families travel exactly one wavelength per 8.5 frames. Integer band
+identities gate when each family starts and stops, and a moving mirror line folds
+the first family into the converging X. The fitted values are the numbers in
+`src/config.ts`.
