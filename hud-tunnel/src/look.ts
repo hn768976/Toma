@@ -35,7 +35,7 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
     panel: "#292a2d",
     light: "#f4f5f8",
     bgCore: "#ffffff",
-    bgMid: "#18191a",
+    bgMid: "#111213",
     bgFar: "#0e0f10",
     haze: "#ffffff",
     dust: "#ffffff",
@@ -69,7 +69,7 @@ export const LOOK = {
   // --- 2. light -----------------------------------------------------------
   /** key light: a big soft source above the structure, toward the top right of frame */
   keyPos: [1.6, 2.4, 4.5] as [number, number, number],
-  keyIntensity: 2.3,
+  keyIntensity: 1.9,
   /** falloff radius of the key (world units) - smaller = more contrast centre/edge */
   keyRadius: 2.4,
   ambient: 0.2,
@@ -79,14 +79,14 @@ export const LOOK = {
   // --- background glow (screen space). Fitted to the reference's background
   //     samples through the ACES curve + grade (see QC report). ----------------
   /** glow centre in screen UV (0..1, y up) */
-  glowUv: [0.72, 1.12] as [number, number],
+  glowUv: [0.78, 1.03] as [number, number],
   glowRadius: 0.055, // fraction of frame width for the core falloff
   glowPower: 0.8,
   /** HDR gain of the glow core (lets it reach white through the tone curve) */
-  glowGain: 4.2,
+  glowGain: 2.8,
   /** horizontal stretch of the glow (1 = round) */
-  glowStretch: 1.5,
-  midRadius: 0.8,
+  glowStretch: 1.3,
+  midRadius: 0.35,
 
   // --- 3. atmosphere -------------------------------------------------------
   /** exponential depth fog (density per world unit) that fades into the background */
@@ -109,19 +109,19 @@ export const LOOK = {
 
   // --- display grade (after tone mapping) ---------------------------------
   /** saturation comes from the palette */
-  grade: { black: 0.0, lift: 0.02, white: 0.9, gamma: 1.0 },
+  grade: { black: 0.004, lift: 0.01, white: 0.9, gamma: 1.0 },
 
   // --- 6. lens ----------------------------------------------------------------
   dof: {
     /** distance from the camera that is sharp (world units) */
     focusDistance: 8.2,
-    focusRange: 2.8,
-    bokehScale: 10.0,
+    focusRange: 2.5,
+    bokehScale: 12.0,
     /** DOF works at this fraction of the output resolution (lower = smoother big bokeh) */
     resolutionScale: 0.25,
   },
   /** lens softness: negative unsharp mask (amount, radius in 1080p px) */
-  soften: { amount: -0.25, radius: 1.5 },
+  soften: { amount: -0.1, radius: 1.5 },
   vignetteOffset: 0.3,
   vignetteDarkness: 0.66,
 };
