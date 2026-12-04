@@ -74,7 +74,7 @@ export const CAMERA_V2 = {
   /** how much line and glow widths are measured on screen instead of on the tilted plane (1 = the same on-screen widths as V1, 0 = pure perspective thinning) */
   widthComp: 1.0,
   /** point on the design plane the camera looks at (H units) */
-  target: [0.87, 0.52] as [number, number],
+  target: [1.0, 0.49] as [number, number],
   /** distance from the target, H units */
   distance: 1.42,
 };
