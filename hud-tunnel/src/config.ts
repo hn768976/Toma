@@ -80,11 +80,11 @@ export const FLOATING: Layer[] = [
   { kind: "line", r0: 1.73, r1: 1.74, z: -0.58, fold: 10, turn: 1, seed: 28, level: 1.40, spread: 0.2, density: 3 },
   { kind: "ticks", r0: 1.82, r1: 2.11, z: -0.55, fold: 10, turn: 1, seed: 29, level: 1.40, spread: 0.3, density: 12 },
   // light tiles on the rim of the cone, so no dark gap opens between the core and the slab band
-  { kind: "blocks", r0: 1.76, r1: 2.12, z: -0.5, fold: 12, turn: 1, seed: 32, level: 1.1, spread: 0.2, density: 4 },
+  { kind: "blocks", r0: 1.76, r1: 2.12, z: -0.5, fold: 12, turn: 1, seed: 32, level: 0.7, spread: 0.3, density: 2 },
   // fine tick work under and around the slab band, so the band reads as a lit tier, not a gap
   { kind: "ticks", r0: 2.13, r1: 2.66, z: -0.22, fold: 14, turn: -1, seed: 31, level: 1.1, spread: 0.3, density: 12 },
   // the broad band of flat light-grey slabs half way out (the brightest solid shapes in the reference)
-  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.2, fold: 14, turn: 1, seed: 30, level: 1.1, spread: 0.15, density: 4 },
+  { kind: "blocks", r0: SLAB_BAND[0], r1: SLAB_BAND[1], z: -0.2, fold: 14, turn: 1, seed: 30, level: 1.0, spread: 0.2, density: 3 },
 ];
 
 /**
@@ -166,8 +166,8 @@ const generateLayers = (): Layer[] => {
     const perSector = kind === "dots" || kind === "dotgrid" ? density : Math.max(1, Math.round((density * 5.5) / fold));
     out.push({ kind, r0: r, r1: r + width, z: 0, fold, turn, seed: seed++, level, spread: 0.4, density: perSector, backing: kind === "blocks" || kind === "brackets" });
     // long spokes that cross several rings
-    if (rng() < 0.4 && r > 1.5) {
-      out.push({ kind: "radials", r0: r, r1: r + 1.5 + rng() * 3, z: 0.01, fold: Math.max(8, Math.round(r * FOLDS_PER_UNIT)), turn: rng() < 0.5 ? -1 : 1, seed: seed++, level: 0.55 + rng() * 0.3, spread: 0.3, density: 1 });
+    if (rng() < 0.25 && r > 1.5) {
+      out.push({ kind: "radials", r0: r, r1: r + 1.5 + rng() * 3, z: 0.01, fold: Math.max(8, Math.round(r * 6)), turn: rng() < 0.5 ? -1 : 1, seed: seed++, level: 0.55 + rng() * 0.3, spread: 0.3, density: 1 });
     }
     r += width + (0.025 + rng() * 0.09) * (1 + r * 0.06) / DETAIL;
   }
