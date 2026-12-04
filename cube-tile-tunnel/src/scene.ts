@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { COMP, LIGHTS, SEED, SPHERE } from "./config";
+import { COMP, LIGHTS, SEED, SPHERE, TILE_GLOW } from "./config";
 import { dirFromAzEl } from "./camera-path";
 import { LOOK } from "./look";
 import { mulberry32 } from "./random";
@@ -10,6 +10,7 @@ const DEG = Math.PI / 180;
 export type BuiltScene = {
   scene: THREE.Scene;
   lights: THREE.SpotLight[];
+  glowFrame: { value: number }; // set to the loop frame before each render
   dispose: () => void;
 };
 
@@ -85,15 +86,31 @@ export const buildScene = (renderer: THREE.WebGLRenderer): BuiltScene => {
   const g = LOOK.glint;
   const gc = new THREE.Color(g.color);
   const gb = new THREE.Color(g.blueColor);
+  const glowFrame = { value: 0 };
+  const glowCol = new THREE.Color(TILE_GLOW.color).multiplyScalar(TILE_GLOW.gain * LOOK.exposure);
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uGlowFrame = glowFrame;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;\nvarying vec3 vObjV;\nvarying float vInst;\nvarying vec3 vWorldP;")
+      .replace(
+        "#include <common>",
+        `#include <common>
+varying vec3 vObjP;
+varying vec3 vObjN;
+varying vec3 vObjV;
+varying float vInst;
+varying vec3 vWorldP;
+attribute vec3 aGlow; // per tile: peak level, beat frame, width
+uniform float uGlowFrame;
+varying float vGlow;`,
+      )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
 \tvObjP = position;
 \tvObjN = normal;
 \tvInst = float(gl_InstanceID);
+\t{ float L = ${COMP.durationInFrames.toFixed(1)}; float d = mod(abs(uGlowFrame - aGlow.y), L); d = min(d, L - d);
+\t  vGlow = aGlow.x * exp(-0.5 * (d / max(aGlow.z, 1.0)) * (d / max(aGlow.z, 1.0))); }
 \tvWorldP = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
 \t// camera position in the tile's own space -> per-vertex view vector
 \tvObjV = (inverse(modelMatrix * instanceMatrix) * vec4(cameraPosition, 1.0)).xyz - position;`,
@@ -107,6 +124,7 @@ varying vec3 vObjN;
 varying vec3 vObjV;
 varying float vInst;
 varying vec3 vWorldP;
+varying float vGlow;
 // 1 on a bevelled edge (two axes near the limit), 0 on faces and corners
 float edgeMask(out vec3 e) {
   e = step(${lim}, abs(vObjP));
@@ -122,6 +140,12 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
 #ifdef USE_CLEARCOAT
 \t{ vec3 e; material.clearcoat *= edgeMask(e); }
 #endif`,
+      )
+      // single tiles glowing on their own beat
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+\ttotalEmissiveRadiance += vec3(${glowCol.r.toFixed(4)}, ${glowCol.g.toFixed(4)}, ${glowCol.b.toFixed(4)}) * vGlow;`,
       )
       // the environment is for edge reflections only: no diffuse lift, no rough base reflection
       .replace(
@@ -202,6 +226,18 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
       }
     }
   }
+  // per-tile glow beats (own random stream, so the tile layout above is unchanged)
+  const grand = mulberry32(TILE_GLOW.seed);
+  const glow = new Float32Array(count * 3);
+  for (let t = 0; t < count; t++) {
+    if (grand() < TILE_GLOW.chance) {
+      const beat = TILE_GLOW.beats[Math.floor(grand() * TILE_GLOW.beats.length)];
+      glow[3 * t] = TILE_GLOW.levelMin + (1 - TILE_GLOW.levelMin) * grand();
+      glow[3 * t + 1] = beat.at + (grand() * 2 - 1) * TILE_GLOW.stagger;
+      glow[3 * t + 2] = beat.width;
+    }
+  }
+  geo.setAttribute("aGlow", new THREE.InstancedBufferAttribute(glow, 3));
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   scene.add(mesh);
@@ -228,6 +264,7 @@ float glintHash(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) *
   return {
     scene,
     lights,
+    glowFrame,
     dispose: () => {
       geo.dispose();
       mat.dispose();

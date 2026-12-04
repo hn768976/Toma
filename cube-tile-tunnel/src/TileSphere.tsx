@@ -3,6 +3,7 @@ import {
   BlendFunction,
   BloomEffect,
   Effect,
+  EffectAttribute,
   EffectComposer,
   EffectPass,
   RenderPass,
@@ -58,6 +59,32 @@ class GrainDitherEffect extends Effect {
   }
 }
 
+// Small tent blur (3 x 3, offset in 1080p pixels scaled with resolution), on the
+// linear HDR image before bloom.
+class SoftenEffect extends Effect {
+  constructor() {
+    super(
+      "SoftenEffect",
+      /* glsl */ `
+      uniform float uSoft;
+      void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+        vec2 t = texelSize * uSoft * (resolution.y / 1080.0);
+        vec4 c = inputColor * 0.25;
+        c += 0.125 * (texture2D(inputBuffer, uv + vec2(t.x, 0.0)) + texture2D(inputBuffer, uv - vec2(t.x, 0.0))
+                    + texture2D(inputBuffer, uv + vec2(0.0, t.y)) + texture2D(inputBuffer, uv - vec2(0.0, t.y)));
+        c += 0.0625 * (texture2D(inputBuffer, uv + t) + texture2D(inputBuffer, uv - t)
+                     + texture2D(inputBuffer, uv + vec2(t.x, -t.y)) + texture2D(inputBuffer, uv - vec2(t.x, -t.y)));
+        outputColor = c;
+      }`,
+      {
+        attributes: EffectAttribute.CONVOLUTION,
+        blendFunction: BlendFunction.NORMAL,
+        uniforms: new Map<string, THREE.Uniform>([["uSoft", new THREE.Uniform(LOOK.soften)]]),
+      },
+    );
+  }
+}
+
 type GLState = {
   renderer: THREE.WebGLRenderer;
   composer: EffectComposer;
@@ -94,6 +121,7 @@ const init = (canvas: HTMLCanvasElement, pw: number, ph: number): GLState => {
   });
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
   const grain = new GrainDitherEffect();
+  if (LOOK.soften > 0) composer.addPass(new EffectPass(camera, new SoftenEffect()));
   composer.addPass(new EffectPass(camera, bloom, tone));
   composer.addPass(new EffectPass(camera, grain));
   composer.setSize(pw, ph, false);
@@ -123,6 +151,7 @@ export const TileSphere: React.FC<{
     camera.quaternion.copy(cs.quaternion);
     camera.updateMatrixWorld();
     updateLights(built.lights, loopFrame);
+    built.glowFrame.value = loopFrame;
     grain.uniforms.get("uFrame")!.value = loopFrame;
     composer.render(0);
     st.current.renderer.getContext().finish();

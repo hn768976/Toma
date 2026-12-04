@@ -62,13 +62,14 @@ angle alone would lose the sense of travel.
 |---|---|
 | Light pools: colour, brightness, position, size (cone), hot core, beat timing (`pulseAt`, `pulseWidth`) | `src/config.ts` → `LIGHTS` (`BLUE`, `STEEL`, `*_CORE` colours) |
 | Tile sphere: tiles per face (count), gap, depth, bevel, jitter, protruding tiles | `src/config.ts` → `SPHERE` |
+| Single glowing tiles: share of tiles, colour, strength, beats and stagger | `src/config.ts` → `TILE_GLOW` |
 | V1 camera keyframes (seconds, yaw, pitch, roll, offset) | `src/config.ts` → `CAMERA_V1` |
 | V2 orbit (radius, pitch, roll) | `src/config.ts` → `CAMERA_V2` |
 | Duration, fps, size, seed | `src/config.ts` → `COMP`, `SEED` |
 | Lens (field of view) | `src/config.ts` → `LENS` |
-| Look: exposure, material, edge glints, fog, bloom, vignette, grain, dither | `src/look.ts` → `LOOK` |
+| Look: exposure, material, edge glints, fog, softening, bloom, vignette, grain, dither | `src/look.ts` → `LOOK` |
 | Scene build, shader patch for the edge glints | `src/scene.ts` |
-| Renderer, post-processing chain, grain and dither pass | `src/TileSphere.tsx` |
+| Renderer, post-processing chain (soften, bloom + ACES, grain and dither) | `src/TileSphere.tsx` |
 
 Timing: the camera keyframes are a periodic spline. The yaw gets exactly one full turn per
 loop, and light beats use periodic Gaussian envelopes, so the clip always closes seamlessly.

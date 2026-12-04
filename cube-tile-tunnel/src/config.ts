@@ -14,17 +14,35 @@ export const SEED = 1729;
 export const SPHERE = {
   radius: 10, // world units
   tilesPerFaceEdge: 24, // cube-sphere tiling: 6 x 24 x 24 = 3456 tiles
-  tileFill: 0.9, // tile width as a fraction of its cell (rest = black gap)
+  tileFill: 0.86, // tile width as a fraction of its cell (rest = black gap)
   tileDepth: 0.6, // tile depth as a fraction of its cell
   bevel: 0.05, // bevel radius as a fraction of the cell
   insetJitter: 0.12, // random push-back of tiles (fraction of cell)
-  protrudeChance: 0.1, // share of tiles that stick out towards the centre
+  protrudeChance: 0.05, // share of tiles that stick out towards the centre
   protrudeMin: 0.25,
-  protrudeMax: 1.2,
+  protrudeMax: 0.8,
   tiltJitterDeg: 2.5,
   tileAlbedoMin: 0.35, // per-tile reflectance = min + range * random^power: mildly uneven,
   tileAlbedoRange: 1.1, // so a lit wall has some tile-to-tile variation without a checkerboard
   tileAlbedoPower: 1.8,
+};
+
+// Single tiles that glow on their own (an emissive pulse per tile), scattered over
+// the whole sphere: a few light up with each beat, staggered so they flicker on one
+// after another. Gives the reference's "whole tiles lit" look, e.g. the lone blue
+// tiles in the dark middle of the clip.
+export const TILE_GLOW = {
+  seed: 4242, // separate stream: changing it doesn't move the tiles
+  chance: 0.03, // share of tiles that glow on some beat
+  color: "#1f78ff",
+  gain: 1.1, // emissive strength at the top of a tile's pulse (x LOOK.exposure)
+  levelMin: 0.35, // each glowing tile peaks somewhere between levelMin and 1
+  beats: [
+    { at: 104, width: 9 },
+    { at: 118, width: 9 },
+    { at: 132, width: 9 },
+  ],
+  stagger: 10, // +- frames of random offset per tile around its beat
 };
 
 export type LightDef = {
@@ -44,10 +62,10 @@ export type LightDef = {
   phase: number; // 0..1
 };
 
-const BLUE = "#1570ff"; // deep electric blue for the broad pool; its core is whiter (LOOK.core)
-const STEEL = "#c0ccff"; // cool steel white
+const BLUE = "#2a8cff"; // electric azure blue for the broad pool; its core is whiter (LOOK.core)
+const STEEL = "#dde3ee"; // neutral steel white
 const BLUE_CORE = "#5cc8ff"; // the blue pools burn to cyan-white in the centre
-const STEEL_CORE = "#e8ecff";
+const STEEL_CORE = "#f2f4f8";
 
 // Each pool blooms and fades on its beat (pulseAt / pulseWidth), so the
 // brightness timeline follows the reference.
@@ -62,8 +80,8 @@ export const LIGHTS: LightDef[] = [
   { name: "white-2", color: STEEL, intensity: 30, az: 118, el: -10, dist: 0.72, cone: 60, core: 80, coreColor: STEEL_CORE, pulseAt: 68, pulseWidth: 5, wobbleAz: 10, wobbleEl: 6, phase: 0.8 },
   { name: "blue-mid", color: BLUE, intensity: 40, az: 150, el: -4, dist: 0.72, cone: 60, core: 27, coreColor: BLUE_CORE, pulseAt: 90, pulseWidth: 9, wobbleAz: 6, wobbleEl: 4, phase: 0.45 },
   { name: "blue-mid-2", color: BLUE, intensity: 4, az: 178, el: 8, dist: 0.72, cone: 40, core: 0, coreColor: BLUE_CORE, pulseAt: 0, pulseWidth: 0, wobbleAz: 7, wobbleEl: 5, phase: 0.2 },
-  { name: "white-wall-a", color: STEEL, intensity: 40, az: 284, el: 14, dist: 0.72, cone: 88, core: 340, coreColor: STEEL_CORE, pulseAt: 176, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.7 },
-  { name: "white-wall-b", color: STEEL, intensity: 32, az: 250, el: -22, dist: 0.72, cone: 88, core: 340, coreColor: STEEL_CORE, pulseAt: 182, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.15 },
+  { name: "white-wall-a", color: STEEL, intensity: 36, az: 284, el: 14, dist: 0.72, cone: 72, core: 340, coreColor: STEEL_CORE, pulseAt: 176, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.7 },
+  { name: "white-wall-b", color: STEEL, intensity: 28, az: 250, el: -22, dist: 0.72, cone: 72, core: 340, coreColor: STEEL_CORE, pulseAt: 182, pulseWidth: 14, wobbleAz: 8, wobbleEl: 5, phase: 0.15 },
 ];
 
 export type CamKey = {

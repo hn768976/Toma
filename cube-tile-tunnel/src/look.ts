@@ -1,16 +1,16 @@
 // Look settings shared by V1 and V2: exposure, materials, atmosphere, bloom, grain.
 export const LOOK = {
   // exposure: global multiplier on every light and the environment
-  exposure: 1.9,
+  exposure: 1.55,
   lightScale: 0.17, // converts the light table's intensities to scene units
   penumbra: 1.0,
   // every pool has a narrow hot core in a paler colour (LIGHTS[].coreColor), so the
   // centre tiles burn to cyan/steel-white while the rim stays saturated
-  coreCone: 18, // soft rim of each spotlight pool (0 = hard disc, 1 = all falloff)
+  coreCone: 32, // soft rim of each spotlight pool (0 = hard disc, 1 = all falloff)
   toneMapping: "ACES_FILMIC" as const,
 
   // tile material (satin brushed metal, slightly cool)
-  tileColor: "#8b91a3",
+  tileColor: "#9599a2",
   metalness: 0.15,
   roughness: 0.85,
   specular: 0.15, // weak face highlight: tiles read as flat lit panels, not pillows
@@ -54,10 +54,15 @@ export const LOOK = {
   fogDensity: 0.055,
 
   // bloom: tight core + wide soft halo (mipmap blur)
-  bloomIntensity: 1.0,
-  bloomThreshold: 0.7,
+  bloomIntensity: 1.3,
+  bloomThreshold: 0.55,
   bloomSmoothing: 0.3,
   bloomRadius: 0.75,
+
+  // soften: a small tent blur on the HDR image before bloom (radius in 1080p pixels,
+  // scaled with resolution): takes off the raw-CG crispness and the stair-stepping of
+  // the thin glints, like the reference's slightly soft camera image
+  soften: 1.0,
 
   // final pass (display space, faded out to exactly 0 on pure black)
   grain: 0.004,

@@ -554,3 +554,76 @@ I read all six frames. The palette change (blue to orange/amber) is ignored belo
 **Is the palette change clearly visible?** Yes. It is an unmistakable shift from cool blue to warm orange/amber, with warm-white cores.
 
 **Is everything else the same concept and quality?** No. Rendering quality is comparable, and set 2 is even crisper. The concept differs in three ways: the dark areas are near-black blobs instead of blue-glowing gaps between columns of different heights, so the equalizer/waveform look is lost. The heavy atmospheric bloom and the bright wash-out at the end are missing. The few small particles are also missing.
+
+===== Visual match B V1 r3 =====
+Differences, most important first:
+
+1. **The light shape is wrong in set 2 (feature added, not in set 1).** Set 2 lights the wall with hard-edged circular spotlights. Frame 1 has two pale cyan-white discs about 170px wide, one near x500–670/y20–220 and one near x820–1000/y560–720. Frame 2 has a dim circular pool on the left, and frame 3 has a white disc at the lower left, near x180–420/y450–620. These discs cut across tiles regardless of the grid. Set 1 has no disc-shaped light pools at all. Its light is a broad, gradual falloff across the wall, with whole tiles glowing individually. The bright spots are tile-shaped, for example the 3×3 cluster of bright cyan tiles at the top, x350–480/y0–200. Set 1 also has small, very bright white glints: a bloom hotspot at the right edge near x1225/y600 and sparks near x1090/y250. Set 2 has no glints like these.
+
+2. **Tile geometry: flat panels in set 1, chunky 3D cubes in set 2.** Set 1 tiles read as flat, mostly coplanar square panels separated by wide, pure-black seams of about 8–10px. Set 2 tiles are bevelled cubes with visible side faces, shading and strong depth staggering, so individual cubes stick out at different heights. This is most obvious in frame 3. Set 2 seams are narrower, and the overall look is a glossy CG relief instead of a flat grid screen.
+
+3. **Grid orientation.** In set 1 the grid is close to axis-aligned. The vertical seams are almost vertical, with only a perspective or curvature lean. In set 2 the whole grid is rotated about 12–15° clockwise in frames 1 and 3, so the seams run diagonally down to the right. The streaks in frame 2 are also tilted about 15°.
+
+4. **End colour (frame 3).** Set 1 ends on a neutral, desaturated silver-grey or steel wall that is almost white where lit. Set 2 ends on a lavender or periwinkle blue-grey (roughly #7080b0) with a clear blue cast. Set 1's bright areas are overexposed with a soft bloom halo, at the top right around x950–1150/y0–200 and the bottom left around x150–450/y550–720. Set 2's top-right area is only moderately bright, with no bloom, and its lower-left brightness comes from the disc spot.
+
+5. **Blue hue and saturation (frame 1).** Set 1's blue is a lighter azure or cyan blue: lit tiles about #4ab0ff, ordinary tiles about #1a60d0, fading into navy. Set 2's blue is a deeper, more saturated royal or ultramarine (about #0838c8). Its highlights only go pale cyan inside the circular spots.
+
+6. **How much of the frame is filled or empty.**
+   - Frame 1: in set 1, about half the frame is near-black. That includes the whole bottom-left area, the top-right quadrant and a dark horizontal band through the middle (y280–520). Two separate lit wall patches sit at the top left and bottom right. In set 2, blue tiles fill about 55–60% of the frame as one continuous diagonal sheet from the upper middle to the lower right. Only the left edge, the upper right and the bottom-left corner are dark.
+   - Frame 3: in set 1 the wall covers about 80–85%. A dark empty triangle remains at the top left (about x0–300/y0–250), and the lower right (x950–1280/y380–720) is dark. In set 2 cubes fill 100% of the frame with no empty region. The lower right is only a darker navy.
+   - Frame 2: both sets are mostly dark, about 80–85% of the frame.
+
+7. **Streak and particle layout.** Set 1's white light streaks are short, bright dashes along the seams. In frame 1 they cluster in the dark middle band as vertical lines and in a dense spark cluster at the top right (x1000–1280/y120–330). In frame 2 they form organised horizontal perspective rows of dashes, on the left at y230–400 and on the right at y230–330. Longer vertical light lines, about 30–90px, run through the centre columns (x500–960), top to bottom. Set 2 scatters its streaks fairly evenly across all dark areas as thin, uniform, tilted dashes about 20–50px long, some tinted blue. There are no perspective rows, no central column of long vertical lines and no dense spark cluster. Set 2 frame 2 also has more streaks in the top-left and top-centre areas than set 1, which is darker there.
+
+8. **Middle-frame content (frame 2).** Set 1 shows a diagonal "staircase" of about 6–8 isolated, bright azure tiles in the centre, running from about x470/y190 to x810/y450. It also has a few dim blue tiles at the lower left and one bright cyan tile at the bottom (x440–510/y650–720). Set 2 has none of these isolated bright tiles. Instead it shows a dim navy circular patch of about 5×5 tiles on the left (x150–550/y240–580) with a soft vignette edge. Set 2's middle frame is therefore duller and less blue at the centre.
+
+9. **Sharpness and texture.** Set 1 is slightly soft overall, with video-compression blur, gently bloomed highlights and slightly smeared streaks. Set 2 is crisp, clean CG: hard cube edges, razor-thin streaks and no grain or softness. Only the edges of set 2's discs are soft.
+
+10. **Dark-area depth.** Set 1's dark areas and seams are true black, but faint dark-navy tile shapes remain visible in the dark band and top right. Set 2's dark areas are also near-black, with almost no visible tile texture outside the lit regions and streaks. In frame 3, set 2's darkest region is a mid navy, not black.
+
+11. **Tile scale.** Set 1 tiles are about 60–70px per cell in frames 1 and 3. Set 2 tiles are about 55–60px in frame 1 and noticeably larger in frame 3, at about 75–90px with staggered depth. As a result, set 2 frame 3 shows fewer, bigger cubes than set 1's denser grid of about 16×10 visible panels.
+
+12. **Timing and colour arc.** Both sets go from a blue wall, to a dark streak-filled middle, to a grey wall at the end, so the overall sequence matches. However, set 1 still has strong blue tile accents at the midpoint, while set 2 is nearly colourless there apart from the dim patch. Set 1 also reaches a fully neutral silver by the end, while set 2 keeps a blue tint.
+
+13. **Missing from set 2:**
+   - Bloom and overexposed glow on the bright tiles
+   - Hot white glints and sparks
+   - The horizontal perspective rows of streak dashes
+   - The long vertical light lines in the centre
+   - The isolated bright staircase tiles in the middle frame
+   - The dark empty top-left corner and dark lower right of the final frame
+   - The blue sparkle streaks at the lower right of the final frame (x1030–1260/y440–560)
+
+===== Visual match B V2 r2 =====
+I read all six frames. Coordinates assume a 1280x720 frame.
+
+**Differences, most important first**
+
+1. **How the light works (biggest difference).** In set 1, light comes from individual tiles glowing. A tile lights up as a whole square and the light bleeds softly into its neighbours. In set 2, the light is round spotlight discs passed across the wall, and the discs have visible circular edges:
+   - frame 1: discs at about (530,40) and (940,470)
+   - frame 2: a disc of about 180px radius at about (470,260)
+   - frame 3: a disc at about (900,60)
+   
+   You can see the round outline cutting across tiles, which looks like CG. Set 1 never shows a circular light shape.
+2. **Frame 2: the lit-tile staircase is missing.** Set 1 frame 2 has about 6–8 single tiles lit in bright saturated blue, stepping diagonally through the centre ((500,220) → (780,430)). It also has a bright cyan tile at the bottom, about (470,690), and dim navy tiles at bottom-left. Set 2 frame 2 has none of these. It has one dim navy pool of about 4x5 tiles at upper left, and is otherwise almost pure black.
+3. **Colours.** Set 1's blue leans azure/cyan (bright tiles about (40,130,240), hotspots near cyan-white). Set 2's is a purer, deeper royal/ultramarine blue (about (0,60,200)) with less cyan. In frame 3, set 1 is a neutral cool steel-silver with white hotspots that clip. Set 2 is a periwinkle/lavender grey with a clear purple tint.
+4. **Sharp versus soft.** Set 1 is soft overall: motion blur, bloom, slightly smeared edges. Set 2 is crisp and clean, with sharp bevelled cube edges and specular rims on every tile. It looks less filmic and more like a raw 3D render.
+5. **Particles and streaks.**
+   - Set 1's streaks are soft, motion-blurred dashes (about 20–60px long). They gather in clusters: a dense sparkle cluster at upper right in frame 1 (x 1000–1260, y 130–330); rows of dashes in perspective at the left and right of frame 2; and many long vertical streaks down the centre columns of frame 2.
+   - Set 2's streaks are thin and dotted, like chains of single pixels, and look aliased. They are spread fairly evenly along tile edges, not clustered.
+   - The upper-right sparkle cluster in set 1 frame 1 is missing from set 2. Overall, set 2 frame 2 has somewhat fewer, more scattered streaks.
+6. **Glow and bloom.** In set 1, the hotspots bloom over the grid gaps (top-right and bottom-left of frame 3 are blown out, and the gaps vanish into the glow). In set 2 the glow mostly stays inside its disc, and the gaps stay readable except right at the centre of the disc.
+7. **Dark areas and empty space.**
+   - Set 1's blacks are slightly lifted, a very dark navy where faint tiles are still visible.
+   - Set 2's are true black (0,0,0) over large areas.
+   - Frame 2: set 2 is close to 85% pure black, against about 70% very dark in set 1.
+   - Frame 1: set 1 is about 45% dark (a diagonal dark band through the centre, plus the top right). Set 2 is about 35% dark (the left third plus the top right), so its dark area is in a different place.
+   - Frame 3: set 1 is about 25% dark (top-left corner and right edge). Set 2 is about 15% dark.
+8. **Depth of the tiles.** In set 1 frame 3 the wall is mostly flat and evenly shaded, with brightness changing in smooth gradients. In set 2 frame 3 the cubes sit at random depths, showing their sides and drop shadows, and their brightness varies tile by tile in a random checkerboard pattern. The surface looks more broken up.
+9. **Blue specks in frame 3.** Set 1 frame 3 has blue specks on a dark right edge (around x 1000–1250, y 400–560). Set 2 frame 3 has no such blue accent, and its darker bottom-right corner has only white streaks.
+10. **Grid shape.** Tile size is similar (about 60–65px). Set 1's dark grid lines are a little thicker (about 10px, against about 6–8px in set 2).
+11. **Timing.** The order of events matches: blue wall, then mostly dark with streaks, then silver wall. Where the bright areas sit in frame 1 is broadly similar: upper centre and lower right.
+
+**Is the camera change clearly visible?** No. Across these three frames the framing, tile scale and slight roll look about the same in both sets. Set 2 looks a bit more front-on and barrel-curved, but nothing from three stills clearly reads as a different camera move.
+
+**Is everything else the same concept and quality?** No. The concept roughly matches: a wall of tiles, blue, then dark with streaks, then silver. But set 2 uses hard round spotlight discs instead of individually glowing tiles. It drops the lit-tile staircase in frame 2 and the sparkle cluster in frame 1. Its tint is purple-ish and its blacks are crushed, and it looks crisp and CG rather than soft, blurred and blooming.
