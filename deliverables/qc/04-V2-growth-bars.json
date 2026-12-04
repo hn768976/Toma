@@ -25,8 +25,8 @@
  "scan_ok": true,
  "contact_sheet": "deliverables/qc/04-V2-growth-bars-sheet.png",
  "banding_plateau_fraction": {
-  "2.0s": 0.1448,
-  "10.0s": 0.0964,
-  "18.0s": 0.1078
+  "2.0s": 0.1383,
+  "10.0s": 0.1039,
+  "18.0s": 0.1104
  }
 }
