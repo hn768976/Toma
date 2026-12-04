@@ -1,0 +1,25 @@
+measure      reference       ours      diff  result
+p1              0.0451     0.0505    +12.0%  OFF
+p5              0.1379     0.1431     +3.8%  ok
+p50             0.3952     0.4047     +2.4%  ok
+p95             0.7359     0.7171     -2.6%  ok
+p99             0.7780     0.7961     +2.3%  ok
+hi90            0.0962     0.0091    -90.5%  OFF
+lo05            1.1112     0.9888    -11.0%  OFF
+sat             0.3524     0.3803     +7.9%  ok
+hue_sh        215.2848   216.3240   +1.0deg  ok
+hue_mid       212.1927   215.0973   +2.9deg  ok
+hue_hi        211.2201   212.0283   +0.8deg  ok
+glow_r50        0.1168     0.0605    -48.2%  OFF
+glow_r25        0.7498     0.6452    -13.9%  OFF
+glow_r10        0.8213     0.6545    -20.3%  OFF
+haze_top        0.6062     0.6028     -0.6%  ok
+haze_mid        0.5694     0.6093     +7.0%  ok
+haze_bot        0.4972     0.5094     +2.4%  ok
+haze_left       0.5728     0.5978     +4.4%  ok
+haze_ctr        0.6176     0.5406    -12.5%  OFF
+haze_right      0.5137     0.5698    +10.9%  OFF
+grain           1.6264     1.7779     +9.3%  ok
+detail         11.4169    10.0355    -12.1%  OFF
+vignette        0.8600     0.7718    -10.3%  OFF
+out of range: 10
