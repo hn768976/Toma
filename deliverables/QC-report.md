@@ -127,8 +127,8 @@ All four files were checked with `qc/verify.py`, `qc/loop-determinism.sh` and `q
 | Full decode (`ffmpeg -v error`, no errors) | pass | pass | pass | pass |
 | Frame scan: black frames / frozen pairs | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Frame scan: flicker max, p99 (reference) | 7.6, 4.3 (4.5, 4.0) ¹ | 7.3, 4.6 (4.5, 4.0) ¹ | 1.0, 0.8 (15.6, 7.7) ² | 0.7, 0.5 (15.6, 7.7) ² |
-| Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | ⟨B04loop⟩ |
-| Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | ⟨B04det⟩ |
+| Loop: frame N rendered = frame 0, pixel for pixel | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) |
+| Determinism: cold frame N/2 = same frame in a sequence render | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) | pass (max diff 0) |
 | Banding ×4 stretch, share of smooth gradient pixels | 0.64, no bands seen | 0.62, no bands seen | 0.97, no bands seen | 0.98, no bands seen |
 | 1-fps contact sheet | `qc/contact-01.png` | `qc/contact-02.png` | `qc/contact-03.png` | `qc/contact-04.png` |
 
