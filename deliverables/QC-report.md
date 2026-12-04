@@ -158,7 +158,7 @@ HGV2_ROUNDS
 | File | Specs (ffprobe) | Duration | Full decode | Frame scan | Contact sheet | Determinism | Banding plateau fraction (proxy) | Look over time (5 frames) |
 |---|---|---|---|---|---|---|---|---|
 | `01-V1-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0024) | [sheet](qc/01-V1-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/01-V1-hud-globe-levels4-8.5s.png)) | 60/110 |
-| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0023) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 33/110 |
+| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0027) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 43/110 |
 | `03-V1-growth-bars.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 600 frames, 0 audio | pass: 20.000 s (expected 20.000) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0037) | [sheet](qc/03-V1-growth-bars-sheet.png) | pass: frame 300 cold = warm, maxdiff 0 | 2.0s 0.14, 10.0s 0.11, 18.0s 0.12 ([levels×4](qc/03-V1-growth-bars-levels4-10.0s.png)) | 81/110 |
 | `04-V2-growth-bars.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 600 frames, 0 audio | pass: 20.000 s (expected 20.000) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0037) | [sheet](qc/04-V2-growth-bars-sheet.png) | pass: frame 300 cold = warm, maxdiff 0 | 2.0s 0.14, 10.0s 0.10, 18.0s 0.11 ([levels×4](qc/04-V2-growth-bars-levels4-10.0s.png)) | 80/110 |
 
@@ -201,7 +201,7 @@ Measured with `measure-look` on 5 frames of each final (H.264, scaled to the ref
 | `03-V1-growth-bars` | 1.0, 2.3, 6.0, 12.0, 19.0 | **81 / 110** | Fine detail (Laplacian) is −35 to −60 %: the reference has more compression noise and halftone dots. `lum_p95` is −10 to −14 % after 6 s (the brightest bar tops are a bit dimmer). `pct_below_5` reads −100 %, but the reference has only 0.004 % of pixels below 5 %, so this is a near-zero artefact. |
 | `04-V2-growth-bars` | same | **80 / 110** | Same as V1, plus framing measures (vignette, contrast by thirds), which change on purpose with the camera move. |
 | `01-V1-hud-globe` | 0.5, 4.0, 8.0, 12.0, 16.5 | **60 / 110** | The dark tail is heavier (`pct_below_5` +37 to +50 %; the median is within ±10 % at 3 of 5 times). Detail is −48 to −62 % (the reference's photographic continents and compression noise). Contrast by thirds and the glow radii, which are unstable on this reference, as noted in section 7. |
-| `02-V2-hud-globe` | same | 33 / 110 | Not a target: the palette is changed on purpose, so the hue, saturation and dark-level measures differ by design. Lightness structure matches V1. |
+| `02-V2-hud-globe` | same | 43 / 110 | Not a target: the palette is changed on purpose, so the hue and saturation measures differ by design. The luminance structure matches V1, because the palette swap keeps each colour's luminance. |
 
 The look-dev stills (section 2) were tuned against single frames. Over time and after H.264 encoding, the hud-globe dark tail and detail drift furthest. One more re-balance (background, vignette, softness) was done with stills between the last two renders (`pct_below_5` within ±7 % on stills). The encoded video still lands darker than the stills.
 
@@ -214,9 +214,9 @@ The look-dev stills (section 2) were tuned against single frames. Over time and 
 | growth-bars (camera move) | 1.0 s | 0.000 | 0 % | 208° → 208° (the move starts at 2.4 s, so the build-in is identical) |
 | | 10.0 s | 0.077 | 48 % | 207° → 207° |
 | | 19.5 s | 0.095 | 55 % | 207° → 207° (≈ 1.35× push, parallax) |
-| hud-globe (palette) | 1.0 s | 0.084 | 93 % | 181° → 28° |
-| | 8.5 s | 0.089 | 94 % | 174° → 30° |
-| | 16.5 s | 0.091 | 94 % | 172° → 30° |
+| hud-globe (palette) | 1.0 s | 0.080 | 94 % | 181° → 32° |
+| | 8.5 s | 0.087 | 95 % | 174° → 34° |
+| | 16.5 s | 0.089 | 95 % | 172° → 33° |
 
 Side-by-side images: [`qc/distinct-growth-bars.png`](qc/distinct-growth-bars.png), [`qc/distinct-hud-globe.png`](qc/distinct-hud-globe.png). In growth-bars only the framing changes and the hue stays the same; in hud-globe only the hue changes and every position matches.
 
@@ -245,7 +245,7 @@ Wall-clock time of the final renders: 4-core cloud container, software WebGL (Sw
 | File | Frames | Total | Per frame (1080p, measured) | 4K (`--scale=1`), estimated |
 |---|---|---|---|---|
 | `01-V1-hud-globe.mp4` | 511 | 582 s | 1.14 s (0.9 s on an idle machine) | ≈ 3.5–4.5 s per frame, ≈ 30–38 min |
-| `02-V2-hud-globe.mp4` | 511 | 595 s | 1.17 s | same |
+| `02-V2-hud-globe.mp4` | pass: 1920×1080 h264 yuv420p 30/1, 511 frames, 0 audio | pass: 17.033 s (expected 17.033) | pass | pass: 0 black, 0 blank, 0 freezes, 0 flicker (max mean-luma step 0.0027) | [sheet](qc/02-V2-hud-globe-sheet.png) | pass: frame 255 cold = warm, maxdiff 0 | 1.7s 0.00, 8.5s 0.00, 15.3s 0.00 ([levels×4](qc/02-V2-hud-globe-levels4-8.5s.png)) | 43/110 |
 | `03-V1-growth-bars.mp4` | 600 | 175 s | 0.29 s | ≈ 1.0–1.2 s per frame, ≈ 10–12 min |
 | `04-V2-growth-bars.mp4` | 600 | 169 s | 0.28 s | same |
 

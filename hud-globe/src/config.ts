@@ -131,8 +131,20 @@ const amber = (hex: string) => {
   const t = (v: number) => Math.round(Math.min(1, Math.max(0, toSrgb(Math.min(1, v * k)))) * 255).toString(16).padStart(2, "0");
   return `#${t(b[0])}${t(b[1])}${t(b[2])}`;
 };
+// Warm browns look darker than cool navies of the same luminance (the eye credits saturated blues
+// with extra brightness), so the V2 background and oceans get a small luminance lift to read as
+// deep as V1's rather than as empty black.
+export const AMBER_DARK_LIFT = { keys: ["bgA", "bgB", "nebula", "nebula2", "ocean", "oceanDeep"], gain: 1.35 };
+const lift = (hex: string, gain: number) => {
+  const t = (v: number) => Math.round(Math.min(1, Math.max(0, toSrgb(Math.min(1, v * gain)))) * 255).toString(16).padStart(2, "0");
+  const c = linRgb(hex);
+  return `#${t(c[0])}${t(c[1])}${t(c[2])}`;
+};
 export const PALETTE_V2: Palette = Object.fromEntries(
-  Object.entries(PALETTE_V1).map(([k, v]) => [k, k === "name" ? "amber terminal" : amber(v)]),
+  Object.entries(PALETTE_V1).map(([k, v]) => [
+    k,
+    k === "name" ? "amber terminal" : AMBER_DARK_LIFT.keys.includes(k) ? lift(amber(v), AMBER_DARK_LIFT.gain) : amber(v),
+  ]),
 ) as Palette;
 
 // ------------------------------------------------------------------ HUD data

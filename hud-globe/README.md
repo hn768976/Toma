@@ -56,6 +56,7 @@ The V2 palette is derived from the V1 palette in code (`PALETTE_V2` in `src/conf
 - Every colour keeps its saturation and its luminance (perceived brightness, matched in linear light); only the hue moves.
 - The greens map to an amber band (hue 30–52°).
 - The cool blue-teal shadows map to a deep warm brown (hue 22°).
+- The background, nebula and ocean colours get an extra ×1.35 luminance lift (`AMBER_DARK_LIFT`). Warm browns look darker than cool navies of the same luminance, so without the lift V2 read as an empty black frame.
 
 As a result, the brightness, contrast and split-tone structure of V2 match V1 (measured mean luminance 0.130 against 0.126, and 16.9 % against 16.8 % of pixels below 5 %).
 
