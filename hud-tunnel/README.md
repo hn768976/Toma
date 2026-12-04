@@ -100,7 +100,8 @@ at a glance. A camera change would hide the design that makes this piece recogni
 - The scene is built once behind `delayRender`. Each frame is rendered synchronously in a layout
   effect, with its own `delayRender` / `continueRender`.
 - Rendering one frame cold gives the same pixels as rendering it inside a full sequence.
-- The film grain is a hash of the pixel position and the frame number.
+- The film grain is a hash of the pixel position and the frame number taken modulo 301, so it wraps
+  with the loop too.
 - The post chain runs in half-float and ends with a ±1/255 dither, which prevents banding in the
   soft glow.
 
