@@ -42,9 +42,9 @@ export const CHART = {
   gridEndFade: 5,
   /** Bars. */
   barCount: 20,
-  barFirstLeft: 147.7,
+  barFirstLeft: 147.3,
   barPitch: 15.47,
-  barWidth: 9.4,
+  barWidth: 9.8,
   /** Width (reference px) and opacity of each bar's softer side edges. */
   barEdge: 1.0,
   barEdgeAlpha: 0.6,
@@ -65,7 +65,7 @@ export const CHART = {
     [377, 124.2], [381, 121.9], [385, 120.2], [389, 119], [393, 118], [397, 116.7], [401, 114.6],
     [405, 111.5], [409, 107.4], [413, 102.6], [417, 97.4], [421, 92.6], [425, 88.8], [429, 86.2],
   ] as [number, number][],
-  lineWidth: 2.7,
+  lineWidth: 2.9,
   /** Arrowhead: tip position, length along the direction and half width. */
   arrowTip: [441.5, 79] as [number, number],
   arrowLength: 15,
@@ -79,7 +79,7 @@ export const COLORS = {
   axis: [0.8, 0.9, 0.97],
   grid: [0.42, 0.68, 0.9],
   /** Trend line and arrowhead (core sampled at #0CFF00–#29FF08). */
-  line: [0.3, 0.99, 0.28],
+  line: [0.2, 0.97, 0.13],
 } as const;
 
 /**
@@ -102,7 +102,7 @@ export const TIMING = {
     [48, 57],
   ] as [number, number][],
   gridEasePower: 3,
-  barStart: 8.0,
+  barStart: 8.8,
   barStagger: 3.95,
   barDuration: 30,
   /** Line tip x (reference px) against frame: measured keyframes. */

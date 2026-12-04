@@ -26,7 +26,7 @@ export const LOOK = {
     scanPeriod: 2.0,
     scanAmount: 0.035,
     /** Scanline modulation applied over the chart strokes as well (interlaced video look). */
-    scanOverStrokes: 0.03,
+    scanOverStrokes: 0.012,
     /** Softening of the streak row edges (0 = hard rows, 1 = fully blended). */
     rowBlend: 0.12,
   },

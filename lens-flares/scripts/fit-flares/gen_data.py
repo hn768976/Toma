@@ -11,7 +11,9 @@ PRE_RATIO = {3: 0.494, 43: 0.611, 88: 0.540, 131: 0.573, 171: 0.524, 211: 0.573}
 # manual additions found from the residual of the fit (blue flare anamorphic bars)
 XBARS = {88: dict(xa=0.085, xdy1=-0.0185, xdy2=0.027, xlen=0.17, xw=0.0045)}
 # manual look-dev trims after the fits (event start -> {param: multiplier})
-TRIM = {131: dict(g_r=0.6, g_g=0.6, g_b=0.6, c_p=1.1, w_r=0.96, w_g=0.96, w_b=0.96)}
+TRIM = {131: dict(g_r=0.6, g_g=0.6, g_b=0.5, s_g=1.15, a_hw=1.3, c_p=1.1, w_r=0.96, w_g=0.96, w_b=0.96, f_r=1.4, f_g=1.4, f_b=1.4), 211: dict(c_p=1.3, c_s=1.12)}
+# irregular core outline (not part of the least-squares model), event start -> (amount, seed)
+LUMP = {211: (0.16, 1.3)}
 NOX = dict(xa=0.0, xdy1=0.0, xdy2=0.0, xlen=0.1, xw=0.004)
 
 def conv(q, extra):
@@ -35,7 +37,8 @@ for s in STARTS:
         main[k] *= m
     pre_path = os.path.join(fit_dir, f'q{s:03d}.json')
     pre = json.load(open(pre_path)) if os.path.exists(pre_path) else None
-    extra = XBARS.get(s, NOX)
+    extra = dict(XBARS.get(s, NOX))
+    if s in LUMP: extra.update(lump=LUMP[s][0], lumpSeed=LUMP[s][1])
     c = curves[str(s)]
     events.append(dict(start=s, end=c['end'], main=conv(main, extra),
                        pre=conv(pre, extra) if pre else None,

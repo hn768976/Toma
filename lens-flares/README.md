@@ -50,6 +50,7 @@ A single 4K still: `npx remotion still V1-lens-flares out/f134.png --frame=134 -
 | V2 hues (one per flare) | `src/config.ts` → `V2_HUES` |
 | Length of the pop-in, composition size/duration | `src/config.ts` |
 | Every flare's shape and colour, start/end frames and per-frame fade curve | `src/flares.data.ts` (generated; edit by hand or regenerate) |
+| Hand trims applied on top of the fits (violet glow/core/floor, green core size, green core irregularity) | `scripts/fit-flares/gen_data.py` → `TRIM`, `LUMP`, then re-run it |
 | Exposure, highlight shoulder, grain (mono + colour), dither, supersampling | `src/look.ts` |
 | The flare model itself (components and GLSL) | `src/flareModel.ts` |
 
@@ -63,7 +64,8 @@ per-channel, like codec noise) and a ±1/255 dither. The dither is never applied
 
 Parameters were fitted to the reference by least squares (`scripts/fit-flares/`: `fit2.py` fits the
 peak and pop-in frames, `fit_joint.py` refits the broad components across each fade so the clipped core
-shrinks like the reference, and `gen_data.py` writes `src/flares.data.ts`). The fitting scripts need the
+shrinks like the reference, `fit_edge.py` sharpens the violet flare's lens-disc edge, and `gen_data.py` applies
+a few look-dev trims and writes `src/flares.data.ts`). The fitting scripts need the
 reference clip, which is not included.
 
 Determinism: every value comes from `useCurrentFrame()`, with no `Math.random()` (a seeded mulberry32 is

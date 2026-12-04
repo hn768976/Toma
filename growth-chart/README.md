@@ -62,7 +62,7 @@ Geometry is authored on the 596×336 grid the reference was measured on and scal
 arrow) and hands them to `src/gl/ChartRenderer.ts`, a WebGL 2 pipeline: half-float mip chain, separable
 Gaussian glows at 4 radii (horizontally stretched to match the reference), a procedural background
 (flat-topped super-ellipse light, static brushed horizontal streaks, scanlines), composite, then grain
-(a hash of pixel and frame) and a ±1/255 dither.
+(a fine hash of pixel and frame plus a coarser, compression-like grain on the reference-pixel grid) and a ±1/255 dither.
 
 Determinism: every value comes from `useCurrentFrame()`. No `Math.random()` (a seeded mulberry32 is in
 `src/chart/random.ts`), and no `requestAnimationFrame`, timers or state driving visuals. Drawing is
