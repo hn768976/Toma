@@ -1,0 +1,8 @@
+# reference clips (stock footage — never redistribute)
+refs/
+# dependencies and build output
+node_modules/
+out/
+build/
+*.log
+qc/vm/
