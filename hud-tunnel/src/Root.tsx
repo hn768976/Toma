@@ -35,6 +35,20 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ variant: "v1" as const }}
         />
       </Folder>
+      <Folder name="QC">
+        {(["v1", "v2"] as const).map((variant) => (
+          <Composition
+            key={variant}
+            id={`QC-${variant.toUpperCase()}-hud-tunnel-loop`}
+            component={HudTunnel}
+            durationInFrames={DURATION_IN_FRAMES + 1}
+            fps={FPS}
+            width={WIDTH}
+            height={HEIGHT}
+            defaultProps={{ variant }}
+          />
+        ))}
+      </Folder>
     </>
   );
 };

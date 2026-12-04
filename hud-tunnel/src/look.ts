@@ -31,17 +31,18 @@ export const PALETTES: Record<"v1" | "v2", Palette> = {
   // V1: the reference - near-neutral greys, very slightly cool (sat ~0.04, hue ~230-250 deg)
   v1: {
     name: "Graphite (reference)",
-    line: "#f2f4f8",
-    panel: "#29292d",
+    line: "#f2f5f7",
+    panel: "#292a2d",
     light: "#f4f5f8",
     bgCore: "#ffffff",
-    bgMid: "#18181a",
-    bgFar: "#0e0e10",
+    bgMid: "#18191a",
+    bgFar: "#0e0f10",
     haze: "#ffffff",
     dust: "#ffffff",
-    shadowTint: "#f4f2fd",
-    highlightTint: "#fbfcff",
-    saturation: 0.28,
+    // tints are a touch greener than the target: H.264 4:2:0 shifts near-greys toward blue-violet
+    shadowTint: "#f4f5f9",
+    highlightTint: "#fbfcfd",
+    saturation: 0.46,
   },
   // V2: same scene, a different palette - cyan hologram lines under a warm amber key light
   v2: {
@@ -68,7 +69,7 @@ export const LOOK = {
   // --- 2. light -----------------------------------------------------------
   /** key light: a big soft source above the structure, toward the top right of frame */
   keyPos: [1.6, 2.4, 4.5] as [number, number, number],
-  keyIntensity: 2.4,
+  keyIntensity: 2.3,
   /** falloff radius of the key (world units) - smaller = more contrast centre/edge */
   keyRadius: 2.4,
   ambient: 0.2,
@@ -82,7 +83,7 @@ export const LOOK = {
   glowRadius: 0.055, // fraction of frame width for the core falloff
   glowPower: 0.8,
   /** HDR gain of the glow core (lets it reach white through the tone curve) */
-  glowGain: 3.6,
+  glowGain: 4.2,
   /** horizontal stretch of the glow (1 = round) */
   glowStretch: 1.5,
   midRadius: 0.8,
@@ -104,7 +105,7 @@ export const LOOK = {
 
   // --- 5. texture -----------------------------------------------------------
   /** film grain std in display space (0..1), added last, faded out in black */
-  grain: 0.0045,
+  grain: 0.0035,
 
   // --- display grade (after tone mapping) ---------------------------------
   /** saturation comes from the palette */
@@ -122,7 +123,7 @@ export const LOOK = {
   /** lens softness: negative unsharp mask (amount, radius in 1080p px) */
   soften: { amount: -0.25, radius: 1.5 },
   vignetteOffset: 0.3,
-  vignetteDarkness: 0.62,
+  vignetteDarkness: 0.66,
 };
 
 export type Look = typeof LOOK;
