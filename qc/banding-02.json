@@ -3,24 +3,24 @@
   "frame": 75,
   "x": 960,
   "y": 0,
-  "distinct_levels": 25,
-  "lum_range": 24,
-  "longest_flat_run_px": 12
+  "distinct_levels": 36,
+  "lum_range": 35,
+  "longest_flat_run_px": 10
  },
  {
   "frame": 150,
-  "x": 960,
+  "x": 640,
   "y": 0,
-  "distinct_levels": 36,
-  "lum_range": 35,
-  "longest_flat_run_px": 11
+  "distinct_levels": 46,
+  "lum_range": 45,
+  "longest_flat_run_px": 12
  },
  {
   "frame": 225,
   "x": 960,
   "y": 0,
-  "distinct_levels": 25,
-  "lum_range": 24,
+  "distinct_levels": 38,
+  "lum_range": 37,
   "longest_flat_run_px": 12
  }
 ]
