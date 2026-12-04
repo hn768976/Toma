@@ -36,6 +36,12 @@ verbatim.
   gap opens between the core and the slab band.
 - **(4) Glow.** V2's glow core is lighter (`#ffc27a` → `#ffd9a6`).
 - **(10) Particles.** Dust 200 → 140 motes (shared with V1).
+- **(8, 9) Focus and detail (shared with V1).**
+  - The focus range was widened (2.0 → 3.0) with smaller bokeh (9 → 7), so a broad band through
+    the middle rings is crisp.
+  - Long radial spokes are rarer (40 % → 25 % of rings) and use the old spacing.
+  - The rim and slab blocks were toned down (level 0.7 and 1.0), so the core reads as lit tiers
+    rather than chunky blobs.
 - **(5, 6, 7, 8, 9) Shared with V1 and covered by the V1 rounds.** The remaining structural gaps
   are listed under "Could not be matched" in the report.
 
