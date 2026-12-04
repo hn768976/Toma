@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+.env
+out
+refs
+lookdev/frames
+.agents
+.claude
+__pycache__
