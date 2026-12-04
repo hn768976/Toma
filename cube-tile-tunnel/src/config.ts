@@ -111,9 +111,9 @@ export const YAW_TURNS_PER_LOOP = 1;
 // V2: a steady, level orbit. Same route around the sphere (one turn per loop,
 // passing the same light pools), but constant speed, no pitch, no roll.
 export const CAMERA_V2 = {
-  orbitRadius: 0.32, // camera circles the centre at this distance
+  orbitRadius: 0.4, // camera circles the centre at this distance
   yawOffset: 0, // look azimuth at t=0
-  leadDeg: 0, // camera sits in the direction it looks (like V1's azOff = 0)
+  leadDeg: 180, // camera sits opposite the direction it looks: it films the far wall across the sphere
   pitch: 0,
   roll: 0,
 };
