@@ -1,0 +1,11 @@
+{
+ "composition": "V1-ticker-table",
+ "loops": false,
+ "loop_frame": 300,
+ "loop_identical": null,
+ "loop_max_abs_diff": null,
+ "det_frame": 150,
+ "det_identical": true,
+ "det_max_abs_diff": 0,
+ "cold_vs_mp4_psnr_db": 41.1
+}

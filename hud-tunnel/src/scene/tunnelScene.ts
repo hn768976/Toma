@@ -444,7 +444,7 @@ export const createTunnelScene =
         for (const r of ringGroups) r.g.rotation.z = (TAU / r.fold) * r.turn * turn;
         dustMat.uniforms.uPhase.value = phase;
         for (const m of wispMats) m.uniforms.uPhase.value = phase;
-        grain.setFrame(frame);
+        grain.setFrame(frame % ROTATION_FRAMES); // wraps with the loop, so frame 301 == frame 0
         composer.render(1 / 30);
       },
       dispose: () => {

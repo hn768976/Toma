@@ -1,0 +1,11 @@
+{
+ "composition": "V1-hud-tunnel",
+ "loops": true,
+ "loop_frame": 301,
+ "loop_identical": false,
+ "loop_max_abs_diff": 2,
+ "det_frame": 150,
+ "det_identical": true,
+ "det_max_abs_diff": 0,
+ "cold_vs_mp4_psnr_db": 41.59
+}
