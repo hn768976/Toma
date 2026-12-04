@@ -8,8 +8,8 @@ export const PALETTE = {
   lightTop: "#b0cae0",
   lightBottom: "#a2bcd4",
   // blue rows
-  blueTop: "#4d637b",
-  blueBottom: "#43586f",
+  blueTop: "#4b6684",
+  blueBottom: "#415c7a",
   // thin gaps between tiles
   gap: "#232d3b",
   // bevel highlight on the upper edge of each tile

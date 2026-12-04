@@ -189,4 +189,4 @@ export const driftXAt = (frame: number) => fourierAt(DRIFT_X_FOURIER, frame);
 
 /** floating dust (bokeh specks) */
 /** dust motes; the first `blobs` of them float close to the lens, so they read as large, faint bokeh */
-export const DUST = { count: 30, blobs: 4, seed: 99, drift: 0.25, size: [0.05, 0.12] as const };
+export const DUST = { count: 30, blobs: 2, seed: 99, drift: 0.25, size: [0.05, 0.12] as const };
