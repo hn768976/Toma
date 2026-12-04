@@ -67,15 +67,16 @@ const letterIntensity = (i: number, t: number, frame: number) => {
   const p = (t - TIMING.revealStart) / (TIMING.revealEnd - TIMING.revealStart);
   if (p <= 0) return 0;
   const r = LETTER_RAND[i];
-  const onset = 0.02 + 0.3 * r.onset;
+  // golden-ratio spacing keeps the onsets evenly spread over the reveal (some letters catch light at once)
+  const onset = 0.3 * ((r.onset + i * 0.618034) % 1) - 0.03;
   const dur = 0.2 + 0.2 * r.dur;
   const ramp = Math.min(1, Math.max(0, (p - onset) / dur));
   if (ramp >= 1) return 1;
   if (ramp <= 0) return 0;
   // flicker: on/off decided per 2-frame step, more often "on" as the ramp grows
   const step = Math.floor(frame / 2);
-  const on = hash01(r.seed, step) < 0.25 + 0.75 * ramp;
-  return on ? 0.45 + 0.55 * ramp : 0.06 * ramp;
+  const on = hash01(r.seed, step) < 0.5 + 0.5 * ramp;
+  return on ? 0.6 + 0.4 * ramp : 0.06 * ramp;
 };
 
 const drawTextLayer = (
@@ -120,7 +121,8 @@ const drawTextLayer = (
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const frameParams = (t: number, frame: number, W: number, H: number, palette: Palette): FrameParams => {
-  const reveal = interpolate(t, [TIMING.revealStart, TIMING.revealEnd - 0.3], [0, 1], clamp);
+  // the first fragments catch light almost at once, then the rest of the letters fill in
+  const reveal = interpolate(t, [TIMING.revealStart, TIMING.revealStart + 0.1, TIMING.revealStart + 0.25, 2.1, TIMING.revealEnd - 0.3], [0, 0.4, 0.44, 0.56, 1], clamp);
   const fill = interpolate(t, [TIMING.revealStart + 0.15, TIMING.revealEnd], [0, 1], {
     ...clamp,
     easing: Easing.inOut(Easing.quad),
@@ -132,7 +134,7 @@ export const frameParams = (t: number, frame: number, W: number, H: number, pale
   const k = (t - 2.7) / (9.3 - 2.7);
   const flareA: FrameParams["flareA"] = [0.235, 0.44 + (0.527 - 0.44) * k, flareI, 0];
   const flareB: FrameParams["flareB"] = [0.75, 0.56 + (0.488 - 0.56) * k, flareI * 0.95, 0];
-  const outroR = interpolate(t, [TIMING.outroStart - 0.05, 9.68, 10.0, 10.34, TIMING.outroEnd + 0.1], [0.42, 0.34, 0.225, 0.08, -0.03], clamp);
+  const outroR = interpolate(t, [TIMING.outroStart + 0.05, 9.76, 10.03, 10.38, TIMING.outroEnd + 0.17], [0.42, 0.34, 0.225, 0.08, -0.03], clamp);
   return {
     time: t,
     frame,
@@ -142,7 +144,7 @@ export const frameParams = (t: number, frame: number, W: number, H: number, pale
     textBox: [TEXT.centerX * W, TEXT.centerY * H, 0, 0],
     outroR,
     // letters come in dim and smoky, reaching full brightness as the flares hit
-    gain: interpolate(t, [TIMING.revealStart, 2.0, TIMING.revealEnd], [0.24, 0.28, 1], clamp),
+    gain: interpolate(t, [TIMING.revealStart, TIMING.revealStart + 0.25, 2.0, TIMING.revealEnd], [0.6, 0.3, 0.18, 1], clamp),
     revealGhost: interpolate(t, [TIMING.revealStart, 2.2, TIMING.revealEnd], [1.3, 1.0, 0], clamp),
     flareA,
     flareB,

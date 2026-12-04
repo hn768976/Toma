@@ -8,6 +8,8 @@ export const LOOK = {
   exposure: 0.66,
   /** Tone-map shoulder: out = 1 - exp(-x * k). Per channel, so cyan cores clip to near-white. */
   toneK: 1.35,
+  /** Saturation after tone mapping (1 = unchanged). Matched on H.264-encoded output. */
+  saturation: 0.74,
 
   // ---- emission ----------------------------------------------------------
   strokeGain: 0.72,

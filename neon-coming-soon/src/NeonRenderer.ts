@@ -162,7 +162,7 @@ uniform float uOutroR;
 uniform float uRevealGhost;
 uniform float uSmokeAmt, uSoften, uTime;
 uniform sampler2D uHalf;     // half-res emission, for softening
-uniform float uBloomStrength, uExposure, uToneK, uGrain, uDither;
+uniform float uBloomStrength, uExposure, uToneK, uGrain, uDither, uSat;
 uniform vec3 uFlareCol, uHazeCol;
 uniform vec4 uFlareA;  // x, y (fractions), intensity, unused
 uniform vec4 uFlareB;
@@ -215,6 +215,7 @@ void main() {
 
   col *= uExposure;
   col = 1.0 - exp(-col * uToneK);
+  col = max(mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, uSat), 0.0);
   col = toSRGB(clamp(col, 0.0, 1.0));
 
   // grain + dither, faded out where the image is pure black
@@ -297,7 +298,7 @@ export class NeonRenderer {
     this.pUp = makeProgram(gl, UP_FS, ["uLevel", "uPrev", "uHasPrev", "uPrevTexel", "uWeight", "uTint"]);
     this.pFinal = makeProgram(gl, FINAL_FS, [
       "uEmission", "uBloom", "uSoft", "uSmoke", "uHalf", "uSmokeAmt", "uSoften", "uTime", "uRes", "uFrame", "uTextBox", "uOutroR", "uRevealGhost", "uBloomStrength", "uExposure",
-      "uToneK", "uGrain", "uDither", "uFlareCol", "uHazeCol", "uFlareA", "uFlareB", "uFlareThick", "uFlareNear",
+      "uToneK", "uGrain", "uDither", "uSat", "uFlareCol", "uHazeCol", "uFlareA", "uFlareB", "uFlareThick", "uFlareNear",
       "uFlareFar", "uFlareHot", "uHaze", "uHazeSX", "uHazeSY", "uHazeWide",
     ]);
     gl.bindVertexArray(gl.createVertexArray());
@@ -402,6 +403,7 @@ export class NeonRenderer {
     gl.uniform1f(f.uBloomStrength, LOOK.bloomStrength);
     gl.uniform1f(f.uExposure, LOOK.exposure);
     gl.uniform1f(f.uToneK, LOOK.toneK);
+    gl.uniform1f(f.uSat, LOOK.saturation);
     gl.uniform1f(f.uGrain, LOOK.grain);
     gl.uniform1f(f.uDither, LOOK.dither);
     gl.uniform3f(f.uFlareCol, ...pal.flare);
