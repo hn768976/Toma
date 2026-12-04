@@ -46,7 +46,7 @@ npx remotion render V1-hud-planet out/03-V1-hud-planet.mp4 --codec=h264 --scale=
 npx remotion render V2-hud-planet out/04-V2-hud-planet.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-One 4K still: `npx remotion render V1-hud-planet out/still.png --frames=240 --sequence --image-format=png --scale=1 --gl=angle`
+One 4K still: `npx remotion still V1-hud-planet out/still.png --frame=240 --scale=1 --gl=angle`
 
 Preview in the Studio: `npm run dev`.
 
@@ -54,7 +54,17 @@ Preview in the Studio: `npm run dev`.
 and uses a locally installed `chrome-headless-shell` when one exists at the path
 written there. Otherwise Remotion downloads its own browser on first run.
 
-**Render time per frame:** see `RENDER_TIMES` at the end of this file.
+**Render time** (4-core cloud VM, no GPU, so WebGL2 runs in software through SwiftShader;
+a machine with a GPU is much faster):
+
+| Composition | 1080p per frame (measured) | Full 1080p render (measured) | 4K per frame (measured on 60 frames) | Full 4K render (estimated) |
+|---|---|---|---|---|
+| `V1-hud-planet` | 1.24 s | 519.2 s for 451 frames (1.15 s/frame) | 5.38 s | about 40 min (451 × 5.38 s) |
+| `V2-hud-planet` | 1.27 s | 496.2 s for 451 frames (1.10 s/frame) | 5.27 s | about 40 min (451 × 5.27 s) |
+
+The per-frame numbers come from rendering frames 100–159 with the final settings at
+`--scale=0.5` and `--scale=1`; they include about 10 s of bundling and browser start.
+4K costs about 4.3× 1080p, because the shaders and the Canvas2D layer run per output pixel.
 
 ## Where to change things
 

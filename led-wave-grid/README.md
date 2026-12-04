@@ -40,7 +40,7 @@ npx remotion render V1-led-wave-grid out/01-V1-led-wave-grid.mp4 --codec=h264 --
 npx remotion render V2-led-wave-grid out/02-V2-led-wave-grid.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-One 4K still: `npx remotion render V1-led-wave-grid out/still.png --frames=300 --sequence --image-format=png --scale=1 --gl=angle`
+One 4K still: `npx remotion still V1-led-wave-grid out/still.png --frame=300 --scale=1 --gl=angle`
 
 Preview in the Studio: `npm run dev`.
 
@@ -48,9 +48,17 @@ Preview in the Studio: `npm run dev`.
 locally installed `chrome-headless-shell` when one exists at the path written there.
 Otherwise Remotion downloads its own browser on first run.
 
-**Render time per frame** (4-core cloud VM, software GL through SwiftShader, no GPU):
-see `RENDER_TIMES` at the end of this file. 4K is about 4× the 1080p cost, because the
-shader runs once per output pixel. A machine with a GPU is much faster.
+**Render time** (4-core cloud VM, no GPU, so WebGL2 runs in software through SwiftShader;
+a machine with a GPU is much faster):
+
+| Composition | 1080p per frame (measured) | Full 1080p render (measured) | 4K per frame (measured on 60 frames) | Full 4K render (estimated) |
+|---|---|---|---|---|
+| `V1-led-wave-grid` | 0.78 s | 447.5 s for 678 frames (0.66 s/frame) | 3.71 s | about 42 min (678 × 3.71 s) |
+| `V2-led-wave-grid` | 0.84 s | 474.6 s for 678 frames (0.70 s/frame) | 3.49 s | about 39 min (678 × 3.49 s) |
+
+The per-frame numbers come from rendering frames 100–159 with the final settings at
+`--scale=0.5` and `--scale=1`; they include about 10 s of bundling and browser start.
+4K costs about 4.5× 1080p, because the shader runs once per output pixel.
 
 ## Where to change things
 
