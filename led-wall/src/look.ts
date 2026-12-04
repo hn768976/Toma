@@ -30,11 +30,11 @@ export type Palette = {
 // lit #F0EADB, half #A9968A, off streak #3D3540, backing #0B0812).
 export const WARM: Palette = {
   name: "warm",
-  lit: "#F4D49E",
-  core: "#FFF3DC",
+  lit: "#F7D48C",
+  core: "#FFF5D2",
   offStreak: "#C4AEC8",
-  offDisc: "#010004",
-  backing: "#030108",
+  offDisc: "#05030A",
+  backing: "#070410",
   dim: "#E2C8D4",
   rim: "#F0C08A",
   halo: "#EAC9B0",
@@ -59,15 +59,15 @@ export const LOOK = {
   /** overall exposure before the tone curve */
   exposure: 1.5,
   /** HDR intensity of a fully lit bulb face (drives bloom) */
-  litIntensity: 1.08,
+  litIntensity: 1.3,
   /** outer edge of a lit bulb's glowing face, in bulb radii (lit bulbs look bigger) */
   litRim: 1.28,
   /** extra intensity of the bright centre of a lit bulb */
-  hotspot: 0.75,
+  hotspot: 1.1,
   /** brightness of the filament streaks of a lit bulb */
-  litStreakContrast: 1.8,
+  litStreakContrast: 1.6,
   /** how much a fully lit bulb fills in between its streaks (0..1) */
-  litFill: 0.2,
+  litFill: 0.3,
   /** extra fill when a bulb is driven to full / flash (streaks merge) */
   flashFill: 0.2,
   /** exponent shaping the streak lines (higher = thinner lines) */
@@ -75,7 +75,7 @@ export const LOOK = {
   /** brightness of streaks on an off bulb */
   offStreakGain: 0.004,
   /** how much off-bulb streaks brighten when neighbours are lit */
-  offAmbientGain: 0.7,
+  offAmbientGain: 1.0,
   /** softness of the bulb edge (fraction of radius) */
   edgeSoftness: 0.15,
   /** near halo around a lit bulb (strength, falloff — higher = tighter) */
@@ -86,9 +86,9 @@ export const LOOK = {
   bloomThreshold: 0.35,
   bloomKnee: 0.25,
   bloomStrength: 0.3,
-  bloomWeights: [0.7, 0.75, 0.35, 0.08, 0.02, 0.01],
+  bloomWeights: [0.8, 0.45, 0.15, 0.04, 0.01, 0.0],
   /** glint (star flare) strength and length in bulb radii */
-  glintStrength: 1.4,
+  glintStrength: 0.0,
   glintLength: 2.2,
   /** vignette: 0 = none, 1 = corners black */
   vignette: 0.24,

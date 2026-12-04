@@ -17,6 +17,10 @@ const LOOKDEV_SLICES = [
   sliceFromBrightness(lookdevRef.peak.b.map((v) => v * 1.3)),
 ];
 
+// Look check on the clip: reference bulb states at 1, 3, 5, 7 and 9 s
+const CHECK_FRAMES = [30, 90, 150, 210, 270];
+const CHECK_SLICES = lookdevRef.check.map((c) => sliceFromBrightness(c.b));
+
 const V1: React.FC = () => (
   <AbsoluteFill>
     <LedWall palette={WARM} />
@@ -34,10 +38,17 @@ const LookDev: React.FC = () => (
   </AbsoluteFill>
 );
 
+const LookCheck: React.FC = () => (
+  <AbsoluteFill>
+    <LedWall palette={WARM} frameMap={CHECK_FRAMES} slices={CHECK_SLICES} />
+  </AbsoluteFill>
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="V1-led-wall" component={V1} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="V2-led-wall" component={V2} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="LookDev-led-wall" component={LookDev} durationInFrames={LOOKDEV_FRAMES.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="LookCheck-led-wall" component={LookCheck} durationInFrames={CHECK_FRAMES.length} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );

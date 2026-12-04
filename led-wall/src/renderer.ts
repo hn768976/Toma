@@ -59,7 +59,7 @@ void main(){
       float u = dot(q, nrm);
       float v = dot(q, dir);
       float warmS = smoothstep(0.35, 0.9, b);
-      // irregular scratch-like streaks: jittered spacing, uneven brightness, sparkles
+      // irregular scratch-like streaks: jittered spacing, uneven brightness
       float uu = u * prm.y * 0.5 + prm.z + 0.06 * sin(v * 3.1 + prm.z * 17.0);
       float lineId = floor(uu + 0.5);
       float s = 0.5 + 0.5 * cos(6.28318 * uu);
@@ -67,8 +67,6 @@ void main(){
       float streak = pow(s, sharp);
       float brk = 0.5 + 0.5 * sin(v * (5.0 + 6.0 * h21(vec2(lineId, prm.z))) + h21(vec2(prm.z, lineId)) * 30.0);
       streak *= mix(0.25, 1.0, brk) * (0.3 + 1.1 * h21(vec2(lineId * 1.7, prm.w)));
-      float sparkle = pow(h21(floor(vec2(v * 6.0, lineId) + prm.z * 50.0)), 10.0) * 2.2 * s * warmS;
-      streak += sparkle;
       float disc = smoothstep(1.0, 1.0 - uEdge, r);
       // unlit: near-black disc; streaks only catch light from lit neighbours
       vec3 off = uOffDisc * disc + uOffStreak * streak * disc * prm.w * (uOffGain + uOffAmb * d.g * d.g) * (1.0 - 0.3 * r);

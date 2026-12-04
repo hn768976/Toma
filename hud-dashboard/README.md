@@ -1,61 +1,103 @@
-# Remotion + React Three Fiber Starter Template
+# hud-dashboard — glowing data-dashboard wall (Remotion + three.js)
 
-<p align="center">
-    <img src="demo.gif" style="border-radius: 5px">
-</p>
+An endless wall of glowing HUD widgets (rings, donuts, bar and line charts,
+mountain charts, waveforms, gauges) in cyan, blue and a few orange accents,
+seen at a steep angle through a shallow depth of field. Widgets fade and pop
+in and out while the camera trucks across the wall. 20.000 s (600 frames at
+30 fps), 3840 × 2160.
 
-[This is a template repository, click "Use this template" to create a repository based off this template!](https://github.com/remotion-dev/remotion-template-three/generate)
+Built with three.js 0.178 and pmndrs `postprocessing` 6.39.6, driven
+directly (no render loop and no React Three Fiber). The dashboard is a
+seamless 32 × 32-unit Canvas2D tile, redrawn for each frame and repeated
+across a large plane with exponential fog. Post chain: depth of field →
+mipmap bloom → ACES tone mapping + vignette + grade (top-right haze,
+left-edge shade, shadow desaturation, black lift, grain, ±1/255 dither) on
+half-float buffers. Every value is a pure function of `useCurrentFrame()`, and
+random layouts come from a seeded mulberry32. Any frame rendered on its own is
+byte-identical to the same frame in a full render.
 
-This is a lightweight boilerplate for [Remotion](https://github.com/remotion-dev/remotion) with [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [@remotion/three](https://remotion.dev/docs/three) preinstalled.
+## Compositions
 
-- [Remotion documentation](https://remotion.dev)
-- [React Three Fiber documentation](https://docs.pmnd.rs/react-three-fiber)
-- [@remotion/three documentation](https://remotion.dev/docs/three)
+| id | what it is |
+|---|---|
+| `V1-hud-dashboard` | matches the reference: a constant-speed truck along the wall (content drifts right and slightly down) |
+| `V2-hud-dashboard` | the one change: **camera movement**, a slow orbiting push-in |
+| `LookDev-hud-dashboard` | 3-frame still used for look development (start / middle / peak) |
 
-This example features a phone with a screen. You can easily switch out the video and change a series of parameters, like size, color, aspect ratio, corner radius etc. of the phone.
+### What V2 changes and why
 
-You can also simply delete everything inside the canvas to start off with your own 3D project.
+Only the camera path changes (`cameraV2` in `src/cameras.ts`, keys in
+`CAMERA_V2` in `src/config.ts`). The wall, widgets, timing, palette and look
+are identical to V1. V1's straight truck makes the wall read as a flat
+moving texture. V2 arcs from a steep left-hand angle to a flatter, closer
+right-hand view with eased in/out. The parallax, the changing perspective and
+the focus band sliding across the widgets make the wall read as a real 3D
+space. It is also the change that turns the shot into an establishing or
+"reveal" move, which suits titles and openers, while staying the same
+design.
 
-## Commands
+## Install
 
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
+```bash
+npm ci
 ```
 
-**Start Preview**
+Node 20.19+ / 22.13+ / 24+.
 
-```console
-npm run dev
+## Render
+
+4K (full resolution):
+
+```bash
+npx remotion render V1-hud-dashboard out/V1-hud-dashboard-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V2-hud-dashboard out/V2-hud-dashboard-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-**Render MP4 video**
+1080p (what the delivered MP4s were rendered with):
 
-```console
-npx remotion render
+```bash
+npx remotion render V1-hud-dashboard out/01-V1-hud-dashboard.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-**Upgrade Remotion**
+A single frame:
 
-```console
-npx remotion upgrade
+```bash
+npx remotion still V1-hud-dashboard out/frame300.png --frame=300 --scale=1 --gl=angle
 ```
 
-## Docs
+If Remotion cannot download its headless browser, pass a local Chromium with
+`--browser-executable=/path/to/chrome-headless-shell`. The canvas texture
+density, the depth-of-field blur and the grain cell all scale with `--scale`,
+so 1080p and 4K renders look the same.
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+## Where to change things
 
-## Help
+| what | where |
+|---|---|
+| colours (background, panels, grid, cyan/blue/orange widget colours, labels) | `src/config.ts` → `COLORS` |
+| screen-door mesh over the wall | `src/config.ts` → `MESH` |
+| widget types and how often each appears | `src/config.ts` → `WIDGET_MIX` |
+| widget timings (on / off durations, fade in / out) | `src/config.ts` → `LIFE` |
+| wall angle | `src/config.ts` → `WALL_YAW`, `WALL_PITCH`, `WALL_ROLL` |
+| camera path, speed, field of view | `src/config.ts` → `CAMERA_V1` (V1), `CAMERA_V2` (V2) |
+| layout randomness | `src/config.ts` → `SEED` |
+| duration | `src/config.ts` → `DURATION_IN_FRAMES` |
+| exposure, fog, haze, black lift, saturation, depth of field, bloom, vignette, grain | `src/look.ts` → `LOOK` |
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+## Render time
 
-## Issues
+Measured on a 4-core cloud container with software (SwiftShader/ANGLE) WebGL, no GPU:
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+__RENDER_TIMES__
 
-## License
+## Files
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
-
-The content of this template is licensed under MIT.
+- `src/Root.tsx`: composition registry
+- `src/HudDashboard.tsx`: the React component (fonts behind `delayRender`, one render per frame)
+- `src/scene.ts`: three.js scene, post-processing chain and grade shader
+- `src/dashboard.ts`: the procedural widget wall (Canvas2D)
+- `src/cameras.ts`: V1 and V2 camera paths
+- `src/config.ts`: layout, colours, timing, cameras
+- `src/look.ts`: look settings
+- `public/fonts/`: Exo 2 (SIL Open Font License, see `OFL-Exo2.txt`)
+- `lookdev/`: look-development side-by-sides (reference | render | difference) and measures

@@ -7,43 +7,41 @@ export const LOOK = {
   /** overall exposure (linear multiplier before the tone curve) */
   exposure: 1.0,
   /** emissive strength of the widgets on the wall */
-  widgetGain: 0.6521,
-  /** brightness of panel backgrounds / grid relative to the texture */
-  panelGain: 1.0,
+  widgetGain: 1.3,
 
   // --- atmosphere -----------------------------------------------------------
   /** depth fog (FogExp2) colour and density: far wall fades into blue haze */
-  fogColor: "#1A2A6E",
-  fogDensity: 0.01385,
+  fogColor: "#101C66",
+  fogDensity: 0.015,
   /** screen-space haze: a soft blue glow (light source) in the top-right */
-  hazeColor: "#2A4AA8",
-  hazeStrength: 0.17,
+  hazeColor: "#2F5BFF",
+  hazeStrength: 0.3,
   hazeCenter: [0.86, 0.12] as [number, number],
-  hazeRadius: 0.55,
+  hazeRadius: 0.4,
   /** darkening along the left edge (as in the reference) */
-  leftShade: 0.25,
+  leftShade: 0.45,
   /** cold veil that lifts the blacks (never pure black) */
-  blackLift: "#040920",
+  blackLift: "#040820",
   /** colour saturation of the final image (1 = unchanged) */
-  saturation: 0.78,
+  saturation: 0.74,
 
   // --- depth of field -------------------------------------------------------
   /** world-space focus distance offset from the look-at point (0 = in focus) */
   focusOffset: 0.0,
   /** world-space range around the focus distance that stays sharp */
-  focusRange: 2.493,
+  focusRange: 3.0,
   /** bokeh size (pmndrs DepthOfFieldEffect bokehScale, at 1080p) */
-  bokehScale: 9.354,
+  bokehScale: 8.0,
 
   // --- glow -----------------------------------------------------------------
-  bloomIntensity: 1.141,
+  bloomIntensity: 1.7,
   bloomThreshold: 0.28,
   bloomSmoothing: 0.35,
   bloomRadius: 0.7,
 
   // --- lens / film ----------------------------------------------------------
-  vignetteDarkness: 0.95,
-  vignetteOffset: 0.3,
+  vignetteDarkness: 1.0,
+  vignetteOffset: 0.32,
   /** film grain std-dev in 8-bit code values */
-  grain: 0.08,
+  grain: 0.18,
 };

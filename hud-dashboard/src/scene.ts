@@ -34,7 +34,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   float h = exp(-dot(d, d) / (uHazeRadius * uHazeRadius));
   c += uHaze * uHazeStrength * h;
   c *= 1.0 - uLeftShade * smoothstep(0.35, 0.0, uv.x);
-  c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uSat);
+  // desaturate the shadows only: highlights keep their full, emissive colour
+  float l0 = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l0), c, mix(uSat, 1.0, smoothstep(0.08, 0.45, l0)));
   c = c + uLift * (1.0 - c);
   // grain on a 2-px (4K) cell, faded out in black; then triangular dither
   vec2 px = floor(gl_FragCoord.xy / uPr / 2.0);
@@ -64,6 +66,16 @@ class GradeEffect extends Effect {
         ["uPr", new THREE.Uniform(pr)],
       ]),
     });
+  }
+}
+
+/** linear exposure applied before the tone curve */
+class ExposureEffect extends Effect {
+  constructor() {
+    super("ExposureEffect", `uniform float uExposure;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  outputColor = vec4(inputColor.rgb * uExposure, inputColor.a);
+}`, {blendFunction: BlendFunction.NORMAL, uniforms: new Map([["uExposure", new THREE.Uniform(LOOK.exposure)]])});
   }
 }
 
@@ -142,7 +154,7 @@ export class HudScene {
     const vignette = new VignetteEffect({offset: LOOK.vignetteOffset, darkness: LOOK.vignetteDarkness});
     this.composer.addPass(new EffectPass(this.camera, this.dof));
     this.composer.addPass(new EffectPass(this.camera, bloom));
-    this.composer.addPass(new EffectPass(this.camera, tone, vignette, this.grade));
+    this.composer.addPass(new EffectPass(this.camera, new ExposureEffect(), tone, vignette, this.grade));
   }
 
   /** place the camera from wall coordinates (keeps its angle to the wall) */

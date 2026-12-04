@@ -6,3 +6,5 @@ analysis/lookdev*/final/frames/
 *.npy
 **/.agents/
 **/.claude/skills/
+deliverables/
+qc/*/mid.png

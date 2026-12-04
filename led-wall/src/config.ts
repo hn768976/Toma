@@ -26,9 +26,9 @@ export const SHIMMER = 0.1;
 // Overall drive of lit bulbs (1 = nominal; >1 pushes lit cores towards clipping).
 export const DRIVE = 1.0;
 // Global offset (s) applied to every cue start after the first (0 = as listed).
-export const CUE_LEAD = 0;
+export const CUE_LEAD = 0.05;
 // Fraction of lit bulbs that throw a star glint at any moment.
-export const GLINT_RATE = 0.035;
+export const GLINT_RATE = 0.0;
 
 export const SEED = 4711;
 
@@ -79,7 +79,8 @@ export const CUES: Cue[] = [
   {t: 0.6, kind: "rows", rows: [9, "x", 0, 0, 0, "x", "h", 2, 9, 0, 2, 2, "x", 0]},
   {t: 0.68, kind: "rows", rows: ["h", 9, 9, 9, 9, 0, 0, "x", 9, "h", "h", 9, "h", 0]},
   {t: 0.76, kind: "rows", rows: ["h", 9, 9, 9, 9, 2, 0, 0, 2, "h", "h", "h", 9, 0]},
-  {t: 0.84, kind: "rows", rows: [2, 9, 9, 9, 9, 9, 2, 0, 0, 2, 2, 2, 0, 0]},
+  {t: 0.80, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 0.88, kind: "rows", rows: ["h", 9, 9, 9, 9, 2, 0, 0, 2, "h", "h", "h", 9, 0]},
   {t: 0.92, kind: "noise", mean: 0.5, scale: 0.3, speed: 1.0},
   {t: 1.0, kind: "rows", rows: ["G", "h", 9, 9, 9, 9, 9, 9, 9, "h", "h", "h", "h", 0]},
   {t: 1.08, kind: "rows", rows: [2, 9, 9, 9, 9, 9, "x", 0, 0, 2, "x", 2, 0, 0]},
@@ -101,9 +102,10 @@ export const CUES: Cue[] = [
   {t: 2.8, kind: "rows", rows: [9, 9, "x", "x", "x", "x", "x", "x", "x", "x", 0, 2, 9, 9]},
   {t: 2.88, kind: "rows", rows: [9, 9, 9, 9, 9, "x", 2, 2, 9, "x", 2, "h", 2, 2]},
   {t: 2.96, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
-  {t: 3.04, kind: "rows", rows: [9, "x", "x", "x", 9, 9, "x", "x", "x", "x", "x", "x", 0, "x"]},
+  {t: 3.04, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
   {t: 3.12, kind: "rows", rows: [9, 9, 9, "x", 9, "h", 0, 0, "x", 0, "g", 9, 9, 9]},
-  {t: 3.2, kind: "rows", rows: ["h", "x", "x", "x", "h", "x", 9, 9, 9, 9, 9, 9, 9, 9]},
+  {t: 3.16, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 3.24, kind: "rows", rows: [9, 9, 9, "x", 9, "h", 0, 0, "x", 0, "g", 9, 9, 9]},
   {t: 3.28, kind: "rows", rows: [9, 9, 9, 9, "x", 9, 9, 9, 9, 9, 9, 9, 9, 9]},
   {t: 3.4, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, "x", 9, 9]},
   {t: 3.48, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, "x", 9, 9, 9, 9, 9]},
@@ -141,15 +143,16 @@ export const CUES: Cue[] = [
   {t: 6.32, kind: "noise", mean: 0.81, scale: 0.55, speed: 1.6},
   {t: 6.4, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]},
   {t: 6.72, kind: "noise", mean: 0.85, scale: 0.6, speed: 1.6},
-  {t: 6.8, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
-  {t: 6.88, kind: "noise", mean: 0.85, scale: 0.6, speed: 1.6},
+  {t: 6.76, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 6.84, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 6.92, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
   {t: 6.96, kind: "noise", mean: 0.85, scale: 0.6, speed: 1.6},
   {t: 7.04, kind: "wipe", mean: 0.68, angle: 35, speed: 8},
   {t: 7.12, kind: "wipe", mean: 0.68, angle: 35, speed: 8},
   {t: 7.2, kind: "stripes", mean: 0.74, angle: 60, period: 5, speed: 6},
   {t: 7.28, kind: "stripes", mean: 0.74, angle: 60, period: 5, speed: 6},
-  {t: 7.36, kind: "stripes", mean: 0.74, angle: 60, period: 5, speed: 6},
-  {t: 7.52, kind: "noise", mean: 0.5, scale: 0.28, speed: 1.4},
+  {t: 7.32, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 7.44, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
   {t: 7.6, kind: "noise", mean: 0.24, scale: 0.25, speed: 1.2},
   {t: 7.68, kind: "rows", rows: [9, 9, "x", "x", "h", "h", 9, 9, 9, 2, 0, 0, 2, 9]},
   {t: 7.76, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
@@ -170,11 +173,13 @@ export const CUES: Cue[] = [
   {t: 9.0, kind: "wipe", mean: 0.42, angle: 160, speed: 14},
   {t: 9.08, kind: "wipe", mean: 0.42, angle: 160, speed: 14},
   {t: 9.16, kind: "wipe", mean: 0.42, angle: 160, speed: 14},
-  {t: 9.24, kind: "rows", rows: [9, 9, 9, 9, "x", 9, 9, 9, 9, 9, 9, 9, 9, 9]},
+  {t: 9.20, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 9.28, kind: "wipe", mean: 0.42, angle: 160, speed: 14},
   {t: 9.32, kind: "rows", rows: ["x", "x", 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, "h", "h"]},
-  {t: 9.4, kind: "rows", rows: ["x", 2, "h", 9, "x", 9, 9, 9, 9, 9, 9, 9, 9, 9]},
-  {t: 9.48, kind: "rows", rows: [9, 9, 9, "x", "x", "x", "x", "x", "x", "x", "h", "x", "x", 9]},
-  {t: 9.56, kind: "cols", cols: [9, 9, 9, 9, 2, 2, 9, 9, 9, 9, 2, 2, 2, 2, 9, 9, 9, 9, 2, 2, 2, 2, 9, 9]},
+  {t: 9.36, kind: "rows", rows: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, // strobe blackout
+  {t: 9.44, kind: "rows", rows: ["x", "x", 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, "h", "h"]},
+  {t: 9.48, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
+  {t: 9.56, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
   {t: 9.64, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
   {t: 9.72, kind: "rows", rows: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], flash: 1.25},
   {t: 9.8, kind: "cols", cols: [9, 9, 9, 2, 2, 2, 9, 2, 9, 9, 9, 2, 9, 2, 9, 9, 9, 9, 2, 2, 2, 9, 2, 0]},

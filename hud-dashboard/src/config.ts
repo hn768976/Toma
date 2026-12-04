@@ -22,21 +22,24 @@ export const WALL_ROLL = -3;
 
 // ---------------------------------------------------------------- palette
 export const COLORS = {
-  background: "#0A1132",
-  panel: "#0F1A48",
-  panelEdge: "#1B2B70",
-  grid: "#13205A",
-  gridDot: "#2B3F8C",
-  cyan: "#72DCEA",
-  teal: "#3FA2D6",
+  background: "#09123D",
+  panel: "#0F1C52",
+  panelEdge: "#22347F",
+  grid: "#15236A",
+  gridDot: "#2E48A6",
+  cyan: "#5EC8F2",
+  teal: "#3A8EDC",
   mint: "#56C2E6",
   blue: "#3E78E0",
   deepBlue: "#2B4BB4",
   violet: "#5B5FC8",
-  orange: "#F2843C",
-  white: "#D6ECFF",
+  orange: "#FF8A2A",
+  white: "#CFE6FF",
   label: "#8FB4E8",
 };
+
+// fine dark screen-door mesh over the whole wall (world units)
+export const MESH = {step: 0.1, line: 0.022, alpha: 0.32, color: "#020410"};
 
 // share of widgets per type (relative weights)
 export const WIDGET_MIX = {
@@ -55,7 +58,7 @@ export const WIDGET_MIX = {
 };
 
 // widget life cycle (seconds): on for ONMIN..ONMAX, off for OFFMIN..OFFMAX
-export const LIFE = {onMin: 2.2, onMax: 6.5, offMin: 0.4, offMax: 2.4, fadeIn: 0.35, fadeOut: 0.3};
+export const LIFE = {onMin: 2.5, onMax: 8.0, offMin: 0.2, offMax: 0.8, fadeIn: 0.35, fadeOut: 0.3};
 
 // ---------------------------------------------------------------- cameras
 // Positions are in WALL coordinates (u right, v up, w out of the wall),

@@ -3,7 +3,7 @@
 // texture is a pure function of the frame number.  The tile repeats
 // seamlessly (rows and panels sum exactly to TILE units).
 import {noise2D} from "@remotion/noise";
-import {COLORS, LIFE, SEED, TILE, WIDGET_MIX} from "./config";
+import {COLORS, LIFE, MESH, SEED, TILE, WIDGET_MIX} from "./config";
 
 export function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -81,7 +81,7 @@ export const WIDGETS: Widget[] = [];
     let x = 0;
     for (const pw of widths) {
       const g = 0.12;
-      const panel = {x: x + g, y: y + g, w: pw - 2 * g, h: rh - 2 * g, bg: rand() < 0.4};
+      const panel = {x: x + g, y: y + g, w: pw - 2 * g, h: rh - 2 * g, bg: rand() < 0.6};
       PANELS.push(panel);
       // 1 or 2 widgets per panel
       const split = panel.w > 3.4 && rand() < 0.75 ? "h" : panel.h > 2.7 && rand() < 0.5 ? "v" : "none";
@@ -110,7 +110,7 @@ export const WIDGETS: Widget[] = [];
           h: c.h - 2 * pad,
           r,
           on: lifeIntervals(),
-          accent: rand() < 0.12 ? COLORS.orange : rand() < 0.5 ? COLORS.cyan : rand() < 0.5 ? COLORS.blue : COLORS.teal,
+          accent: rand() < 0.07 ? COLORS.orange : rand() < 0.5 ? COLORS.cyan : rand() < 0.5 ? COLORS.blue : COLORS.teal,
           label: pick(LABELS),
         });
       }
@@ -139,6 +139,7 @@ export class Dashboard {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   base: HTMLCanvasElement;
+  mesh: HTMLCanvasElement;
   D: number; // px per unit
 
   constructor(public density: number) {
@@ -150,6 +151,24 @@ export class Dashboard {
     this.base = document.createElement("canvas");
     this.base.width = this.base.height = size;
     this.drawBase();
+    this.mesh = document.createElement("canvas");
+    this.mesh.width = this.mesh.height = size;
+    this.drawMesh();
+  }
+
+  /** fine dark screen-door mesh laid over everything (static) */
+  drawMesh() {
+    const c = this.mesh.getContext("2d")!;
+    const D = this.D;
+    const step = MESH.step;
+    c.fillStyle = MESH.color;
+    c.globalAlpha = MESH.alpha;
+    const lw = Math.max(1, MESH.line * D);
+    for (let i = 0; i < Math.round(TILE / step); i++) {
+      const v = i * step;
+      c.fillRect(0, v * D, TILE * D, lw);
+      c.fillRect(v * D, 0, lw, TILE * D);
+    }
   }
 
   /** static layer: background, grid, panel boxes */
@@ -209,6 +228,9 @@ export class Dashboard {
       DRAW[wd.kind](c, wd, t, age, this);
       c.restore();
     }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.drawImage(this.mesh, 0, 0);
   }
 
   /** text in unit space (font sizes in units, rendered crisply in pixels) */
@@ -249,17 +271,17 @@ const DRAW: Record<Kind, DrawFn> = {
     c.strokeStyle = COLORS.deepBlue;
     c.globalAlpha *= 0.9;
     c.beginPath();
-    c.arc(cx, cy, R, 0, Math.PI * 2);
+    c.arc(cx, cy, Math.max(0, R), 0, Math.PI * 2);
     c.stroke();
     c.strokeStyle = wd.accent;
     c.lineCap = "round";
     c.beginPath();
-    c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * val);
+    c.arc(cx, cy, Math.max(0, R), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * val);
     c.stroke();
     c.lineWidth = R * 0.03;
     c.strokeStyle = COLORS.blue;
     c.beginPath();
-    c.arc(cx, cy, R * 0.72, 0, Math.PI * 2);
+    c.arc(cx, cy, Math.max(0, R * 0.72), 0, Math.PI * 2);
     c.stroke();
     d.text(c, String(Math.round(val * 100)), cx, cy, R * 0.62, COLORS.white, "center", 300);
     d.text(c, wd.label, cx, cy - R * 1.18, R * 0.2, COLORS.label);
@@ -277,19 +299,19 @@ const DRAW: Record<Kind, DrawFn> = {
       c.lineWidth = R * (i === 0 ? 0.05 : 0.035);
       c.strokeStyle = cols[i];
       c.beginPath();
-      c.arc(cx, cy, rr, st, st + Math.PI * 2 * len);
+      c.arc(cx, cy, Math.max(0, rr), st, st + Math.PI * 2 * len);
       c.stroke();
     }
     c.lineWidth = R * 0.02;
     c.strokeStyle = COLORS.deepBlue;
     c.beginPath();
-    c.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+    c.arc(cx, cy, Math.max(0, R * 1.12), 0, Math.PI * 2);
     c.stroke();
     d.text(c, wd.label, cx, cy, R * 0.34, COLORS.white, "center", 300);
   },
   bars(c, wd, t, age) {
-    const n = 5 + Math.floor(wd.r[0] * 5);
-    const bw = (wd.w / n) * 0.3;
+    const n = 7 + Math.floor(wd.r[0] * 7);
+    const bw = (wd.w / n) * 0.2;
     const g = grow(age, 1.0);
     for (let i = 0; i < n; i++) {
       const hv = (0.25 + 0.7 * Math.abs(Math.sin(wd.r[1] * 20 + i * 1.7))) * (0.85 + 0.15 * Math.sin(t * 1.3 + i));
@@ -328,22 +350,22 @@ const DRAW: Record<Kind, DrawFn> = {
       c.fill();
     }
     c.globalAlpha = Math.min(1, c.globalAlpha / 0.85);
-    c.strokeStyle = COLORS.white;
+    c.strokeStyle = COLORS.cyan;
     c.lineWidth = 0.02;
     c.beginPath();
     peaks.forEach(([x, y], i) => (i ? c.lineTo(x, y - 0.12) : c.moveTo(x, y - 0.12)));
     c.stroke();
-    c.fillStyle = COLORS.white;
+    c.fillStyle = COLORS.cyan;
     for (const [x, y] of peaks) {
       c.beginPath();
-      c.arc(x, y - 0.12, 0.04, 0, Math.PI * 2);
+      c.arc(x, y - 0.12, Math.max(0, 0.04), 0, Math.PI * 2);
       c.fill();
     }
   },
   lines(c, wd, t, age) {
     const g = grow(age, 1.2);
     const n = 9;
-    const series = wd.accent === COLORS.orange ? [COLORS.orange, COLORS.cyan] : [COLORS.white, COLORS.cyan];
+    const series = wd.accent === COLORS.orange ? [COLORS.orange, COLORS.cyan] : [COLORS.label, COLORS.cyan];
     series.forEach((col, s) => {
       c.strokeStyle = col;
       c.lineWidth = s ? 0.022 : 0.03;
@@ -361,7 +383,7 @@ const DRAW: Record<Kind, DrawFn> = {
         c.fillStyle = col;
         for (const [x, y] of pts) {
           c.beginPath();
-          c.arc(x, y, 0.045, 0, Math.PI * 2);
+          c.arc(x, y, Math.max(0, 0.045), 0, Math.PI * 2);
           c.fill();
         }
       }
@@ -381,15 +403,17 @@ const DRAW: Record<Kind, DrawFn> = {
         const y =
           wd.h *
           (0.55 - 0.3 * g * (0.5 + 0.5 * Math.sin(i * 0.35 + wd.r[layer] * 9 + t * 0.6 * (layer ? -1 : 1))) * (layer ? 0.7 : 1));
-        c.lineTo(x, y);
+        if (layer === 0 || i) c.lineTo(x, y);
+        else c.moveTo(x, y);
       }
-      c.lineTo(wd.w, wd.h);
-      c.closePath();
       if (layer === 0) {
+        c.lineTo(wd.w, wd.h);
+        c.closePath();
         c.fillStyle = grad;
         c.fill();
       } else {
-        c.strokeStyle = wd.accent === COLORS.cyan ? COLORS.cyan : COLORS.orange;
+        // the top edge only (an open line, not an outline)
+        c.strokeStyle = wd.accent === COLORS.orange ? COLORS.orange : COLORS.cyan;
         c.lineWidth = 0.03;
         c.stroke();
       }
@@ -398,7 +422,7 @@ const DRAW: Record<Kind, DrawFn> = {
   hbars(c, wd, t, age, d) {
     const n = 4 + Math.floor(wd.r[0] * 3);
     const g = grow(age, 1.0);
-    const bh = (wd.h / n) * 0.3;
+    const bh = (wd.h / n) * 0.14;
     for (let i = 0; i < n; i++) {
       const y = (i + 0.5) * (wd.h / n);
       const len = (0.3 + 0.65 * wd.r[i + 1]) * g * (0.92 + 0.08 * Math.sin(t + i));
@@ -445,7 +469,7 @@ const DRAW: Record<Kind, DrawFn> = {
       const seg = (0.1 + 0.25 * wd.r[i + 1]) * g;
       c.strokeStyle = cols[i];
       c.beginPath();
-      c.arc(wd.w / 2, wd.h / 2, R * 0.75, a0, a0 + seg * Math.PI * 1.25);
+      c.arc(wd.w / 2, wd.h / 2, Math.max(0, R * 0.75), a0, a0 + seg * Math.PI * 1.25);
       c.stroke();
       a0 += seg * Math.PI * 1.25 + 0.06;
     }
@@ -462,7 +486,7 @@ const DRAW: Record<Kind, DrawFn> = {
       c.fillStyle = cols[i];
       c.globalAlpha = Math.min(1, c.globalAlpha) * 0.9;
       c.beginPath();
-      c.arc(x, y, rr, 0, Math.PI * 2);
+      c.arc(x, y, Math.max(0, rr), 0, Math.PI * 2);
       c.fill();
       d.text(c, `${Math.floor(10 + wd.r[i + 6] * 80)}%`, x, y, rr * 0.6, COLORS.white, "center", 500);
     }
@@ -470,7 +494,7 @@ const DRAW: Record<Kind, DrawFn> = {
   wave(c, wd, t, age) {
     const n = 34 + Math.floor(wd.r[0] * 20);
     const g = grow(age, 0.8);
-    const bw = (wd.w / n) * 0.45;
+    const bw = (wd.w / n) * 0.3;
     const mid = wd.h * 0.6;
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * (wd.w / n);
@@ -478,7 +502,7 @@ const DRAW: Record<Kind, DrawFn> = {
       const dn = Math.abs(noise2D(`v${wd.r[1]}`, i * 0.25, t * 0.8)) * wd.h * 0.3 * g + 0.02;
       c.fillStyle = COLORS.blue;
       c.fillRect(x - bw / 2, mid - up, bw, up);
-      c.fillStyle = wd.accent === COLORS.orange || i % 4 === 0 ? COLORS.orange : COLORS.deepBlue;
+      c.fillStyle = wd.accent === COLORS.orange && i % 3 === 0 ? COLORS.orange : COLORS.deepBlue;
       c.fillRect(x - bw / 2, mid, bw, dn);
     }
   },

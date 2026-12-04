@@ -208,8 +208,8 @@ export const BULB_PARAMS = (() => {
   const arr = new Float32Array(N * 4);
   for (let k = 0; k < N; k++) {
     const u = rnd();
-    // mostly diagonal 30–75°, some anywhere
-    const angle = u < 0.8 ? 30 + rnd() * 45 : rnd() * 180;
+    // mostly shallow diagonals (15–40° from horizontal), some tilted the other way
+    const angle = u < 0.8 ? 15 + rnd() * 25 : -(10 + rnd() * 30);
     arr[k * 4] = (angle * Math.PI) / 180;
     arr[k * 4 + 1] = 6.5 + rnd() * 2.5; // streak lines across the disc
     arr[k * 4 + 2] = rnd(); // phase
