@@ -17,23 +17,23 @@
  "duration_pass": true,
  "decode_pass": true,
  "scan": {
-  "mean_min": 39.77,
-  "mean_max": 89.34,
+  "mean_min": 38.8,
+  "mean_max": 88.31,
   "ref_mean_min": 43.39,
   "ref_mean_max": 92.92,
   "black_frames": [],
   "frozen_runs_start": [],
-  "max_mean_jump": 1.688,
+  "max_mean_jump": 1.695,
   "ref_max_mean_jump": 1.194,
   "flicker_frames": [],
-  "median_motion": 12.657,
+  "median_motion": 12.701,
   "ref_median_motion": 12.538
  },
  "scan_pass": true
 }
 look over time (ref, ours, diff%/deg):
-  0.5 {'lum_p5': 0.1, 'lum_p50': -18.5, 'lum_p95': -3.5, 'lum_mean': -11.0, 'contrast_top': -10.7, 'contrast_mid': 20.2, 'contrast_bot': -23.4, 'detail_lapvar': 2.1, 'vignette_ratio': -35.6, 'sat_mean': 4.2, 'hue_mids': 6.2, 'hue_highlights': 70.2}
-  2.5 {'lum_p5': 22.3, 'lum_p50': 1.4, 'lum_p95': 20.0, 'lum_mean': 18.1, 'contrast_top': 14.8, 'contrast_mid': 30.5, 'contrast_bot': 8.9, 'detail_lapvar': -25.0, 'vignette_ratio': -13.0, 'sat_mean': -10.3, 'hue_mids': 15.4, 'hue_highlights': 47.2}
-  5.0 {'lum_p5': -3.1, 'lum_p50': -16.9, 'lum_p95': 1.2, 'lum_mean': -2.6, 'contrast_top': -1.4, 'contrast_mid': 7.5, 'contrast_bot': 0.8, 'detail_lapvar': -49.0, 'vignette_ratio': -51.2, 'sat_mean': -25.3, 'hue_mids': -41.6, 'hue_highlights': 36.6}
-  7.5 {'lum_p5': -4.0, 'lum_p50': -17.6, 'lum_p95': -4.5, 'lum_mean': -10.1, 'contrast_top': -10.9, 'contrast_mid': -6.5, 'contrast_bot': 23.3, 'detail_lapvar': -50.2, 'vignette_ratio': 49.2, 'sat_mean': -7.7, 'hue_mids': 28.2, 'hue_highlights': 23.9}
-  9.5 {'lum_p5': 0.5, 'lum_p50': -10.7, 'lum_p95': 0.2, 'lum_mean': -9.8, 'contrast_top': -34.1, 'contrast_mid': -6.0, 'contrast_bot': -34.8, 'detail_lapvar': -73.7, 'vignette_ratio': -35.0, 'sat_mean': -7.3, 'hue_mids': -4.5, 'hue_highlights': 12.2}
+  0.5 {'lum_p5': -0.4, 'lum_p50': -20.4, 'lum_p95': -9.8, 'lum_mean': -13.1, 'contrast_top': -11.4, 'contrast_mid': 13.2, 'contrast_bot': -23.6, 'detail_lapvar': 2.7, 'vignette_ratio': -31.1, 'sat_mean': -5.1, 'hue_mids': 13.5, 'hue_highlights': 77.5}
+  2.5 {'lum_p5': 21.8, 'lum_p50': -0.5, 'lum_p95': 18.7, 'lum_mean': 16.2, 'contrast_top': 14.7, 'contrast_mid': 27.6, 'contrast_bot': 8.9, 'detail_lapvar': -24.4, 'vignette_ratio': -6.4, 'sat_mean': -13.9, 'hue_mids': 27.4, 'hue_highlights': 50.9}
+  5.0 {'lum_p5': -4.3, 'lum_p50': -18.4, 'lum_p95': 0.8, 'lum_mean': -4.1, 'contrast_top': -1.4, 'contrast_mid': 6.1, 'contrast_bot': 0.9, 'detail_lapvar': -48.6, 'vignette_ratio': -46.9, 'sat_mean': -27.8, 'hue_mids': -36.2, 'hue_highlights': 40.3}
+  7.5 {'lum_p5': -7.0, 'lum_p50': -19.8, 'lum_p95': -5.4, 'lum_mean': -11.3, 'contrast_top': -11.1, 'contrast_mid': -6.1, 'contrast_bot': 23.3, 'detail_lapvar': -49.8, 'vignette_ratio': 52.9, 'sat_mean': -9.2, 'hue_mids': 33.4, 'hue_highlights': 27.3}
+  9.5 {'lum_p5': -2.9, 'lum_p50': -12.8, 'lum_p95': -0.9, 'lum_mean': -11.1, 'contrast_top': -36.2, 'contrast_mid': -6.0, 'contrast_bot': -33.1, 'detail_lapvar': -73.4, 'vignette_ratio': -35.3, 'sat_mean': -8.2, 'hue_mids': 1.7, 'hue_highlights': 13.9}

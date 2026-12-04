@@ -96,15 +96,21 @@ A cold-start still of frame 150 is byte-identical to frame 150 of a full
 sequence render (see `QC-report.md`). The piece is not a loop: like the
 reference, it is a one-way camera move.
 
-## Render times (measured in a 4-vCPU cloud container with software GL, SwiftShader)
+## Render times (measured in a 4-vCPU cloud container, software WebGL, no GPU)
 
 | Output | Time |
 |--------|------|
-| 1080p (`--scale=0.5`), full 300 frames incl. bundling | see `QC-report.md` |
-| 4K (`--scale=1`), one frame | see `QC-report.md` (ZIP test) |
-| 4K full render, estimated | ≈4× the 1080p per-frame time |
+| 1080p (`--scale=0.5`), full 300 frames incl. bundling | V1 501 s, V2 484 s (≈1.6–1.7 s/frame) |
+| 4K (`--scale=1`), one still from a fresh `npm ci` | 11.6 s incl. ~5.3 s bundling/browser/scene start (≈6.3 s for the frame) |
+| 4K full render, estimated | ≈6.3 s/frame × 300 ≈ 30–35 min |
 
-On a machine with a real GPU these are much faster.
+A machine with a real GPU is much faster.
+
+**4K note:** the trace cores are thin and very bright (HDR). At 4K they cover
+fewer, brighter pixels that clip harder in the ACES tone mapping, so frames
+full of traces come out about 5–7% darker than the 1080p deliverables (frames
+without traces match within 1%). If you want the 4K master to match the 1080p
+brightness exactly, raise `LOOK.exposure` by about 5% for the 4K render.
 
 ## Scripts
 

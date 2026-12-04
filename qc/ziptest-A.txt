@@ -1,0 +1,10 @@
+ZIP test cpu-circuit-project.zip (fresh folder: scratchpad/ziptest-cc)
+unzip -> npm ci: OK, added 349 packages in 7.2 s, no errors
+npx remotion still V1-cpu-circuit --frame=150 --scale=1: OK 3840x2160 RGB, 11.58 s incl. bundling, browser start and scene build
+npx remotion still V2-cpu-circuit --frame=150 --scale=1: OK 3840x2160 RGB, 11.64 s
+same, 1080p (--scale=0.5) for comparison: 6.95 s -> fixed overhead ~5.3 s, so one 4K frame ~6.3 s vs ~1.67 s at 1080p
+4K still downscaled to 1080p vs 1080p MP4 frame 150: mean abs diff V1 7.0, V2 9.0; 4K mean luma 58.7 vs 62.6 (V1)
+cause investigated: 540p/1080p/4K means 67.8/63.5/58.8 at frame 150; with bloom off the gap stays (59.6/55.3);
+at frame 12 (no traces yet) 540p vs 1080p differ by 0.6 only -> the thin HDR trace cores clip harder in ACES
+tone mapping when rendered over fewer, brighter pixels at higher resolution; 4K is ~5-7% darker on trace-heavy
+frames, identical in look elsewhere. Documented in README / QC report (raise LOOK.exposure ~5% for 4K if wanted).

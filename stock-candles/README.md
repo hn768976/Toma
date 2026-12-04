@@ -71,8 +71,8 @@ that divide 300 frames, so the clip loops.
 | Output | Time |
 |--------|------|
 | 1080p (`--scale=0.5`), full 300 frames incl. bundling | ~66–73 s (≈0.2 s/frame) |
-| 4K (`--scale=1`), one frame | see `QC-report.md` (ZIP test) |
-| 4K full render, estimated | ≈4× the 1080p per-frame time ≈ 0.8 s/frame ≈ 4–5 min |
+| 4K (`--scale=1`), one still from a fresh `npm ci` | 4.1 s cold, 2.7 s warm, incl. bundling and browser start (1080p still: 2.3 s) |
+| 4K full render, estimated | ≈0.6–0.9 s/frame ≈ 3–5 min |
 
 ## Scripts
 

@@ -1,0 +1,2 @@
+V1 1080p full render (300 frames, incl. bundling) 500.759887385 s
+V2 1080p full render (300 frames, incl. bundling) 484.133679003 s

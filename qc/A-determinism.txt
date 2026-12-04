@@ -1,0 +1,6 @@
+A determinism (V1-cpu-circuit, 1080p PNG):
+cold still frame 150 (run 1) == cold still frame 150 (run 2) == frame 150 of a --concurrency=1 sequence render of frames 120-150 (same tab rendered 30 frames before it): byte-identical
+224cd46b9791da62a4b9976148d50da4ce3441945291f94e882e243aa75d1a5d  cold150.png
+224cd46b9791da62a4b9976148d50da4ce3441945291f94e882e243aa75d1a5d  cold150b.png
+224cd46b9791da62a4b9976148d50da4ce3441945291f94e882e243aa75d1a5d  seq/element-150.png
+A loop: not applicable (one-way camera move like the reference; not designed to loop)
