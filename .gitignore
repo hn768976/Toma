@@ -8,3 +8,7 @@ analysis/lookdev*/final/frames/
 **/.claude/skills/
 deliverables/
 qc/*/mid.png
+analysis/lookcheck*/r*/
+analysis/*/final/frames/
+qc/det-*/
+qc/look5-*/*.png
