@@ -23,12 +23,12 @@ export const LOOK = {
   cornerShadowWidth: 0.06, // metres
 
   // floor reflection (two lobes: a tight one under the tube, a wide blurry one)
-  reflectSharp: 4.5,
-  reflectSharpRough: 0.018,
-  reflectWide: 2.0,
-  reflectWideRough: 0.02,
+  reflectSharp: 3.2,
+  reflectSharpRough: 0.03,
+  reflectWide: 0.9,
+  reflectWideRough: 0.03,
   fresnelF0: 0.12,
-  reflectFade: 5.0, // metres of travel over which reflections fade (1/e)
+  reflectFade: 3.8, // metres of travel over which reflections fade (1/e)
 
   // 3. Atmosphere: none in the reference beyond the soft-box falloff and bloom haze.
   // 4. Glow / bloom (pmndrs postprocessing, mip-map blur)

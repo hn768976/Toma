@@ -63,9 +63,10 @@ void main() {
       // wall wash: a flat-topped, soft-sided column of coloured light behind each tube,
       // running the full lit length (reads as light flooding the wall, not a round bloom)
       float u = abs(P.x - (t.x + sign(t.x) * uTubeShift[i]));
-      float slab = exp(-pow(u / (uSlabWidth * 0.32), 1.6));
-      // the wash stops about where the tube ends (short fades: a soft bar of light, not a capsule)
-      float vy = smoothstep(t.z - 0.08, t.z + 0.18, P.y) * (1.0 - smoothstep(t.w - 0.15, t.w + 0.06, P.y));
+      // edge-free falloff: a bright exponential core plus a wide faint haze (light bleeding onto the wall, not a lit box)
+      float slab = 0.8 * exp(-u / (uSlabWidth * 0.2)) + 0.22 * exp(-u / (uSlabWidth * 0.75));
+      // fades out over the last part of the tube at both ends, without a cap
+      float vy = smoothstep(t.z - 0.15, t.z + 0.35, P.y) * (1.0 - smoothstep(t.w - 0.35, t.w + 0.1, P.y));
       col += c * uSlab * uTubeWash[i] * slab * vy;
     }
 
