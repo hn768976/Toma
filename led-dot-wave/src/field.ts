@@ -27,6 +27,7 @@ export const computeField = (frame: number, out?: Float32Array): FieldGrid => {
   const data = out ?? new Float32Array(w * h * 2);
   const raw = new Float32Array(w * h);
   const theta = (2 * Math.PI * frame) / COMP.durationInFrames;
+  const drift = brightnessDrift(theta);
   const ox = -FIELD.margin;
   const oy = -FIELD.margin;
   const ca = Math.cos((FIELD.bandAngleDeg * Math.PI) / 180);
@@ -58,7 +59,7 @@ export const computeField = (frame: number, out?: Float32Array): FieldGrid => {
         f *= FIELD.lacunarity;
         tr *= FIELD.octaveTimeBoost;
       }
-      raw[j * w + i] = 0.5 + FIELD.bias + FIELD.contrast * 0.5 * (n / norm);
+      raw[j * w + i] = 0.5 + FIELD.bias + drift + FIELD.contrast * 0.5 * (n / norm);
     }
   }
   // LED bloom: lit mask blurred at two scales (tight core + wide soft halo)
@@ -82,6 +83,15 @@ export const computeField = (frame: number, out?: Float32Array): FieldGrid => {
     data[2 * k + 1] = LOOK.bloomTightWeight * b1[k] + (1 - LOOK.bloomTightWeight) * b2[k];
   }
   return { data, w, h, originX: ox, originY: oy, step: FIELD.cellSize, meanLit: litSum / litN };
+};
+
+// global brightness drift over the loop (periodic Fourier series, see FIELD.brightnessCurve)
+export const brightnessDrift = (theta: number) => {
+  let d = 0;
+  FIELD.brightnessCurve.forEach(([a, b], k) => {
+    d += a * Math.cos((k + 1) * theta) + b * Math.sin((k + 1) * theta);
+  });
+  return d;
 };
 
 const smoothstep = (a: number, b: number, x: number) => {

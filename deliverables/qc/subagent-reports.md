@@ -523,3 +523,34 @@ Differences between set 1 (reference) and set 2 (reproduction), ordered by how m
 12. **Dot size and density.** The dots are about the same size in both (about 10 px). Set 1's vertical dot spacing is tighter and overlapping, so the dots merge into solid bars. Set 2's spacing is slightly looser (~12 px), with visible gaps between dots in the mid and dim zones, so its dim columns look like strings of beads.
 
 13. **Whites.** Both have near-pure white cores. Set 2's whites have a slightly more cyan halo hugging each bar. Set 1's whites bloom more widely and lift the surrounding background to a lighter blue, which is part of why set 1 feels brighter overall even when it has a similar share of bars.
+
+===== Visual match A V2 r3 =====
+I read all six frames. The palette change (blue to orange/amber) is ignored below except where it affects brightness.
+
+**Differences, most important first**
+
+1. **What makes the dark areas.** In set 1 the dark areas come from columns of different heights. Each dot column has its own bright segment with a rounded, tapered tip, so the light/dark edges are comb-like and staggered column by column. This reads as an equalizer or waveform; frame 1 has a mountain-ridge silhouette across the lower-left, about x 0–620, y 300–450. In set 2 a fairly even lit grid is covered by soft, cloud-shaped dark blobs with smooth curved outlines that cut across the columns. It reads as ink or lava-lamp blobs over an LED wall. The per-column waveform structure is **missing** in set 2.
+
+2. **How dark the dark areas are.** Set 1's dark areas are mostly lit with a saturated mid-blue glow, about #0a4a9a. Only small cores reach navy-black. Set 2's blobs are a flat, near-black brown, about #1a0500, with almost no glow inside and only a thin orange rim. Set 2 is much higher-contrast and flatter. Set 1's hazy, atmospheric fill is **missing**.
+
+3. **How the brightness changes over time.** Set 1 brightens a lot towards the end. In frame 3 about 85–90% of the frame is white streaks, and the leftover "dark" areas are only a light-to-mid blue, about #3d8ad8, with no black anywhere. Set 2 keeps the same contrast in all three frames. Its frame 3 still has large black blobs at left-centre, centre and right, covering about 30% of the frame. The end-of-clip wash-out is **missing**.
+
+4. **Share of the frame that is dark.**
+   - Set 1: about 35%, then about 40%, then about 10% (and pale).
+   - Set 2: about 25–30%, then about 45% (one solid dark mass at top-right, x 830–1280, y 0–500, plus a diagonal band), then about 30%.
+
+5. **Glow and bloom.** Set 1 has a wide, heavy bloom. The blue light bleeds well into the dark zones and softens the whole image. In set 2 the glow is tighter: mostly orange fill between neighbouring bright columns plus a short halo, about 20–40 px, at the blob edges.
+
+6. **Shape of the bright streaks.** In set 1 the bright column segments are tapered, like long ellipses: widest in the middle, narrowing to small separate dots at the ends. Set 2's bright columns keep the same width until they fade at a blob edge.
+
+7. **Sharpness.** Set 1 is softer overall, with a slight defocus or video softness and somewhat bloomy dots. Set 2's dots in the bright areas are crisper and more uniform. Only the dots inside and near the blobs are blurred.
+
+8. **Dim dots.** Set 1's dim dots are bluish, about 10 px, and spread fairly far into the gaps. Set 2's dim dots are beige or peach, about 9 px, sit on near-black, and stand out more sharply against it.
+
+9. **Particles.** Set 1 has a few tiny floating specks: frame 1 near (620,600) and (690,500), and frame 2 near (1035,485). Set 2 has none, so these are **missing**.
+
+10. **Things that match.** Both have about 42 vertical dot columns at about 30 px spacing, about 12–13 px dot pitch, circular dots, white blown-out cores with tinted fill between columns, and full-frame coverage with no border. Both have large diagonal or cloudy light/dark patterns of a similar scale.
+
+**Is the palette change clearly visible?** Yes. It is an unmistakable shift from cool blue to warm orange/amber, with warm-white cores.
+
+**Is everything else the same concept and quality?** No. Rendering quality is comparable, and set 2 is even crisper. The concept differs in three ways: the dark areas are near-black blobs instead of blue-glowing gaps between columns of different heights, so the equalizer/waveform look is lost. The heavy atmospheric bloom and the bright wash-out at the end are missing. The few small particles are also missing.

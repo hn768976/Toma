@@ -55,6 +55,7 @@ exactly the same, and the difference is obvious at a glance.
 | Palettes: colour ramp, dot core, halo colour (V1 blue, V2 amber) | `src/config.ts` → `PALETTES` |
 | Grid: number and spacing of dot columns and rows | `src/config.ts` → `GRID` |
 | Wave field: seed, scale, speed (`timeRadius`), contrast, octaves | `src/config.ts` → `FIELD` |
+| Brightness over the loop (when the wall washes out or goes dark) | `src/config.ts` → `FIELD.brightnessCurve` (`[]` = no drift) |
 | Duration, fps, size | `src/config.ts` → `COMP` |
 | Look: exposure, dot size, halo and streak, bloom, veiling glare, grain, dither | `src/look.ts` → `LOOK` |
 | Shader | `src/LedWall.tsx` |
@@ -62,6 +63,11 @@ exactly the same, and the difference is obvious at a glance.
 Timing: the clip loops because the field's time axis runs once around a circle per
 `COMP.durationInFrames`. If you change the duration, it still loops. `FIELD.timeRadius`
 sets how fast the waves evolve.
+
+`FIELD.brightnessCurve` is a short Fourier series over the loop, so it is periodic too. It was
+fitted by `scripts/fit-timeline.mjs` to make the lit share follow the reference clip's
+brightness from frame to frame. Re-running the fit needs that per-frame curve, which isn't
+included. Edit or empty the coefficients by hand to change the rhythm.
 
 ## Determinism
 
@@ -85,3 +91,4 @@ sets how fast the waves evolve.
 - `scripts/measure-look.py`: look metrics, using numpy and Pillow.
 - `scripts/lookdev.sh`: renders the 3 look-dev stills and compares them with reference
   frames. The reference frames aren't included.
+- `scripts/fit-timeline.mjs`: fits `FIELD.brightnessCurve` to a per-frame brightness curve.

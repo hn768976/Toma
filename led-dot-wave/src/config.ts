@@ -35,6 +35,29 @@ export const FIELD = {
   octaveTimeBoost: 1.35, // finer octaves morph a little faster
   contrast: 2.6, // field = 0.5 + bias + contrast * noise
   bias: -0.1,
+  // Brightness over the loop: extra bias = sum over k of a_k cos(k t) + b_k sin(k t),
+  // t = 2 pi * frame / durationInFrames. Periodic, so the loop still closes exactly.
+  // Fitted by scripts/fit-timeline.mjs so that the lit share follows the
+  // reference clip's brightness curve (the end-of-loop wash-out, the dark dips).
+  // Set to [] for a field with no global brightness drift.
+  brightnessCurve: [
+    [-0.0017, -0.0773],
+    [0.0199, 0.0229],
+    [-0.0308, 0.0325],
+    [0.0496, 0.0067],
+    [0.0082, 0.0148],
+    [0.0134, 0.0173],
+    [0.0626, -0.0359],
+    [-0.0381, -0.0376],
+    [-0.0273, 0.0127],
+    [-0.0286, -0.0213],
+    [-0.0154, 0.0404],
+    [0.0086, 0.0184],
+    [-0.0222, -0.0265],
+    [-0.0243, 0.0426],
+    [0.02, -0.0034],
+    [-0.0027, -0.0064],
+  ] as [number, number][],
   cellSize: 4, // field texture resolution (ref px per texel)
   margin: 24,
 };
