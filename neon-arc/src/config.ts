@@ -42,7 +42,7 @@ export const WAVE_Y = [
 export const ERASER = { a: 130.43, b: 312.6, c: -3.47 };
 export const REDRAW = { a: -185.4, b: 571.8, c: -161.42 };
 /** Half-width of the soft taper at each front, degrees. */
-export const FRONT_SOFTNESS = 20;
+export const FRONT_SOFTNESS = 16;
 
 /** Look-dev moments (seconds): full shape, mid-erase, re-drawing. */
 export const LOOKDEV_MOMENTS = [0.0, 1.5, 2.5];

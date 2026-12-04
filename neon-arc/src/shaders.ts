@@ -29,6 +29,8 @@ uniform float uTanHalf;
 uniform float uWidthComp;
 // extra wave glow where the wave meets the ring (amount, reach in H units)
 uniform float uJoinGlow, uJoinLen;
+// how much wider the ring's legs get toward the bottom of the frame
+uniform float uLegWiden;
 out vec4 o;
 
 float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
@@ -77,7 +79,7 @@ void main() {
     p = hit.xy;
     // design-plane units per screen pixel (geometric mean over the foreshortened axes), relative to V1
     float k = t * 2.0 * uTanHalf / sqrt(max(abs(dir.z), 1e-3));
-    wScale = pow(k, uWidthComp);
+    wScale = clamp(pow(k, uWidthComp), 0.5, 2.0);
   }
 
   // ---- ring
@@ -86,14 +88,16 @@ void main() {
   float aC = angleOf(p);
   float vC = visible(aC);
   float gC = visAvg(aC, 10.0) * vC, hC = visAvg(aC, 40.0);
-  float wC = uTaper + (1.0 - uTaper) * vC;
+  // the legs widen toward the bottom of the frame (a broad tube near the bottom, as in the reference)
+  float legW = 1.0 + uLegWiden * ss(0.45, 1.05, p.y);
+  float wC = (uTaper + (1.0 - uTaper) * vC) * legW;
   float side = sign(rr - uCircle.z);
   // glows taper faster than the line itself (v^2), so the moving tips stay crisp
   float litG = pow(uLit, uLitGlowExp);
   float E = vC * (
       uRing[0] * exp(-pow(dC / (uRing[1] * wC), 2.0))
     + uRing[2] * exp(-pow(dC / (uRing[3] * wC), 2.0)))
-    + gC * uRing[4] * (1.0 + uRing[6] * side) * exp(-dC / uRing[5])
+    + gC * uRing[4] * (1.0 + uRing[6] * side) * exp(-dC / (uRing[5] * legW))
     + litG * hC * vC * uRing[7] * (1.0 + uHazeAsym * side) * exp(-dC / (uRing[8] * (0.6 + 0.4 * litG)));
   // near glow of the lit line carries the core's lavender (tint energy, channel G)
   float T = gC * uRing[4] * exp(-dC / (0.5 * uRing[5]));
@@ -115,7 +119,7 @@ void main() {
   E += vW * hW * litG * (
       onRing * uRing[0] * exp(-pow(dW / (uRing[1] * wW), 2.0))
     + onRing * uRing[2] * exp(-pow(dW / (uRing[3] * wW), 2.0)))
-    + gW * uWave[1] * join * exp(-dW / (uWave[2] * join * mix(uWaveTight, 1.0, litG)))
+    + gW * uWave[1] * join * exp(-pow(dW / (1.3 * uWave[2] * join * mix(uWaveTight, 1.0, litG)), 1.5))
     + litG * hW * vW * uWave[3] * exp(-dW / uWave[4]);
   T += gW * uWave[1] * exp(-dW / (0.5 * uWave[2] * mix(uWaveTight, 1.0, litG)));
 

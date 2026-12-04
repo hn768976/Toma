@@ -24,13 +24,15 @@ export const LOOK = {
     glow: 0.168, glowLen: 0.014, asym: 0.2,
     /** wide glow / haze */
     haze: 0.54, hazeLen: 0.0498,
+    /** the legs widen toward the bottom of the frame (1 = twice as wide at the bottom edge) */
+    legWiden: 0.8,
   },
   wave: {
     /** where the wave leaves the ring it softens: core fades out over this distance */
     mergeDist: 0.06,
     glow: 0.24, glowLen: 0.0316,
     /** the wave stays a wide, bright ribbon where it meets the ring: extra glow (amount, reach in H units) */
-    joinGlow: 0.6, joinLen: 0.05,
+    joinGlow: 0.35, joinLen: 0.05,
     haze: 0.300, hazeLen: 0.1077,
   },
   /**
@@ -45,7 +47,7 @@ export const LOOK = {
   /** lavender (sRGB, added at full near-glow energy) that the line's near glow carries */
   glowTint: [80, 42, 0] as [number, number, number],
   /** faint haze rising along the left/right frame edges (amount, falloff in H units) */
-  edgeHaze: 0.04,
+  edgeHaze: 0.065,
   edgeLen: 0.09,
   /** stroke width at a front shrinks to this fraction (taper) */
   taperMinWidth: 0.35,
@@ -66,8 +68,8 @@ export const CAMERA_V2 = {
   roll: 6,
   /** vertical field of view, degrees */
   fov: 60,
-  /** 0..1: keep line and glow widths constant on screen (1) or let perspective thin them (0) */
-  widthComp: 0.7,
+  /** how strongly line and glow widths are kept on screen against perspective thinning (0 = pure perspective; clamped to 0.5-2x) */
+  widthComp: 1.4,
   /** point on the design plane the camera looks at (H units) */
   target: [0.87, 0.62] as [number, number],
   /** distance from the target, H units */
