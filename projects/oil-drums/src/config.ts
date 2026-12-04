@@ -28,8 +28,8 @@ export const LOOP_PITCHES = 5;
 export const TIERS = [
   { y: 0, z: 0, xOffset: 0.44, yaw: [52, 58, 0, 63, 72] },
   { y: 0.925, z: -0.38, xOffset: 0.2, yaw: [62, 74, -68, 55, 80] },
-  // third row: lower and in front; only its lids and upper bodies show at the bottom edge
-  { y: -0.925, z: 0.38, xOffset: 0.7, yaw: [40, -60, 70, 10, 85] },
+  // third row: stacked directly under the bottom row; only its upper bodies show at the bottom edge
+  { y: -0.925, z: 0, xOffset: 0.44, yaw: [40, -60, 70, 10, 85] },
 ];
 
 /** Label layout on the barrel side (v = 0 bottom, 1 top). */
@@ -37,10 +37,10 @@ export const LABEL = {
   text: "OIL",
   ovalV: 0.56,
   ovalWidth: 0.44, // metres of arc
-  ovalHeight: 0.22,
+  ovalHeight: 0.26,
   strokeFrac: 0.055, // stroke width as a fraction of oval height
-  textHeight: 0.145,
-  letterSpacing: 0.64, // centre-to-centre, as a fraction of text height
+  textHeight: 0.13,
+  letterSpacing: 0.72, // centre-to-centre, as a fraction of text height
   diamondV: 0.25,
   diamondSize: 0.12, // corner-to-corner
 };

@@ -144,7 +144,7 @@ export const BarrelScene: React.FC<{ frame: number; variant: Variant; aspect: nu
       <primitive object={lights} />
       <primitive object={bodies} />
       <primitive object={lids} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.93, 0]}>
         <planeGeometry args={[200, 60]} />
         <meshBasicMaterial color={COLORS.floor} />
       </mesh>

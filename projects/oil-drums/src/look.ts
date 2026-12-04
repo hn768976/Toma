@@ -22,7 +22,7 @@ export const LOOK = {
   ambient: { sky: "#2e2c1c", ground: "#000000", intensity: 0.32 },
   envIntensity: 0.015,
   // albedo multiplier per tier (the upper/back tier sits further from the light)
-  tierBrightness: [1.1, 0.46, 0.5],
+  tierBrightness: [1.1, 0.46, 0.6],
   // self-illumination of the printed label/diamond (linear, x albedo mask)
   labelSelfLight: 0.14,
 
@@ -40,7 +40,7 @@ export const LOOK = {
 
   // lens: vignette and a slight softness (px at 1080p)
   vignette: { offset: 0.3, darkness: 0.4 },
-  softness: 1.7,
+  softness: 2.0,
 
   // grain, in 8-bit code values (std-dev), faded out in pure black
   grain: 0.3,

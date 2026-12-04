@@ -76,6 +76,13 @@ export const makeBarrelColorTexture = () => {
   }
   ctx.putImageData(img, 0, 0);
 
+  // the lower quarter of each drum falls off towards black (light from above)
+  const fade = ctx.createLinearGradient(0, TEX_H * 0.7, 0, TEX_H);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "rgba(0,0,0,0.75)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, TEX_H * 0.7, TEX_W, TEX_H * 0.3);
+
   drawLabel(ctx, false);
 
   // worn edges / scratches over everything (fine scale)
@@ -147,7 +154,7 @@ const drawLabel = (ctx: CanvasRenderingContext2D, mask: boolean) => {
   const spacing = th * LABEL.letterSpacing;
   // a stroke in the label colour makes the condensed face read wider and bolder
   ctx.strokeStyle = COLORS.label;
-  ctx.lineWidth = th * 0.07;
+  ctx.lineWidth = th * 0.03;
   ctx.lineJoin = "round";
   letters.forEach((ch, i) => {
     const x = (i - (letters.length - 1) / 2) * spacing;
