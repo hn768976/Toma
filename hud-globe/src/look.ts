@@ -11,29 +11,29 @@ export const look = {
   ambient: 0.05,
   rimPower: 1.8,
   rimStrength: 0.9,
-  rimTopBias: 0.9, // rim brightest on the top edge
+  rimTopBias: 1.0, // rim brightest on the top edge
   innerHaze: 0.03, // broad fresnel haze over the disc
   landContrast: 1.0,
-  globeGhost: 0.45, // globe opacity once the HUD is built (it turns glassy between 3 s and 7 s)
+  globeGhost: 0.32, // globe opacity once the HUD is built (it turns glassy between 3 s and 7 s)
   // ---------- atmosphere / halo (screen-space, around the globe)
-  haloStrength: 0.22,
+  haloStrength: 0.14,
   haloWidth: 0.045, // fraction of frame height
   haloWide: 0.3, // second, wider halo
-  haloWideStrength: 0.03,
+  haloWideStrength: 0.02,
   ringStrength: 0.025, // faint outer glass ring
   // ---------- background
-  nebulaStrength: 1.35,
-  bottomDarken: 0.4, // background falls off toward the bottom edge
+  nebulaStrength: 1.6,
+  bottomDarken: 0.3, // background falls off toward the bottom edge
   starDensity: 1.0,
-  starBrightness: 0.75,
+  starBrightness: 0.9,
   // ---------- HUD
-  hud: { lineWidth: 1.5, alpha: 1.0, opacity: 0.95, bottomFade: 0.0, fill: 2.4, glow: 0.9 },
+  hud: { lineWidth: 1.15, alpha: 1.0, opacity: 0.95, bottomFade: 0.0, fill: 2.4, glow: 0.7 },
   // ---------- bloom (pmndrs postprocessing, mipmap blur on half-float buffers)
   bloom: { threshold: 0.34, smoothing: 0.3, intensity: 0.38, radius: 0.5 },
   // ---------- lens / finish (after tone mapping)
-  vignette: { strength: 0.75, radius: 0.5, softness: 0.5 },
-  grain: 0.016, // film-grain amplitude (sRGB), faded out toward pure black
-  lensSoftness: 0.6, // mix of an 8-tap blurred copy (the reference is soft)
+  vignette: { strength: 0.68, radius: 0.5, softness: 0.5 },
+  grain: 0.026, // film-grain amplitude (sRGB), faded out toward pure black
+  lensSoftness: 0.45, // mix of an 8-tap blurred copy (the reference is soft)
   blackLift: "#040708", // sRGB floor added after the vignette (tinted teal-blue, ≈ 3% luma)
   dither: 1.0 / 255.0,
 };

@@ -16,7 +16,7 @@ export const globe = {
   radius: 0.315, // fraction of frame height
   fov: 22, // degrees (vertical)
   startLon: -18, // longitude facing the camera at t = 0 (North Atlantic)
-  degPerSecond: -18, // view moves west: N. Atlantic at 1 s, Americas ≈ 4–5 s, India by 16.5 s (as in the reference)
+  degPerSecond: -16.2, // view moves west: N. Atlantic at 1 s, Americas ≈ 4–5 s, India by 16.5 s (as in the reference)
   viewLat: 40, // north pole tipped toward the viewer (Greenland near the top at 1 s)
   roll: -8, // axis roll (degrees)
   atmosphereScale: 1.075,
@@ -79,20 +79,20 @@ export const PALETTE_V1: Palette = {
   hudDim: "#1c6b52",
   hudFill: "#1d6e55",
   text: "#4bd99a",
-  ocean: "#082234",
-  oceanDeep: "#06142a",
+  ocean: "#0d3a3e",
+  oceanDeep: "#082430",
   landDark: "#1d4f30",
-  land: "#4f9a3c",
-  landBright: "#b0e87a",
+  land: "#3daa52",
+  landBright: "#a6f0a0",
   ice: "#e4ffc0",
   rim: "#3ae0b0",
   fill: "#2a5c9a",
   key: "#c8ffd8",
   atmosphere: "#2bc9b0",
-  bgA: "#10282f",
-  bgB: "#0a1d26",
-  nebula: "#1b3f48",
-  nebula2: "#26384c",
+  bgA: "#11283a",
+  bgB: "#091c28",
+  nebula: "#22485e",
+  nebula2: "#2e3f62",
   star: "#9fe6c4",
 };
 

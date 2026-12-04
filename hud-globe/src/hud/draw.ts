@@ -366,26 +366,35 @@ export const drawHud = ({ ctx: c, t, p }: HudCtx) => {
     c.beginPath();
     c.arc(R(x), R(y), R(r), 0, Math.PI * 2);
     c.stroke();
-    // one solid bright arc with a single gap (progress-ring style), drawn twice for a soft glow
-    const len = Math.PI * 2 * 0.82 * easeOut((t - t0) / 0.8);
-    c.strokeStyle = rgba(p.hudBright, 0.28 * a);
-    c.lineWidth = R(w * 2.1);
-    c.beginPath();
-    c.arc(R(x), R(y), R(r), rot, rot + len);
-    c.stroke();
-    c.lineWidth = R(w);
-    c.strokeStyle = rgba(p.hudBright, 0.95 * a);
-    c.beginPath();
-    c.arc(R(x), R(y), R(r), rot, rot + len);
-    c.stroke();
+    // saturated segments separated by dark gaps, with a faint glow
+    const grow = easeOut((t - t0) / 0.8);
+    const segs: [number, number, string][] = [
+      [0.0, 0.43, p.hudBright],
+      [0.47, 0.71, p.hud],
+      [0.75, 0.9, p.hud],
+    ];
+    for (const [s0, s1, col] of segs) {
+      const a0 = rot + Math.PI * 2 * s0 * grow,
+        a1 = rot + Math.PI * 2 * s1 * grow;
+      c.strokeStyle = rgba(col, 0.18 * a);
+      c.lineWidth = R(w * 1.8);
+      c.beginPath();
+      c.arc(R(x), R(y), R(r), a0, a1);
+      c.stroke();
+      c.lineWidth = R(w);
+      c.strokeStyle = rgba(col, 0.95 * a);
+      c.beginPath();
+      c.arc(R(x), R(y), R(r), a0, a1);
+      c.stroke();
+    }
     c.lineWidth = lw;
     c.strokeStyle = rgba(p.hud, 0.5 * a);
     c.beginPath();
     c.arc(R(x), R(y), R(r - w * 0.9), 0, Math.PI * 2);
     c.stroke();
   };
-  donut(83, 88, 15.5, 4.6, build.leftDonut, 1.3);
-  donut(526, 223, 15, 5.2, build.rightDonut, 4.1);
+  donut(83, 88, 14, 4.6, build.leftDonut, 1.3);
+  donut(526, 223, 13.5, 5.2, build.rightDonut, 4.1);
 
   // ============ connectors and arrows
   {
