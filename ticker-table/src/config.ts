@@ -18,15 +18,15 @@ export const LOOKDEV_SECONDS = [0, 4.4, 7.6] as const;
 export const ROWS = 34;
 export const ROW_GAP = 0.05;
 /** column widths (table units), left to right */
-export const COLS = [2.2, 2.2, 2.2, 2.35, 2.9, 3.4, 3.0, 2.35, 2.9, 3.4] as const;
+export const COLS = [3.95, 3.95, 3.95, 4.15, 4.15, 4.3, 3.85, 4.15, 4.15, 4.3] as const;
 /**
  * the table starts left of x = 0 by this much: the camera fit counts columns from the
  * third one. The extra columns at both ends are only seen by the wider V2 camera.
  */
-export const TABLE_X0 = -2 * (2.2 + 0.07);
+export const TABLE_X0 = -12.44;
 export const COL_GAP = 0.07;
 /** extra gap before the ticker column */
-export const TICKER_GAP = 0.12;
+export const TICKER_GAP = 0.05;
 
 export type CellKind = "id" | "price4" | "pct" | "price3" | "ticker";
 export const COL_KINDS: CellKind[] = ["id", "id", "id", "price4", "pct", "price3", "ticker", "price4", "pct", "price3"];
@@ -34,7 +34,7 @@ export const COL_KINDS: CellKind[] = ["id", "id", "id", "price4", "pct", "price3
 export const TICKER_COL = COL_KINDS.indexOf("ticker");
 
 /** text size as a fraction of the row height, per column */
-export const TEXT_SIZE = [0.27, 0.27, 0.27, 0.32, 0.38, 0.44, 0.46, 0.32, 0.38, 0.44] as const;
+export const TEXT_SIZE = [0.34, 0.34, 0.34, 0.38, 0.38, 0.44, 0.46, 0.38, 0.38, 0.44] as const;
 
 // ---------------------------------------------------------------- data timing
 /** each data cell changes its value at random intervals in this range (frames) */
@@ -62,10 +62,9 @@ export const formatValue = (kind: CellKind, r: () => number): string => {
 type Schedule = { times: number[]; values: string[] };
 
 /**
- * Every data cell gets a list of change times in [0, 300) and a value for each.
- * The value at frame f is the value of the last change at or before f; before
- * the first change the cell shows the value of its LAST change. So frame 300
- * (= frame 0 of the next loop) shows exactly what frame 0 shows: a seamless loop.
+ * Every data cell gets an initial value at frame 0, then changes at random
+ * intervals. The reference does not loop (its last frame shows different numbers
+ * from its first), so the values do not wrap: the last frame shows new numbers too.
  */
 const buildSchedules = (): Schedule[][] => {
   const rng = mulberry32(DATA_SEED);
@@ -75,7 +74,9 @@ const buildSchedules = (): Schedule[][] => {
     for (let c = 0; c < COL_KINDS.length; c++) {
       const times: number[] = [];
       const values: string[] = [];
-      let t = Math.floor(rng() * CHANGE_INTERVAL[1]);
+      times.push(0);
+      values.push(formatValue(COL_KINDS[c], rng));
+      let t = 1 + Math.floor(rng() * CHANGE_INTERVAL[1]);
       while (t < DURATION_IN_FRAMES) {
         times.push(t);
         values.push(formatValue(COL_KINDS[c], rng));
@@ -91,8 +92,8 @@ const buildSchedules = (): Schedule[][] => {
 const SCHEDULES = buildSchedules();
 
 const valueAt = (s: Schedule, frame: number) => {
-  const f = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
-  let idx = s.times.length - 1; // wrap: before the first change -> last value
+  const f = Math.max(0, frame);
+  let idx = 0;
   for (let i = 0; i < s.times.length; i++) {
     if (s.times[i] <= f) idx = i;
     else break;
@@ -121,11 +122,11 @@ export const tableStateAt = (frame: number): CellState[][] => {
 
 /** a key that changes only when some cell changes (lets us skip texture redraws) */
 export const stateKeyAt = (frame: number) => {
-  const f = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES;
+  const f = Math.max(0, frame);
   let key = 0;
   for (const rowS of SCHEDULES)
     for (const s of rowS) {
-      let idx = s.times.length - 1;
+      let idx = 0;
       for (let i = 0; i < s.times.length; i++) {
         if (s.times[i] <= f) idx = i;
         else break;
@@ -152,27 +153,36 @@ export type CameraSetup = {
 };
 
 export const CAMERAS: Record<"v1" | "v2", CameraSetup> = {
-  // v1 was solved from grid landmarks of the reference (scripts/fit-camera-B.py,
-  // pinhole fit rms 3.9 px); k adds the slight barrel bend of the reference rows
-  v1: { fov: 11.86, k: -0.012, position: [15.45, -20.654, 23.192], target: [7.71, 1.969, 0], roll: 14.68, focus: 34.5 },
+  // v1 is solved from the reference (scripts/fit-camera-B.py): 5 row edges detected
+  // across the whole frame (rms 1.2 px) plus the price-column edge landmarks; the
+  // column widths above were measured from the same fit. The reference rows are
+  // straight, so there is no lens distortion.
+  v1: { fov: 30.49, k: 0, position: [14.986, -1.373, 14.082], target: [8.135, 3.972, 0], roll: 14.3, focus: 15.6 },
   v2: { fov: 24, k: -0.012, position: [-2.5, -7.0, 9.5], target: [4.2, 6.0, 0], roll: -18, focus: 16.5 },
 };
 
 /**
- * Slow vertical camera drift measured from the reference (image shift in units of
- * frame height), as a 4-harmonic Fourier series over the 10 s loop - so it loops.
- * Coefficients: a0, then (cos k, sin k) for k = 1..4.
+ * Slow camera drift measured from the reference by phase correlation (image shift
+ * in units of frame height, vertical and horizontal), each a 4-harmonic Fourier
+ * series over the 10 s clip. Coefficients: a0, then (cos k, sin k) for k = 1..4.
+ * The reference's drift returns to its start at the end of the clip, and so does this.
  */
 export const DRIFT_FOURIER = [-0.01109, 0.01377, -0.0008, -0.00243, 6e-5, -0.00041, -0.00319, 0.00077, 0.00028];
+export const DRIFT_X_FOURIER = [0.01416, -0.01071, -0.00089, -0.00318, 0.00016, 0.00034, -0.00183, -0.00076, 0.00089];
 
-export const driftAt = (frame: number) => {
+const fourierAt = (c: number[], frame: number) => {
   const t = frame / DURATION_IN_FRAMES;
-  let v = DRIFT_FOURIER[0];
+  let v = c[0];
   for (let k = 1; k <= 4; k++) {
-    v += DRIFT_FOURIER[2 * k - 1] * Math.cos(2 * Math.PI * k * t) + DRIFT_FOURIER[2 * k] * Math.sin(2 * Math.PI * k * t);
+    v += c[2 * k - 1] * Math.cos(2 * Math.PI * k * t) + c[2 * k] * Math.sin(2 * Math.PI * k * t);
   }
-  return v - (DRIFT_FOURIER[0] + DRIFT_FOURIER[1] + DRIFT_FOURIER[3] + DRIFT_FOURIER[5] + DRIFT_FOURIER[7]); // 0 at frame 0
+  return v - (c[0] + c[1] + c[3] + c[5] + c[7]); // 0 at frame 0
 };
+
+/** vertical drift (frame heights) */
+export const driftAt = (frame: number) => fourierAt(DRIFT_FOURIER, frame);
+/** horizontal drift (frame heights) */
+export const driftXAt = (frame: number) => fourierAt(DRIFT_X_FOURIER, frame);
 
 /** floating dust (bokeh specks) */
 export const DUST = { count: 150, seed: 99, drift: 0.25, size: [0.014, 0.035] as const };

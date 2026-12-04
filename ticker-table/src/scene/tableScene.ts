@@ -27,7 +27,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { DUST, TABLE_X0, driftAt, stateKeyAt, tableStateAt, type CameraSetup } from "../config";
+import { DUST, TABLE_X0, driftAt, driftXAt, stateKeyAt, tableStateAt, type CameraSetup } from "../config";
 import { LOOK, PALETTE } from "../look";
 import { DitherEffect } from "../lib/dither";
 import { LensEffect, overscanFor } from "../lib/lens";
@@ -253,9 +253,9 @@ export const createTableScene =
           tex.needsUpdate = true;
           paintedKey = key;
         }
-        // measured camera drift = a pure vertical image shift (lens shift)
+        // measured camera drift = an image shift (lens shift), vertical and horizontal
         const shift = driftAt(frame) * height;
-        camera.setViewOffset(width, height, 0, shift, width, height);
+        camera.setViewOffset(width, height, driftXAt(frame) * height, shift, width, height);
         camera.updateProjectionMatrix();
         dustMat.uniforms.uPhase.value = frame / 300;
         grain.setFrame(frame);

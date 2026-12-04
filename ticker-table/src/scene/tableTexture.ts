@@ -58,7 +58,7 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
       gs.addColorStop(1, "rgba(6,10,18,0.6)");
       ctx.fillStyle = gs;
       ctx.fillRect(x, yTop + h - bev * 1.6, w, bev * 1.6);
-      ctx.fillStyle = light ? "rgba(235,242,250,0.35)" : "rgba(150,175,205,0.25)";
+      ctx.fillStyle = light ? "rgba(235,242,250,0.55)" : "rgba(170,195,225,0.45)";
       ctx.fillRect(x, yTop, Math.max(1, bev * 0.5), h);
 
       // text
@@ -77,7 +77,8 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
       } else if (kind === "ticker") {
         // arrow
         const ax = x + w * 0.16;
-        const s = fs * 0.32;
+        const s = fs * 0.24;
+        ctx.fillStyle = light ? PALETTE.arrowOnLight : PALETTE.arrowOnBlue;
         ctx.beginPath();
         if (cell.arrow >= 0) {
           ctx.moveTo(ax - s, cy + s * 0.6);
@@ -90,6 +91,7 @@ export const paintTable = (ctx: CanvasRenderingContext2D, px: number, state: Cel
         }
         ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = light ? PALETTE.text : PALETTE.textOnBlue;
         ctx.textAlign = "right";
         ctx.fillText(cell.text, x + w * 0.93, cy);
       } else {

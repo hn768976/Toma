@@ -5,22 +5,25 @@
  */
 export const PALETTE = {
   // light (silver) rows: top of tile / bottom of tile
-  lightTop: "#a6b5c6",
-  lightBottom: "#8d9cb0",
+  lightTop: "#b4c3d4",
+  lightBottom: "#a6b5c8",
   // blue rows
-  blueTop: "#456287",
-  blueBottom: "#334f70",
+  blueTop: "#3f5b7b",
+  blueBottom: "#35506f",
   // thin gaps between tiles
-  gap: "#111822",
+  gap: "#232d3b",
   // bevel highlight on the upper edge of each tile
   bevel: "#dfe8f2",
   /** the wider channel left of the ticker column */
-  groove: "#2c3848",
+  groove: "#232d3b",
   text: "#05080d",
+  /** arrows in the ticker column: light, not black */
+  arrowOnLight: "#7f93ad",
+  arrowOnBlue: "#e9f0f8",
   textOnBlue: "#04070c",
   dust: "#e8f0ff",
   // atmosphere colour the far table fades into
-  haze: "#22303f",
+  haze: "#2c4058",
   /** veil colour (thin haze over the whole frame) */
   veil: "#6d7f96",
   light: "#f2f6ff",
@@ -50,10 +53,10 @@ export const LOOK = {
   /** texture resolution of the table canvas (px) */
   textureSize: 4096,
   // display grade
-  grade: { black: 0.055, lift: 0.0, white: 1.0, gamma: 1.0, saturation: 1.0, shadowTint: "#ffffff", highlightTint: "#ffffff" },
+  grade: { black: 0.055, lift: 0.0, white: 1.0, gamma: 1.0, saturation: 0.9, shadowTint: "#ffffff", highlightTint: "#ffffff" },
   // 6. lens
   /** depth of field; the focus distance belongs to each camera (config.ts CAMERAS) */
-  dof: { focusRange: 5.0, bokehScale: 4.0, resolutionScale: 0.25, tilt: 0.0 },
+  dof: { focusRange: 4.0, bokehScale: 5.0, resolutionScale: 0.25, tilt: 0.0 },
   /** unsharp mask (amount, radius in 1080p pixels) */
   sharpen: { amount: 1.0, radius: 1.0 },
   vignetteOffset: 0.35,
