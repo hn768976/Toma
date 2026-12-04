@@ -16,3 +16,5 @@
 04-V2-watercolor-smoke.mp4 rc=0 seconds=178.602051810 (final, after visual review round 3)
 02-V2-particle-wave.mp4 rc=0 seconds=142.990286704 (final, V2 camera exposure/DOF compensation after V2 review round 3)
 04-V2-watercolor-smoke.mp4 rc=0 seconds=181.034354617 (final, V2 palette moved to indigo ink on neutral paper after V2 review round 1)
+01-V1-particle-wave.mp4 rc=0 seconds=90.263472526 (smaller bokeh: dust cap 28 px, cocScaleFar 450, user request)
+02-V2-particle-wave.mp4 rc=0 seconds=105.304204443 (smaller bokeh: dust cap 28 px, cocScaleFar 450, user request)

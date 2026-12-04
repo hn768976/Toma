@@ -15,20 +15,20 @@
  "duration_ok": true,
  "decode_errors": "",
  "decode_ok": true,
- "mean_luma_min": 28.78,
- "mean_luma_max": 29.6,
+ "mean_luma_min": 27.67,
+ "mean_luma_max": 28.67,
  "black_frames": 0,
  "frozen_frames": 0,
- "consecutive_diff_median": 2.801,
- "consecutive_diff_max": 3.257,
- "max_mean_luma_jump": 0.208,
- "median_mean_luma_jump": 0.085,
- "loop_seam_diff_last_to_first": 2.907,
+ "consecutive_diff_median": 3.037,
+ "consecutive_diff_max": 3.545,
+ "max_mean_luma_jump": 0.226,
+ "median_mean_luma_jump": 0.089,
+ "loop_seam_diff_last_to_first": 3.206,
  "frames_ok": true,
  "loop_seam_ok": true,
  "banding_window_xy": [
   0,
   0
  ],
- "banding_longest_flat_run_px": 114
+ "banding_longest_flat_run_px": 124
 }

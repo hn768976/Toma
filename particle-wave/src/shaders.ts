@@ -81,6 +81,7 @@ uniform float uCocScale;
 uniform float uCocPower;
 uniform float uCocScaleFar;
 uniform float uCocMax;
+uniform float uDustCocMax;  // separate (smaller) blur cap for the floating dust bokeh, px @4K
 uniform float uDotWorld;
 uniform float uMinDot;
 
@@ -196,7 +197,8 @@ void main() {
   }
   float corePx = uDotWorld * sizeMul * uProjPx / d;
   float cocK = d < uFocus ? uCocScale : uCocScaleFar;
-  float coc = min(cocK * uPxScale * pow(abs(d - uFocus) / d, uCocPower), uCocMax * uPxScale);
+  float cocCap = aKind > 0.5 ? uDustCocMax : uCocMax;
+  float coc = min(cocK * uPxScale * pow(abs(d - uFocus) / d, uCocPower), cocCap * uPxScale);
   coc += extraCoc * uPxScale;
   // glitter only reads where it is in focus; defocused glitter melts into the haze
   if (sparkle > 0.0) bright *= mix(1.0, sparkle, exp(-coc / (35.0 * uPxScale)));

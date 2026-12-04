@@ -113,6 +113,7 @@ export const createEngine = (
       uCocPower: { value: LOOK.cocPower },
       uCocScaleFar: { value: LOOK.cocScaleFar * cam.dofScale },
       uCocMax: { value: LOOK.cocMaxPx },
+      uDustCocMax: { value: LOOK.dustCocMaxPx },
       uDotWorld: { value: LOOK.dotWorldSize },
       uMinDot: { value: LOOK.minDotPx },
       uWaveK: {

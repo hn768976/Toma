@@ -19,6 +19,21 @@
 - No AI generators, stock footage or images were used, and nothing from the references was copied.
 - There are no logos, text or watermarks.
 
+> **Revision, smaller bokeh in 01 and 02 (requested after delivery).**
+> - **What changed:** the floating-dust bokeh now has its own size cap, `LOOK.dustCocMaxPx` = 28 px at 4K (about 14 px at 1080p; it was up to 100 px at 4K, about 50 px at 1080p). Dust intensity went from 2.5 to 1.0, so the smaller discs don't become hard white dots. The surface's far-side blur went from `cocScaleFar` 750 to 450, so the circles on the far band of the wave are smaller too. The streak and the soft-focus foreground are unchanged.
+> - **Re-checks:** both videos were re-rendered and every step 8 check re-run.
+>   - specs, duration, decode, frame scan: PASS;
+>   - loop seam: PASS. 01: 4.06 vs median step 3.74, max 4.07. 02: 3.21 vs 3.04, max 3.55;
+>   - LoopCheck V1 and V2: identical;
+>   - determinism, frame 195: byte-identical (sha256 `f6c9398f84215e22…`);
+>   - banding: PASS. Longest flat run 17 px (01) and 124 px (02, near-black sky);
+>   - ZIP test: PASS;
+>   - distinctness sheet: rebuilt.
+> - **Look over time, 01 V1:** p50 −5.9%, p95 +9.1% (now within target), p99 −2.1%. Smaller, brighter specks raise glow r50/r25 (+325% / +190%). That is the expected effect of tighter bokeh.
+> - **Look over time, 02 V2:** p50 −11.4%, p95 +12.0%.
+> - **Render times:** 01 took 90 s (0.23 s/frame) and 02 took 105 s (0.27 s/frame). Smaller discs draw faster.
+> - **Not re-reviewed:** no new visual sub-agent round was run, because this change was your direct request. Sections 2–5 below show the values from before this revision.
+
 ---
 
 ## 1. Step 2 analysis

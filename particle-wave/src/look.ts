@@ -34,7 +34,7 @@ export const LOOK = {
 
   // 3. Atmosphere
   fogDensity: 0.04, // exp2 fog towards the background colour, per world unit of camera distance
-  dustIntensity: 2.5,
+  dustIntensity: 1.0,
   dustColor: "#56c8ff",
 
   // 4. Glow / bloom (two widths: tight + wide)
@@ -45,9 +45,10 @@ export const LOOK = {
 
   // Depth of field: circle-of-confusion diameter (px @4K) = cocScale(Far) * (|d - focus| / d) ^ cocPower
   cocScale: 800, // near side (between camera and focus)
-  cocScaleFar: 750, // far side: the distant crest melts into a soft streak
+  cocScaleFar: 450, // far side: the distant crest melts into a soft streak
   cocPower: 2.0, // >1 keeps a wider band sharp around the focus distance
-  cocMaxPx: 100,
+  cocMaxPx: 100, // largest blur circle on the surface
+  dustCocMaxPx: 28, // largest bokeh circle of the floating dust (keeps the bokeh small)
   dotWorldSize: 0.0125, // in-focus dot diameter (world units)
   minDotPx: 3.6, // smallest rendered sprite (px @4K); smaller dots keep their energy but not their size
 

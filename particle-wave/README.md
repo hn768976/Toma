@@ -59,6 +59,8 @@ because the reference's static camera is part of its calm, hypnotic feel.
 - **Colours, light, glow, fog, grain, depth of field:** `src/look.ts`, shared by V1 and V2.
   - `dotColor`, `dotShadowColor`, `sparkleColor`, `ridgeGlowColor`, `dustColor`, `bgCentre`/`bgEdge`
   - `exposure`, `bloomTight`/`bloomWide`, `cocScale`/`cocScaleFar` (blur), `grain`, `vignette`
+  - Bokeh size: `dustCocMaxPx` (largest floating-dust circle, px @4K; smaller = smaller bokeh) and
+    `cocMaxPx` (largest blur circle on the surface). `dustIntensity` sets how bright the dust is.
 - **Counts, layout, timing, cameras:** `src/config.ts`.
   - Duration: `DURATION_IN_FRAMES`.
   - Dot density: `GRID.dotSpacing`/`rowSpacing`. Sparkles: `SPARKLE.fraction`. Dust: `DUST.count`.
@@ -84,8 +86,8 @@ Measured on the build machine (software GL via ANGLE, no GPU):
 
 | Composition | 1080p measured (`--scale=0.5`) | 4K estimate (`--scale=1`) |
 |---|---|---|
-| `V1-particle-wave` | 125 s total, 0.32 s/frame | ≈ 1.3 s/frame, ≈ 8 min total |
-| `V2-particle-wave` | 143 s total, 0.37 s/frame | ≈ 1.5 s/frame, ≈ 10 min total |
+| `V1-particle-wave` | 90 s total, 0.23 s/frame | ≈ 0.9 s/frame, ≈ 6 min total |
+| `V2-particle-wave` | 105 s total, 0.27 s/frame | ≈ 1.1 s/frame, ≈ 7 min total |
 
 The 4K figures are estimates: 4K has 4× the pixels of 1080p, and the work here is almost entirely
 per-pixel shading, so time scales about 4×. Only single 4K frames were rendered (to test the
