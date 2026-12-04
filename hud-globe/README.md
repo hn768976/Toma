@@ -53,11 +53,11 @@ Measured on a 4-core cloud container with software GL (SwiftShader/ANGLE). A mac
 **The change is the colour palette:** the mint-green terminal becomes an **amber/gold terminal**. Everything else is identical: every element, light direction, timing, camera move, bloom and grain.
 
 The V2 palette is derived from the V1 palette in code (`PALETTE_V2` in `src/config.ts`):
-- Every colour keeps its lightness and saturation; only the hue moves.
+- Every colour keeps its saturation and its luminance (perceived brightness, matched in linear light); only the hue moves.
 - The greens map to an amber band (hue 30–52°).
-- The cool blue-teal shadows map to a deep warm red-brown (hue 14°).
+- The cool blue-teal shadows map to a deep warm brown (hue 22°).
 
-As a result, the brightness, contrast and split-tone structure of V2 match V1 exactly.
+As a result, the brightness, contrast and split-tone structure of V2 match V1 (measured mean luminance 0.130 against 0.126, and 16.9 % against 16.8 % of pixels below 5 %).
 
 Why the palette:
 - The reference is a monochrome, colour-graded design, so the colour is its most recognisable property and a palette swap reads at a glance.

@@ -97,8 +97,8 @@ export const PALETTE_V1: Palette = {
 };
 
 // Version 2: the same design graded as an amber / gold trading terminal.
-// Every V1 colour keeps its lightness and saturation; only the hue moves, so brightness,
-// contrast and the split-tone structure stay identical: greens → amber/gold, the cool
+// Every V1 colour keeps its saturation and its luminance; only the hue moves, so brightness,
+// contrast and the split-tone structure stay the same: greens → amber/gold, the cool
 // blue-teal shadows → deep warm red-brown.
 const hexToHsl = (hex: string): [number, number, number] => {
   const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
@@ -115,11 +115,21 @@ const hslToHex = (h: number, s: number, l: number) => {
   const t = (v: number) => Math.round(Math.min(1, Math.max(0, v + m)) * 255).toString(16).padStart(2, "0");
   return `#${t(r)}${t(g)}${t(b)}`;
 };
-export const AMBER = { hueAt160: 38, slope: 0.4, shadowHue: 14, shadowFrom: 185 };
+export const AMBER = { hueAt160: 38, slope: 0.4, shadowHue: 22, shadowFrom: 185 };
+// relative luminance (linear light), so the swap keeps how bright each colour looks, not just HSL lightness
+const toLin = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const toSrgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+const linRgb = (hex: string) => [1, 3, 5].map((i) => toLin(parseInt(hex.slice(i, i + 2), 16) / 255));
+const luma = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const amber = (hex: string) => {
   const [h, s, l] = hexToHsl(hex);
   const nh = h >= AMBER.shadowFrom ? AMBER.shadowHue : AMBER.hueAt160 + (h - 160) * AMBER.slope;
-  return hslToHex(h >= AMBER.shadowFrom ? nh : Math.min(52, Math.max(30, nh)), s, l); // clamp to the amber band (no reds, no olives)
+  const swapped = hslToHex(h >= AMBER.shadowFrom ? nh : Math.min(52, Math.max(30, nh)), s, l); // clamp to the amber band (no reds, no olives)
+  // match the V1 colour's luminance
+  const a = linRgb(hex), b = linRgb(swapped);
+  const k = luma(b) > 0 ? luma(a) / luma(b) : 1;
+  const t = (v: number) => Math.round(Math.min(1, Math.max(0, toSrgb(Math.min(1, v * k)))) * 255).toString(16).padStart(2, "0");
+  return `#${t(b[0])}${t(b[1])}${t(b[2])}`;
 };
 export const PALETTE_V2: Palette = Object.fromEntries(
   Object.entries(PALETTE_V1).map(([k, v]) => [k, k === "name" ? "amber terminal" : amber(v)]),
