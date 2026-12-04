@@ -86,5 +86,5 @@ export const CAMERA_V1 = {
 // perspective and the focus band visibly change over the shot.
 export const CAMERA_V2 = {
   from: {target: [8.0, -1.5], offset: [-15.5, -4.0, 13.5], fov: 38} as CameraKey,
-  to: {target: [-6.0, 2.0], offset: [2.5, -6.5, 12.5], fov: 38} as CameraKey,
+  to: {target: [-6.0, 2.0], offset: [3.0, -8.0, 15.3], fov: 38} as CameraKey,
 };
