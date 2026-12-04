@@ -41,6 +41,10 @@ export const COLORS = {
 // fine dark screen-door mesh over the whole wall (world units)
 export const MESH = {step: 0.1, line: 0.022, alpha: 0.2, color: "#020410"};
 
+// weight of line strokes (rings, line charts, area edges, gauges) relative to
+// the original design; < 1 = thinner, finer lines
+export const STROKE = 0.65;
+
 // share of widgets per type (relative weights)
 export const WIDGET_MIX = {
   donut: 4.5,

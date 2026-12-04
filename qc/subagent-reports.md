@@ -403,3 +403,17 @@ No light rays or dust are visible in either image.
 9. **Timing.** In the reference the widgets drift steadily and the content does not change much. In the attempt the amount of content and the layout change a lot from frame to frame.
 
 **The two questions.** Yes, the camera change is clearly visible. In the reference the camera slides past a fixed, steeply angled plane, keeping the same angle and distance. In the attempt the camera moves in and turns: the plane goes from steeply angled in attempt-1 to almost face-on and close in attempt-3. Apart from the camera, the concept is the same: a dark-blue HUD dashboard of infographics with depth-of-field blur. The quality is not the same, though. The attempt is noticeably sparser, chunkier and more repetitive, so it loses the reference's dense, finely detailed, professional data-wall look.
+
+## Visual match HUD V2 round 2
+
+1. **Line weight and detail.** The reference is built from thin, crisp lines: line charts with dot nodes, thin tick marks, small numerals and labels ("DATA 12", "001/180"), and fine bar stacks. The attempt uses thick, rounded strokes. Its wave lines look like soft tubes or ribbons, which the reference does not have. Most of the fine detail is missing, and the result looks heavier and more "plastic".
+2. **Variety.** The attempt repeats the same few templates many times: MAX ring, CORE number ring, SYNC list, wave-area chart, donut. Its large, legible words (MAX, CORE, SYNC, DATA) read as generic. The reference has many more widget types, such as stacked translucent mountain charts, bar-up/bar-down mirrored charts, a pie with a hole, a bell curve and grouped bubbles, and its text is tiny.
+3. **Colour.** The reference is a saturated blue-violet with bright cyan highlights and vivid amber-orange. The attempt is more muted and greyish: pale, milky cyan and salmon-orange. Its overall contrast is lower.
+4. **Dark areas and lighting.** The reference has deep near-black corners, mainly left and bottom-left. It also has a strong blue-violet haze or bloom at the top-right and right edge. The attempt's darks are a flatter, uniform navy, with only a weak haze at the top-right (frame 1) and none in frame 3.
+5. **Panels.** The reference shows distinct semi-transparent rectangular tiles with faint borders over a visible dot grid. In the attempt the tile edges are much fainter, so the content reads as loose widgets on a single sheet.
+6. **Depth of field.** Both have a sharp middle band with blur toward the edges. Attempt frame 1 blurs the whole right half into heavy bokeh, filled with dense, tiny receding widgets. That area is busier and more cluttered than anything in the reference.
+7. **Glow.** The reference's glow is subtle and the edges stay crisp. The attempt's in-focus strokes are soft, and its glow is diffuse and low-contrast.
+8. **Fill.** Both frames are about 75–80% filled. Attempt frame 3 has slightly more empty dark space at the top-left and top.
+9. **Particles.** Neither set has floating particles. Both have a dot or line grid, and the reference's grid is a little more visible.
+
+The camera change is clearly visible. The attempt moves from a steep oblique angle (frame 1) to a more frontal, downward-tilted view (frame 3), while the reference keeps a steady oblique drift. The concept is the same (a perspective HUD data wall with depth of field in blue, cyan and orange), but the quality is not equal. The attempt is cruder and more repetitive, with thick strokes, muted colour and flatter lighting.

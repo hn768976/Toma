@@ -1,0 +1,4 @@
+V1-led-wall frame 150 cold: 6140a139c5c13178bd70a6864611caae  seq: 6140a139c5c13178bd70a6864611caae  PASS
+V2-led-wall frame 150 cold: d24d7b8db05798a58fd2b9e01a821772  seq: d24d7b8db05798a58fd2b9e01a821772  PASS
+V1-hud-dashboard frame 300 cold: 4e9df54fc2e7efaaf1a84192235c47b8  seq: 4e9df54fc2e7efaaf1a84192235c47b8  PASS
+V2-hud-dashboard frame 300 cold: 85cb21856238a822f48102c17a05f3e5  seq: 85cb21856238a822f48102c17a05f3e5  PASS

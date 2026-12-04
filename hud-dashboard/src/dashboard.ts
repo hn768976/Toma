@@ -3,7 +3,7 @@
 // texture is a pure function of the frame number.  The tile repeats
 // seamlessly (rows and panels sum exactly to TILE units).
 import {noise2D} from "@remotion/noise";
-import {COLORS, LIFE, MESH, SEED, TILE, WIDGET_MIX} from "./config";
+import {COLORS, LIFE, MESH, SEED, TILE, WIDGET_MIX, STROKE} from "./config";
 
 export function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -267,7 +267,7 @@ const DRAW: Record<Kind, DrawFn> = {
     const cx = wd.w / 2;
     const cy = wd.h / 2;
     const val = (0.35 + 0.55 * wd.r[0]) * grow(age, 1.2) + 0.04 * Math.sin(t * 0.8 + wd.r[1] * 6);
-    c.lineWidth = R * 0.09;
+    c.lineWidth = (R * 0.09) * STROKE;
     c.strokeStyle = COLORS.deepBlue;
     c.globalAlpha *= 0.9;
     c.beginPath();
@@ -278,7 +278,7 @@ const DRAW: Record<Kind, DrawFn> = {
     c.beginPath();
     c.arc(cx, cy, Math.max(0, R), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * val);
     c.stroke();
-    c.lineWidth = R * 0.03;
+    c.lineWidth = (R * 0.03) * STROKE;
     c.strokeStyle = COLORS.blue;
     c.beginPath();
     c.arc(cx, cy, Math.max(0, R * 0.72), 0, Math.PI * 2);
@@ -296,13 +296,13 @@ const DRAW: Record<Kind, DrawFn> = {
       const rr = R * (1 - i * 0.2);
       const len = (0.35 + 0.5 * wd.r[i]) * grow(age, 1 + i * 0.2);
       const st = wd.r[i + 3] * Math.PI * 2 + t * (0.15 + 0.1 * i) * (i % 2 ? -1 : 1);
-      c.lineWidth = R * (i === 0 ? 0.05 : 0.035);
+      c.lineWidth = (R * (i === 0 ? 0.05 : 0.035)) * STROKE;
       c.strokeStyle = cols[i];
       c.beginPath();
       c.arc(cx, cy, Math.max(0, rr), st, st + Math.PI * 2 * len);
       c.stroke();
     }
-    c.lineWidth = R * 0.02;
+    c.lineWidth = (R * 0.02) * STROKE;
     c.strokeStyle = COLORS.deepBlue;
     c.beginPath();
     c.arc(cx, cy, Math.max(0, R * 1.12), 0, Math.PI * 2);
@@ -322,7 +322,7 @@ const DRAW: Record<Kind, DrawFn> = {
     }
     c.globalAlpha *= 0.6;
     c.strokeStyle = COLORS.label;
-    c.lineWidth = 0.02;
+    c.lineWidth = (0.02) * STROKE;
     c.setLineDash([0.06, 0.08]);
     c.beginPath();
     c.moveTo(0, wd.h * 0.2);
@@ -351,7 +351,7 @@ const DRAW: Record<Kind, DrawFn> = {
     }
     c.globalAlpha = Math.min(1, c.globalAlpha / 0.85);
     c.strokeStyle = COLORS.cyan;
-    c.lineWidth = 0.02;
+    c.lineWidth = (0.02) * STROKE;
     c.beginPath();
     peaks.forEach(([x, y], i) => (i ? c.lineTo(x, y - 0.12) : c.moveTo(x, y - 0.12)));
     c.stroke();
@@ -368,7 +368,7 @@ const DRAW: Record<Kind, DrawFn> = {
     const series = wd.accent === COLORS.orange ? [COLORS.orange, COLORS.cyan] : [COLORS.cyan, COLORS.blue];
     series.forEach((col, s) => {
       c.strokeStyle = col;
-      c.lineWidth = s ? 0.035 : 0.045;
+      c.lineWidth = (s ? 0.035 : 0.045) * STROKE;
       c.beginPath();
       const pts: [number, number][] = [];
       for (let i = 0; i <= n * g; i++) {
@@ -414,7 +414,7 @@ const DRAW: Record<Kind, DrawFn> = {
       } else {
         // the top edge only (an open line, not an outline)
         c.strokeStyle = wd.accent === COLORS.orange ? COLORS.orange : COLORS.cyan;
-        c.lineWidth = 0.03;
+        c.lineWidth = (0.03) * STROKE;
         c.stroke();
       }
     }
@@ -453,7 +453,7 @@ const DRAW: Record<Kind, DrawFn> = {
     c.fillStyle = grad;
     c.fill();
     c.strokeStyle = COLORS.label;
-    c.lineWidth = 0.02;
+    c.lineWidth = (0.02) * STROKE;
     c.beginPath();
     c.moveTo(0, wd.h);
     c.lineTo(wd.w, wd.h);
