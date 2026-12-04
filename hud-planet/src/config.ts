@@ -28,12 +28,12 @@ export const PLANET = {
   splashCentre: [279, 182] as Vec2, // splash on the planet (design units)
   splashRadius: 66,
   coreCentre: [272, 183] as Vec2,
-  coreRadius: 25,
+  coreRadius: 29,
   spinDegPerSec: 1.6, // slow rotation of the surface texture
   rings: {
     rim: [1.6, 1.85] as Span,
     redThin: { r: 119, span: [1.45, 1.8] as Span },
-    redDash: { r: 130, span: [1.5, 1.85] as Span, dashes: 26, degPerSec: 2.2 },
+    redDash: { r: 130, span: [1.5, 1.85] as Span, dashes: 44, degPerSec: 2.2 },
     dots: { r: 140, span: [1.3, 1.6] as Span, count: 90, from: 95, to: 265 },
     bigArc: { r: 152, from: 156, to: 321.6, span: [1.2, 1.5] as Span },
   },
@@ -47,8 +47,9 @@ export const DIAMOND = {
   outline: [0.62, 0.88] as Span,
   cubeR: 25,
   cube: [0.7, 0.95] as Span,
-  splash: [0.42, 1.1] as Span, // ink growth (starts as scattered shards)
-  dots: { at: [[468, 275], [492, 299], [460, 307]] as Vec2[], span: [0.5, 0.7] as Span },
+  splash: [0.3, 1.8] as Span, // ink growth (starts as scattered shards)
+  fill: [2.0, 7.0] as Span, // ink then spreads inward over the diamond
+  dots: { at: [[468, 290], [476, 296], [466, 298]] as Vec2[], span: [0.3, 0.45] as Span },
   smallRing: { at: [473, 292] as Vec2, r: 5, span: [0.55, 0.7] as Span },
 };
 
@@ -62,7 +63,7 @@ export const BOTTOM_CIRCLE = {
   centre: [407, 333] as Vec2,
   ring: { r: 43, span: [0.7, 0.95] as Span },
   redRing: { r: 52, span: [0.85, 1.1] as Span },
-  triangle: { r: 24, span: [0.9, 1.2] as Span },
+  triangle: { r: 24, span: [0.9, 1.2] as Span, fill: [10.0, 13.0] as Span },
 };
 
 export const GEAR = {
@@ -103,7 +104,7 @@ export const CURVES: Curve[] = [
   { pts: [[152, 247], [175, 300], [270, 345], [352, 328]], color: "line", span: [1.4, 1.8] },
   { pts: [[635, 302], [660, 300], [672, 345], [700, 345]], color: "line", span: [0.9, 1.2] },
   { pts: [[548, 124], [585, 124], [600, 104], [634, 104]], color: "line", span: [1.6, 2.0] },
-  { pts: [[522, 72], [605, 60], [612, 178], [592, 214]], color: "accent", span: [1.5, 1.9] },
+  { pts: [[536, 100], [578, 140], [548, 172], [556, 207]], color: "line", span: [1.5, 1.9] },
   { pts: [[285, 395], [300, 360], [330, 345], [355, 340]], color: "line", span: [1.2, 1.5] },
   { pts: [[441, 345], [455, 360], [500, 365], [528, 372]], color: "line", span: [1.4, 1.8] },
 ];
@@ -124,50 +125,56 @@ export type TextBlock = {
 };
 export const TEXTS: TextBlock[] = [
   // over the planet
-  { at: [283, 176], size: 6, n: 15, color: "accent", span: [1.8, 2.3], seed: 1 },
-  { at: [325, 186], size: 2.4, n: 30, lines: 2, lineGap: 4, color: "accent", span: [1.9, 2.4], seed: 2 },
+  { at: [283, 168], size: 7, n: 13, color: "accent", span: [1.8, 2.3], seed: 1 },
+  { at: [283, 186], size: 11, n: 3, color: "accent", span: [2.0, 2.3], seed: 29, big: true },
+  { at: [325, 186], size: 3.0, n: 30, lines: 2, lineGap: 4, color: "accent", span: [1.9, 2.4], seed: 2 },
   // under the gear
   { at: [432, 192], size: 13, n: 3, color: "line", span: [3.45, 3.75], seed: 3, big: true },
   { at: [434, 210], size: 5, n: 10, lines: 2, lineGap: 8, color: "line", span: [3.5, 3.85], seed: 4 },
   { at: [432, 233], size: 7, n: 6, color: "accent", span: [3.8, 4.1], seed: 5, blink: 4.3 },
-  { at: [470, 229], size: 2.2, n: 8, lines: 6, lineGap: 5.5, color: "accent", span: [3.9, 4.3], seed: 6 },
+  { at: [470, 229], size: 2.75, n: 8, lines: 6, lineGap: 5.5, color: "accent", span: [3.9, 4.3], seed: 6 },
   // right of the triangle
   { at: [713, 306], size: 5, n: 10, color: "line", span: [1.2, 1.6], seed: 7 },
-  { at: [713, 318], size: 2.4, n: 26, lines: 2, lineGap: 4, color: "accent", span: [1.3, 1.7], seed: 8 },
+  { at: [713, 318], size: 3.0, n: 26, lines: 2, lineGap: 4, color: "accent", span: [1.3, 1.7], seed: 8 },
   { at: [714, 389], size: 5, n: 5, color: "accent", span: [1.4, 1.7], seed: 9 },
   { at: [714, 400], size: 4, n: 9, lines: 4, lineGap: 8, color: "line", span: [1.5, 2.1], seed: 10, blink: 5.1 },
   // top-right panel
   { at: [645, 88], size: 3.2, n: 16, color: "accent", span: [1.9, 2.3], seed: 11 },
-  { at: [645, 96], size: 2.4, n: 30, color: "dim", span: [1.95, 2.35], seed: 12 },
-  { at: [645, 106], size: 2.6, n: 11, lines: 7, lineGap: 7.2, color: "dim", span: [2.0, 2.6], seed: 13, blink: 3.7 },
+  { at: [645, 96], size: 3.0, n: 30, color: "dim", span: [1.95, 2.35], seed: 12 },
+  { at: [645, 106], size: 3.25, n: 11, lines: 7, lineGap: 7.2, color: "dim", span: [2.0, 2.6], seed: 13, blink: 3.7 },
   { at: [719, 126], size: 3.4, n: 7, color: "line", span: [2.2, 2.5], seed: 14 },
   // right text block
   { at: [713, 198], size: 6, n: 15, color: "line", span: [3.4, 3.7], seed: 15 },
   { at: [713, 217], size: 9, n: 3, color: "line", span: [3.45, 3.7], seed: 16, big: true },
-  { at: [736, 212], size: 2.6, n: 26, lines: 3, lineGap: 4.4, color: "line", span: [3.5, 3.8], seed: 17 },
+  { at: [736, 212], size: 3.25, n: 26, lines: 3, lineGap: 4.4, color: "line", span: [3.5, 3.8], seed: 17 },
   // bottom panel
   { at: [541, 369], size: 5, n: 10, color: "line", span: [1.75, 2.1], seed: 18 },
-  { at: [541, 384], size: 2.4, n: 20, lines: 2, lineGap: 5, color: "line", span: [1.85, 2.2], seed: 19 },
+  { at: [541, 384], size: 3.0, n: 20, lines: 2, lineGap: 5, color: "line", span: [1.85, 2.2], seed: 19 },
   { at: [541, 405], size: 7, n: 10, color: "line", span: [1.95, 2.3], seed: 20, blink: 4.7 },
   { at: [541, 428], size: 7, n: 9, color: "line", span: [2.05, 2.4], seed: 21 },
   { at: [541, 457], size: 7, n: 4, color: "accent", span: [1.6, 1.9], seed: 22 },
-  { at: [572, 451], size: 2.2, n: 4, lines: 5, lineGap: 5, color: "dim", span: [1.8, 2.2], seed: 23 },
+  { at: [572, 451], size: 2.75, n: 4, lines: 5, lineGap: 5, color: "dim", span: [1.8, 2.2], seed: 23 },
   // bottom left
   { at: [212, 370], size: 5, n: 11, color: "accent", span: [1.6, 2.0], seed: 24 },
-  { at: [212, 380], size: 2.4, n: 18, color: "line", span: [1.7, 2.1], seed: 25 },
-  { at: [236, 389], size: 2.2, n: 10, lines: 7, lineGap: 5.5, color: "dim", span: [1.9, 2.5], seed: 28 },
-  { at: [214, 389], size: 2.2, n: 9, lines: 7, lineGap: 5.5, color: "dim", span: [1.8, 2.4], seed: 26 },
+  { at: [212, 380], size: 3.0, n: 18, color: "line", span: [1.7, 2.1], seed: 25 },
+  { at: [236, 389], size: 2.75, n: 10, lines: 7, lineGap: 5.5, color: "dim", span: [1.9, 2.5], seed: 28 },
+  { at: [214, 389], size: 2.75, n: 9, lines: 7, lineGap: 5.5, color: "dim", span: [1.8, 2.4], seed: 26 },
   { at: [292, 388], size: 5, n: 10, color: "accent", span: [1.3, 1.7], seed: 27 },
 ];
 
 // Soft coloured glow pools behind dials (additive, linear light). They fade in
 // with their element; colour keys refer to the palette.
 export const GLOW_POOLS: { at: Vec2; r: number; amount: number; color: "accent" | "line" | "ink"; span: Span }[] = [
-  { at: [566, 272], r: 70, amount: 0.05, color: "accent", span: [0.6, 1.2] },
+  { at: [590, 276], r: 110, amount: 0.07, color: "accent", span: [0.6, 1.2] },
   { at: [485, 122], r: 50, amount: 0.035, color: "accent", span: [1.5, 2.2] },
   { at: [720, 360], r: 34, amount: 0.03, color: "accent", span: [4.5, 6.5] },
   { at: [272, 438], r: 22, amount: 0.025, color: "accent", span: [5.0, 6.5] },
   { at: [565, 400], r: 55, amount: 0.03, color: "ink", span: [1.4, 2.2] },
+  // late glow-ups during the hold (the reference keeps evolving)
+  { at: [407, 336], r: 30, amount: 0.05, color: "accent", span: [10.0, 13.0] },
+  { at: [472, 293], r: 12, amount: 0.06, color: "accent", span: [11.0, 14.0] },
+  { at: [722, 356], r: 50, amount: 0.04, color: "accent", span: [10.0, 14.0] },
+  { at: [485, 110], r: 45, amount: 0.03, color: "accent", span: [6.0, 9.0] },
 ];
 
 // Background nebula: anisotropic Gaussian colour blobs (fitted to the
@@ -219,12 +226,12 @@ export const PALETTE_V1: Palette = {
   planetDeep: "#020a18",
   planetBase: "#2a86f4",
   planetLight: "#4ab2fa",
-  planetSplash: "#6cbcf2",
-  planetCore: "#00004e",
+  planetSplash: "#5cb4f6",
+  planetCore: "#0a1260",
   diamondSplash: "#5cb8f4",
   flareCore: "#ffffff",
   flareHalo: "#d0a0dc",
-  nebulaMatrix: [0.88, 0, 0, 0, 1.0, 0, 0, 0, 1.1], // slight blue bias (look-over-time check: shadows read too violet)
+  nebulaMatrix: [0.74, 0, 0, 0, 1.12, 0, 0, 0, 1.0], // less red, more green: keeps the shadow hue on the reference (look-dev)
 };
 
 // V2: amber HUD, mint accents, emerald planet, deep-green nebula with an amber glow.
@@ -234,14 +241,14 @@ export const PALETTE_V2: Palette = {
   accent: "#59f2c0",
   bar: "#ffd27a",
   gearFill: "#4a3512",
-  planetDeep: "#03271f",
-  planetBase: "#0b7a5c",
-  planetLight: "#35c99a",
-  planetSplash: "#62dcb0",
-  planetCore: "#02170f",
-  diamondSplash: "#f5bd45",
+  planetDeep: "#0b0628",
+  planetBase: "#4a2fb0",
+  planetLight: "#8466ea",
+  planetSplash: "#c0aefc",
+  planetCore: "#26109c",
+  diamondSplash: "#6fe3b8",
   flareCore: "#fffaf0",
   flareHalo: "#d6a44c",
   // navy -> deep teal-green, magenta/red -> amber
-  nebulaMatrix: [0.95, 0.15, -0.1, 0.45, 0.25, 0.35, -0.05, 0.05, 0.4],
+  nebulaMatrix: [0.95, 0.1, -0.15, 0.45, 0.35, 0.5, -0.05, 0.1, 0.55],
 };

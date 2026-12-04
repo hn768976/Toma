@@ -71,9 +71,19 @@ def main():
     jumps = np.abs(np.diff(means))
     R["max_mean_jump"] = float(jumps.max()) if len(jumps) else 0.0
     R["max_mean_jump_at"] = int(jumps.argmax() + 1) if len(jumps) else 0
-    # flicker: a jump that reverses on the next frame
-    flick = [i for i in range(1, len(means) - 1) if (means[i] - means[i - 1]) * (means[i + 1] - means[i]) < 0 and min(abs(means[i] - means[i - 1]), abs(means[i + 1] - means[i])) > 2.0]
-    R["flicker_frames"] = flick[:20]
+    # flicker: a single-frame spike. Each frame's mean is compared with a quadratic
+    # fitted through its two neighbours on each side; a smooth brightness pulse (a
+    # wave crest passing) fits the curve, a one-frame flash or drop does not.
+    X = np.array([-2, -1, 1, 2], float)
+    A = np.vstack([X * X, X, np.ones(4)]).T
+    pinv = np.linalg.pinv(A)
+    resid = np.zeros(len(means))
+    for i in range(2, len(means) - 2):
+        y = means[[i - 2, i - 1, i + 1, i + 2]]
+        resid[i] = means[i] - (pinv @ y)[2]
+    R["flicker_frames"] = [int(i) for i in np.where(np.abs(resid) > 2.0)[0]][:20]
+    R["max_spike_residual"] = float(np.abs(resid).max())
+    R["max_spike_at"] = int(np.abs(resid).argmax())
     np.save(os.path.join(a.out, f"{name}-means.npy"), means)
     # contact sheet (1 fps)
     cols = 6; rows = (len(sheet) + cols - 1) // cols

@@ -18,7 +18,7 @@ rows = [
     ("Full decode (ffmpeg -v error)", lambda q: ("no errors" if not q['decode_errors'] else q['decode_errors'][:40], not q['decode_errors'])),
     ("Black frames (mean < 0.5)", lambda q: (str(q['black_frames']), q['black_frames'] == 0)),
     ("Longest frozen run", lambda q: (f"{q['longest_frozen_run']} frames", q['longest_frozen_run'] < 15)),
-    ("Flicker frames (reversing jumps > 2/255)", lambda q: (str(len(q['flicker_frames'])) + (f" {q['flicker_frames'][:6]}" if q['flicker_frames'] else ""), len(q['flicker_frames']) == 0)),
+    ("Flicker: one-frame spikes > 2/255 off a local quadratic", lambda q: (str(len(q['flicker_frames'])) + (f" {q['flicker_frames'][:6]}" if q['flicker_frames'] else "") + f" (max {q['max_spike_residual']:.2f} at f{q['max_spike_at']})", len(q['flicker_frames']) == 0)),
     ("Largest frame-to-frame mean jump", lambda q: (f"{q['max_mean_jump']:.2f}/255 at f{q['max_mean_jump_at']}", True)),
 ]
 for name, fn in rows:

@@ -58,9 +58,9 @@ shader runs once per output pixel. A machine with a GPU is much faster.
 |---|---|
 | Grid size, wave speed, every wave family (wavelength, direction, phase, which bands are lit), the mirror-line keyframes, timing beats | `src/config.ts` |
 | Camera for Version 2 (position, target, field of view) | `src/config.ts` → `CAMERA_V2` |
-| Lamp colour ramp (dim violet → pink → peach → warm white) | `src/look.ts` → `LAMP_RAMP` |
-| Exposure, lamp size and softness, hot centre, lens texture, glow colours and sizes, veil, grain, dither, vignette | `src/look.ts` → `LOOK` |
-| Per-lamp brightness variation (seeded) | `src/config.ts` → `LED_VARIATION` |
+| Lamp colour ramp (dim violet → pink → orange → gold → white-hot centre) | `src/look.ts` → `LAMP_RAMP` |
+| Exposure, lamp size and softness, hot centre and core falloff, rim ring, LED die point, lens texture and streaks (`grating`), glow colours and sizes, spill onto unlit lamps, hot (flaring) lamps, veil, grain, dither, vignette | `src/look.ts` → `LOOK` |
+| Per-lamp brightness variation and the share of hot lamps (seeded) | `src/config.ts` → `LED_VARIATION` |
 | The intensity model (how the waves combine) | `src/waves.ts` |
 | The shader | `src/LedWall.tsx` |
 
@@ -68,9 +68,11 @@ shader runs once per output pixel. A machine with a GPU is much faster.
 
 **V2 changes the camera angle.** The wall, the animation, the colours and the
 look settings are identical to V1. V2 views the wall from an oblique 3D camera
-low on the left: a real ray–plane intersection in the shader, not a 2D skew.
-The wall recedes to the right, with true perspective foreshortening of the
-lamps and their glow.
+low on the left, about 30° off the wall's axis: a real ray–plane intersection in
+the shader, not a 2D skew. The wall recedes to the right, with true perspective
+foreshortening of the lamps and their glow. The camera is framed so the wall
+fills the picture, as it does in the reference; only the far top-right corner
+shows the wall's end.
 
 An LED wall is a physical object in a room, so seeing it from an angle is the
 most natural alternative view. It also makes the travelling waves read as depth

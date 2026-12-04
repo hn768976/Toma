@@ -77,7 +77,7 @@ export const ELLIPSES = {
 };
 
 // Per-LED brightness variation (static, seeded) and lens texture seeds.
-export const LED_VARIATION = { seed: 20261204, gainJitter: 0.15 } as const;
+export const LED_VARIATION = { seed: 20261204, gainJitter: 0.15, hotShare: 0.025 } as const;
 
 // Timing beats (seconds) – for documentation / README.
 export const BEATS = [
@@ -97,7 +97,10 @@ export const BEATS = [
 // ---------------------------------------------------------------------------
 export const CAMERA_V2 = {
   // wall is the plane z = 0, centred at the origin, 24 x 14 cell units, y up
-  position: [-15.5, -2.6, 13.2] as [number, number, number],
-  target: [2.4, 0.4, 0] as [number, number, number],
-  fovYDeg: 52,
+  // low on the left, about 30 degrees off the wall's axis; framed so the wall
+  // fills the whole picture (visual-match round 1: the old framing left the
+  // right third of the frame black)
+  position: [-10, -1.5, 14] as [number, number, number],
+  target: [-2, 0.2, 0] as [number, number, number],
+  fovYDeg: 36,
 };

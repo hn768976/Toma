@@ -40,7 +40,7 @@ uniform vec4 uPlanetLook; // ambient, expDark, expLit, surfaceScale
 uniform vec2 uPlanetLook2; // rimGlow, fibre
 uniform vec4 uWisps[NW];
 // diamond splash
-uniform vec2 uDC; uniform float uDH, uDGrow; uniform vec3 uDCol; uniform vec3 uDLook; // reach, fibre, alpha
+uniform vec2 uDC; uniform float uDH, uDGrow, uDFill; uniform vec3 uDCol; uniform vec3 uDLook; // reach, fibre, alpha
 // flare
 uniform vec2 uFC; uniform float uFlare; uniform vec3 uFCore, uFHalo; uniform vec3 uFSize, uFGain;
 // HUD
@@ -82,16 +82,16 @@ float ink(vec2 q, float R, float g, float s, float aa, out float fib){
   vec2 w = q / R;
   float r = length(w) + 1e-4;
   float ang = atan(w.y, w.x);
-  float n1 = fbm(w * 1.25 + s * 3.7 + vec2(uT * 0.03, uT * 0.017));
+  float n1 = fbm(w * 1.25 + s * 3.7 + vec2(uT * 0.012, uT * 0.007));
   float n2 = fbm(w * 3.1 + s * 1.3 + vec2(0.0, uT * 0.02));
   float spike = vnoise(vec2(ang * 22.0 + s * 5.0, 0.5)) * 0.6 + vnoise(vec2(ang * 47.0 - s, 1.5)) * 0.4;
   float field = (g * 0.7 - r) + 2.6 * (n1 - 0.5) + 0.3 * (n2 - 0.5) + 0.16 * r * (spike - 0.45);
   float streak = vnoise(vec2(ang * 70.0 + s * 9.0, r * 2.0)) * 0.65 + vnoise(vec2(ang * 140.0, r * 4.0 + s)) * 0.35;
   float px = aa / R;
-  float core = smoothstep(-px - 0.09, px + 0.03, field);
-  float fr = smoothstep(-0.3, 0.0, field + 0.08 * (streak - 0.5)) * mix(0.45, 0.9, streak);
-  fib = vnoise(vec2(ang * 34.0 + s, r * 6.0)) * 0.6 + vnoise(w * 9.0 + s) * 0.4;
-  return max(core, fr * 0.85) * step(0.001, g);
+  float core = smoothstep(-px - 0.24, px + 0.08, field); // feathered edge
+  float fr = smoothstep(-0.16, 0.0, field + 0.06 * (streak - 0.5)) * mix(0.3, 0.8, streak);
+  fib = vnoise(vec2(ang * 34.0 + s, r * 6.0)) * 0.5 + fbm(w * 4.0 + s) * 0.5;
+  return max(core, fr * 0.72) * step(0.001, g);
 }
 
 void main(){
@@ -142,9 +142,9 @@ void main(){
     if (uSplash > 0.0){
       float fib, fib2;
       float a = ink(p - uSC, uSR, uSplash, 1.0, aa, fib);
-      vec3 sc = mix(uPSplash, mix(uPSplash, vec3(0.75, 0.9, 1.0) * dot(uPSplash, vec3(0.3, 0.5, 0.2)) * 2.2, 0.5), uPlanetLook2.y * fib);
+      vec3 sc = mix(uPSplash, mix(uPSplash, uPSplash * 1.6, 0.5), uPlanetLook2.y * fib);
       pc = mix(pc, sc, a * 0.96);
-      float c = ink(p - uCC, uCR, smoothstep(0.15, 0.8, uSplash), 7.0, aa, fib2);
+      float c = ink(p - uCC, uCR, smoothstep(0.15, 0.8, uSplash), 7.0, aa * 6.0, fib2);
       pc = mix(pc, uPCore, c);
     }
     col = mix(col, pc, disc);
@@ -157,8 +157,8 @@ void main(){
   if (uSplash > 0.0){
     for (int i = 0; i < NW; i++){
       float fib;
-      float a = ink(p - uWisps[i].xy, uWisps[i].z, uSplash, uWisps[i].w, aa * 5.0, fib);
-      col = mix(col, uPSplash * (0.75 + 0.45 * fib), a * 0.7);
+      float a = ink(p - uWisps[i].xy, uWisps[i].z, uSplash, uWisps[i].w, aa * 14.0, fib);
+      col = mix(col, uPSplash * (0.75 + 0.45 * fib), a * 0.55);
     }
   }
 
@@ -171,14 +171,15 @@ void main(){
     float ang = atan(q.y, q.x);
     float n1 = fbm(q * 0.045 + 4.0 + vec2(uT * 0.025, uT * 0.012));
     float n2 = fbm(q * 0.13 + 9.0);
-    float field = uDGrow * (0.3 + 6.0 * (n1 - 0.5)) - e + 0.3 * (n2 - 0.5) - 0.3 * (1.0 - uDGrow);
+    float side = 0.35 * uDGrow * smoothstep(8.0, -24.0, q.y) - 1.3 * smoothstep(-6.0, 14.0, q.y) * smoothstep(6.0, -14.0, q.x);
+    float field = uDGrow * (0.3 + 6.0 * (n1 - 0.5)) - e + (0.3 + 0.5 * (1.0 - uDGrow)) * (n2 - 0.5) - 0.3 * (1.0 - uDGrow) + side;
     float streak = vnoise(vec2(ang * 60.0, dd * 0.06)) * 0.65 + vnoise(vec2(ang * 130.0, 2.0)) * 0.35;
     float px = 0.8 / uS / uDLook.x;
     float a = smoothstep(-px - 0.06, px + 0.02, field);
     a = max(a, smoothstep(-0.1, 0.0, field + 0.08 * (streak - 0.5)) * mix(0.5, 0.9, streak));
-    a *= smoothstep(uDH - 4.0, uDH - 1.5, dd);   // the diamond's inside stays clear
+    a *= mix(smoothstep(uDH - 4.0, uDH - 1.5, dd), 1.0, uDFill * smoothstep(0.0, 0.6, n1 + 0.15)); // inside fills in later, patchily
     a *= 1.0 - smoothstep(60.0, 64.0, r);
-    float fib = vnoise(vec2(ang * 30.0, dd * 0.15)) * 0.6 + 0.4 * vnoise(q * 0.9);
+    float fib = vnoise(vec2(ang * 30.0, dd * 0.15)) * 0.7 + 0.3 * vnoise(q * 0.3);
     vec3 dc = uDCol * (1.0 - uDLook.y * 0.5 + uDLook.y * fib);
     col = mix(col, dc, a * uDLook.z);
   }
@@ -392,7 +393,8 @@ export const HudPlanet: React.FC<{ variant: "v1" | "v2"; frameOverride?: number 
     // diamond
     gl.uniform2fv(loc("uDC"), DIAMOND.centre);
     gl.uniform1f(loc("uDH"), DIAMOND.halfDiag);
-    gl.uniform1f(loc("uDGrow"), 1 - Math.pow(1 - ramp(t, DIAMOND.splash), 2));
+    gl.uniform1f(loc("uDGrow"), Math.pow(ramp(t, DIAMOND.splash), 1.6));
+    gl.uniform1f(loc("uDFill"), ramp(t, DIAMOND.fill));
     gl.uniform3fv(loc("uDCol"), lin(pal.diamondSplash));
     gl.uniform3f(loc("uDLook"), LOOK.diamondSplash.reach, LOOK.diamondSplash.fibre, LOOK.diamondSplash.alpha);
     // flare

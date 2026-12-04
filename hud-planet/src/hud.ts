@@ -148,13 +148,13 @@ const drawPlanetRings = (ctx: Ctx, t: number, pal: Palette) => {
   // dashed red ring, slowly rotating
   const pd = prog(t, R.redDash.span);
   if (pd > 0) {
-    style(ctx, pal.accent, LOOK.thinWidth, flick(t, R.redDash.span, 3));
+    style(ctx, pal.accent, LOOK.thinWidth * 0.8, 0.55 * flick(t, R.redDash.span, 3));
     const n = R.redDash.dashes;
     const rot = t * R.redDash.degPerSec;
     for (let i = 0; i < Math.floor(n * pd); i++) {
       if (i % 7 === 3) continue; // gaps
       const a0 = rot + (360 / n) * i;
-      arcP(ctx, c, R.redDash.r, a0, a0 + (360 / n) * 0.55, 1);
+      arcP(ctx, c, R.redDash.r, a0, a0 + (360 / n) * 0.3, 1);
     }
   }
   // dotted ring
@@ -173,7 +173,7 @@ const drawPlanetRings = (ctx: Ctx, t: number, pal: Palette) => {
     }
   }
   // outer red arc on the lower left
-  style(ctx, pal.accent, LOOK.thinWidth, flick(t, R.redDash.span, 5));
+  style(ctx, pal.accent, LOOK.thinWidth * 0.8, 0.6 * flick(t, R.redDash.span, 5));
   arcP(ctx, c, 146, 112, 210, prog(t, [R.redDash.span[0] + 0.1, R.redDash.span[1] + 0.2]));
   arcP(ctx, c, 124, 290, 345, prog(t, [R.redDash.span[0] + 0.15, R.redDash.span[1] + 0.2]));
   // big cyan arc with end circles
@@ -245,6 +245,19 @@ const drawBottomCircle = (ctx: Ctx, t: number, pal: Palette) => {
   if (pt <= 0) return;
   const r = BOTTOM_CIRCLE.triangle.r;
   const tri = regular([c[0], c[1] + 3], r, 3, -90);
+  // late in the hold the triangle fills with a soft accent light
+  const pf = prog(t, BOTTOM_CIRCLE.triangle.fill);
+  if (pf > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.3 * pf;
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath();
+    ctx.moveTo(tri[0][0], tri[0][1]);
+    tri.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
   style(ctx, pal.lineDim, LOOK.thinWidth, flick(t, BOTTOM_CIRCLE.triangle.span, 22));
   polyP(ctx, tri, pt, true);
   polyP(ctx, regular([c[0], c[1] + 3], r * 0.78, 3, -90), pt, true);

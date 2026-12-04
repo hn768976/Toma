@@ -19,7 +19,7 @@ There is no image, video, font or model to load.
 | Composition | What it is |
 |---|---|
 | `V1-hud-planet` | Version 1: matches the reference (3840 × 2160, 30 fps, 451 frames) |
-| `V2-hud-planet` | Version 2: same design and animation, new palette (amber HUD, mint accents, emerald planet) |
+| `V2-hud-planet` | Version 2: same design and animation, new palette (amber HUD, mint accents, violet planet, green nebula) |
 | `LookDev-hud-planet` | the 3 look-development stills (frames 4, 45, 240) |
 
 ## Install
@@ -79,8 +79,8 @@ identical. Only the colours change:
 |---|---|---|
 | HUD lines | cyan | amber / gold |
 | Accents | coral red | mint |
-| Planet | blue, with a pale-blue ink splash | emerald / teal, with a pale-mint splash |
-| Dial ink | sky blue | gold |
+| Planet | blue, with a pale-blue ink splash and a navy core | violet, with a pale-lilac splash and an indigo core (keeps the mint text over it readable) |
+| Dial ink | sky blue | mint (so the amber cube icon reads on it) |
 | Nebula | navy, with magenta-red glow | deep green, with an amber glow |
 
 HUD designs are usually built as colour themes, and this one is defined almost

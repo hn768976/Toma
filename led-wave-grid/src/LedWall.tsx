@@ -16,9 +16,15 @@ const N = GRID.cols * GRID.rows;
 const rand = mulberry32(LED_VARIATION.seed);
 const LENS_ROT = new Float32Array(N);
 const LED_GAIN = new Float32Array(N);
+const LED_HOT = new Float32Array(N);
 for (let i = 0; i < N; i++) {
   LENS_ROT[i] = rand() * Math.PI;
   LED_GAIN[i] = 1 - LED_VARIATION.gainJitter + 2 * LED_VARIATION.gainJitter * rand();
+}
+{
+  // separate stream so the existing per-lamp variation stays unchanged
+  const r2 = mulberry32(LED_VARIATION.seed + 1);
+  for (let i = 0; i < N; i++) LED_HOT[i] = r2() < LED_VARIATION.hotShare ? 1 : 0;
 }
 
 const srgbToLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -37,8 +43,14 @@ uniform vec2 uRes;
 uniform float uI[${N}];
 uniform float uRot[${N}];
 uniform float uGain[${N}];
+uniform float uHotL[${N}];
+uniform vec3 uFlare; // energy boost, burst radius, burst amount
 uniform vec4 uRamp[16];
 uniform int uRampN;
+uniform float uCoreFall, uSpill;
+uniform vec2 uGrating; // lines across the lamp, depth
+uniform float uRimRing;
+uniform float uDie;
 uniform float uExposure, uOff, uAmbient, uLampR, uLampEdge, uHot, uLensFreq, uLensAmt, uLensRing, uRagged, uRimLevel;
 uniform vec3 uHaloCol, uHaloColW, uBg;
 uniform vec2 uHaloT, uHaloW;
@@ -94,9 +106,12 @@ void main(){
   }
   vec2 fw = fwidth(g);
   float aa = max(fw.x, fw.y * SY);
+  float aaRef = float(COLS) / uRes.x;          // cells per pixel in the front view
+  float kSoft = clamp(aaRef / max(aa, 1e-6), 0.1, 1.0);
+  vec2 hT = vec2(uHaloT.x * kSoft, uHaloT.y), hW = vec2(uHaloW.x * kSoft, uHaloW.y);
+  float lampEdge = uLampEdge * kSoft;
   ivec2 cell = ivec2(floor(g));
-  float halo = 0.0, haloW = 0.0;
-  float lampE = 0.0, lampMask = 0.0;
+  float halo = 0.0, haloW = 0.0, burst = 0.0;
   for (int dj = -2; dj <= 2; dj++){
     for (int di = -2; di <= 2; di++){
       ivec2 c = cell + ivec2(di, dj);
@@ -105,36 +120,61 @@ void main(){
       vec2 d = (g - (vec2(c) + 0.5)) * vec2(1.0, SY);
       float r2 = dot(d, d);
       float I = uI[idx] * uExposure * uGain[idx];
-      halo += I * uHaloT.y * exp(-r2 / (uHaloT.x * uHaloT.x));
-      haloW += I * uHaloW.y * exp(-r2 / (uHaloW.x * uHaloW.x));
-      if (di == 0 && dj == 0){
-        float r = sqrt(r2);
-        float a = uRot[idx];
-        vec2 lp = d / uLampR; // lamp-local coords, |lp| = 1 at the rim
-        vec2 seedOff = vec2(a * 13.1, a * 7.7);
-        // ragged rim: radius wobbles with angular noise
-        float ang = atan(lp.y, lp.x);
-        float rag = vnoise(vec2(ang * 2.2 + a * 5.0, a * 3.0)) - 0.5;
-        float rr = uLampR * (1.0 + uRagged * rag);
-        lampMask = 1.0 - smoothstep(rr - uLampEdge - aa, rr + uLampEdge + aa, r);
-        // irregular lens texture: fine speckle + streaks along a random direction
-        vec2 dirv = vec2(cos(a), sin(a));
-        vec2 sp = vec2(dot(lp, dirv), dot(lp, vec2(-dirv.y, dirv.x)));
-        float texFine = vnoise(lp * uLensFreq + seedOff) * 0.6 + vnoise(lp * uLensFreq * 2.3 + seedOff * 1.7) * 0.4;
-        float streak = vnoise(vec2(sp.x * uLensFreq * 1.6, sp.y * uLensFreq * 0.35) + seedOff.yx);
-        float texVis = clamp(1.5 - aa * uLensFreq / (2.0 * uLampR) * 2.0, 0.0, 1.0);
-        float lens = 1.0 + uLensAmt * texVis * ((texFine - 0.5) * 1.4 + uLensRing * (streak - 0.5) * 2.0);
-        // radial energy: blown core falling to the rim
-        float q = clamp(r2 / (rr * rr), 0.0, 1.0);
-        float hot = mix(uRimLevel, 1.0 + uHot, 1.0 - q);
-        float Ion = max(I, uOff * (0.55 + 0.9 * vnoise(lp * 3.0 + seedOff * 0.5)));
-        lampE = (Ion + uAmbient) * hot * lens;
-      }
+      halo += I * hT.y * exp(-r2 / (hT.x * hT.x));
+      haloW += I * hW.y * exp(-r2 / (hW.x * hW.x));
+      burst += uHotL[idx] * smoothstep(0.5, 0.95, uI[idx]) * uFlare.z * exp(-r2 / (uFlare.y * uFlare.y));
     }
   }
-  vec3 face = ramp(lampE);
-  vec3 col = uBg + (uHaloCol * halo + uHaloColW * haloW) * (1.0 - 0.75 * lampMask);
-  col = mix(col, max(col, face), lampMask);
+  // lamp faces: each lamp is evaluated in its own cell and its 8 neighbours, so
+  // the soft round edge is never clipped to the square cell
+  vec3 col = uBg + (uHaloCol * halo + uHaloColW * haloW);
+  for (int dj = -1; dj <= 1; dj++){
+    for (int di = -1; di <= 1; di++){
+      ivec2 c = cell + ivec2(di, dj);
+      if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) continue;
+      int idx = c.y * COLS + c.x;
+      vec2 d = (g - (vec2(c) + 0.5)) * vec2(1.0, SY);
+      float r2 = dot(d, d);
+      if (r2 > 0.81) continue;
+      float r = sqrt(r2);
+      float I = uI[idx] * uExposure * uGain[idx] * (1.0 + uFlare.x * uHotL[idx]);
+      float a = uRot[idx];
+      vec2 lp = d / uLampR; // lamp-local coords, |lp| = 1 at the rim
+      vec2 seedOff = vec2(a * 13.1, a * 7.7);
+      float ang = atan(lp.y, lp.x);
+      float rag = vnoise(vec2(ang * 2.2 + a * 5.0, a * 3.0)) - 0.5;
+      float rr = uLampR * (1.0 + uRagged * rag);
+      float m = 1.0 - smoothstep(rr - lampEdge - aa, rr + lampEdge + aa, r);
+      // irregular lens texture: fine speckle + streaks along a random direction
+      vec2 dirv = vec2(cos(a), sin(a));
+      vec2 sp = vec2(dot(lp, dirv), dot(lp, vec2(-dirv.y, dirv.x)));
+      float texFine = vnoise(lp * uLensFreq + seedOff) * 0.6 + vnoise(lp * uLensFreq * 2.3 + seedOff * 1.7) * 0.4;
+      float streak = vnoise(vec2(sp.x * uLensFreq * 1.6, sp.y * uLensFreq * 0.35) + seedOff.yx);
+      float texVis = clamp(1.5 - aa * uLensFreq / (2.0 * uLampR) * 2.0, 0.0, 1.0);
+      // filament lines: two warped gratings per lamp (irregular, crossing, varying pitch)
+      float warp = vnoise(lp * 1.7 + seedOff) - 0.5;
+      float pitch = uGrating.x * (0.8 + 0.5 * fract(a * 3.7));
+      // bold streaks: a sharpened, slightly warped grating whose strength varies along each line
+      float lines = smoothstep(0.1, 0.9, 0.5 + 0.5 * sin((sp.y + 0.08 * warp) * pitch * 6.2832 + a * 11.0));
+      float along = 0.6 + 0.8 * vnoise(vec2(sp.x * 2.5, sp.y * pitch) + seedOff);
+      float lens = 1.0 + uLensAmt * texVis * ((texFine - 0.5) * 1.4 + uLensRing * (streak - 0.5) * 2.0)
+                 + uGrating.y * texVis * (lines - 0.5) * 2.0 * along;
+      // radial energy: small blown core, amber body, pink rim
+      float q = clamp(r2 / (rr * rr), 0.0, 1.0);
+      float hot = mix(uRimLevel, 1.0 + uHot, pow(1.0 - q, uCoreFall));
+      // unlit lamps pick up the spill of lit neighbours, so their faces stay visible
+      float Ion = max(I, uOff * (0.55 + 0.9 * vnoise(lp * 3.0 + seedOff * 0.5))) + uSpill * halo;
+      // a defined bright rim just inside the lamp edge (reads as a crisp lamp at any magnification)
+      float rq = sqrt(q);
+      float rimRing = smoothstep(0.62, 0.8, rq) * (1.0 - smoothstep(0.86, 1.0, rq));
+      float e = (Ion + uAmbient) * (hot + uRimRing * rimRing) * lens;
+      // the LED die: a small hot point at the lamp centre, seen in part-lit lamps
+      e += uDie * exp(-dot(lp, lp) / 0.012) * smoothstep(0.04, 0.3, I) * texVis;
+      vec3 face = ramp(e);
+      col = mix(col, max(col, face), m);
+    }
+  }
+  col += vec3(1.0, 0.93, 0.85) * burst;
   col += uVeilCol * uVeil;
   col *= valid;
   // vignette (none in the reference, kept as a control)
@@ -191,6 +231,13 @@ const initGL = (canvas: HTMLCanvasElement): GLState => {
   // static uniforms
   gl.uniform1fv(loc("uRot"), LENS_ROT);
   gl.uniform1fv(loc("uGain"), LED_GAIN);
+  gl.uniform1fv(loc("uHotL"), LED_HOT);
+  gl.uniform3f(loc("uFlare"), LOOK.hotLamps.boost, LOOK.hotLamps.burstRadius, LOOK.hotLamps.burst);
+  gl.uniform1f(loc("uCoreFall"), LOOK.coreFalloff);
+  gl.uniform1f(loc("uSpill"), LOOK.spill);
+  gl.uniform2f(loc("uGrating"), LOOK.grating.lines, LOOK.grating.depth);
+  gl.uniform1f(loc("uRimRing"), LOOK.rimRing);
+  gl.uniform1f(loc("uDie"), LOOK.die);
   const rampData = new Float32Array(16 * 4);
   LAMP_RAMP.forEach(([e, hex], i) => {
     const c = lin(hex);
