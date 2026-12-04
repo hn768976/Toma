@@ -32,15 +32,15 @@
   "frozen_runs": [],
   "longest_static_run": 0,
   "flicker_frames": [],
-  "mean_luma_min": 0.17816950380802155,
-  "mean_luma_max": 0.19275397062301636,
-  "mean_abs_frame_diff_255": 1.9547674655914307,
-  "max_abs_frame_diff_255": 5.150413513183594
+  "mean_luma_min": 0.17801925539970398,
+  "mean_luma_max": 0.18987958133220673,
+  "mean_abs_frame_diff_255": 1.5591756105422974,
+  "max_abs_frame_diff_255": 4.248398780822754
  },
  "banding": {
-  "flat_fraction": 0.258783275462963,
-  "levels_used": 63,
-  "levels_span": 63
+  "flat_fraction": 0.2418431712962963,
+  "levels_used": 62,
+  "levels_span": 62
  },
  "look_times": "0.000,1.992,3.983,5.975,7.950"
 }

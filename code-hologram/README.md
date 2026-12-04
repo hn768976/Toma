@@ -43,7 +43,7 @@ ANGLE, other jobs running at the same time), 1080p with `--scale=0.5`:
 | Composition | Frames | Wall time | Per frame |
 |---|---|---|---|
 | `V1-code-hologram` @ 1080p | 240 | 11 min 01 s | ≈ 2.8 s |
-| `V2-code-hologram` @ 1080p | 240 | 11 min 35 s | ≈ 2.9 s |
+| `V2-code-hologram` @ 1080p | 240 | 12 min 01 s | ≈ 3.0 s |
 | either @ 4K (estimate) | 240 | ≈ 45 min | ≈ 11 s |
 
 The 4K figure is an estimate: the nine depth-of-field slices and their blurs all
