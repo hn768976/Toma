@@ -76,8 +76,9 @@ export type CameraKey = {
 // (image content drifts right and slightly down), no rotation.
 export const CAMERA_V1 = {
   start: {target: [6.0, -1.0], offset: [-10.6, -5.0, 16.5], fov: 38} as CameraKey,
-  // wall units per second the target travels (−u = content moves right)
-  velocity: [-1.2, 0.3] as [number, number],
+  // wall units per second the target travels (−u = content moves right);
+  // calibrated so the screen-centre drift matches the reference (≈30 px/s right, ≈7 px/s down at 898 px wide)
+  velocity: [-1.076, 0.203] as [number, number],
 };
 
 // V2 — the one change: camera MOVEMENT. A slow orbiting push-in that arcs
