@@ -1,0 +1,26 @@
+measure                        reference        ours        diff  verdict
+p1                                0.0000      0.0000      0.0000  ok
+p5                                0.0000      0.0000      0.0000  ok
+p50                               0.0039      0.0003     -0.0037  ok
+p95                               0.2648      0.2880      0.0233  ok
+p99                               0.5708      0.5812      0.0105  ok
+mean                              0.0405      0.0349     -0.0056  ok
+pct_above_90                      0.0713      0.0000     -0.0713  ok
+pct_below_5                      86.9269     88.9374      2.0105  ok
+mean_sat                          0.7079      0.6593     -0.0486  ok
+hue_shadows                     269.1382    240.0000    -29.1382  OFF
+hue_mids                        210.4350    195.1801    -15.2550  OFF
+hue_highs                       195.1000    196.8889      1.7888  ok
+glow_r50                          0.0302      0.0218     -0.0084  ok
+glow_r25                          0.0705      0.0520     -0.0185  OFF
+glow_r10                          0.1477      0.0923     -0.0554  OFF
+contrast_top                      0.0227      0.0073     -0.0154  ok
+contrast_mid                      0.4777      0.4963      0.0186  ok
+contrast_bot                      0.0039      0.0031     -0.0008  ok
+contrast_center                   0.5539      0.5448     -0.0092  ok
+contrast_border                   0.0317      0.0143     -0.0174  ok
+grain                             0.0011      0.0000     -0.0011  OFF
+grain_flat_mean_L                 0.0033      0.0001     -0.0032  ok
+detail_lapvar_e3                  1.0640      1.2560      0.1920  OFF
+vignette_corner_over_center       0.0064      0.0000     -0.0064  ok
+within target: 18/24
