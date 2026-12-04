@@ -16,11 +16,4 @@ for p in ribbed-curtain neon-tubes; do
     dim=$(python3 -c "from PIL import Image; print('x'.join(map(str, Image.open('$T/$p/out/$c-4k.png').size)))")
     echo "$c-$p 4K still: $dim in $(python3 -c "print(round($e-$s,1))") s"
   done
-  # 4K per-frame estimate: 60-frame 4K render of V1, with the 30-frame one subtracted (removes bundling/startup)
-  for n in 30 60; do
-    s=$(date +%s.%N)
-    (cd "$T/$p" && npx remotion render V1-$p out/t$n.mp4 --frames=0-$((n-1)) --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p --browser-executable=$BX --log=error)
-    e=$(date +%s.%N); eval "t$n=$(python3 -c "print($e-$s)")"
-  done
-  echo "$p 4K: $(python3 -c "print(round(($t60-$t30)/30,2))") s/frame (60f: $(python3 -c "print(round($t60,1))") s)"
 done

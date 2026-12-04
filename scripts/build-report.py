@@ -25,11 +25,11 @@ for i, name in [('01', 'V1-ribbed-curtain'), ('02', 'V2-ribbed-curtain'), ('03',
     s = int(m.group(1)) * 60 + float(m.group(2))
     rt.append((name, s))
 zt = open(os.path.join(Q, 'ziptest.log')).read() if os.path.exists(os.path.join(Q, 'ziptest.log')) else ''
-k4 = dict(re.findall(r'^(\S+) 4K: ([\d.]+) s/frame', zt, re.M))
-rows = ["| Composition | 1080p total (301 frames) | 1080p per frame | 4K per frame (measured, 30-frame delta) |", "|---|---|---|---|"]
+k4 = dict(re.findall(r'^(\S+) 4K: ([\d.]+) s/frame', open(os.path.join(Q, 'time-4k.log')).read(), re.M))
+rows = ["| Composition | 1080p total (301 frames) | 1080p per frame | 4K per frame (measured on V1: 60-frame minus 30-frame render, /30) |", "|---|---|---|---|"]
 for name, s in rt:
     short = name.split('-', 1)[1]
-    rows.append(f"| {name} | {s/60:.1f} min ({s:.0f} s) | {s/301:.2f} s | {k4.get(short, 'n/a')} s (V1 comp) |")
+    rows.append(f"| {name} | {s/60:.1f} min ({s:.0f} s) | {s/301:.2f} s | {k4.get(short, 'n/a')} s → about {float(k4.get(short, 0))*301/60:.0f} min for 301 frames |")
 t = t.replace('{{RENDER_TIMES}}', "**Render times.** Measured in this container: software GL through ANGLE/SwiftShader, no GPU. "
     "The 1080p times include bundling and browser start-up.\n\n" + '\n'.join(rows) +
     "\n\nOn a machine with a GPU, expect these to be much shorter.")

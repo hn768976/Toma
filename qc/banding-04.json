@@ -2,15 +2,15 @@
  {
   "frame": 75,
   "x": 800,
-  "y": 270,
-  "distinct_levels": 2,
-  "lum_range": 1,
+  "y": 450,
+  "distinct_levels": 3,
+  "lum_range": 2,
   "longest_flat_run_px": 320
  },
  {
   "frame": 150,
   "x": 800,
-  "y": 450,
+  "y": 360,
   "distinct_levels": 3,
   "lum_range": 2,
   "longest_flat_run_px": 320
@@ -18,9 +18,9 @@
  {
   "frame": 225,
   "x": 800,
-  "y": 450,
-  "distinct_levels": 3,
-  "lum_range": 2,
+  "y": 180,
+  "distinct_levels": 4,
+  "lum_range": 3,
   "longest_flat_run_px": 320
  }
 ]

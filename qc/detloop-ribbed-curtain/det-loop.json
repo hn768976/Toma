@@ -3,7 +3,7 @@
  "loop_max_absdiff": 0,
  "determinism_identical": true,
  "determinism_max_absdiff": 0,
- "rgb_sha256_cold": "96150ecfdbd1b6d7",
- "rgb_sha256_seq": "96150ecfdbd1b6d7",
+ "rgb_sha256_cold": "4e420c6d60179b81",
+ "rgb_sha256_seq": "4e420c6d60179b81",
  "seq_file": "element-150.png"
 }

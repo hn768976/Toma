@@ -12,11 +12,11 @@
  "decoded_frames": 301,
  "mean_brightness_min_max": [
   35.59,
-  60.27
+  62.77
  ],
  "black_frames(mean<2)": [],
  "frozen_runs(>=4 identical frames)": [],
- "max_brightness_jump": 17.05,
+ "max_brightness_jump": 19.19,
  "brightness_jumps>3": [
   61,
   62,
@@ -73,5 +73,5 @@
   299
  ],
  "ref_max_brightness_jump": 19.79,
- "first_last_mean_absdiff": 0.147
+ "first_last_mean_absdiff": 0.15
 }
