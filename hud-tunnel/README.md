@@ -75,6 +75,9 @@ at a glance. A camera change would hide the design that makes this piece recogni
 - **Look:** `src/look.ts` → `LOOK`. This covers exposure, key light position, intensity and falloff,
   the background glow shape, fog, veil, smoke, dust brightness, bloom, grain, grade, lens softness,
   depth of field and vignette. V1 and V2 share it.
+  - The depth of field is a focus sphere around the core: everything within `dof.sharpRadius` of
+    `dof.focusPoint` is sharp, and the blur grows to full over a further `dof.focusRange`
+    (`bokehScale` sets its size).
 - **Counts and structure:** `src/config.ts`.
   - `RING_SEED`, `RING_START`, `RING_END` and `DETAIL` control the procedural rings.
   - `KIND_WEIGHTS` sets the mix of pattern types.
