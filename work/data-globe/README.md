@@ -55,8 +55,8 @@ The machine was a 4-vCPU cloud container with no GPU (SwiftShader through ANGLE)
 
 | | per frame | whole clip (322 frames) |
 |---|---|---|
-| 1080p (measured) | 2.36 s | V1 762 s, V2 757 s (about 12.7 min) |
-| 4K (estimated, ×4 pixels) | ~9.5 s | ~51 min each |
+| 1080p (measured) | 2.5 s | V1 785 s, V2 810 s (about 13 min) |
+| 4K (estimated, ×4 pixels) | ~10 s | ~53 min each |
 
 A machine with a GPU will be many times faster.
 

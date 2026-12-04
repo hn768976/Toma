@@ -22,25 +22,24 @@
  "decode_errors": "",
  "check3_integrity": true,
  "frame_scan": {
-  "mean_lum_min": 0.1243782490491867,
-  "mean_lum_max": 0.15874771773815155,
+  "mean_lum_min": 0.12438952922821045,
+  "mean_lum_max": 0.14544005692005157,
   "black_frames": [],
   "identical_consecutive": [],
-  "max_mean_jump": 0.003600567579269409,
-  "median_mean_jump": 0.0004220306873321533,
-  "max_motion": 0.02410993166267872,
-  "min_motion": 0.01515150722116232,
-  "median_motion": 0.016992829740047455
+  "max_mean_jump": 0.0013585388660430908,
+  "median_mean_jump": 0.00042025744915008545,
+  "max_motion": 0.018083877861499786,
+  "min_motion": 0.015173565596342087,
+  "median_motion": 0.016740286722779274
  },
  "check4_frames": true,
  "look_fails": [
+  "glow_r50",
   "glow_r25",
   "glow_r10",
   "contrast_mid",
-  "contrast_bot",
   "contrast_centre",
-  "detail_lapvar",
-  "vignette"
+  "detail_lapvar"
  ],
  "look_fails_per_frame": [
   [
@@ -65,38 +64,40 @@
    "vignette"
   ],
   [
+   "lum_p95",
+   "lum_p99",
    "pct_above_90",
    "glow_r50",
+   "glow_r25",
+   "glow_r10",
    "contrast_top",
    "contrast_mid",
    "contrast_bot",
    "contrast_centre",
+   "contrast_border",
    "detail_lapvar",
    "vignette"
   ],
   [
+   "lum_p99",
+   "pct_above_90",
    "glow_r50",
+   "glow_r25",
+   "glow_r10",
+   "contrast_top",
    "contrast_mid",
-   "contrast_bot",
    "contrast_centre",
    "grain",
    "detail_lapvar",
    "vignette"
   ],
   [
-   "lum_p50",
-   "lum_p95",
-   "pct_below_5",
    "glow_r50",
    "glow_r25",
    "glow_r10",
    "contrast_mid",
-   "contrast_bot",
    "contrast_centre",
-   "contrast_border",
-   "grain",
-   "detail_lapvar",
-   "vignette"
+   "detail_lapvar"
   ]
  ]
 }

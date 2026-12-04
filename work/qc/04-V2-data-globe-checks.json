@@ -23,26 +23,35 @@
  "check3_integrity": true,
  "frame_scan": {
   "mean_lum_min": 0.07777609676122665,
-  "mean_lum_max": 0.11545725166797638,
+  "mean_lum_max": 0.09481339901685715,
   "black_frames": [],
   "identical_consecutive": [],
-  "max_mean_jump": 0.003957487642765045,
-  "median_mean_jump": 0.0002631247043609619,
-  "max_motion": 0.018348222598433495,
+  "max_mean_jump": 0.000825144350528717,
+  "median_mean_jump": 0.00024102628231048584,
+  "max_motion": 0.008872820995748043,
   "min_motion": 0.007290032226592302,
-  "median_motion": 0.008933188393712044
+  "median_motion": 0.008091140538454056
  },
  "check4_frames": true,
- "look_fails": [],
+ "look_fails": [
+  "lum_p99"
+ ],
  "look_fails_per_frame": [
   [],
   [
    "lum_p99"
   ],
-  [],
   [
-   "lum_p99"
+   "lum_p99",
+   "pct_above_90"
   ],
-  []
+  [
+   "lum_p99",
+   "pct_above_90"
+  ],
+  [
+   "lum_p99",
+   "pct_above_90"
+  ]
  ]
 }

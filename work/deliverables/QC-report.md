@@ -65,6 +65,7 @@ Assumptions:
 - The stock watermark is ignored.
 - The keyword words are replaced with our own generic ones: Mobile, Stream, Strategy, Insights, Firewall and others.
 - The font is IBM Plex Mono (OFL), not the reference's font.
+- The reference's two white orbit lines were built and matched first. At your request they were then **removed** from both versions (`RINGS.enabled = false`); the code and fitted paths are kept.
 - Output is 16:9 as required, while reference B is 1.90:1, so there is a small framing difference at the sides.
 
 ## 2. Checks (step 8)
@@ -74,9 +75,9 @@ Assumptions:
 | 1 Specs | PASS: 1920×1080, h264, yuv420p, 30/1, 302 fr (exp. 302), audio 0 | PASS: 1920×1080, h264, yuv420p, 30/1, 302 fr (exp. 302), audio 0 | PASS: 1920×1080, h264, yuv420p, 30/1, 322 fr (exp. 322), audio 0 | PASS: 1920×1080, h264, yuv420p, 30/1, 322 fr (exp. 322), audio 0 |
 | 2 Duration | PASS: 10.0667 s vs ref 10.0517 s (+0.0150 s) | PASS: 10.0667 s vs ref 10.0517 s (+0.0150 s) | PASS: 10.7333 s vs ref 10.7333 s (+0.0000 s) | PASS: 10.7333 s vs ref 10.7333 s (+0.0000 s) |
 | 3 Integrity | PASS: no decode errors | PASS: no decode errors | PASS: no decode errors | PASS: no decode errors |
-| 4 Frames | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0005 (median 0.0001), motion/frame 0.0018–0.0024 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0005 (median 0.0001), motion/frame 0.0022–0.0030 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0036 (median 0.0004), motion/frame 0.0152–0.0241 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0040 (median 0.0003), motion/frame 0.0073–0.0183 |
-| 7 Look (5-frame mean) | PARTIAL: out of ±10%: detail_lapvar | PASS | PARTIAL: out of ±10%: glow_r25, glow_r10, contrast_mid, contrast_bot, contrast_centre, detail_lapvar, vignette | PASS |
-| 7 Look (per frame) | 2 / 3 / 3 / 5 / 2 measures outside ±10% at t=0, 25, 50, 75, 97% | 2 / 1 / 0 / 2 / 0 measures outside ±10% at t=0, 25, 50, 75, 97% | 6 / 11 / 8 / 7 / 13 measures outside ±10% at t=0, 25, 50, 75, 97% | 0 / 1 / 0 / 1 / 0 measures outside ±10% at t=0, 25, 50, 75, 97% |
+| 4 Frames | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0005 (median 0.0001), motion/frame 0.0018–0.0024 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0005 (median 0.0001), motion/frame 0.0022–0.0030 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0014 (median 0.0004), motion/frame 0.0152–0.0181 | PASS: black 0, identical-consecutive 0, max mean-lum jump 0.0008 (median 0.0002), motion/frame 0.0073–0.0089 |
+| 7 Look (5-frame mean) | PARTIAL: out of ±10%: detail_lapvar | PASS | PARTIAL: out of ±10%: glow_r50, glow_r25, glow_r10, contrast_mid, contrast_centre, detail_lapvar | PARTIAL: out of ±10%: lum_p99 |
+| 7 Look (per frame) | 2 / 3 / 3 / 5 / 2 measures outside ±10% at t=0, 25, 50, 75, 97% | 2 / 1 / 0 / 2 / 0 measures outside ±10% at t=0, 25, 50, 75, 97% | 6 / 11 / 13 / 11 / 6 measures outside ±10% at t=0, 25, 50, 75, 97% | 0 / 1 / 2 / 2 / 2 measures outside ±10% at t=0, 25, 50, 75, 97% |
 
 Look checks: for 02 and 04, the measures their intentional change affects are marked `skip` in section 3.2.
 - **02 (palette):** these are skipped:
@@ -89,7 +90,8 @@ Look checks: for 02 and 04, the measures their intentional change affects are ma
   - glow, contrast, vignette and detail, which depend on where the light pool sits in the frame;
   - luminance p50 and p95, % near-black, and grain, which the empty sky above the new horizon changes. The
     sky is about a quarter of the frame, and it becomes the flattest area the grain measure samples.
-  Hues, saturation, p1, p5, p99 and % near white are still checked.
+  Hues, saturation, p1, p5, p99 and % near white are still checked. 04 fails only p99 (−13%), because the
+  removed orbit lines were the brightest pixels in the frame.
 
 **5 Loop (A only; B does not loop):**
 
@@ -108,7 +110,7 @@ the same frame from a full sequence render (decoded RGBA pixels and file hash):
 | frame | result |
 |---|---|
 | A V1 frame 151, cold vs full 302-frame sequence | **PASS**: max pixel difference 0, PNG hashes `56e1eb9bc157096b` = `56e1eb9bc157096b` |
-| B V1 frame 161, cold vs full sequence 0–161 | **PASS**: max pixel difference 0, PNG hashes `1c67b2be1a7e3af4` = `1c67b2be1a7e3af4` |
+| B V1 frame 161, cold vs full sequence 0–161 | **PASS**: max pixel difference 0, PNG hashes `d4ebbaf0ac37b118` = `d4ebbaf0ac37b118` |
 
 **8 Banding** (levels ×4 views of the darkest, softest gradients; dither ±1/255 in both projects):
 
@@ -134,7 +136,7 @@ which have no hard steps. 02, 03 and 04 are clean.
 - **A:** ultramarine vs violet/magenta. The light, panels and motion are frame-for-frame the same. They
   read as two colourways of one design, and nobody would mistake one for the other.
 - **B:** an immersive, frame-filling wall of code vs a globe with its curved horizon against dark space.
-  Glyphs, keywords, orbit lines, timing and finish are the same. The two are distinct at a glance in every
+  Glyphs, keywords, timing and finish are the same. The two are distinct at a glance in every
   frame.
 
 ## 3. Look
@@ -188,7 +190,36 @@ project. The stock watermark region is excluded in A.
 ![A middle](images/lookdev-A-compare-middle.png)
 ![A peak](images/lookdev-A-compare-peak.png)
 
-**data-globe: 17 of 22 pass**
+**data-globe: 17 of 22 passed at look-dev sign-off, with the orbit lines; 14 of 22 after they were removed on request**
+
+Current stills, without the orbit lines (the compare images below are these):
+
+| measure | reference | ours | diff | result |
+|---|---|---|---|---|
+| lum_p1 | 0.0061 | 0.0024 | -61.6% | PASS |
+| lum_p5 | 0.0076 | 0.0042 | -44.4% | PASS |
+| lum_p50 | 0.0736 | 0.0673 | -8.6% | PASS |
+| lum_p95 | 0.5661 | 0.5016 | -11.4% | FAIL |
+| lum_p99 | 0.8413 | 0.7742 | -8.0% | PASS |
+| pct_above_90 | 0.5457 | 0.0503 | -90.8% | PASS |
+| pct_below_5 | 42.9161 | 43.1647 | +0.6% | PASS |
+| mean_sat | 0.8965 | 0.9481 | +5.8% | PASS |
+| hue_shadow | 240.7282 | 236.5642 | -4.2 deg | PASS |
+| hue_mid | 231.3358 | 227.4078 | -3.9 deg | PASS |
+| hue_high | 217.2120 | 216.1066 | -1.1 deg | PASS |
+| glow_r50 | 0.0344 | 0.0133 | -61.3% | FAIL |
+| glow_r25 | 0.1506 | 0.0689 | -54.2% | FAIL |
+| glow_r10 | 0.3150 | 0.1544 | -51.0% | FAIL |
+| contrast_top | 0.6706 | 0.5885 | -12.2% | FAIL |
+| contrast_mid | 0.4864 | 0.3403 | -30.0% | FAIL |
+| contrast_bot | 0.2975 | 0.3209 | +7.9% | PASS |
+| contrast_centre | 0.4472 | 0.3342 | -25.3% | FAIL |
+| contrast_border | 0.5882 | 0.5502 | -6.5% | PASS |
+| grain | 0.0304 | 0.0207 | -31.8% | PASS |
+| detail_lapvar | 94.4117 | 160.8988 | +70.4% | FAIL |
+| vignette | 1.9301 | 2.0592 | +6.7% | PASS |
+
+<details><summary>Look-dev table at sign-off, with the orbit lines</summary>
 
 | measure | reference | ours | diff | result |
 |---|---|---|---|---|
@@ -214,6 +245,11 @@ project. The stock watermark region is excluded in A.
 | grain | 0.0304 | 0.0209 | -31.2% | PASS |
 | detail_lapvar | 94.4117 | 157.7930 | +67.1% | FAIL |
 | vignette | 1.9301 | 2.0858 | +8.1% | PASS |
+
+</details>
+
+The arcs were the brightest, most bloomed pixels in the top right. Removing them lowers the glow radii, p95
+and top contrast, so those measures now fail. Nothing else in the look changed.
 
 ![B start](images/lookdev-B-compare-start.png)
 ![B middle](images/lookdev-B-compare-middle.png)
@@ -256,28 +292,28 @@ This is the mean of 5 frames, at 0, 25, 50, 75 and 97% of each clip.
 
 | measure | reference | 03-V1 | diff | result | 04-V2 | diff | result |
 |---|---|---|---|---|---|---|---|
-| lum_p1 | 0.0063 | 0.0024 | -62.2% | PASS | 0.0027 | -56.7% | PASS |
-| lum_p5 | 0.0077 | 0.0044 | -42.6% | PASS | 0.0035 | -54.4% | PASS |
-| lum_p50 | 0.0749 | 0.0734 | -2.0% | PASS | 0.0385 | -48.6% | skip |
-| lum_p95 | 0.5521 | 0.5325 | -3.5% | PASS | 0.4387 | -20.5% | skip |
-| lum_p99 | 0.8314 | 0.8004 | -3.7% | PASS | 0.7588 | -8.7% | PASS |
-| pct_above_90 | 0.4440 | 0.2059 | -53.6% | PASS | 0.1697 | -61.8% | PASS |
-| pct_below_5 | 42.5 | 41.2 | -3.0% | PASS | 54.8 | +29.0% | skip |
-| mean_sat | 0.8968 | 0.9396 | +4.8% | PASS | 0.9538 | +6.4% | PASS |
-| hue_shadow | 240.6 | 235.5 | -5.2 deg | PASS | 239.4 | -1.3 deg | PASS |
-| hue_mid | 231.2 | 226.5 | -4.7 deg | PASS | 231.3 | +0.1 deg | PASS |
-| hue_high | 217.6 | 215.5 | -2.1 deg | PASS | 219.9 | +2.3 deg | PASS |
-| glow_r50 | 0.0327 | 0.0303 | -7.1% | PASS | 0.0383 | +17.3% | skip |
-| glow_r25 | 0.1670 | 0.1030 | -38.3% | FAIL | 0.0883 | -47.1% | skip |
-| glow_r10 | 0.3150 | 0.2057 | -34.7% | FAIL | 0.2233 | -29.1% | skip |
-| contrast_top | 0.6426 | 0.6096 | -5.1% | PASS | 0.5864 | -8.7% | skip |
-| contrast_mid | 0.4869 | 0.3482 | -28.5% | FAIL | 0.2686 | -44.8% | skip |
-| contrast_bot | 0.3275 | 0.3977 | +21.4% | FAIL | 0.4249 | +29.7% | skip |
-| contrast_centre | 0.4535 | 0.3512 | -22.6% | FAIL | 0.3289 | -27.5% | skip |
-| contrast_border | 0.5695 | 0.5737 | +0.7% | PASS | 0.4738 | -16.8% | skip |
-| grain | 0.0298 | 0.0214 | -28.3% | PASS | 0.0006 | -97.9% | skip |
-| detail_lapvar | 93.2 | 158.9 | +70.4% | FAIL | 86.6 | -7.2% | skip |
-| vignette | 1.9674 | 2.1688 | +10.2% | FAIL | 0.5149 | -73.8% | skip |
+| lum_p1 | 0.0063 | 0.0024 | -62.3% | PASS | 0.0025 | -60.3% | PASS |
+| lum_p5 | 0.0077 | 0.0042 | -45.7% | PASS | 0.0035 | -55.1% | PASS |
+| lum_p50 | 0.0749 | 0.0693 | -7.4% | PASS | 0.0295 | -60.6% | skip |
+| lum_p95 | 0.5521 | 0.5019 | -9.1% | PASS | 0.3737 | -32.3% | skip |
+| lum_p99 | 0.8314 | 0.7852 | -5.6% | PASS | 0.7199 | -13.4% | FAIL |
+| pct_above_90 | 0.4440 | 0.0890 | -80.0% | PASS | 0.0030 | -99.3% | PASS |
+| pct_below_5 | 42.5 | 42.8 | +0.6% | PASS | 58.5 | +37.7% | skip |
+| mean_sat | 0.8968 | 0.9466 | +5.6% | PASS | 0.9650 | +7.6% | PASS |
+| hue_shadow | 240.6 | 236.3 | -4.3 deg | PASS | 240.3 | -0.4 deg | PASS |
+| hue_mid | 231.2 | 227.1 | -4.1 deg | PASS | 233.3 | +2.1 deg | PASS |
+| hue_high | 217.6 | 216.0 | -1.5 deg | PASS | 221.1 | +3.6 deg | PASS |
+| glow_r50 | 0.0327 | 0.0170 | -48.0% | FAIL | 0.0403 | +23.5% | skip |
+| glow_r25 | 0.1670 | 0.0847 | -49.3% | FAIL | 0.0860 | -48.5% | skip |
+| glow_r10 | 0.3150 | 0.1500 | -52.4% | FAIL | 0.2283 | -27.5% | skip |
+| contrast_top | 0.6426 | 0.5921 | -7.9% | PASS | 0.5224 | -18.7% | skip |
+| contrast_mid | 0.4869 | 0.3423 | -29.7% | FAIL | 0.2342 | -51.9% | skip |
+| contrast_bot | 0.3275 | 0.3293 | +0.6% | PASS | 0.3721 | +13.6% | skip |
+| contrast_centre | 0.4535 | 0.3515 | -22.5% | FAIL | 0.3230 | -28.8% | skip |
+| contrast_border | 0.5695 | 0.5416 | -4.9% | PASS | 0.3925 | -31.1% | skip |
+| grain | 0.0298 | 0.0215 | -27.8% | PASS | 0.0005 | -98.2% | skip |
+| detail_lapvar | 93.2 | 161.2 | +72.9% | FAIL | 84.4 | -9.5% | skip |
+| vignette | 1.9674 | 2.1019 | +6.8% | PASS | 0.3856 | -80.4% | skip |
 
 ## 4. Sub-agent notes and fixes
 
@@ -304,6 +340,8 @@ the intentionally different words).
 | 3 | Black empty corner. Wants a cyan haze growing with distance toward the upper right. Larger, softer bloom on glyphs and arcs. Shallower depth of field. Lower contrast. | Fog is now lit by the key, so far rows glow toward the upper right. Bloom radius up, focus range tightened. Some notes (more cyan, much brighter) contradicted the measurements: the reference's measured mid hue is 231°, bluer than ours, and its p50 luminance is 0.074. I followed the numbers there and kept the rest. |
 
 ### 4.2 Visual match (step 10)
+
+**Note:** after delivery, the orbit lines were removed from 03 and 04 at your request. The rounds below were run while they were still in, so arc notes refer to that earlier state. The tables in sections 2 and 3.2 are from the re-rendered videos without lines.
 
 **03 — V1 data-globe** (three rounds; rounds 2 and 3 were run on 1080p stills of the same frames, which are identical to the video frames because rendering is deterministic)
 
@@ -340,20 +378,20 @@ Each ZIP was extracted into a fresh, empty folder. Then `npm ci` ran, followed b
 
 | project | step | result |
 |---|---|---|
-| diagonal-light | `npm ci` | PASS (exit 0, 6 s, 207 top-level packages) |
-| diagonal-light | still `LookDev-middle` (still) | PASS: 3840x2160, mean 72.6/255, 4.1 s |
-| diagonal-light | still `LookDev-peak` (still) | PASS: 3840x2160, mean 73.3/255, 4.4 s |
-| diagonal-light | still `LookDev-start` (still) | PASS: 3840x2160, mean 72.5/255, 4.3 s |
-| diagonal-light | still `V1-diagonal-light` (frame 150) | PASS: 3840x2160, mean 72.6/255, 4.3 s |
-| diagonal-light | still `V2-diagonal-light` (frame 150) | PASS: 3840x2160, mean 107.6/255, 4.3 s |
-| data-globe | `npm ci` | PASS (exit 0, 8 s, 212 top-level packages) |
-| data-globe | still `LookDev-end` (still) | PASS: 3840x2160, mean 51.2/255, 15.3 s |
-| data-globe | still `LookDev-middle` (still) | PASS: 3840x2160, mean 47.8/255, 14.8 s |
-| data-globe | still `LookDev-peak` (still) | PASS: 3840x2160, mean 48.6/255, 14.4 s |
-| data-globe | still `LookDev-probe` (still) | PASS: 3840x2160, mean 45.5/255, 14.5 s |
-| data-globe | still `LookDev-start` (still) | PASS: 3840x2160, mean 44.9/255, 13.6 s |
-| data-globe | still `V1-data-globe` (frame 150) | PASS: 3840x2160, mean 48.1/255, 13.4 s |
-| data-globe | still `V2-data-globe` (frame 150) | PASS: 3840x2160, mean 38.3/255, 14.4 s |
+| diagonal-light | `npm ci` | PASS (exit 0, 12 s, 207 top-level packages) |
+| diagonal-light | still `LookDev-middle` (still) | PASS: 3840x2160, mean 72.6/255, 4.2 s |
+| diagonal-light | still `LookDev-peak` (still) | PASS: 3840x2160, mean 73.3/255, 4.2 s |
+| diagonal-light | still `LookDev-start` (still) | PASS: 3840x2160, mean 72.5/255, 4.0 s |
+| diagonal-light | still `V1-diagonal-light` (frame 150) | PASS: 3840x2160, mean 72.6/255, 4.1 s |
+| diagonal-light | still `V2-diagonal-light` (frame 150) | PASS: 3840x2160, mean 107.6/255, 4.2 s |
+| data-globe | `npm ci` | PASS (exit 0, 6 s, 212 top-level packages) |
+| data-globe | still `LookDev-end` (still) | PASS: 3840x2160, mean 48.3/255, 13.5 s |
+| data-globe | still `LookDev-middle` (still) | PASS: 3840x2160, mean 46.2/255, 13.7 s |
+| data-globe | still `LookDev-peak` (still) | PASS: 3840x2160, mean 46.1/255, 14.1 s |
+| data-globe | still `LookDev-probe` (still) | PASS: 3840x2160, mean 45.5/255, 13.7 s |
+| data-globe | still `LookDev-start` (still) | PASS: 3840x2160, mean 44.9/255, 13.3 s |
+| data-globe | still `V1-data-globe` (frame 150) | PASS: 3840x2160, mean 46.3/255, 13.1 s |
+| data-globe | still `V2-data-globe` (frame 150) | PASS: 3840x2160, mean 33.4/255, 13.8 s |
 
 Note: npm ci was fast because this machine's npm cache already held the packages; the lockfile was installed exactly. The 4K stills match the 1080p finals in framing and look (resolution-dependent effects scale with output height).
 
@@ -366,10 +404,10 @@ The 4K estimates are ×4 pixels and scale roughly linearly in software rendering
 |---|---|---|---|---|
 | 01-V1-diagonal-light | 302 | 112 s (1.9 min) | 0.37 s | ~7 min (1.5 s/frame) |
 | 02-V2-diagonal-light | 302 | 113 s (1.9 min) | 0.37 s | ~8 min (1.5 s/frame) |
-| 03-V1-data-globe | 322 | 762 s (12.7 min) | 2.37 s | ~51 min (9.5 s/frame) |
-| 04-V2-data-globe | 322 | 757 s (12.6 min) | 2.35 s | ~50 min (9.4 s/frame) |
+| 03-V1-data-globe | 322 | 785 s (13.1 min) | 2.44 s | ~52 min (9.8 s/frame) |
+| 04-V2-data-globe | 322 | 810 s (13.5 min) | 2.51 s | ~54 min (10.1 s/frame) |
 
-Some checks (verify runs and stills) ran alongside the 04 render, so its time may be slightly high.
+03 and 04 were re-rendered without the orbit lines; these are the times of those final renders.
 
 ## 7. What is not matched, and other notes
 
@@ -388,15 +426,15 @@ Some checks (verify runs and stills) ran alongside the 04 render, so its time ma
 | Item | Detail |
 |---|---|
 | Plane angle / lattice orientation | In the reference the right edge of the surface is nearer the camera, with large glyphs at the top right, and rows bend in S-curves. Our V1 camera was fitted to tracked keyword positions, perspective ratio and measured row and column angles, with the whole frame kept on the globe (`scripts/calibrate-camera.mjs`, rms 0.057 frame heights). No single sphere-plus-camera fit reproduced all of it. The surface ripple (`LOOK.ripple`) approximates the bending rows. |
-| Detail +70% | Our glyphs are crisper in the focus band than the reference's softer, compressed glyphs. |
-| Contrast mid/bottom/centre (−23 to +21%), glow r25/r10 (−35 to −38%) | The reference's light pool is broader and more evenly bright through the middle. Ours is concentrated at the upper right. Tuning traded these against the luminance percentiles; the final setting favours the percentiles (p50 −2%, p95 −3.5%, p99 −3.7%). |
-| Vignette | +10.2% (corner/centre 2.17 vs 1.97), just outside tolerance. Our top-right corner is a little brighter relative to the centre. |
+| Detail +73% | Our glyphs are crisper in the focus band than the reference's softer, compressed glyphs. |
+| Glow r50/r25/r10 (−48 to −52%), contrast mid/centre (−30%, −23%) | The reference's light pool is broader and more evenly bright through the middle. Ours is concentrated at the upper right, and without the orbit lines there is less bloomed light near the top. Tuning traded these against the luminance percentiles; the final setting favours the percentiles (p50 −7%, p95 −9%, p99 −6%). |
+| Vignette | +6.8%: passes. Our top-right corner is a little brighter relative to the centre. |
 | Grain | −28%. The reference's "grain" is mostly glyph micro-texture inside flat blocks at 600 px. Ours is real grain plus micro-texture. It passes on the absolute floor. |
-| Hot pixels (pct_above_90) | −54% (0.21% vs 0.44% of pixels). The reference's orbit-line and keyword cores clip more. This is within the absolute floor (0.5 points). |
+| Hot pixels (pct_above_90) | −80% (0.09% vs 0.44% of pixels). The reference's orbit-line and keyword cores clip more, and our orbit lines are removed. This is within the absolute floor (0.5 points). |
 | Words and font | The keywords are our own generic words, and the font is IBM Plex Mono (SIL OFL) instead of the reference's face. The reference's glyphs are slightly lighter in weight. The grid is fainter than the reference's. |
-| Orbit lines | The arcs were fitted to arc pixels measured in the reference (`scripts/fit-ring-plane.mjs`) and match it in timing and path. Their halo is narrower and less blooming than the reference's. |
+| Orbit lines | **Removed at your request.** The reference's two white arcs (from about 3.6 s and 7.6 s) are not in 03 or 04. They had been fitted to arc pixels measured in the reference (`scripts/fit-ring-plane.mjs`) and matched it in timing and path. They can be switched back on with `RINGS.enabled` in `src/config.ts`. The look measures that the arcs fed (glow, hot pixels, top-right contrast) moved accordingly. |
 | Aspect ratio | The reference is 1.90:1 and the output is 16:9, so the sides are framed slightly differently. |
-| V2 (04) | (1) About a quarter of the frame is empty sky above the horizon, so luminance p50/p95, % near-black and the grain measure (whose flattest blocks are now sky) differ. These measures are skipped for 04 as affected by the change. (2) Tilting up shows farther, smaller glyphs. The foreground row sits at the same depth ratio from focus as V1's, but its smaller glyphs defocus into rounder blobs. (3) Far keywords become short bars, as in V1. |
+| V2 (04) | (0) p99 −13%: the one look fail, from the removed orbit lines, which were the brightest pixels. (1) About a quarter of the frame is empty sky above the horizon, so luminance p50/p95, % near-black and the grain measure (whose flattest blocks are now sky) differ. These measures are skipped for 04 as affected by the change. (2) Tilting up shows farther, smaller glyphs. The foreground row sits at the same depth ratio from focus as V1's, but its smaller glyphs defocus into rounder blobs. (3) Far keywords become short bars, as in V1. |
 | Sub-agent notes that contradicted measurements | B round 3 asked for "more cyan, much brighter". The reference measures p50 0.075 and a mid hue of 231°, bluer than our first passes. I followed the measurements. |
 
 **Both:** the reference clips, and any frames taken from them (look-dev reference stills, compare images), are
