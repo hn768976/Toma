@@ -2,9 +2,9 @@
 
 A glossy 3D table of financial-style numbers, seen in steep perspective. Silver and steel-blue tiles
 alternate row by row. Values flip at random moments, the ticker column repeats the price of the row
-below with an up or down arrow, and the camera drifts slowly in a shallow, diagonal depth of field.
-The 10 s clip (300 frames at 30 fps) loops seamlessly: every value schedule and the camera drift
-wrap around, so frame 300 equals frame 0.
+below with an up or down arrow, and the camera drifts slowly in a shallow depth of field.
+The clip is 10 s (300 frames at 30 fps). Like the reference, it is not a seamless loop: the
+camera drift returns to its start, but the numbers keep changing, so the last frame shows new values.
 
 Built with Remotion 4 and three.js (WebGL2), with pmndrs `postprocessing` for depth of field, bloom,
 tone mapping, grade, grain and dither. The table is painted into a canvas texture with the bundled
@@ -18,7 +18,6 @@ There are no image or stock assets.
 | `V1-ticker-table` | 3840x2160, 30 fps | 300 | matches the reference |
 | `V2-ticker-table` | 3840x2160, 30 fps | 300 | same scene, different camera angle (see below) |
 | `LookDev/LookDev-ticker-table` | 3840x2160 | 3 | the three look-dev moments (0, 4.4, 7.6 s) as stills |
-| `QC/QC-V1-ticker-table-loop`, `QC/QC-V2-ticker-table-loop` | 3840x2160 | 301 | one frame longer, to check that frame 300 equals frame 0 |
 
 ## Install and preview
 
@@ -58,10 +57,11 @@ npx remotion still V1-ticker-table out/V1-frame150-4k.png --frame=150 --scale=1 
 
 ## What Version 2 changes, and why
 
-**The camera angle.** V1 uses the camera solved from the reference: a long lens (11.9° vertical)
-from the lower right, looking up-left across the table. V2 (`CAMERAS.v2` in `src/config.ts`) moves
-to the lower left, closer, with a wider lens (24°) and the opposite roll. The rows now climb steeply
-to the right, and the near cells are large and close.
+**The camera angle.** V1 uses the camera solved from the reference (`scripts/fit-camera-B.py`, which needs
+Python 3 with numpy, ffmpeg and the reference clip): a 30.5° vertical lens from the lower right, looking up-left across the table,
+so the rows fan out toward the left. V2 (`CAMERAS.v2` in `src/config.ts`) moves to the lower left,
+closer, with a 24° lens, a slight barrel bend and the opposite roll. The rows now climb steeply to
+the right, and the near cells are large and close.
 
 Everything else is identical: the table, data, timing, drift, lighting and the whole look. Only the
 focus distance follows the new camera, so the sharp band still crosses the middle of the frame.
@@ -83,7 +83,8 @@ would undercut the cool silver-blue look that defines the piece.
   - `DURATION_IN_FRAMES` is 300.
   - `CHANGE_INTERVAL` sets how often a cell changes value, in frames.
   - `DATA_SEED` seeds the values.
-  - `DRIFT_FOURIER` is the camera drift, measured from the reference.
+  - `DRIFT_FOURIER` / `DRIFT_X_FOURIER` are the vertical / horizontal camera drift, measured from the
+    reference.
 - **Camera:** `src/config.ts` → `CAMERAS.v1` / `CAMERAS.v2` (fov, lens distortion `k`, position,
   target, roll, focus distance).
 
@@ -94,6 +95,7 @@ would undercut the cool silver-blue look that defines the piece.
   loop.
 - The font and the scene load behind `delayRender`.
 - Each frame repaints the table texture only when a value changes, then renders synchronously.
+  Values are looked up from the frame number, so they do not depend on render order.
 - Rendering one frame cold gives the same pixels as rendering it inside a full sequence.
 - The film grain is a hash of the pixel position and the frame number. The post chain runs in
   half-float and ends with a ±1/255 dither.

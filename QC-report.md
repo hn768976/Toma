@@ -71,14 +71,20 @@ yuv420p previews at **25 fps** with a stock-agency watermark, which is ignored.
 
 - **Duration.** ffprobe gives 10.00 s (250 frames at 25 fps), so **300 frames**, with no
   difference.
-- **2D or 3D.** **3D.** The table is seen in steep perspective, with a long lens, roll and lens
-  distortion. A depth of field band crosses the table diagonally, and the cells have bevels and
-  sheen that respond to the light. A real camera, solved from the reference grid with
-  `scripts/fit-camera-B.py`, gives exact foreshortening and the depth of field band.
-- **Does it loop?** Not exactly. Frame 249 differs from frame 0 by 5.2/255 mean, against 1.7/255
-  between frames. Values flip at random moments and the camera drifts slowly, with no narrative.
-  It is built as a loop: value schedules and the measured drift (a Fourier fit) wrap at 300
-  frames, so frame 300 equals frame 0.
+- **2D or 3D.** **3D.** The table is seen in steep perspective with roll: the rows fan out toward a
+  vanishing point off-frame to the left. A depth of field band crosses the table diagonally, and the
+  cells have bevels and sheen that respond to the light.
+  - A real camera gives exact foreshortening and the depth of field band. It is solved from the
+    reference with `scripts/fit-camera-B.py`: 5 detected row edges (rms 1.3 px) plus the price-column
+    edge.
+  - The column widths were measured through the same camera: about 4.0, 4.15, 4.15 and 4.3 row heights.
+- **Does it loop?** No. Frame 249 differs from frame 0 by 5.2/255 mean, against 1.7/255 between
+  frames. The camera drift returns to its start position, but every number is different by the
+  end. The composition does the same: the measured drift (a Fourier fit, vertical and horizontal)
+  returns to its start, and the values keep changing without wrapping. It is therefore not a
+  seamless loop, which the spec requires only when the reference loops.
+  - An earlier build wrapped the values to force a loop. The first visual-match sub-agent caught
+    the cost: the end frame repeated the start frame's numbers. The wrap was removed (see section 4).
 - **What it shows.**
   - A glossy table of financial-style numbers: three ID columns, prices, percentages and a ticker
     column with up and down arrows.
