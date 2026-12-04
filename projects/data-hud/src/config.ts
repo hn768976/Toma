@@ -12,7 +12,7 @@ export const BOARD = {
   cellsPerTile: 8,
   pxPerCell: 192, // canvas resolution (192 px per cell is crisp at 4K)
   tilesX: 6,
-  tilesY: 5,
+  tilesY: 3, // far edge at y = 4: the empty dark wedge top-left, as in the reference
   origin: [-16, -20] as [number, number], // world position of the board's lower-left corner
   seed: 20261204,
 };
@@ -26,15 +26,15 @@ export const BOARD = {
 export const CAMERA = {
   target: [0.6, -2.2] as [number, number],
   velocity: [0.807, -0.2] as [number, number],
-  distance: 17,
+  distance: 24, // long lens (20° vfov): flatter perspective than a wide lens
   elevationDeg: 38,
   azimuthDeg: -28,
   rollDeg: -12,
-  vfovDeg: 34,
+  vfovDeg: 20,
 };
 
 /** Depth of field (world units). */
-export const DOF = { focusOffset: 0.0, focusRange: 4.2, bokehScale: 7.5 };
+export const DOF = { focusOffset: 0.0, focusRange: 2.6, bokehScale: 7.5 };
 
 export type Variant = "v1" | "v2";
 
@@ -73,14 +73,14 @@ export const PALETTES: Record<Variant, Palette> = {
     background: "#0a0306",
     haze: "#0b0308",
     board: "#0a0307",
-    grid: "#6e2a4a",
-    gridDot: "#c0567f",
-    panel: "#5a1838",
-    primary: "#b83a6e",
-    primaryBright: "#f07aa8",
+    grid: "#93406a",
+    gridDot: "#e06a98",
+    panel: "#7c2452",
+    primary: "#e04a8a",
+    primaryBright: "#ff8ebd",
     accent: "#3ff0c0",
     accentBright: "#b8fff0",
-    text: "#e58fb5",
+    text: "#f6a6c9",
     alert: "#7af5ff",
   },
 };

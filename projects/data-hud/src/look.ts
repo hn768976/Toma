@@ -1,6 +1,6 @@
 // Look settings shared by V1 and V2: exposure, glow, atmosphere, grain.
 export const LOOK = {
-  exposure: 1.15,
+  exposure: 0.92,
   toneMap: false, // HUD colours are designed in display space: plain clamp
   // bright elements (markers, dots) are pushed above 1.0 so they bloom
   boardGain: 0.85,
@@ -8,8 +8,8 @@ export const LOOK = {
   bloom: { intensity: 0.8, threshold: 0.26, smoothing: 0.3, radius: 0.62 },
   // depth fade into the dark (exp2 fog on the board)
   fogColor: "#06030d",
-  fogNear: 13,
-  fogFar: 26,
+  fogNear: 24,
+  fogFar: 46,
   vignette: { offset: 0.3, darkness: 0.45 },
   softness: 1.3, // px at 1080p
   grain: 0.6,

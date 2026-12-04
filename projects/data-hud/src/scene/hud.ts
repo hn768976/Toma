@@ -21,7 +21,7 @@ const SIZES: Record<Module["kind"], [number, number][]> = {
   bars: [[5, 2], [6, 2], [4, 2], [3, 1]],
   hbars: [[3, 4], [4, 3], [3, 3]],
   text: [[2, 4], [3, 5], [2, 3]],
-  gauges: [[3, 2], [4, 2], [4, 3], [5, 3]],
+  gauges: [[3, 2], [2, 2]],
   poly: [[4, 3], [3, 3]],
   area: [[6, 2], [5, 2]],
   dots: [[3, 3], [2, 3], [3, 2]],
@@ -30,14 +30,14 @@ const SIZES: Record<Module["kind"], [number, number][]> = {
 };
 
 const WEIGHTS: [Module["kind"], number][] = [
-  ["nodes", 3.6],
+  ["nodes", 5],
   ["bars", 2.2],
   ["hbars", 2],
   ["text", 3],
-  ["gauges", 1.8],
+  ["gauges", 0.7],
   ["poly", 1],
   ["area", 1.8],
-  ["dots", 2.2],
+  ["dots", 0.8],
   ["strip", 0.9],
 ];
 
@@ -80,8 +80,8 @@ export const layoutBoard = () => {
     ["strip", 3, 1],
     ["text", 1, 2],
     ["text", 2, 2],
-    ["dots", 2, 2],
     ["dots", 1, 2],
+    ["nodes", 4, 3],
     ["bars", 3, 1],
     ["hbars", 2, 2],
     ["nodes", 3, 3],
@@ -102,7 +102,7 @@ export const layoutBoard = () => {
   }
   // translucent panels overlap other modules (drawn first, underneath)
   const panels: Module[] = [];
-  for (let i = 0; i < W * H * 0.16; i++) {
+  for (let i = 0; i < W * H * 0.15; i++) {
     const sz = SIZES.panel[Math.floor(rnd() * SIZES.panel.length)];
     panels.push({ kind: "panel", x: Math.floor(rnd() * W), y: Math.floor(rnd() * H), w: sz[0], h: sz[1], seed: Math.floor(rnd() * 1e9) });
   }
@@ -161,7 +161,7 @@ export const drawTile = (ctx: CanvasRenderingContext2D, tx: number, ty: number, 
   for (let j = 0; j <= H; j++) {
     for (let i = 0; i <= W; i++) {
       const v = dr();
-      const warm = dr() < 0.025;
+      const warm = dr() < 0.06;
       if (i < tx * N - 1 || i > (tx + 1) * N + 1 || j < ty * N - 1 || j > (ty + 1) * N + 1) continue;
       const col = warm ? pal.alert : pal.gridDot;
       if (glow && !warm && v > 0.35) continue;
@@ -242,7 +242,7 @@ const box = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
     r();
   }
   // marker at the left end
-  const warm = r() < 0.18;
+  const warm = r() < 0.45;
   ctx.fillStyle = warm ? pal.accent : pal.primaryBright;
   if (glow) ctx.fillStyle = warm ? pal.accentBright : hexA(pal.primaryBright, 0.6);
   ctx.fillRect(x - h * 0.02, y + h * 0.2, h * 0.16, h * 0.6);
@@ -308,21 +308,21 @@ function drawBars(ctx: CanvasRenderingContext2D, X: number, Y: number, W: number
 }
 
 function drawHBars(ctx: CanvasRenderingContext2D, X: number, Y: number, W: number, H: number, C: number, r: () => number, pal: Palette, glow: boolean) {
-  const n = 7 + Math.floor(r() * 8);
+  const n = 10 + Math.floor(r() * 10);
   const bh = (H * 0.9) / n;
   for (let i = 0; i < n; i++) {
     const len = W * (0.25 + r() * 0.65);
-    const warm = r() < 0.06;
+    const warm = r() < 0.1;
     const y = Y + H * 0.05 + i * bh;
     if (glow) {
       if (warm) {
         ctx.fillStyle = hexA(pal.accent, 0.9);
-        ctx.fillRect(X + W * 0.22, y, len * 0.85, bh * 0.45);
+        ctx.fillRect(X + W * 0.22, y, len * 0.85, bh * 0.3);
       }
       continue;
     }
-    ctx.fillStyle = hexA(warm ? pal.accent : pal.primary, warm ? 0.95 : 0.8);
-    ctx.fillRect(X + W * 0.22, y, len * 0.85, bh * 0.55);
+    ctx.fillStyle = hexA(warm ? pal.accent : pal.primary, warm ? 0.95 : 0.6);
+    ctx.fillRect(X + W * 0.22, y, len * 0.85, bh * 0.32);
   }
   if (!glow) label(ctx, "DATA", X + W * 0.02, Y + H * 0.5, C * 0.16, hexA(pal.text, 0.8));
 }

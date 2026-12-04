@@ -1,81 +1,81 @@
 == start (frame 15)
-  lum_p1                         0.0137     0.0028     -79.6%  <-- off
-  lum_p5                         0.0193     0.0124     -35.8%  <-- off
-  lum_p50                        0.0814     0.0814      +0.0%
-  lum_p95                        0.2847     0.2822      -0.9%
-  lum_p99                        0.4837     0.4333     -10.4%  <-- off
-  lum_mean                       0.1057     0.1034      -2.2%
-  pct_above_90                    0.007      0.017    +142.9%  <-- off
-  pct_below_5                     27.94      30.03      +7.5%
-  mean_saturation                0.7995        0.8      +0.1%
-  hue_shadows                     214.7      216.3    +1.6deg
-  pct_shadows                     74.02      71.28      -3.7%
-  hue_midtones                    203.9      207.7    +3.8deg
-  pct_midtones                    18.07      18.77      +3.9%
-  hue_highlights                  166.0      196.8   +30.8deg  <-- off
-  pct_highlights                   0.87       0.56     -35.6%  <-- off
-  glow_r50                       0.0078       0.01     +28.2%  <-- off
-  glow_r25                       0.0111     0.0267    +140.5%  <-- off
+  lum_p1                         0.0137     0.0008     -94.2%  <-- off
+  lum_p5                         0.0193     0.0011     -94.3%  <-- off
+  lum_p50                        0.0814     0.0991     +21.7%  <-- off
+  lum_p95                        0.2847     0.2937      +3.2%
+  lum_p99                        0.4837     0.5148      +6.4%
+  lum_mean                       0.1057     0.1116      +5.6%
+  pct_above_90                    0.007      0.012     +71.4%  <-- off
+  pct_below_5                     27.94      27.49      -1.6%
+  mean_saturation                0.7995     0.8573      +7.2%
+  hue_shadows                     214.7      214.6    -0.1deg
+  pct_shadows                     74.02      53.73     -27.4%  <-- off
+  hue_midtones                    203.9      209.2    +5.3deg
+  pct_midtones                    18.07      24.01     +32.9%  <-- off
+  hue_highlights                  166.0       67.2   -98.8deg  <-- off
+  pct_highlights                   0.87       1.12     +28.7%  <-- off
+  glow_r50                       0.0078     0.0145     +85.9%  <-- off
+  glow_r25                       0.0111     0.0345    +210.8%  <-- off
   glow_r10                       0.0523     0.1971    +276.9%  <-- off
-  glow_peak                      0.8203     0.8923      +8.8%
-  contrast_top                    0.186     0.1274     -31.5%  <-- off
-  contrast_mid                   0.2521     0.2364      -6.2%
-  contrast_bot                   0.3187     0.3256      +2.2%
-  far_near_contrast_ratio         0.584      0.391     -33.0%  <-- off
-  grain_std                       0.236      0.451     +91.1%  <-- off
-  laplacian_var                   57.64      79.07     +37.2%  <-- off
-  vignette_ratio                  0.698      0.797     +14.2%  <-- off
+  glow_peak                      0.8203     0.7334     -10.6%  <-- off
+  contrast_top                    0.186     0.3075     +65.3%  <-- off
+  contrast_mid                   0.2521     0.2783     +10.4%  <-- off
+  contrast_bot                   0.3187     0.2442     -23.4%  <-- off
+  far_near_contrast_ratio         0.584      1.259    +115.6%  <-- off
+  grain_std                       0.236      0.517    +119.1%  <-- off
+  laplacian_var                   57.64      60.43      +4.8%
+  vignette_ratio                  0.698      0.744      +6.6%
 == middle (frame 300)
-  lum_p1                         0.0137     0.0023     -83.2%  <-- off
-  lum_p5                         0.0193     0.0143     -25.9%  <-- off
-  lum_p50                        0.0873     0.0833      -4.6%
-  lum_p95                        0.2613      0.303     +16.0%  <-- off
-  lum_p99                        0.4376     0.5599     +27.9%  <-- off
-  lum_mean                        0.105     0.1092      +4.0%
-  pct_above_90                      0.0      0.045      +nan%
-  pct_below_5                      23.5      29.76     +26.6%  <-- off
-  mean_saturation                0.8005     0.7926      -1.0%
-  hue_shadows                     213.5      216.7    +3.2deg
-  pct_shadows                     76.88       71.0      -7.6%
-  hue_midtones                    204.1      208.4    +4.3deg
-  pct_midtones                    15.95      19.32     +21.1%  <-- off
-  hue_highlights                   42.6      198.7  +156.1deg  <-- off
-  pct_highlights                   0.65       1.35    +107.7%  <-- off
-  glow_r50                       0.0089     0.0178    +100.0%  <-- off
-  glow_r25                       0.0111     0.0546    +391.9%  <-- off
+  lum_p1                         0.0137     0.0008     -94.2%  <-- off
+  lum_p5                         0.0193     0.0011     -94.3%  <-- off
+  lum_p50                        0.0873     0.0963     +10.3%  <-- off
+  lum_p95                        0.2613     0.3485     +33.4%  <-- off
+  lum_p99                        0.4376     0.5476     +25.1%  <-- off
+  lum_mean                        0.105     0.1183     +12.7%  <-- off
+  pct_above_90                      0.0      0.018      +nan%
+  pct_below_5                      23.5      26.25     +11.7%  <-- off
+  mean_saturation                0.8005      0.814      +1.7%
+  hue_shadows                     213.5      213.8    +0.3deg
+  pct_shadows                     76.88      54.03     -29.7%  <-- off
+  hue_midtones                    204.1      206.8    +2.7deg
+  pct_midtones                    15.95      24.01     +50.5%  <-- off
+  hue_highlights                   42.6      179.9  +137.3deg  <-- off
+  pct_highlights                   0.65       1.48    +127.7%  <-- off
+  glow_r50                       0.0089       0.01     +12.4%  <-- off
+  glow_r25                       0.0111     0.0134     +20.7%  <-- off
   glow_r10                        0.069     0.1971    +185.7%  <-- off
-  glow_peak                      0.8664     0.8951      +3.3%
-  contrast_top                   0.1906     0.1575     -17.4%  <-- off
-  contrast_mid                   0.1965     0.2423     +23.3%  <-- off
-  contrast_bot                   0.2617     0.4132     +57.9%  <-- off
-  far_near_contrast_ratio         0.728      0.381     -47.7%  <-- off
-  grain_std                       0.272      0.461     +69.5%  <-- off
-  laplacian_var                   80.58      98.73     +22.5%  <-- off
-  vignette_ratio                  0.982      0.791     -19.5%  <-- off
+  glow_peak                      0.8664     0.8488      -2.0%
+  contrast_top                   0.1906     0.3258     +70.9%  <-- off
+  contrast_mid                   0.1965     0.3787     +92.7%  <-- off
+  contrast_bot                   0.2617     0.3376     +29.0%  <-- off
+  far_near_contrast_ratio         0.728      0.965     +32.6%  <-- off
+  grain_std                       0.272      0.682    +150.7%  <-- off
+  laplacian_var                   80.58      82.86      +2.8%
+  vignette_ratio                  0.982      0.359     -63.4%  <-- off
 == peak (frame 585)
-  lum_p1                         0.0137     0.0031     -77.4%  <-- off
-  lum_p5                         0.0193     0.0096     -50.3%  <-- off
-  lum_p50                        0.0912     0.0814     -10.7%  <-- off
-  lum_p95                        0.2835     0.2877      +1.5%
-  lum_p99                        0.4707     0.4288      -8.9%
-  lum_mean                       0.1105     0.1059      -4.2%
-  pct_above_90                      0.0      0.053      +nan%
-  pct_below_5                     23.75      31.29     +31.7%  <-- off
-  mean_saturation                0.8086     0.7836      -3.1%
-  hue_shadows                     213.4      216.4    +3.0deg
-  pct_shadows                     74.31      65.75     -11.5%  <-- off
-  hue_midtones                    204.7      208.3    +3.6deg
-  pct_midtones                    18.67      22.38     +19.9%  <-- off
-  hue_highlights                   49.1      183.4  +134.3deg  <-- off
-  pct_highlights                   0.69       0.53     -23.2%  <-- off
-  glow_r50                       0.0178       0.01     -43.8%  <-- off
-  glow_r25                       0.0668     0.0312     -53.3%  <-- off
+  lum_p1                         0.0137     0.0008     -94.2%  <-- off
+  lum_p5                         0.0193      0.002     -89.6%  <-- off
+  lum_p50                        0.0912     0.0935      +2.5%
+  lum_p95                        0.2835     0.3023      +6.6%
+  lum_p99                        0.4707     0.4465      -5.1%
+  lum_mean                       0.1105     0.1132      +2.4%
+  pct_above_90                      0.0      0.037      +nan%
+  pct_below_5                     23.75      22.64      -4.7%
+  mean_saturation                0.8086     0.8295      +2.6%
+  hue_shadows                     213.4      213.5    +0.1deg
+  pct_shadows                     74.31      58.92     -20.7%  <-- off
+  hue_midtones                    204.7      207.1    +2.4deg
+  pct_midtones                    18.67      24.38     +30.6%  <-- off
+  hue_highlights                   49.1       44.2    -4.9deg
+  pct_highlights                   0.69       0.67      -2.9%
+  glow_r50                       0.0178     0.0111     -37.6%  <-- off
+  glow_r25                       0.0668     0.0145     -78.3%  <-- off
   glow_r10                       0.1971     0.1971      +0.0%
-  glow_peak                      0.6528     0.9277     +42.1%  <-- off
-  contrast_top                   0.2788     0.1504     -46.1%  <-- off
-  contrast_mid                    0.195     0.2917     +49.6%  <-- off
-  contrast_bot                   0.2787      0.314     +12.7%  <-- off
-  far_near_contrast_ratio           1.0      0.479     -52.1%  <-- off
-  grain_std                       0.277      0.456     +64.6%  <-- off
-  laplacian_var                   55.33      94.83     +71.4%  <-- off
-  vignette_ratio                  1.377      0.719     -47.8%  <-- off
+  glow_peak                      0.6528     0.9052     +38.7%  <-- off
+  contrast_top                   0.2788     0.2691      -3.5%
+  contrast_mid                    0.195      0.293     +50.3%  <-- off
+  contrast_bot                   0.2787     0.3249     +16.6%  <-- off
+  far_near_contrast_ratio           1.0      0.828     -17.2%  <-- off
+  grain_std                       0.277      0.715    +158.1%  <-- off
+  laplacian_var                   55.33      69.04     +24.8%  <-- off
+  vignette_ratio                  1.377       0.83     -39.7%  <-- off
