@@ -79,7 +79,7 @@ void main() {
     p = hit.xy;
     // design-plane units per screen pixel (geometric mean over the foreshortened axes), relative to V1
     float k = t * 2.0 * uTanHalf / sqrt(max(abs(dir.z), 1e-3));
-    wScale = clamp(pow(k, uWidthComp), 0.5, 2.0);
+    wScale = clamp(pow(k, uWidthComp), 0.5, 3.0);
   }
 
   // ---- ring

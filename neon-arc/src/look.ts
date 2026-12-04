@@ -68,8 +68,8 @@ export const CAMERA_V2 = {
   roll: 6,
   /** vertical field of view, degrees */
   fov: 60,
-  /** how strongly line and glow widths are kept on screen against perspective thinning (0 = pure perspective; clamped to 0.5-2x) */
-  widthComp: 1.4,
+  /** how strongly line and glow widths are kept on screen against perspective thinning (0 = pure perspective; the width factor is clamped to 0.5-3x) */
+  widthComp: 2.0,
   /** point on the design plane the camera looks at (H units) */
   target: [0.87, 0.62] as [number, number],
   /** distance from the target, H units */
