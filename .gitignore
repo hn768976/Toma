@@ -8,3 +8,4 @@ dist/
 qc/detloop-*/seq/
 qc/detloop-*/*.png
 *.zip
+!deliverables/*-project.zip
