@@ -1,0 +1,1 @@
+V1 1080p full render (300 frames, incl. bundling) 505.524409351 s
