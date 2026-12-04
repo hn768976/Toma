@@ -3,12 +3,12 @@
   {
    "measure": "lum_p1",
    "ref_mean": 4.29,
-   "ours_mean": 4.948,
-   "diff": 15.3,
+   "ours_mean": 4.934,
+   "diff": 15.0,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    2.1,
+    0.5,
     18.6,
     18.6,
     18.6,
@@ -18,61 +18,61 @@
   {
    "measure": "lum_p5",
    "ref_mean": 5.58,
-   "ours_mean": 5.964,
-   "diff": 6.9,
+   "ours_mean": 6.196,
+   "diff": 11.0,
    "unit": "%",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    2.9,
-    6.6,
-    9.1,
-    7.9,
-    7.9
+    2.0,
+    13.3,
+    13.4,
+    13.3,
+    13.3
    ]
   },
   {
    "measure": "lum_p50",
    "ref_mean": 15.612,
-   "ours_mean": 15.294,
-   "diff": -2.0,
+   "ours_mean": 15.802,
+   "diff": 1.2,
    "unit": "%",
    "status": "ok",
    "per_frame": [
-    5.7,
-    -4.3,
-    -3.4,
-    -3.6,
-    -3.4
+    9.3,
+    -1.2,
+    -0.1,
+    -0.4,
+    -0.4
    ]
   },
   {
    "measure": "lum_p95",
    "ref_mean": 81.104,
-   "ours_mean": 78.962,
-   "diff": -2.6,
+   "ours_mean": 70.49,
+   "diff": -13.1,
    "unit": "%",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    -1.3,
-    -4.3,
-    -0.3,
-    -1.5,
-    -5.1
+    -15.5,
+    -14.3,
+    -10.0,
+    -11.7,
+    -14.6
    ]
   },
   {
    "measure": "lum_p99",
    "ref_mean": 167.216,
-   "ours_mean": 167.118,
-   "diff": -0.1,
+   "ours_mean": 165.328,
+   "diff": -1.1,
    "unit": "%",
    "status": "ok",
    "per_frame": [
-    41.7,
-    -6.3,
-    -2.1,
-    -6.6,
-    -6.3
+    35.3,
+    -6.9,
+    -2.2,
+    -7.2,
+    -6.6
    ]
   },
   {
@@ -93,244 +93,244 @@
   {
    "measure": "pct_below_5",
    "ref_mean": 29.687,
-   "ours_mean": 29.126,
-   "diff": -0.6,
+   "ours_mean": 26.822,
+   "diff": -2.9,
    "unit": "abs",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    -10.0,
-    1.7,
-    1.6,
-    2.0,
-    1.9
+    -12.7,
+    -0.5,
+    -0.5,
+    -0.3,
+    -0.3
    ]
   },
   {
    "measure": "mean_sat",
    "ref_mean": 0.938,
-   "ours_mean": 0.976,
-   "diff": 4.1,
+   "ours_mean": 0.973,
+   "diff": 3.8,
    "unit": "%",
    "status": "ok",
    "per_frame": [
     3.1,
-    4.4,
-    4.2,
-    4.3,
-    4.4
+    4.0,
+    3.9,
+    3.9,
+    4.0
    ]
   },
   {
    "measure": "hue_shadows",
    "ref_mean": 258.14,
-   "ours_mean": 254.04,
-   "diff": -4.1,
+   "ours_mean": 253.04,
+   "diff": -5.1,
    "unit": "deg",
    "status": "ok",
    "per_frame": [
-    -4.7,
-    -4.0,
-    -3.9,
-    -4.0,
-    -3.9
+    -5.9,
+    -5.0,
+    -4.9,
+    -4.9,
+    -4.8
    ]
   },
   {
    "measure": "hue_mids",
    "ref_mean": 256.14,
-   "ours_mean": 260.46,
-   "diff": 4.3,
+   "ours_mean": 260.28,
+   "diff": 4.1,
    "unit": "deg",
    "status": "ok",
    "per_frame": [
-    3.3,
-    4.6,
-    4.6,
+    2.9,
     4.5,
-    4.6
+    4.4,
+    4.4,
+    4.5
    ]
   },
   {
    "measure": "hue_highlights",
    "ref_mean": 244.78,
-   "ours_mean": 249.98,
-   "diff": 5.2,
+   "ours_mean": 253.36,
+   "diff": 8.6,
    "unit": "deg",
    "status": "ok",
    "per_frame": [
-    6.0,
-    5.0,
-    4.5,
-    5.4,
-    5.1
+    6.7,
+    8.9,
+    9.0,
+    9.3,
+    9.0
    ]
   },
   {
    "measure": "glow_r50",
    "ref_mean": 0.023,
-   "ours_mean": 0.02,
-   "diff": -10.6,
+   "ours_mean": 0.015,
+   "diff": -34.1,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    101.1,
-    -22.4,
-    -12.6,
-    -22.4,
-    -22.4
+    67.4,
+    -44.4,
+    -37.4,
+    -44.4,
+    -44.4
    ]
   },
   {
    "measure": "glow_r25",
    "ref_mean": 0.052,
-   "ours_mean": 0.049,
-   "diff": -4.6,
+   "ours_mean": 0.038,
+   "diff": -26.4,
    "unit": "%",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    15.2,
-    -10.4,
-    0.0,
-    -10.4,
-    -10.4
+    7.8,
+    -31.5,
+    -35.4,
+    -31.5,
+    -31.5
    ]
   },
   {
    "measure": "glow_r10",
    "ref_mean": 0.158,
-   "ours_mean": 0.086,
-   "diff": -45.9,
+   "ours_mean": 0.093,
+   "diff": -41.4,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    -3.5,
-    -56.7,
-    -23.7,
-    -55.4,
-    -56.7
+    0.0,
+    -43.3,
+    -31.6,
+    -61.6,
+    -43.3
    ]
   },
   {
    "measure": "contrast_top",
    "ref_mean": 68.372,
-   "ours_mean": 67.74,
-   "diff": -0.9,
+   "ours_mean": 60.142,
+   "diff": -12.0,
    "unit": "%",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    -5.2,
-    -2.5,
-    5.3,
-    0.3,
-    -3.2
+    -20.2,
+    -12.5,
+    -6.5,
+    -9.7,
+    -13.0
    ]
   },
   {
    "measure": "contrast_mid",
    "ref_mean": 99.19,
-   "ours_mean": 91.608,
-   "diff": -7.6,
+   "ours_mean": 89.516,
+   "diff": -9.8,
    "unit": "%",
    "status": "ok",
    "per_frame": [
-    1.4,
-    -10.0,
-    -6.4,
-    -9.4,
-    -10.9
+    -14.4,
+    -10.6,
+    -6.1,
+    -8.0,
+    -10.8
    ]
   },
   {
    "measure": "contrast_bot",
    "ref_mean": 63.392,
-   "ours_mean": 60.668,
-   "diff": -4.3,
+   "ours_mean": 40.076,
+   "diff": -36.8,
    "unit": "%",
-   "status": "ok",
+   "status": "off",
    "per_frame": [
-    -14.7,
-    -5.0,
-    1.6,
-    -3.8,
-    -5.1
+    -57.8,
+    -35.6,
+    -31.3,
+    -34.9,
+    -35.6
    ]
   },
   {
    "measure": "contrast_centre",
    "ref_mean": 105.608,
-   "ours_mean": 60.084,
-   "diff": -43.1,
+   "ours_mean": 58.5,
+   "diff": -44.6,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    -15.9,
-    -44.7,
-    -38.9,
-    -44.4,
-    -44.8
+    -10.4,
+    -45.5,
+    -39.9,
+    -46.8,
+    -46.7
    ]
   },
   {
    "measure": "contrast_edges",
    "ref_mean": 81.284,
-   "ours_mean": 93.09,
-   "diff": 14.5,
+   "ours_mean": 85.784,
+   "diff": 5.5,
    "unit": "%",
-   "status": "off",
+   "status": "ok",
    "per_frame": [
-    16.9,
-    14.4,
-    14.4,
-    15.3,
-    11.8
+    7.3,
+    5.2,
+    5.5,
+    6.7,
+    3.1
    ]
   },
   {
    "measure": "grain_std",
    "ref_mean": 0.022,
-   "ours_mean": 0.039,
-   "diff": 78.2,
+   "ours_mean": 0.025,
+   "diff": 14.5,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    -82.1,
-    178.9,
-    75.0,
-    142.9,
-    133.3
+    -85.7,
+    68.4,
+    55.0,
+    -3.6,
+    113.3
    ]
   },
   {
    "measure": "laplacian_var",
    "ref_mean": 156.556,
-   "ours_mean": 55.9,
-   "diff": -64.3,
+   "ours_mean": 58.65,
+   "diff": -62.5,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    -69.1,
-    -63.4,
-    -64.3,
-    -63.9,
-    -62.3
+    -66.5,
+    -61.5,
+    -63.1,
+    -62.3,
+    -60.5
    ]
   },
   {
    "measure": "vignette_ratio",
    "ref_mean": 1.083,
-   "ours_mean": 0.619,
-   "diff": -42.9,
+   "ours_mean": 0.547,
+   "diff": -49.5,
    "unit": "%",
    "status": "off",
    "per_frame": [
-    -43.8,
-    -42.9,
-    -42.3,
-    -42.3,
-    -42.9
+    -50.4,
+    -49.4,
+    -49.0,
+    -49.0,
+    -49.5
    ]
   }
  ],
- "within": 14,
+ "within": 9,
  "checked": 22
 }
