@@ -78,8 +78,8 @@ export type LayoutLook = {
 };
 
 export const LAYOUT_LOOK: Record<1 | 2, LayoutLook> = {
-  1: { toneK: 1.146, squash: 1.128, bulge: 0.055, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.612, vignette: 0.000, tipCut: 0.050, ambient: [[0.566, 0.542, 0.548, 0.572], [0.411, 0.055, 0.101, 0.543]] },
-  2: { toneK: 1.091, squash: 1.048, bulge: 0.106, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.546, vignette: 0.000, tipCut: 0.050, ambient: [[0.547, 0.957, 0.573, 0.488], [0.477, 0.053, 0.454, 0.261]] },
+  1: { toneK: 1.146, squash: 1.000, bulge: 0.000, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.612, vignette: 0.000, tipCut: 0.000, ambient: [[0.566, 0.542, 0.548, 0.572], [0.411, 0.055, 0.101, 0.543]] },
+  2: { toneK: 1.091, squash: 1.000, bulge: 0.000, round: 0.000, rimAmount: 0.080, rimWidth: 0.500, haloAmount: 0.150, haloRadius: 0.546, vignette: 0.000, tipCut: 0.000, ambient: [[0.547, 0.957, 0.573, 0.488], [0.477, 0.053, 0.454, 0.261]] },
 };
 
 export const LOOK = {
@@ -91,8 +91,9 @@ export const LOOK = {
   ambientFade: 1.8,
   /** Multiplies every heart's fitted edge blur (1 = as fitted; < 1 crisper, > 1 softer). */
   edgeSharpen: 1.0,
-  /** Multiplies every heart's fitted lobe asymmetry (1 = as fitted, 0 = symmetric icon hearts). */
-  lobeAsym: 1.0,
+  /** Multiplies every heart's lobe asymmetry from config.ts: 0 = perfect, symmetric hearts (used);
+   *  1 = the lopsided lens-bokeh shapes fitted to the reference. */
+  lobeAsym: 0.0,
   /** Pushes the brightest overlaps toward the top (yellow-white) of the palette, 0 = off. */
   highlightLift: 0.25,
 };
