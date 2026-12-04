@@ -1,0 +1,9 @@
+{
+ "loop_identical": true,
+ "loop_max_absdiff": 0,
+ "determinism_identical": true,
+ "determinism_max_absdiff": 0,
+ "rgb_sha256_cold": "96150ecfdbd1b6d7",
+ "rgb_sha256_seq": "96150ecfdbd1b6d7",
+ "seq_file": "element-150.png"
+}

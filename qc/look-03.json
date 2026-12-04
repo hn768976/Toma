@@ -1,0 +1,336 @@
+{
+ "rows": [
+  {
+   "measure": "lum_p1",
+   "ref_mean": 4.29,
+   "ours_mean": 3.41,
+   "diff": -20.5,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -24.2,
+    -19.6,
+    -19.6,
+    -19.6,
+    -19.6
+   ]
+  },
+  {
+   "measure": "lum_p5",
+   "ref_mean": 5.58,
+   "ours_mean": 4.67,
+   "diff": -16.3,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -25.3,
+    -15.1,
+    -12.4,
+    -13.8,
+    -15.1
+   ]
+  },
+  {
+   "measure": "lum_p50",
+   "ref_mean": 15.612,
+   "ours_mean": 13.446,
+   "diff": -13.9,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -6.7,
+    -15.9,
+    -15.2,
+    -15.3,
+    -15.2
+   ]
+  },
+  {
+   "measure": "lum_p95",
+   "ref_mean": 81.104,
+   "ours_mean": 73.998,
+   "diff": -8.8,
+   "unit": "%",
+   "status": "ok",
+   "per_frame": [
+    -6.4,
+    -11.0,
+    -6.1,
+    -8.0,
+    -11.4
+   ]
+  },
+  {
+   "measure": "lum_p99",
+   "ref_mean": 167.216,
+   "ours_mean": 164.908,
+   "diff": -1.4,
+   "unit": "%",
+   "status": "ok",
+   "per_frame": [
+    43.4,
+    -8.3,
+    -3.7,
+    -8.2,
+    -8.0
+   ]
+  },
+  {
+   "measure": "pct_above_90",
+   "ref_mean": 0.209,
+   "ours_mean": 0.0,
+   "diff": -0.2,
+   "unit": "abs",
+   "status": "ok",
+   "per_frame": [
+    -0.2,
+    -0.2,
+    -0.2,
+    -0.2,
+    -0.2
+   ]
+  },
+  {
+   "measure": "pct_below_5",
+   "ref_mean": 29.687,
+   "ours_mean": 40.933,
+   "diff": 11.2,
+   "unit": "abs",
+   "status": "off",
+   "per_frame": [
+    2.8,
+    13.3,
+    13.2,
+    13.4,
+    13.6
+   ]
+  },
+  {
+   "measure": "mean_sat",
+   "ref_mean": 0.938,
+   "ours_mean": 0.98,
+   "diff": 4.5,
+   "unit": "%",
+   "status": "ok",
+   "per_frame": [
+    3.1,
+    4.9,
+    4.7,
+    4.8,
+    4.9
+   ]
+  },
+  {
+   "measure": "hue_shadows",
+   "ref_mean": 258.14,
+   "ours_mean": 251.34,
+   "diff": -6.8,
+   "unit": "deg",
+   "status": "ok",
+   "per_frame": [
+    -7.0,
+    -6.8,
+    -6.7,
+    -6.8,
+    -6.7
+   ]
+  },
+  {
+   "measure": "hue_mids",
+   "ref_mean": 256.14,
+   "ours_mean": 259.72,
+   "diff": 3.6,
+   "unit": "deg",
+   "status": "ok",
+   "per_frame": [
+    2.3,
+    3.9,
+    3.9,
+    3.8,
+    4.0
+   ]
+  },
+  {
+   "measure": "hue_highlights",
+   "ref_mean": 244.78,
+   "ours_mean": 246.92,
+   "diff": 2.1,
+   "unit": "deg",
+   "status": "ok",
+   "per_frame": [
+    4.8,
+    1.3,
+    1.4,
+    1.7,
+    1.5
+   ]
+  },
+  {
+   "measure": "glow_r50",
+   "ref_mean": 0.023,
+   "ours_mean": 0.018,
+   "diff": -21.0,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    133.7,
+    -33.2,
+    -24.8,
+    -44.4,
+    -33.2
+   ]
+  },
+  {
+   "measure": "glow_r25",
+   "ref_mean": 0.052,
+   "ours_mean": 0.046,
+   "diff": -11.5,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    30.7,
+    -21.1,
+    -11.9,
+    -21.1,
+    -21.1
+   ]
+  },
+  {
+   "measure": "glow_r10",
+   "ref_mean": 0.158,
+   "ours_mean": 0.093,
+   "diff": -41.0,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    17.3,
+    -49.2,
+    -13.2,
+    -49.3,
+    -65.6
+   ]
+  },
+  {
+   "measure": "contrast_top",
+   "ref_mean": 68.372,
+   "ours_mean": 65.834,
+   "diff": -3.7,
+   "unit": "%",
+   "status": "ok",
+   "per_frame": [
+    -11.3,
+    -4.3,
+    1.2,
+    -1.2,
+    -4.6
+   ]
+  },
+  {
+   "measure": "contrast_mid",
+   "ref_mean": 99.19,
+   "ours_mean": 92.96,
+   "diff": -6.3,
+   "unit": "%",
+   "status": "ok",
+   "per_frame": [
+    6.0,
+    -10.1,
+    -4.8,
+    -8.3,
+    -10.3
+   ]
+  },
+  {
+   "measure": "contrast_bot",
+   "ref_mean": 63.392,
+   "ours_mean": 43.16,
+   "diff": -31.9,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -44.4,
+    -32.0,
+    -27.2,
+    -30.8,
+    -31.8
+   ]
+  },
+  {
+   "measure": "contrast_centre",
+   "ref_mean": 105.608,
+   "ours_mean": 60.704,
+   "diff": -42.5,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -23.6,
+    -43.9,
+    -37.7,
+    -44.2,
+    -44.3
+   ]
+  },
+  {
+   "measure": "contrast_edges",
+   "ref_mean": 81.284,
+   "ours_mean": 93.036,
+   "diff": 14.5,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    19.6,
+    13.5,
+    13.8,
+    14.6,
+    11.1
+   ]
+  },
+  {
+   "measure": "grain_std",
+   "ref_mean": 0.022,
+   "ours_mean": 0.011,
+   "diff": -49.1,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    57.1,
+    -100.0,
+    -100.0,
+    -78.6,
+    -60.0
+   ]
+  },
+  {
+   "measure": "laplacian_var",
+   "ref_mean": 156.556,
+   "ours_mean": 55.706,
+   "diff": -64.4,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -69.5,
+    -62.9,
+    -64.1,
+    -64.0,
+    -63.2
+   ]
+  },
+  {
+   "measure": "vignette_ratio",
+   "ref_mean": 1.083,
+   "ours_mean": 0.436,
+   "diff": -59.7,
+   "unit": "%",
+   "status": "off",
+   "per_frame": [
+    -59.9,
+    -59.8,
+    -59.4,
+    -59.5,
+    -59.9
+   ]
+  }
+ ],
+ "within": 9,
+ "checked": 22
+}

@@ -1,0 +1,24 @@
+{
+ "codec": "h264",
+ "size": "1920x1080",
+ "pix_fmt": "yuv420p",
+ "fps": "30/1",
+ "nb_frames": 301,
+ "duration": 10.033333,
+ "audio_streams": 0,
+ "ref_duration": 10.043367,
+ "duration_diff_s": -0.01,
+ "decode_errors": "none",
+ "decoded_frames": 301,
+ "mean_brightness_min_max": [
+  117.23,
+  137.28
+ ],
+ "black_frames(mean<2)": [],
+ "frozen_runs(>=4 identical frames)": [],
+ "max_brightness_jump": 0.75,
+ "brightness_jumps>3": [],
+ "ref_brightness_jumps>3": [],
+ "ref_max_brightness_jump": 1.18,
+ "first_last_mean_absdiff": 1.185
+}

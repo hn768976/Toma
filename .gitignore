@@ -1,0 +1,10 @@
+# reference clips and analysis frames (stock-watermarked sources, not ours to redistribute)
+work/
+# dependencies / build output
+node_modules/
+out/
+dist/
+# bulky intermediate QC frames (results are summarised in qc/*.json and QC-report.md)
+qc/detloop-*/seq/
+qc/detloop-*/*.png
+*.zip
