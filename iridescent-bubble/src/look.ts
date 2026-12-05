@@ -17,18 +17,20 @@ export const LOOK = {
   /** saturation boost applied in the finish pass (1 = none) */
   saturation: 1.0,
   /** streaky caustic detail inside the bubble */
-  caustics: 0.22,
+  caustics: 0.1,
   /** blotchy variation of the interior light */
-  innerMottle: 0.06,
+  innerMottle: 0.03,
   /** how much the iridescent tint colours the interior (0..1) */
-  innerTint: 0.05,
+  innerTint: 0.02,
   /** measured light map (src/lightgrid.ts): overall gain on the measured light */
   lightMapGain: 1.0,
   // contrast expansion of the measured light map around each frame's mean (1 = as measured)
-  lightMapContrast: 1.3,
+  lightMapContrast: 1.2,
   // the outer two rings (rim light) are pulled this far toward their ring mean, so the rim stays
   // lit all the way round as in the reference
-  rimEven: 0.4,
+  rimEven: 0.15,
+  /** soft, smeared sheen under the rim streaks (relative to one streak line) */
+  rimSheen: 0.4,
   /** extra gain on the interior (inside the rim zone) */
   innerMapGain: 0.95,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
@@ -36,10 +38,10 @@ export const LOOK = {
   /** glossy crescent reflections in the outer interior: strength (0..1), base level and arc gain
    * (base + gain * mean(arcs) should be ~1 so the measured light level is kept) */
   arcs: 0.5,
-  arcBase: 0.85,
-  arcGain: 1.0,
+  arcBase: 1.0,
+  arcGain: 0.5,
   /** rim zone (rho): from here the rim streaks take over from the interior detail */
-  rimZone: [0.89, 0.95] as [number, number],
+  rimZone: [0.86, 0.93] as [number, number],
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
   rimFloor: 0.38,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
@@ -48,7 +50,7 @@ export const LOOK = {
   rimPeak: 0.972,
   rimWidth: 0.05,
   /** iridescence saturation on the rim (0 = white, 1 = full interference colour) */
-  rimSaturation: 0.7,
+  rimSaturation: 0.75,
   /** variation of rim brightness around the circumference */
   rimMottle: 0.85,
   /** reflections of the env lights in the film */
@@ -59,7 +61,7 @@ export const LOOK = {
   haloWidth: 0.025,
   haloGain: 0.25,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
-  glintGain: 0.35,
+  glintGain: 0.6,
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */

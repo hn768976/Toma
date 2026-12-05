@@ -82,7 +82,7 @@ vec3 gridAt(float rm, float a01) {
 export const BUBBLE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uCaustic, uInnerMottle, uInnerTint;
-uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain;
+uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain, uRimSheen;
 uniform vec2 uFilm;         // thickness range (nm)
 uniform float uFilmFlow;
 uniform vec3 uLightDir[3];
@@ -150,6 +150,7 @@ void main(){
   float arcsIn = pow(max(cr, 0.0), 1.3);
   float wArc = smoothstep(0.5, 0.82, rho) * uArcs;
   innerDetail *= mix(1.0, uArcBase + uArcGain * arcsIn, wArc);
+  innerDetail *= 1.0 + 0.4 * smoothstep(0.72, 0.93, rho);
 
   // rim: a wide band of broken, overlapping streaks (the reference's doubled, streaky film edge).
   // Five layers at stepped radii inside the silhouette; each wobbles in radius, is gated into
@@ -170,12 +171,17 @@ void main(){
   // long smeared streaks along the circumference modulate the whole band
   vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
   float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
-  float around = 0.45 + uRimMottle * 1.6 * pow(st, 1.3);
+  float around = 0.3 + uRimMottle * 2.2 * pow(st, 1.5);
   float stri = 0.8 + 0.4 * pow(max(snoise(vec3(cos(ang) * 3.0, sin(ang) * 3.0, rho * 70.0 + uTime * 0.4)), 0.0), 0.7);
+  // a soft, smeared sheen under the lines (the reference's band is about a tenth of the radius
+  // wide), uneven around the circle and in saturated film colour
+  vec3 sheenCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(rp * 0.7 + vec3(2.0, 0.0, 5.0))), 0.4), uRimSat * 0.45);
+  float sheenGate = 0.35 + 1.3 * max(snoise(rp * 1.3 + vec3(-5.0, 3.0, 1.0)), 0.0);
+  rimCol += uRimSheen * sheenGate * exp(-0.5 * pow((rho - (uRimPeak - 0.035)) / 0.03, 2.0)) * sheenCol;
   rimCol *= around * stri;
   // hot cores go white
   float hot = dot(rimCol, vec3(0.333));
-  rimCol = mix(rimCol, vec3(hot), smoothstep(0.6, 1.5, hot) * 0.8);
+  rimCol = mix(rimCol, vec3(hot), smoothstep(0.8, 1.8, hot) * 0.85);
   vec3 rimTint = mix(vec3(1.0), film, uRimSat * 0.5);
   vec3 rimDetail = uRimFloor * rimTint + uRimNorm * rimCol;
   float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
