@@ -26,7 +26,7 @@ export const LOOK = {
   /** base ray frequency across the frame width */
   rayScale: 10,
   /** horizontal drift of the ray pattern (frame widths per second) */
-  rayDrift: 0.01,
+  rayDrift: 0.09,
   /** how much individual rays differ in height (0..1) */
   rayHeightVar: 0.5,
   /** share of the curtain light spread as a smooth halo (no rays) */

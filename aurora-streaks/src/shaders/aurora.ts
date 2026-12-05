@@ -29,7 +29,7 @@ uniform float uGainMax;     // cap, avoids single clipped hotspots
 // rays
 uniform float uRayContrast; // 0 = smooth band, 1 = fully streaked
 uniform float uRayScale;    // base ray frequency across the frame width
-uniform float uRayDrift;    // horizontal drift of the ray pattern per second
+uniform float uRayDrift;    // leftward drift of the ray pattern (frame widths per second, measured from the reference)
 uniform float uRayTilt;     // ray lean, as a factor of the edge slope
 uniform float uRayHeightVar;// variation of ray height
 uniform float uFineRays;    // share of the fine vertical ray comb
@@ -96,13 +96,13 @@ float gainAt(float x) {
   return mix(1.0, min(mix(uGain[i], uGain[j], f), uGainMax), uGainAmt);
 }
 
-// streak pattern, mean ~1
+// streak pattern, mean ~1; it changes shape slowly so rays persist while they drift
 float rays(float x, float t, float seed) {
   float s = uRayScale;
   float n = 0.0;
-  n += 0.50 * vnoise2(vec2(x * s + seed, t * 0.35));
-  n += 0.30 * vnoise2(vec2(x * s * 2.3 + seed * 1.7, t * 0.55 + 3.1));
-  n += 0.20 * vnoise2(vec2(x * s * 5.1 + seed * 2.9, t * 0.8 + 7.3));
+  n += 0.50 * vnoise2(vec2(x * s + seed, t * 0.12));
+  n += 0.30 * vnoise2(vec2(x * s * 2.3 + seed * 1.7, t * 0.2 + 3.1));
+  n += 0.20 * vnoise2(vec2(x * s * 5.1 + seed * 2.9, t * 0.3 + 7.3));
   // sharpen into streaks; E[pow(n,2.2)*k] ~ 1
   float r = pow(clamp(n, 0.0, 1.0), 2.2) * 3.6;
   return mix(1.0, r, uRayContrast);
@@ -119,7 +119,7 @@ float layer(float x, float y, float t, float edgeArr[${N_CP}], float ampArr[${N_
   float e0 = catmull(edgeArr, x0);
   float a = max(catmull(ampArr, x0), 0.0);
   // fine wobble on the edge
-  e0 += 0.012 * (vnoise(x0 * 9.0 + seed + t * 0.6) - 0.5);
+  e0 += 0.012 * (vnoise((x0 + t * uRayDrift) * 9.0 + seed + t * 0.2) - 0.5);
   float h = e0 - y;                          // height above the edge
   float xr = x0 + t * uRayDrift;
   // broad ray clusters and the fine comb of thin rays both follow the curtain's lean,

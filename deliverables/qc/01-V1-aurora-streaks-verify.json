@@ -20,12 +20,12 @@
  "decode_pass": true,
  "scan": {
   "frames": 152,
-  "min_mean_luma": 59.55,
+  "min_mean_luma": 55.13,
   "black_frames": 0,
   "frozen_frames(diff<0.02)": 0,
-  "max_frame_diff": 5.851,
-  "median_frame_diff": 2.22,
-  "max_abs_mean_luma_jump": 2.612,
+  "max_frame_diff": 5.363,
+  "median_frame_diff": 1.947,
+  "max_abs_mean_luma_jump": 2.963,
   "reference_max_mean_luma_jump_60fps(excluding end card)": 2.044
  },
  "scan_pass": true,
@@ -33,32 +33,32 @@
   "0": {
    "lum_p1": {
     "ref": 29.24,
-    "video": 30.66,
-    "diff": 1.42,
+    "video": 30.23,
+    "diff": 0.99,
     "ok": true
    },
    "lum_p5": {
     "ref": 32.81,
-    "video": 30.81,
-    "diff": -2.0,
+    "video": 31.66,
+    "diff": -1.15,
     "ok": true
    },
    "lum_p50": {
     "ref": 62.58,
-    "video": 49.51,
-    "diff": -13.07,
+    "video": 48.27,
+    "diff": -14.31,
     "ok": false
    },
    "lum_p95": {
     "ref": 145.87,
-    "video": 158.05,
-    "diff": 12.18,
+    "video": 137.35,
+    "diff": -8.52,
     "ok": true
    },
    "lum_p99": {
     "ref": 192.23,
-    "video": 198.11,
-    "diff": 5.88,
+    "video": 192.25,
+    "diff": 0.02,
     "ok": true
    },
    "pct_above_90": {
@@ -75,8 +75,8 @@
    },
    "sat_mean": {
     "ref": 0.6451,
-    "video": 0.6259,
-    "diff": -0.019,
+    "video": 0.6301,
+    "diff": -0.015,
     "ok": true
    },
    "hue_shadows": {
@@ -87,26 +87,26 @@
    },
    "hue_mids": {
     "ref": 226.4,
-    "video": 228.5,
-    "diff": 2.1,
+    "video": 228.9,
+    "diff": 2.5,
     "ok": true
    },
    "hue_highlights": {
     "ref": 210.4,
-    "video": 213.8,
-    "diff": 3.4,
+    "video": 216.9,
+    "diff": 6.5,
     "ok": true
    },
    "glow_r50_pct_h": {
     "ref": 25.3,
-    "video": 30.43,
-    "diff": 5.13,
-    "ok": false
+    "video": 26.88,
+    "diff": 1.58,
+    "ok": true
    },
    "glow_r25_pct_h": {
     "ref": 55.34,
-    "video": 51.58,
-    "diff": -3.76,
+    "video": 50.0,
+    "diff": -5.34,
     "ok": true
    },
    "glow_r10_pct_h": {
@@ -117,62 +117,62 @@
    },
    "glow_peak": {
     "ref": 209.97,
-    "video": 212.7,
-    "diff": 2.73,
+    "video": 216.89,
+    "diff": 6.92,
     "ok": true
    },
    "contrast_top": {
     "ref": 65.57,
-    "video": 50.2,
-    "diff": -15.37,
+    "video": 36.75,
+    "diff": -28.82,
     "ok": false
    },
    "contrast_mid": {
     "ref": 93.64,
-    "video": 98.78,
-    "diff": 5.14,
-    "ok": true
+    "video": 73.23,
+    "diff": -20.41,
+    "ok": false
    },
    "contrast_bot": {
     "ref": 130.37,
-    "video": 144.49,
-    "diff": 14.12,
-    "ok": false
+    "video": 137.81,
+    "diff": 7.44,
+    "ok": true
    },
    "contrast_centre": {
     "ref": 37.65,
-    "video": 27.66,
-    "diff": -9.99,
+    "video": 27.52,
+    "diff": -10.13,
     "ok": false
    },
    "contrast_border": {
     "ref": 123.52,
-    "video": 136.41,
-    "diff": 12.89,
-    "ok": false
+    "video": 116.84,
+    "diff": -6.68,
+    "ok": true
    },
    "grain_std": {
     "ref": 0.196,
-    "video": 0.163,
-    "diff": -0.033,
+    "video": 0.193,
+    "diff": -0.003,
     "ok": true
    },
    "detail_lapvar": {
     "ref": 1.949,
-    "video": 1.522,
-    "diff": -0.427,
+    "video": 1.497,
+    "diff": -0.452,
     "ok": true
    },
    "vignette_ratio": {
     "ref": 1.939,
-    "video": 1.77,
-    "diff": -0.169,
+    "video": 2.096,
+    "diff": 0.157,
     "ok": true
    },
    "mean_lum": {
     "ref": 72.33,
-    "video": 63.03,
-    "diff": -9.3,
+    "video": 59.25,
+    "diff": -13.08,
     "ok": false
    }
   },
@@ -185,27 +185,27 @@
    },
    "lum_p5": {
     "ref": 31.53,
-    "video": 31.67,
-    "diff": 0.14,
+    "video": 31.66,
+    "diff": 0.13,
     "ok": true
    },
    "lum_p50": {
     "ref": 53.1,
-    "video": 44.99,
-    "diff": -8.11,
+    "video": 47.28,
+    "diff": -5.82,
     "ok": false
    },
    "lum_p95": {
     "ref": 156.41,
-    "video": 146.77,
-    "diff": -9.64,
+    "video": 154.55,
+    "diff": -1.86,
     "ok": true
    },
    "lum_p99": {
     "ref": 194.13,
-    "video": 171.51,
-    "diff": -22.62,
-    "ok": false
+    "video": 180.5,
+    "diff": -13.63,
+    "ok": true
    },
    "pct_above_90": {
     "ref": 0.0,
@@ -221,136 +221,136 @@
    },
    "sat_mean": {
     "ref": 0.6256,
-    "video": 0.6208,
-    "diff": -0.005,
+    "video": 0.6176,
+    "diff": -0.008,
     "ok": true
    },
    "hue_shadows": {
     "ref": 232.5,
-    "video": 230.9,
-    "diff": -1.6,
+    "video": 231.0,
+    "diff": -1.5,
     "ok": true
    },
    "hue_mids": {
     "ref": 227.9,
-    "video": 228.7,
-    "diff": 0.8,
+    "video": 228.4,
+    "diff": 0.5,
     "ok": true
    },
    "hue_highlights": {
     "ref": 211.9,
-    "video": 210.9,
-    "diff": -1.0,
+    "video": 210.0,
+    "diff": -1.9,
     "ok": true
    },
    "glow_r50_pct_h": {
     "ref": 23.91,
-    "video": 27.47,
-    "diff": 3.56,
+    "video": 33.2,
+    "diff": 9.29,
     "ok": false
    },
    "glow_r25_pct_h": {
     "ref": 49.6,
-    "video": 56.32,
-    "diff": 6.72,
+    "video": 61.26,
+    "diff": 11.66,
     "ok": false
    },
    "glow_r10_pct_h": {
     "ref": 100.0,
-    "video": 71.15,
-    "diff": -28.85,
-    "ok": false
+    "video": 100.0,
+    "diff": 0.0,
+    "ok": true
    },
    "glow_peak": {
     "ref": 207.48,
-    "video": 193.76,
-    "diff": -13.72,
+    "video": 196.24,
+    "diff": -11.24,
     "ok": true
    },
    "contrast_top": {
     "ref": 108.1,
-    "video": 64.5,
-    "diff": -43.6,
+    "video": 88.44,
+    "diff": -19.66,
     "ok": false
    },
    "contrast_mid": {
     "ref": 155.63,
-    "video": 134.28,
-    "diff": -21.35,
+    "video": 138.87,
+    "diff": -16.76,
     "ok": false
    },
    "contrast_bot": {
     "ref": 81.8,
-    "video": 118.39,
-    "diff": 36.59,
+    "video": 123.6,
+    "diff": 41.8,
     "ok": false
    },
    "contrast_centre": {
     "ref": 73.64,
-    "video": 87.09,
-    "diff": 13.45,
+    "video": 81.96,
+    "diff": 8.32,
     "ok": false
    },
    "contrast_border": {
     "ref": 136.25,
-    "video": 122.89,
-    "diff": -13.36,
+    "video": 128.57,
+    "diff": -7.68,
     "ok": true
    },
    "grain_std": {
     "ref": 0.182,
-    "video": 0.265,
-    "diff": 0.083,
+    "video": 0.251,
+    "diff": 0.069,
     "ok": true
    },
    "detail_lapvar": {
     "ref": 2.361,
-    "video": 2.56,
-    "diff": 0.199,
+    "video": 2.471,
+    "diff": 0.11,
     "ok": true
    },
    "vignette_ratio": {
     "ref": 1.912,
-    "video": 1.671,
-    "diff": -0.241,
-    "ok": false
+    "video": 1.768,
+    "diff": -0.144,
+    "ok": true
    },
    "mean_lum": {
     "ref": 68.69,
-    "video": 63.36,
-    "diff": -5.33,
+    "video": 65.39,
+    "diff": -3.3,
     "ok": true
    }
   },
   "76": {
    "lum_p1": {
     "ref": 28.52,
-    "video": 29.81,
-    "diff": 1.29,
+    "video": 30.66,
+    "diff": 2.14,
     "ok": true
    },
    "lum_p5": {
     "ref": 30.81,
-    "video": 30.95,
-    "diff": 0.14,
+    "video": 31.66,
+    "diff": 0.85,
     "ok": true
    },
    "lum_p50": {
     "ref": 64.98,
-    "video": 64.39,
-    "diff": -0.59,
+    "video": 65.47,
+    "diff": 0.49,
     "ok": true
    },
    "lum_p95": {
     "ref": 166.47,
-    "video": 167.04,
-    "diff": 0.57,
+    "video": 168.15,
+    "diff": 1.68,
     "ok": true
    },
    "lum_p99": {
     "ref": 193.44,
-    "video": 192.1,
-    "diff": -1.34,
+    "video": 194.69,
+    "diff": 1.25,
     "ok": true
    },
    "pct_above_90": {
@@ -367,39 +367,39 @@
    },
    "sat_mean": {
     "ref": 0.6319,
-    "video": 0.6439,
-    "diff": 0.012,
+    "video": 0.635,
+    "diff": 0.003,
     "ok": true
    },
    "hue_shadows": {
     "ref": 231.7,
-    "video": 230.6,
-    "diff": -1.1,
+    "video": 230.7,
+    "diff": -1.0,
     "ok": true
    },
    "hue_mids": {
     "ref": 225.7,
-    "video": 224.0,
-    "diff": -1.7,
+    "video": 223.7,
+    "diff": -2.0,
     "ok": true
    },
    "hue_highlights": {
     "ref": 203.9,
-    "video": 203.2,
-    "diff": -0.7,
+    "video": 200.5,
+    "diff": -3.4,
     "ok": true
    },
    "glow_r50_pct_h": {
     "ref": 25.89,
-    "video": 29.84,
-    "diff": 3.95,
+    "video": 20.95,
+    "diff": -4.94,
     "ok": false
    },
    "glow_r25_pct_h": {
     "ref": 59.29,
-    "video": 70.95,
-    "diff": 11.66,
-    "ok": false
+    "video": 64.03,
+    "diff": 4.74,
+    "ok": true
    },
    "glow_r10_pct_h": {
     "ref": 100.0,
@@ -409,94 +409,94 @@
    },
    "glow_peak": {
     "ref": 201.65,
-    "video": 202.99,
-    "diff": 1.34,
+    "video": 208.19,
+    "diff": 6.54,
     "ok": true
    },
    "contrast_top": {
     "ref": 135.83,
-    "video": 87.44,
-    "diff": -48.39,
+    "video": 115.82,
+    "diff": -20.01,
     "ok": false
    },
    "contrast_mid": {
     "ref": 138.27,
-    "video": 151.05,
-    "diff": 12.78,
+    "video": 151.52,
+    "diff": 13.25,
     "ok": true
    },
    "contrast_bot": {
     "ref": 131.59,
-    "video": 128.08,
-    "diff": -3.51,
+    "video": 134.29,
+    "diff": 2.7,
     "ok": true
    },
    "contrast_centre": {
     "ref": 119.06,
-    "video": 144.63,
-    "diff": 25.57,
+    "video": 139.39,
+    "diff": 20.33,
     "ok": false
    },
    "contrast_border": {
     "ref": 142.1,
-    "video": 133.52,
-    "diff": -8.58,
+    "video": 135.95,
+    "diff": -6.15,
     "ok": true
    },
    "grain_std": {
     "ref": 0.175,
-    "video": 0.28,
-    "diff": 0.105,
+    "video": 0.276,
+    "diff": 0.101,
     "ok": true
    },
    "detail_lapvar": {
     "ref": 2.314,
-    "video": 2.948,
-    "diff": 0.634,
+    "video": 3.023,
+    "diff": 0.709,
     "ok": false
    },
    "vignette_ratio": {
     "ref": 0.972,
-    "video": 0.861,
-    "diff": -0.111,
-    "ok": false
+    "video": 1.019,
+    "diff": 0.047,
+    "ok": true
    },
    "mean_lum": {
     "ref": 78.07,
-    "video": 77.78,
-    "diff": -0.29,
+    "video": 80.37,
+    "diff": 2.3,
     "ok": true
    }
   },
   "113": {
    "lum_p1": {
     "ref": 31.81,
-    "video": 31.66,
-    "diff": -0.15,
+    "video": 32.81,
+    "diff": 1.0,
     "ok": true
    },
    "lum_p5": {
     "ref": 35.61,
-    "video": 33.95,
-    "diff": -1.66,
+    "video": 37.89,
+    "diff": 2.28,
     "ok": true
    },
    "lum_p50": {
     "ref": 71.9,
-    "video": 68.05,
-    "diff": -3.85,
+    "video": 77.14,
+    "diff": 5.24,
     "ok": true
    },
    "lum_p95": {
     "ref": 172.11,
-    "video": 181.93,
-    "diff": 9.82,
+    "video": 175.11,
+    "diff": 3.0,
     "ok": true
    },
    "lum_p99": {
     "ref": 198.41,
-    "video": 215.65,
-    "diff": 17.24,
+    "video": 206.59,
+    "diff": 8.18,
     "ok": true
    },
    "pct_above_90": {
@@ -513,38 +513,38 @@
    },
    "sat_mean": {
     "ref": 0.6644,
-    "video": 0.6306,
-    "diff": -0.034,
+    "video": 0.6704,
+    "diff": 0.006,
     "ok": true
    },
    "hue_shadows": {
     "ref": 231.4,
-    "video": 230.1,
-    "diff": -1.3,
+    "video": 228.6,
+    "diff": -2.8,
     "ok": true
    },
    "hue_mids": {
     "ref": 225.6,
-    "video": 222.9,
-    "diff": -2.7,
+    "video": 220.7,
+    "diff": -4.9,
     "ok": true
    },
    "hue_highlights": {
     "ref": 205.7,
-    "video": 201.7,
-    "diff": -4.0,
+    "video": 200.3,
+    "diff": -5.4,
     "ok": true
    },
    "glow_r50_pct_h": {
     "ref": 16.01,
-    "video": 24.31,
-    "diff": 8.3,
+    "video": 27.08,
+    "diff": 11.07,
     "ok": false
    },
    "glow_r25_pct_h": {
     "ref": 41.3,
-    "video": 56.72,
-    "diff": 15.42,
+    "video": 64.43,
+    "diff": 23.13,
     "ok": false
    },
    "glow_r10_pct_h": {
@@ -555,95 +555,95 @@
    },
    "glow_peak": {
     "ref": 220.34,
-    "video": 220.93,
-    "diff": 0.59,
+    "video": 219.93,
+    "diff": -0.41,
     "ok": true
    },
    "contrast_top": {
     "ref": 93.71,
-    "video": 81.07,
-    "diff": -12.64,
+    "video": 74.51,
+    "diff": -19.2,
     "ok": false
    },
    "contrast_mid": {
     "ref": 127.99,
-    "video": 137.12,
-    "diff": 9.13,
+    "video": 120.97,
+    "diff": -7.02,
     "ok": true
    },
    "contrast_bot": {
     "ref": 142.61,
-    "video": 153.21,
-    "diff": 10.6,
+    "video": 143.37,
+    "diff": 0.76,
     "ok": true
    },
    "contrast_centre": {
     "ref": 134.47,
-    "video": 126.08,
-    "diff": -8.39,
+    "video": 122.71,
+    "diff": -11.76,
     "ok": true
    },
    "contrast_border": {
     "ref": 137.45,
-    "video": 152.76,
-    "diff": 15.31,
-    "ok": false
+    "video": 140.06,
+    "diff": 2.61,
+    "ok": true
    },
    "grain_std": {
     "ref": 0.226,
-    "video": 0.236,
-    "diff": 0.01,
+    "video": 0.344,
+    "diff": 0.118,
     "ok": true
    },
    "detail_lapvar": {
     "ref": 2.888,
-    "video": 2.898,
-    "diff": 0.01,
+    "video": 3.046,
+    "diff": 0.158,
     "ok": true
    },
    "vignette_ratio": {
     "ref": 1.269,
-    "video": 1.18,
-    "diff": -0.089,
-    "ok": true
+    "video": 0.936,
+    "diff": -0.333,
+    "ok": false
    },
    "mean_lum": {
     "ref": 84.18,
-    "video": 83.37,
-    "diff": -0.81,
+    "video": 88.97,
+    "diff": 4.79,
     "ok": true
    }
   },
   "150": {
    "lum_p1": {
     "ref": 28.81,
-    "video": 28.09,
-    "diff": -0.72,
-    "ok": true
+    "video": 25.59,
+    "diff": -3.22,
+    "ok": false
    },
    "lum_p5": {
     "ref": 30.46,
-    "video": 30.23,
-    "diff": -0.23,
+    "video": 28.23,
+    "diff": -2.23,
     "ok": true
    },
    "lum_p50": {
     "ref": 51.5,
-    "video": 60.31,
-    "diff": 8.81,
+    "video": 44.12,
+    "diff": -7.38,
     "ok": false
    },
    "lum_p95": {
     "ref": 119.59,
-    "video": 139.55,
-    "diff": 19.96,
-    "ok": false
+    "video": 123.9,
+    "diff": 4.31,
+    "ok": true
    },
    "lum_p99": {
     "ref": 141.48,
-    "video": 167.45,
-    "diff": 25.97,
-    "ok": false
+    "video": 154.61,
+    "diff": 13.13,
+    "ok": true
    },
    "pct_above_90": {
     "ref": 0.0,
@@ -659,188 +659,178 @@
    },
    "sat_mean": {
     "ref": 0.6488,
-    "video": 0.652,
-    "diff": 0.003,
+    "video": 0.5934,
+    "diff": -0.055,
     "ok": true
    },
    "hue_shadows": {
     "ref": 233.5,
-    "video": 230.0,
-    "diff": -3.5,
+    "video": 229.5,
+    "diff": -4.0,
     "ok": true
    },
    "hue_mids": {
     "ref": 230.9,
-    "video": 225.2,
-    "diff": -5.7,
+    "video": 228.7,
+    "diff": -2.2,
     "ok": true
    },
    "hue_highlights": {
     "ref": 216.7,
-    "video": 209.4,
-    "diff": -7.3,
+    "video": 214.8,
+    "diff": -1.9,
     "ok": true
    },
    "glow_r50_pct_h": {
     "ref": 11.46,
-    "video": 22.13,
-    "diff": 10.67,
+    "video": 15.42,
+    "diff": 3.96,
     "ok": false
    },
    "glow_r25_pct_h": {
     "ref": 23.72,
-    "video": 50.59,
-    "diff": 26.87,
+    "video": 26.68,
+    "diff": 2.96,
     "ok": false
    },
    "glow_r10_pct_h": {
     "ref": 49.41,
-    "video": 100.0,
-    "diff": 50.59,
+    "video": 42.29,
+    "diff": -7.12,
     "ok": false
    },
    "glow_peak": {
     "ref": 182.95,
-    "video": 185.76,
-    "diff": 2.81,
+    "video": 184.29,
+    "diff": 1.34,
     "ok": true
    },
    "contrast_top": {
     "ref": 94.2,
-    "video": 67.57,
-    "diff": -26.63,
+    "video": 61.35,
+    "diff": -32.85,
     "ok": false
    },
    "contrast_mid": {
     "ref": 71.4,
-    "video": 133.16,
-    "diff": 61.76,
+    "video": 104.6,
+    "diff": 33.2,
     "ok": false
    },
    "contrast_bot": {
     "ref": 90.32,
-    "video": 85.37,
-    "diff": -4.95,
-    "ok": true
+    "video": 104.89,
+    "diff": 14.57,
+    "ok": false
    },
    "contrast_centre": {
     "ref": 62.21,
-    "video": 106.96,
-    "diff": 44.75,
+    "video": 75.58,
+    "diff": 13.37,
     "ok": false
    },
    "contrast_border": {
     "ref": 94.85,
-    "video": 110.29,
-    "diff": 15.44,
-    "ok": false
+    "video": 99.88,
+    "diff": 5.03,
+    "ok": true
    },
    "grain_std": {
     "ref": 0.183,
-    "video": 0.25,
-    "diff": 0.067,
+    "video": 0.169,
+    "diff": -0.014,
     "ok": true
    },
    "detail_lapvar": {
     "ref": 2.185,
-    "video": 2.592,
-    "diff": 0.407,
+    "video": 2.338,
+    "diff": 0.153,
     "ok": true
    },
    "vignette_ratio": {
     "ref": 1.622,
-    "video": 0.797,
-    "diff": -0.825,
-    "ok": false
+    "video": 1.533,
+    "diff": -0.089,
+    "ok": true
    },
    "mean_lum": {
     "ref": 60.26,
-    "video": 68.55,
-    "diff": 8.29,
-    "ok": false
+    "video": 56.13,
+    "diff": -4.13,
+    "ok": true
    }
   }
  },
  "look_fails_per_frame": {
   "0": [
    "lum_p50",
-   "glow_r50_pct_h",
    "contrast_top",
-   "contrast_bot",
+   "contrast_mid",
    "contrast_centre",
-   "contrast_border",
    "mean_lum"
   ],
   "38": [
    "lum_p50",
-   "lum_p99",
    "glow_r50_pct_h",
    "glow_r25_pct_h",
-   "glow_r10_pct_h",
    "contrast_top",
    "contrast_mid",
    "contrast_bot",
-   "contrast_centre",
-   "vignette_ratio"
+   "contrast_centre"
   ],
   "76": [
    "glow_r50_pct_h",
-   "glow_r25_pct_h",
    "contrast_top",
    "contrast_centre",
-   "detail_lapvar",
-   "vignette_ratio"
+   "detail_lapvar"
   ],
   "113": [
    "glow_r50_pct_h",
    "glow_r25_pct_h",
    "contrast_top",
-   "contrast_border"
+   "vignette_ratio"
   ],
   "150": [
+   "lum_p1",
    "lum_p50",
-   "lum_p95",
-   "lum_p99",
    "glow_r50_pct_h",
    "glow_r25_pct_h",
    "glow_r10_pct_h",
    "contrast_top",
    "contrast_mid",
-   "contrast_centre",
-   "contrast_border",
-   "vignette_ratio",
-   "mean_lum"
+   "contrast_bot",
+   "contrast_centre"
   ]
  },
  "look_mean": {
   "lum_p1": {
    "ref": 29.638,
-   "video": 30.006,
-   "diff": 0.368,
+   "video": 29.82,
+   "diff": 0.182,
    "ok": true
   },
   "lum_p5": {
    "ref": 32.244,
-   "video": 31.522,
-   "diff": -0.722,
+   "video": 32.22,
+   "diff": -0.024,
    "ok": true
   },
   "lum_p50": {
    "ref": 60.812,
-   "video": 57.45,
-   "diff": -3.362,
+   "video": 56.456,
+   "diff": -4.356,
    "ok": true
   },
   "lum_p95": {
    "ref": 152.09,
-   "video": 158.668,
-   "diff": 6.578,
+   "video": 151.812,
+   "diff": -0.278,
    "ok": true
   },
   "lum_p99": {
    "ref": 183.938,
-   "video": 188.964,
-   "diff": 5.026,
+   "video": 185.728,
+   "diff": 1.79,
    "ok": true
   },
   "pct_above_90": {
@@ -857,114 +847,114 @@
   },
   "sat_mean": {
    "ref": 0.643,
-   "video": 0.635,
-   "diff": -0.009,
+   "video": 0.629,
+   "diff": -0.014,
    "ok": true
   },
   "hue_shadows": {
    "ref": 232.12,
-   "video": 230.48,
-   "diff": -1.64,
+   "video": 230.12,
+   "diff": -2.0,
    "ok": true
   },
   "hue_mids": {
    "ref": 227.3,
-   "video": 225.86,
-   "diff": -1.44,
+   "video": 226.081,
+   "diff": -1.218,
    "ok": true
   },
   "hue_highlights": {
    "ref": 209.719,
-   "video": 207.801,
-   "diff": -1.918,
+   "video": 208.502,
+   "diff": -1.217,
    "ok": true
   },
   "glow_r50_pct_h": {
    "ref": 20.514,
-   "video": 26.836,
-   "diff": 6.322,
+   "video": 24.706,
+   "diff": 4.192,
    "ok": false
   },
   "glow_r25_pct_h": {
    "ref": 45.85,
-   "video": 57.232,
-   "diff": 11.382,
+   "video": 53.28,
+   "diff": 7.43,
    "ok": false
   },
   "glow_r10_pct_h": {
    "ref": 89.882,
-   "video": 94.23,
-   "diff": 4.348,
+   "video": 88.458,
+   "diff": -1.424,
    "ok": true
   },
   "glow_peak": {
    "ref": 204.478,
-   "video": 203.228,
-   "diff": -1.25,
+   "video": 205.108,
+   "diff": 0.63,
    "ok": true
   },
   "contrast_top": {
    "ref": 99.482,
-   "video": 70.156,
-   "diff": -29.326,
+   "video": 75.374,
+   "diff": -24.108,
    "ok": false
   },
   "contrast_mid": {
    "ref": 117.386,
-   "video": 130.878,
-   "diff": 13.492,
-   "ok": false
+   "video": 117.838,
+   "diff": 0.452,
+   "ok": true
   },
   "contrast_bot": {
    "ref": 115.338,
-   "video": 125.908,
-   "diff": 10.57,
-   "ok": true
+   "video": 128.792,
+   "diff": 13.454,
+   "ok": false
   },
   "contrast_centre": {
    "ref": 85.406,
-   "video": 98.484,
-   "diff": 13.078,
-   "ok": false
+   "video": 89.432,
+   "diff": 4.026,
+   "ok": true
   },
   "contrast_border": {
    "ref": 126.834,
-   "video": 131.174,
-   "diff": 4.34,
+   "video": 124.26,
+   "diff": -2.574,
    "ok": true
   },
   "grain_std": {
    "ref": 0.192,
-   "video": 0.239,
-   "diff": 0.046,
+   "video": 0.247,
+   "diff": 0.054,
    "ok": true
   },
   "detail_lapvar": {
    "ref": 2.339,
-   "video": 2.504,
-   "diff": 0.165,
+   "video": 2.475,
+   "diff": 0.136,
    "ok": true
   },
   "vignette_ratio": {
    "ref": 1.543,
-   "video": 1.256,
-   "diff": -0.287,
-   "ok": false
+   "video": 1.47,
+   "diff": -0.072,
+   "ok": true
   },
   "mean_lum": {
    "ref": 72.706,
-   "video": 71.218,
-   "diff": -1.488,
+   "video": 70.022,
+   "diff": -2.684,
    "ok": true
   }
  },
- "look_mean_passed": "18/24",
+ "look_mean_passed": "20/24",
  "banding": {
   "crop_xy": [
    0,
    0
   ],
-  "distinct_levels": 64,
-  "empty_level_gaps": 0
+  "distinct_levels": 66,
+  "empty_level_gaps": 1
  }
 }

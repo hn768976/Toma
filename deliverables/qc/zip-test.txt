@@ -1,10 +1,10 @@
-npm ci: 8 s
-V1-aurora-streaks (3840, 2160) still (incl. bundling + browser start): 5.6 s
+npm ci: 11 s
+V1-aurora-streaks (3840, 2160) still (incl. bundling + browser start): 6.0 s
 V2-aurora-streaks (3840, 2160) still (incl. bundling + browser start): 5.3 s
-4K per frame (render of 11 frames minus 1 frame, /10): 2.41 s
-folder: /tmp/ziptest.za1c/aurora-streaks
+4K per frame (render of 11 frames minus 1 frame, /10): 2.10 s
+folder: /tmp/ziptest.Q3tV/aurora-streaks
 npm ci: 7 s
-V1-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 5.3 s
-V2-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 5.3 s
-4K per frame (render of 11 frames minus 1 frame, /10): 2.83 s
-folder: /tmp/ziptest.8bPH/voronoi-glow
+V1-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 5.8 s
+V2-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 4.9 s
+4K per frame (render of 11 frames minus 1 frame, /10): 2.80 s
+folder: /tmp/ziptest.f2Tj/voronoi-glow

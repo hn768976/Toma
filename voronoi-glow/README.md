@@ -41,8 +41,8 @@ machine that path does not exist and Remotion uses its own browser.
 
 | Output | Per frame | Whole video (152 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | ~1.9 s | ~4.9 min |
-| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.8 s | ~7.2 min |
+| 1080p (`--scale=0.5`), measured | ~1.7 s | ~4.4 min |
+| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.8 s | ~7.1 min |
 
 The shader always runs at 4K. `--scale=0.5` only downsamples the result. With a GPU it is much
 faster.
@@ -83,10 +83,22 @@ another index in `src/scenes/Cells.tsx`.
    uses a repulsion penalty against clustering, temporal smoothing, and brings in a seed when
    a new dark cell centre appears in the reference with no seed near it (`--tail F` refits only
    the frames from F on, continuing an earlier fit).
-2. `scripts/fix-seed-jumps.py` turns each seed relocation into a smooth shrink-away /
-   grow-in event, so no cell jumps. It also holds or extrapolates the first and last frames;
-   the reference ends on a black frame.
-3. The shader re-creates the field from that data. The darkening comes from a smooth-minimum
+2. `scripts/retime-24.py` fixes the timing. The reference is 24 fps footage in a 60 fps file
+   (frames repeat 2, 3, 2, 3…), so a 30 fps sampling shows some source frames twice and skips
+   others, and a track fitted on it steps unevenly. The script detects the 122 real source
+   frames, keeps one value per source frame and resamples at the true 30 fps times with
+   Catmull-Rom interpolation, with light smoothing (σ 1.5 source frames) against fit noise:
+   `python3 scripts/retime-24.py refs/voronoi-ref.mp4 src/data/cell-track.json seeds --smooth 1.5`
+3. `scripts/fix-seed-jumps.py` (run after the retime) turns each seed relocation into a smooth
+   event: the old cell shrinks away over 16 frames, the seed moves while its weight is at the
+   minimum (so the move is never seen), and the new cell grows in over 20 frames. Relocations in
+   the first 10 frames are the fit settling in, so those seeds are held at their settled value.
+   It also extrapolates the first and last frames; the reference ends on a black frame.
+   Finally it merges near-coincident seeds: the fit sometimes parks a seed on top of another,
+   and two such seeds draw a false border that sweeps across the cell whenever their weights
+   cross (a visible pop). As a pair comes within 0.18 the weaker one fades out and the stronger
+   takes the larger weight, which looks like one cell.
+4. The shader re-creates the field from that data. The darkening comes from a smooth-minimum
    distance (rounded crests). The borders get a soft glow plus a thin core line, shown only
    between full-size cells where the glow is bright. A low-frequency bend curves the borders into
    long arcs. It adds mottling, a gentle domain warp, a few short-lived dust specks (hashed

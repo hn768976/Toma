@@ -40,8 +40,8 @@ machine that path does not exist and Remotion uses its own browser.
 
 | Output | Per frame | Whole video (152 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | ~1.5 s | ~3.7 min |
-| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.4 s | ~6.1 min |
+| 1080p (`--scale=0.5`), measured | ~1.3 s | ~3.3 min |
+| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.1 s | ~5.3 min |
 
 The shader always runs at 4K. `--scale=0.5` only downsamples the result, so a 4K render costs
 little more, mainly the larger screenshot and encode. With a GPU it is much faster.
@@ -87,7 +87,19 @@ The ray count is set by `rayScale` (base ray frequency across the width) and the
    reference's medium-scale ray clusters.
 3. `scripts/smooth-track.py` applies light temporal smoothing and, optionally, spatial smoothing
    of the edge curves.
-4. The shader re-creates the curtain from that data, adds procedural rays (seeded hash noise),
+4. `scripts/retime-24.py` fixes the timing. The reference is 24 fps footage in a 60 fps file
+   (frames repeat 2, 3, 2, 3…), so a 30 fps sampling shows some source frames twice and skips
+   others, and a curve fitted on it steps unevenly. The script detects the 122 real source
+   frames, keeps one value per source frame and resamples at the true 30 fps times with
+   Catmull-Rom interpolation, so the curtain moves smoothly at the reference's real speed:
+   `python3 scripts/retime-24.py refs/aurora-ref.mp4 src/data/curtain-track.json "layers.*.edge" "layers.*.amp" gain --smooth 3`
+5. `scripts/settle-ends.py` replaces the first frames (the fit settling in) and the last frames
+   (pulled by the reference's cut to a black end card) with a straight continuation of the
+   neighbouring motion, so the curtain does not jump at either end.
+6. The shader re-creates the curtain from that data, adds procedural rays (seeded hash noise)
+   that drift steadily left at 0.09 frame widths per second (`rayDrift`, measured from the
+   reference by cross-correlating horizontal slices; it is the same at every height) and change
+   shape slowly, so individual rays persist while they slide,
    maps luminance to colour with a ramp sampled from the reference, and adds grain and a
    ±1/255 dither. It computes everything in fp32 in one pass, so there are no 8-bit
    intermediate buffers to band.
