@@ -30,7 +30,7 @@ import {
   LIGHTGRID_RINGS,
   LIGHTGRID_SECTORS,
 } from "./lightgrid";
-import { BUBBLE_FRAG, BUBBLE_VERT, FINISH_FRAG } from "./shaders";
+import { BUBBLE_FRAG, BUBBLE_VERT, FINISH_FRAG, HALO_FRAG } from "./shaders";
 
 export type BubbleProps = {
   /** "v1" = locked-off reference framing, "v2" = orbit + push-in camera move */
@@ -70,6 +70,7 @@ const gridAtTime = (tSec: number, out: Uint16Array) => {
 };
 
 type Three = {
+  halo: THREE.Mesh;
   grid: THREE.DataTexture;
   renderer: THREE.WebGLRenderer;
   composer: EffectComposer;
@@ -219,6 +220,28 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
           material,
         );
         scene.add(mesh);
+        // soft fringe shell (additive, drawn after the bubble)
+        const haloMaterial = new THREE.ShaderMaterial({
+          vertexShader: BUBBLE_VERT,
+          fragmentShader: HALO_FRAG,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.FrontSide,
+          uniforms: {
+            uTime: material.uniforms.uTime,
+            uWobble: { value: BUBBLE.wobbleAmount / LOOK.haloScale },
+            uWobbleFreq: { value: BUBBLE.wobbleFreq },
+            uWobbleSpeed: { value: BUBBLE.wobbleSpeed },
+            uGrid: { value: grid },
+            uHaloScale: { value: LOOK.haloScale },
+            uHaloW: { value: LOOK.haloWidth },
+            uHaloGain: { value: LOOK.haloGain },
+          },
+        });
+        const halo = new THREE.Mesh(mesh.geometry, haloMaterial);
+        halo.renderOrder = 1;
+        scene.add(halo);
 
         // half-float targets with 4x MSAA for the scene pass
         const target = new THREE.WebGLRenderTarget(pw, ph, {
@@ -256,7 +279,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
           fragmentShader: FINISH_FRAG,
         });
         composer.addPass(finish);
-        three.current = { grid, renderer, composer, bloom, finish, camera: cam, material, mesh, size: [pw, ph] };
+        three.current = { halo, grid, renderer, composer, bloom, finish, camera: cam, material, mesh, size: [pw, ph] };
       }
 
       const T = three.current;
@@ -285,6 +308,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
 
       const u = T.material.uniforms;
       T.mesh.scale.setScalar(state.grow);
+      T.halo.scale.setScalar(state.grow * LOOK.haloScale);
       u.uTime.value = state.t;
       gridAtTime(state.t, T.grid.image.data as Uint16Array);
       T.grid.needsUpdate = true;

@@ -187,6 +187,36 @@ void main(){
 }
 `;
 
+/**
+ * soft fringe just outside the silhouette: a slightly larger, additive shell that carries the
+ * rim's measured light a little past the edge (the reference's edge is feathered and smeared,
+ * not a hard CG outline)
+ */
+export const HALO_FRAG = /* glsl */ `
+uniform float uTime, uHaloScale, uHaloW, uHaloGain;
+uniform sampler2D uGrid;
+varying vec3 vObj;
+varying vec3 vNView;
+varying vec3 vPosView;
+varying vec3 vNWorld;
+varying vec3 vPosWorld;
+${NOISE_GLSL}
+void main(){
+  vec3 V = normalize(-vPosView);
+  vec3 N = normalize(vNView);
+  float c = clamp(dot(N, V), 0.0, 1.0);
+  float r = sqrt(1.0 - c * c) * uHaloScale;          // radius in bubble radii
+  vec2 q = N.xy;
+  float a01 = fract(atan(q.y, q.x) / 6.283185307 + 1.0);
+  vec3 rimLight = texture2D(uGrid, vec2(a01, 4.5 / 6.0)).rgb;
+  float ang = atan(q.y, q.x);
+  float smear = 0.5 + 0.9 * max(snoise(vec3(cos(ang) * 2.0, sin(ang) * 2.0, uTime * 0.3)), 0.0);
+  float f = smoothstep(0.93, 0.99, r) * exp(-max(r - 0.99, 0.0) / uHaloW)
+          * (1.0 - smoothstep(uHaloScale - 0.03, uHaloScale, r));
+  gl_FragColor = vec4(rimLight * f * smear * uHaloGain, 1.0);
+}
+`;
+
 /** final pass (after OutputPass, sRGB): grain + dither on lit pixels, exact black elsewhere */
 export const FINISH_FRAG = /* glsl */ `
 uniform sampler2D tDiffuse;
