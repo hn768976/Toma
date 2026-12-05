@@ -136,6 +136,8 @@ const buildResources = (camera: CameraPreset): Res => {
       uHalo: { value: look.dotHalo },
       uHaloSize: { value: look.dotHaloSize },
       uSubN: { value: look.speckGrid },
+      uRipple: { value: look.gridRipple },
+      uLoopPh: { value: 0 },
       uSubDensity: { value: look.speckDensity },
       uSubR: { value: look.speckRadius },
       uSubI: { value: look.speckIntensity },
@@ -274,6 +276,7 @@ const Pipeline: React.FC<{ frame: number; camera: CameraPreset; compWidth: numbe
       m.uniforms.uPxScale.value = pxScale;
     }
     for (const m of [res.dustMat, res.moteMat]) m.uniforms.uLoop.value = loopPhase(frame);
+    res.gridMat.uniforms.uLoopPh.value = loopPhase(frame);
     res.finalMat.uniforms.uFrame.value = ((frame % DURATION_IN_FRAMES) + DURATION_IN_FRAMES) % DURATION_IN_FRAMES; // grain repeats with the loop
     res.finalMat.uniforms.uRes.value.set(size.x, size.y);
     res.finalMat.uniforms.uCompW.value = compWidth;

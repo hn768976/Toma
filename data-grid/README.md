@@ -49,16 +49,17 @@ at the output resolution, and every size in pixels (line widths, blur, dust) is 
 
 | | V1 | V2 |
 | --- | --- | --- |
-| Height above the plane | 1.4 cells | 6.2 cells |
-| Tilt | 11° down | 42° down |
+| Height above the plane | 1.4 cells | 4.5 cells |
+| Tilt | 11° down | 32° down |
 | Turn | 0° | 12° |
 
-Focus stays on the ground point at frame centre. Palette, grid, dust, motion,
-loop and look settings are identical.
+Focus stays on the ground point at frame centre (8.5 instead of 7.3 units away); fog and
+the near fade scale with that focus distance so the view keeps the same depth cues. Palette,
+grid, dust, motion, loop and look settings are identical.
 
 Why: the reference's character comes from its low, grazing perspective. The grid
 recedes to a hazy horizon and only a thin band is sharp. A high, steep view of the
-same world turns that into an overhead pattern of diamonds that is almost all in
+same world turns that into a wide, receding field of square cells that is mostly in
 focus. It is a clearly different shot from the same scene, and it keeps the colour, the
 glow and the seamless loop.
 

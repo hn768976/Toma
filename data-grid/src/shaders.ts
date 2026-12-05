@@ -20,6 +20,7 @@ void main() {
 
 export const GRID_FRAG = /* glsl */ `
 uniform vec2 uOffset;       // grid offset in cells (animation)
+uniform float uRipple, uLoopPh; // gentle undulation; loop phase 0..1
 uniform mat2 uWorldToGrid;  // rotation of the grid
 uniform float uCell;
 uniform float uFocus, uAperture, uPxScale;
@@ -34,6 +35,8 @@ varying float vDepth;
 
 void main() {
   vec2 g = uWorldToGrid * vWorld.xz / uCell + uOffset;
+  float ph = 6.2831853 * uLoopPh;               // whole cycles per loop: seamless
+  g += uRipple * vec2(sin(g.y * .55 + ph), sin(g.x * .45 - ph));
   // screen-space Jacobian of the grid coordinates, in 1080p pixels
   vec2 gx = dFdx(g) * uPxScale, gy = dFdy(g) * uPxScale;
   mat2 J = mat2(gx, gy);                 // grid units per 1080p px (columns: x, y)

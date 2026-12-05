@@ -11,7 +11,7 @@ export const palette = {
   /** background at the centre of the soft glow */
   bgCenter: "#DEEBFC",
   /** background at the frame edges / corners */
-  bgEdge: "#AEC1E2",
+  bgEdge: "#B4C6E4",
   /** colour of the light emitted by grid lines, dots and dust (linear multiplier) */
   line: "#DCE9FF",
   dot: "#EAF2FF",
@@ -32,7 +32,7 @@ export const grid = {
 
 export const dust = {
   /** fine specks lying on / just above the grid plane */
-  fineCount: 9000,
+  fineCount: 4000,
   /** larger motes that become bokeh discs when out of focus */
   moteCount: 3000,
   /** square tile (in cells) the particles are spread over and wrapped in */
@@ -56,9 +56,9 @@ export type CameraPreset = {
 export const cameras: Record<"v1" | "v2", CameraPreset> = {
   // Matches the reference: low grazing view, sharp band at frame centre.
   v1: { height: 1.4, pitchDeg: 11.0, yawDeg: 0, fovDeg: 30, focusDistance: 7.3 },
-  // Version 2: camera ANGLE only: high (6.2 cells), steep (42° down), turned 12°; focus on the
+  // Version 2: camera ANGLE only: high (4.5 cells), steep (32° down), turned 12°; focus on the
   // ground point at frame centre. Fog / near fade scale with the focus distance.
-  v2: { height: 6.2, pitchDeg: 42, yawDeg: 12, fovDeg: 30, focusDistance: 9.2 },
+  v2: { height: 4.5, pitchDeg: 32, yawDeg: 12, fovDeg: 30, focusDistance: 8.5 },
 };
 
 /** LookDev moments (frames): start, middle, end. */

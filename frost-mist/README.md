@@ -41,8 +41,8 @@ downscaling a 4K frame.
 
 ## What Version 2 changes, and why
 
-**The change is the palette only.** The cool aqua ice (`#5596B2` to `#F8FCFA`) becomes
-amethyst/lavender ice (`#7E5EBA` to `#FFFBFF`) with the same luminance structure.
+**The change is the palette only.** The cool aqua ice (`#5A9AB5` to `#F8FCFA`) becomes
+amethyst/lavender ice (`#8462BE` to `#FFFBFF`) with the same luminance structure.
 Everything else is identical, frame for frame: ice relief, mist timing, sparkle timing,
 grain and vignette.
 
