@@ -13,7 +13,8 @@ out before the medians are taken (it is static, so it is found as the sharp deta
 clip's temporal median), so no trace of it reaches the light. Each video frame interpolates the
 map in time, expands its contrast a little (`lightMapContrast`) and paints it onto the sphere
 by view angle. Everything finer is procedural, on top of it:
-- the rim: a wide band of five broken, overlapping streak layers in thin-film colours;
+- the rim: eight thin film strands that wander, cross and double (the inner ones are faint
+  crescent reflections), a soft sheen under them, short streak highlights and drifting glints;
 - the broken inner arcs;
 - the thin-film interference colours and the glints;
 - the caustic streaks and the wobble;
@@ -84,8 +85,9 @@ viewpoint orbits, and the composition shifts. It is still clearly the same bubbl
   `innerMapGain` in `src/look.ts`, its light/dark contrast with `lightMapContrast`, or the finish-pass `saturation`. Regenerate it from another
   clip with `scripts/measure-lightgrid.py` (Python 3 + numpy + Pillow; give it a folder of PNG frames; the watermark-mask box in the script is specific to the reference clip). Its playback
   speed is `LIGHTGRID_FPS`.
-- **Rim:** `src/look.ts` → `rimPeak`, `rimWidth` (spacing and width of the five streak layers),
-  `rimStreakGain`, `rimSaturation`, `rimMottle`, `rimZone`, `rimFloor`.
+- **Rim:** `src/look.ts` → `rimPeak`, `rimWidth` (position and width of the eight strands),
+  `rimStreakGain`, `rimSaturation`, `rimHue` (colour bias), `rimSheen`, `rimGlitter` (streak
+  highlights), `rimMottle`, `rimZone`, `rimFloor`, `rimEven`; halo `haloTint`/`haloGain`.
 - **Bubble and film:** `src/config.ts` → `BUBBLE` (wobble, film thickness range, which sets the
   iridescent colours, flow speed, swell over the clip).
 - **Timing:** `src/config.ts` → `TIMING.durationInFrames`.
@@ -113,7 +115,7 @@ Measured on the build machine (software GL through ANGLE/SwiftShader, no GPU):
 
 | Output | Time per frame | 420 frames |
 | ------ | -------------- | ---------- |
-| 1080p (`--scale=0.5`), measured | ≈ 0.77–0.88 s | ≈ 5.4–6.1 min |
-| 4K (`--scale=1`), estimated from a 10-frame 4K test | ≈ 3–3.6 s | ≈ 21–25 min |
+| 1080p (`--scale=0.5`), measured (V1 7 min 35 s, V2 7 min 45 s) | ≈ 1.1 s | ≈ 7.6–7.8 min |
+| 4K (`--scale=1`), estimated from a 1-frame vs 10-frame 4K test | ≈ 3.7 s | ≈ 26–28 min |
 
 On a machine with a real GPU both are much faster.

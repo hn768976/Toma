@@ -64,10 +64,11 @@ time on 5 frames), `make-zip.sh` (packaging).
   - Large-scale light from a light map measured from the reference (final version, see
     section 8). For each reference frame it holds the median colour of 9 rings × 24 sectors
     around the bubble centre, with the stock watermark masked out. It is interpolated in time,
-    contrast-expanded slightly and painted onto the sphere by view angle. The first versions used one keyframed interior colour plus a single highlight
-    instead.
-  - Procedural detail on top: a wide rim band of five broken streak layers in thin-film
-    colours, broken inner arcs, rim glints, caustic streaks.
+    contrast-expanded slightly and painted onto the sphere by view angle. The first versions
+    used one keyframed interior colour plus a single highlight instead.
+  - Procedural detail on top: a rim of eight thin film strands that wander, cross and double
+    (the inner ones are faint crescents), a soft sheen, short streak highlights, drifting rim
+    glints, a slightly darker gap just inside the rim, soft caustic streaks.
   - Post-processing: half-float 4× MSAA composer, `UnrealBloomPass` with tightened mip weights,
     and a custom finish pass (softness, saturation, highlight shoulder, exact-black clamp,
     grain, dither).

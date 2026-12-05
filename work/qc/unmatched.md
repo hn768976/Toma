@@ -1,31 +1,27 @@
-**iridescent-bubble (A)**
+**iridescent-bubble (A)** (revised version; see section 8)
 
-- **Per-frame refraction clutter and the smeared, doubled rim.** The reference is a filmed (or
-  heavily motion-blurred) bubble: its rim is a thick band of overlapping smeared arcs that changes
-  shape every frame, and its interior is full of small refracted crescents and glints. The
-  rebuild has a crisp main rim line with two broken, wavy arcs inside it, five rim glints and slow
-  caustic streaks. That reads as the same kind of rim at a glance, but it is calmer and cleaner
-  frame to frame. Matching the clutter exactly would mean simulating real refraction of an
-  unknown studio, so it was not attempted.
-- **Exact flicker phase.** The interior colour and brightness follow the reference's measured
-  keyframes every 0.2 s, plus seeded noise for the fast flicker (relative std-dev ≈ 0.3). The
-  noise does not reproduce the reference's frame-by-frame flicker sequence, only its strength and
-  speed.
-- **Start-frame wash and end-frame reflections.** At 0 s the reference has a large, bright cyan
-  wash across the upper left; V1/V2 have a smaller, dimmer highlight there. At 14 s the
-  reference's interior is darker, with a few small, sharp white reflections; ours is a lighter
-  grey with one soft glow at the lower right. Making the wash larger flattened the volume in the
-  other frames, and the reflections were tried as small "window" glints but read as artefacts.
-- **Rim level.** Over the whole clip the measured rim annulus is ≈ 17% darker than the
-  reference's (84/102/117 vs 101/128/139 RGB). The reference rim is lifted by its blur and
-  compression. Raising ours further made it read as a neon ring (tried and rejected).
-- **Look measures.** Several numbers stay outside ±10%:
-  - `detail` and `grain` are lower than the reference's, which carries H.264 block noise and a
-    watermark.
-  - The glow radii differ: the reference's halo comes partly from compression smear.
-  - `haze_top` / `haze_bot` move with where the highlight sits in a given frame.
-- **The watermark** is ignored, as instructed. The reference's interior means are inflated by
-  it, so our interior is ≈ 2–10% brighter on average (86/110/127 vs 85/101/114).
+- **The broken, flickering texture of the filmed rim.** The reference is filmed (or heavily
+  motion-blurred) and compressed: its rim breaks into short, sharp, flickering streaks with
+  clipped white flecks that change every frame. The rebuild has eight thin wandering film
+  strands, short streak highlights and drifting glints. Its rim levels match (p90 within a few
+  percent at 7 s and at the end), but it stays smoother and peaks a little lower (p99 about
+  225–245 against 246–251). Finer sparkle was tried twice: reviewers read it as noise dots
+  (round 9), and its absence as "too smooth" (round 10). The final version sits between the two.
+- **Exact placement of the interior reflections.** The large-scale light follows the reference
+  frame by frame through the measured light map (9 rings × 24 sectors), so colour and brightness
+  per region match. Smaller reflections inside one cell (the reference's distinct white blobs at
+  the bottom and lower right at the end) are smoothed into the cell, so they read softer.
+- **The flashes behind the watermark.** The reference's centre flashes bright in its last
+  frames, but much of its centre is covered by the watermark. The watermark is masked out of the
+  measurement, so the centre is measured from the uncovered pixels only. Ours ends a little
+  darker in the centre (about 54 against 84, where the reference's value includes the text).
+- **Look measures.** `detail` stays below the reference (the watermark text and H.264 noise
+  count as detail there), and the glow radii differ because the reference's halo comes partly
+  from compression smear. V1 ends at 89/115 measure-frames within tolerance over 5 frames (77%),
+  against 81/115 before the revision. Rim and interior colour over the clip: interior
+  89.8/108.6/122.4 against 84.5/101.0/113.7, rim 91.8/111.3/122.8 against 100.8/128.1/138.5.
+- **The watermark** is ignored, as instructed. It is masked out of the light map, so it leaves
+  no trace in the video.
 
 **fluted-glass (B)**
 
