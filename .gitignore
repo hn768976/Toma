@@ -1,0 +1,11 @@
+# stock reference clips are not redistributed
+refs/
+# raw LookDev frames (compare-*.png images are kept)
+*/lookdev/frames/
+# skill installs (re-install with `npx remotion skills add`)
+*/.agents/
+*/.claude/
+*/skills-lock.json
+node_modules/
+out/
+__pycache__/
