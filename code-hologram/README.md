@@ -42,9 +42,9 @@ ANGLE, other jobs running at the same time), 1080p with `--scale=0.5`:
 
 | Composition | Frames | Wall time | Per frame |
 |---|---|---|---|
-| `V1-code-hologram` @ 1080p | 240 | 11 min 01 s | ≈ 2.8 s |
-| `V2-code-hologram` @ 1080p | 240 | 12 min 01 s | ≈ 3.0 s |
-| either @ 4K (estimate) | 240 | ≈ 45 min | ≈ 11 s |
+| `V1-code-hologram` @ 1080p | 240 | 7 min 59 s | ≈ 2.0 s |
+| `V2-code-hologram` @ 1080p | 240 | 9 min 11 s | ≈ 2.3 s |
+| either @ 4K (estimate) | 240 | ≈ 35–40 min | ≈ 8–9 s |
 
 The 4K figure is an estimate: the nine depth-of-field slices and their blurs all
 scale with the pixel count, so about four times the 1080p time. A machine with a
@@ -74,6 +74,24 @@ lateral drift does not, while scene, colours and look are identical.
 - Scene construction: `src/scene/hologram.ts`; code texture: `src/scene/atlas.ts`;
   materials: `src/scene/materials.ts`; depth of field: `src/scene/dofPass.ts`;
   post chain: `src/engine/post.ts`.
+
+## Panels never overlap
+
+Framed panels ("cells") never overlap on screen, in either video. While the
+scene is built, every candidate panel is projected through both camera moves
+(V1 and V2 share one layout) at 61 points in time, and it is placed only if its
+screen rectangle keeps a gap to every panel already placed; hero sub-panels
+search outwards from their layout offset until they find free space. Check it
+on every frame with:
+
+```bash
+node_modules/.bin/esbuild scripts/cells_check.ts --bundle --platform=node --outfile=/tmp/cells_check.js && node /tmp/cells_check.js
+```
+
+which reports the number of overlaps (0) and the smallest gap between two
+panels in pixels at 1080p. Sample count and minimum gap: `LAYOUT.cellSamples`,
+`LAYOUT.cellGap` in `src/config.ts`. Loose code lines without a frame are not
+cells and may pass in front of or behind panels.
 
 ## How the depth of field works
 

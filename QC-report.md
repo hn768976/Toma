@@ -10,6 +10,8 @@
 | `04-V2-code-hologram.mp4` | `V2-code-hologram` (camera movement) | 240 frames, 8.000 s |
 | `motor-assembly-project.zip`, `code-hologram-project.zip` | source, 4K compositions (3840×2160, 30 fps), lockfiles, README | |
 
+**Revision (after first delivery):** you asked for no overlapping cells in videos 3 and 4. The framed code panels in `03-V1-code-hologram.mp4` and `04-V2-code-hologram.mp4` now never overlap on screen, in any frame. Both videos, the code-hologram ZIP and this report were redone; the change is covered in the step-8 table (check 12) and in section 4.
+
 All videos are 1920×1080, rendered from the 4K compositions with `npx remotion render <id> out/<file>.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p`. Stack: Remotion 4.0.548, three.js 0.178.0 (WebGL 2), postprocessing 6.39.6, React 19.3.1, all pinned exactly. No MCP servers, AI image or video generators, or stock assets were used. All geometry, textures and code text are generated procedurally; the only font is open-licence (OFL).
 
 ## 1. Analysis (step 2)
@@ -56,7 +58,7 @@ Side-by-sides (reference | render | difference):
 - motor-assembly: `motor-assembly/lookdev/compare-0.png`, `compare-180.png`, `compare-357.png`
 - code-hologram: `code-hologram/lookdev/compare-0.png`, `compare-120.png`, `compare-237.png`
 
-Earlier rounds are kept next to them as `look-table-round1..3.txt`. For code-hologram there is also `look-table-before-visual-match.txt`, the step-4A result before the visual-match rounds changed the scene.
+Earlier rounds are kept next to them as `look-table-round1..3.txt`. For code-hologram there are also `look-table-before-visual-match.txt` (the step-4A result before the visual-match rounds changed the scene) and `look-table-before-no-overlap.txt` (before the no-overlap revision).
 
 **motor-assembly** (moments 0 / 180 / 357; ref, mine, Δ%):
 
@@ -91,29 +93,29 @@ vignette_ratio      0.9895  0.7491  -24.3*   0.8391  0.7271  -13.3*   0.8991  0.
 
 ```
 measure                ref    mine       Δ      ref    mine       Δ      ref    mine       Δ 
-lum_p1              0.0623  0.0609   -2.2   0.0617  0.0629    1.9   0.0601  0.0637    6.0 
-lum_p5              0.0676  0.0679    0.4   0.0679  0.0682    0.4   0.0676   0.073    8.0 
-lum_p50             0.1299  0.1195   -8.0   0.1316  0.1305   -0.8   0.1322  0.1434    8.5 
-lum_p95             0.5576    0.54   -3.2   0.6061   0.584   -3.6   0.6482  0.5871   -9.4 
-lum_p99             0.7304  0.8375   14.7*   0.7878  0.8383    6.4   0.8145  0.8369    2.8 
-pct_above_90         0.021   0.066  214.3*    0.176   0.076  -56.8*    0.199   0.061  -69.3* 
-pct_below_5          0.097   0.025  -74.2*    0.148   0.052  -64.9*    0.079   0.034  -57.0* 
-mean_saturation     0.7259  0.7405    2.0   0.7162  0.7293    1.8   0.7077  0.7211    1.9 
-hue_shadow           199.4   198.4   -1.0    199.2   198.3   -0.9    199.2   198.2   -1.0 
-hue_mid              198.7   198.2   -0.5    198.5   197.9   -0.6    198.7   197.5   -1.2 
-hue_highlight        196.4   196.0   -0.4    195.9   195.5   -0.4    195.4   195.3   -0.1 
-glow_peak           0.9174  0.9479    3.3   0.9311  0.8755   -6.0   0.9625  0.8254  -14.2* 
-glow_r50            0.0435  0.0731   68.0*   0.1285  0.0613  -52.3*   0.0672  0.0455  -32.3* 
-glow_r25            0.2075  0.1225  -41.0*   0.2549  0.1423  -44.2*   0.3261  0.1739  -46.7* 
-glow_r10             0.336  0.2708  -19.4*   0.3221  0.3123   -3.0   0.4269  0.3656  -14.4* 
-contrast_top        0.5337   0.419  -21.5*    0.546  0.3846  -29.6*   0.5952  0.3168  -46.8* 
-contrast_mid        0.5268  0.6124   16.2*   0.6004  0.6216    3.5   0.6284  0.6144   -2.2 
-contrast_bot        0.3537  0.2911  -17.7*   0.3769  0.4348   15.4*   0.3785   0.516   36.3* 
-contrast_centre     0.5112  0.5777   13.0*   0.5662  0.6952   22.8*   0.6318  0.6523    3.2 
-contrast_edges      0.4204  0.2451  -41.7*   0.3573  0.2369  -33.7*   0.3651  0.2992  -18.0* 
-grain                0.869   3.451  297.1*    1.714   3.508  104.7*    1.559   3.459  121.9* 
-detail_lapvar      11.9034  12.846    7.9  10.1096 16.7866   66.0*   10.825 17.5217   61.9* 
-vignette_ratio       0.594  0.5175  -12.9*    1.603  0.5641  -64.8*   0.6884  0.4756  -30.9*
+lum_p1              0.0623  0.0637    2.2   0.0617  0.0637    3.2   0.0601  0.0637    6.0 
+lum_p5              0.0676  0.0735    8.7   0.0679  0.0732    7.8   0.0676  0.0741    9.6 
+lum_p50             0.1299  0.1243   -4.3   0.1316  0.1265   -3.9   0.1322  0.1263   -4.5 
+lum_p95             0.5576  0.5554   -0.4   0.6061  0.5955   -1.7   0.6482  0.6041   -6.8 
+lum_p99             0.7304  0.8459   15.8*   0.7878  0.8458    7.4   0.8145  0.8359    2.6 
+pct_above_90         0.021   0.125  495.2*    0.176   0.085  -51.7*    0.199   0.033  -83.4* 
+pct_below_5          0.097   0.015  -84.5*    0.148   0.042  -71.6*    0.079   0.004  -94.9* 
+mean_saturation     0.7259   0.745    2.6   0.7162  0.7402    3.4   0.7077  0.7386    4.4 
+hue_shadow           199.4   198.3   -1.1    199.2   198.2   -1.0    199.2   198.2   -1.0 
+hue_mid              198.7   197.9   -0.8    198.5   197.7   -0.8    198.7   197.6   -1.1 
+hue_highlight        196.4   195.1   -1.3    195.9   195.0   -0.9    195.4   195.1   -0.3 
+glow_peak           0.9174   0.894   -2.6   0.9311  0.8965   -3.7   0.9625   0.883   -8.3 
+glow_r50            0.0435  0.0277  -36.3*   0.1285  0.0198  -84.6*   0.0672  0.0534  -20.5* 
+glow_r25            0.2075  0.0613  -70.5*   0.2549  0.0474  -81.4*   0.3261  0.1502  -53.9* 
+glow_r10             0.336  0.0988  -70.6*   0.3221   0.083  -74.2*   0.4269  0.3735  -12.5* 
+contrast_top        0.5337  0.3992  -25.2*    0.546  0.3757  -31.2*   0.5952  0.3278  -44.9* 
+contrast_mid        0.5268  0.6058   15.0*   0.6004  0.6183    3.0   0.6284   0.627   -0.2 
+contrast_bot        0.3537  0.3872    9.5   0.3769  0.4998   32.6*   0.3785   0.516   36.3* 
+contrast_centre     0.5112   0.541    5.8   0.5662  0.6923   22.3*   0.6318  0.5973   -5.5 
+contrast_edges      0.4204  0.3603  -14.3*   0.3573   0.411   15.0*   0.3651  0.3115  -14.7* 
+grain                0.869   3.451  297.1*    1.714   3.483  103.2*    1.559   3.466  122.3* 
+detail_lapvar      11.9034  10.054  -15.5*  10.1096  10.595    4.8   10.825  9.3257  -13.9* 
+vignette_ratio       0.594  0.7372   24.1*    1.603  0.7428  -53.7*   0.6884    0.43  -37.5*
 ```
 
 ### 2.2 Look over time (final MP4s, 5 frames evenly spaced, against the reference)
@@ -145,24 +147,24 @@ Sample times: motor-assembly 0.000, 2.992, 5.983, 8.975, 11.950 s; code-hologram
 
 | Measure | Reference (avg of 5) | 03-V1-code-hologram avg (Δ avg / worst Δ) | 04-V2-code-hologram avg (Δ avg / worst Δ) |
 |---|---|---|---|
-| lum_p1 | 0.061 | 0.05764 (-5.5% / -10.0%) | 0.0561 (-8.0% / -10.0%) |
-| lum_p5 | 0.0676 | 0.06534 (-3.3% / -5.7%) | 0.0645 (-4.6% / -5.7%) |
-| lum_p50 | 0.1317 | 0.1255 (-4.7% / -12.1%) | 0.1169 (-11.2% / -12.7%) |
-| lum_p95 | 0.6063 | 0.5669 (-6.5% / -10.1%) | 0.5696 (-6.1% / -10.0%) |
-| lum_p99 | 0.7897 | 0.8319 (+5.3% / +14.0%) | 0.8314 (+5.3% / +13.9%) |
-| mean_saturation | 0.7159 | 0.7476 (+4.4% / +4.9%) | 0.7543 (+5.4% / +6.1%) |
-| hue_shadow | 199.3 | 199.8 (+0.5° / +0.6°) | 199.8 (+0.5° / +0.7°) |
-| hue_mid | 198.6 | 199.2 (+0.6° / +0.9°) | 199.2 (+0.6° / +1.0°) |
-| hue_highlight | 195.9 | 196.3 (+0.4° / +0.6°) | 196.2 (+0.3° / +0.4°) |
-| glow_peak | 0.9066 | 0.8749 (-3.5% / -13.5%) | 0.8949 (-1.3% / -7.7%) |
-| glow_r25 | 0.2518 | 0.1601 (-36.4% / -44.2%) | 0.1328 (-47.3% / -59.0%) |
-| contrast_mid | 0.5936 | 0.6063 (+2.1% / +15.9%) | 0.6017 (+1.4% / +16.0%) |
-| contrast_edges | 0.3738 | 0.2538 (-32.1% / -48.6%) | 0.3259 (-12.8% / -45.6%) |
-| grain | 1.504 | 3.379 (+124.7% / +273.1%) | 3.349 (+122.7% / +262.5%) |
-| detail_lapvar | 11.17 | 15.61 (+39.8% / +69.9%) | 9.126 (-18.3% / -66.8%) |
-| vignette_ratio | 1.003 | 0.5145 (-48.7% / -65.6%) | 0.5772 (-42.5% / -66.6%) |
+| lum_p1 | 0.061 | 0.0601 (-1.5% / -3.5%) | 0.05964 (-2.2% / -6.3%) |
+| lum_p5 | 0.0676 | 0.06818 (+0.9% / +3.4%) | 0.06808 (+0.7% / +2.2%) |
+| lum_p50 | 0.1317 | 0.1202 (-8.7% / -12.3%) | 0.1144 (-13.2% / -18.7%) |
+| lum_p95 | 0.6063 | 0.5804 (-4.3% / -9.3%) | 0.5826 (-3.9% / -12.0%) |
+| lum_p99 | 0.7897 | 0.8374 (+6.0% / +15.2%) | 0.8429 (+6.7% / +15.2%) |
+| mean_saturation | 0.7159 | 0.7588 (+6.0% / +7.2%) | 0.7636 (+6.7% / +8.3%) |
+| hue_shadow | 199.3 | 199.7 (+0.4° / +0.5°) | 199.7 (+0.4° / +0.6°) |
+| hue_mid | 198.6 | 199 (+0.5° / +0.5°) | 199.3 (+0.7° / +1.0°) |
+| hue_highlight | 195.9 | 195.8 (-0.1° / -0.5°) | 195.7 (-0.2° / -0.5°) |
+| glow_peak | 0.9066 | 0.8925 (-1.6% / -6.2%) | 0.884 (-2.5% / -6.9%) |
+| glow_r25 | 0.2518 | 0.0739 (-70.6% / -80.6%) | 0.08578 (-65.9% / -77.7%) |
+| contrast_mid | 0.5936 | 0.6111 (+2.9% / +14.6%) | 0.6302 (+6.2% / +14.6%) |
+| contrast_edges | 0.3738 | 0.3716 (-0.6% / +27.5%) | 0.4474 (+19.7% / +75.5%) |
+| grain | 1.504 | 3.456 (+129.8% / +284.3%) | 3.401 (+126.2% / +280.6%) |
+| detail_lapvar | 11.17 | 9.977 (-10.6% / -24.3%) | 6.018 (-46.1% / -70.1%) |
+| vignette_ratio | 1.003 | 0.7138 (-28.9% / -53.9%) | 1.109 (+10.5% / +133.8%) |
 
-**How to read these tables.** Levels (p1–p99), saturation and every hue are within target on average for all four videos. The exception is motor-assembly's shadow percentile p5, which sits about 20% low. The measures that miss are:
+**How to read these tables.** Levels (p1–p99), saturation and every hue are within target on average for all four videos. The exceptions are motor-assembly's shadow percentile p5, which sits about 20% low, and code-hologram V2's median (p50), which is 13% low on average because the push-in fills more of the frame with dark near space. The measures that miss are:
 
 - **Grain.** It is not comparable. In the reference the "grain" is mostly H.264 macro-blocking from the 1 Mbit/s preview encode, plus, in motor-assembly, the fine wire-mesh texture. In motor-assembly, adding enough real grain to match made both visual reviewers ask for less grain. In code-hologram the measure picks up the defocused code texture.
 - **Glow radius** (`glow_r25`). motor-assembly's halo is wider than the reference's and code-hologram's is tighter. Matching it pushed other measures (contrast, p95) out of range, and the reviewers judged the glow by eye.
@@ -179,17 +181,18 @@ Sample times: motor-assembly 0.000, 2.992, 5.983, 8.975, 11.950 s; code-hologram
 | 1 | No audio stream | ✅ 0 audio streams | ✅ 0 | ✅ 0 | ✅ 0 |
 | 2 | Duration within one frame | ✅ 12.000 s (target 12.000) | ✅ 12.000 s | ✅ 8.000 s (target 8.000) | ✅ 8.000 s |
 | 3 | Full decode `ffmpeg -v error -i … -f null -` | ✅ no output, exit 0 | ✅ | ✅ | ✅ |
-| 4 | Black frames (mean luma < 0.02) | ✅ none; mean luma 0.225–0.276 | ✅ none; 0.227–0.281 | ✅ none; 0.179–0.204 | ✅ none; 0.178–0.190 |
-| 4 | Frozen runs (≥ 3 frames with mean change < 0.05/255) | ✅ none; longest static run 0; mean change 3.24/255 per frame | ✅ none; 3.41/255 | ✅ none; 1.75/255 | ✅ none; 1.56/255 |
-| 4 | Flicker (luma jumps far above local trend) | ✅ none; largest frame change 5.19/255 | ✅ none; 5.61/255 | ✅ none; 3.45/255 | ✅ none; 4.25/255 |
+| 4 | Black frames (mean luma < 0.02) | ✅ none; mean luma 0.225–0.276 | ✅ none; 0.227–0.281 | ✅ none; 0.184–0.196 | ✅ none; 0.180–0.186 |
+| 4 | Frozen runs (≥ 3 frames with mean change < 0.05/255) | ✅ none; longest static run 0; mean change 3.24/255 per frame | ✅ none; 3.41/255 | ✅ none; 1.84/255 | ✅ none; 1.68/255 |
+| 4 | Flicker (luma jumps far above local trend) | ✅ none; largest frame change 5.19/255 | ✅ none; 5.61/255 | ✅ none; 4.83/255 | ✅ none; 5.17/255 |
 | 4 | Contact sheet (one frame per second) | `qc/out/01-…-contact.png` (12 frames) | `qc/out/02-…-contact.png` | `qc/out/03-…-contact.png` (8 s; 12 frames) | `qc/out/04-…-contact.png` |
 | 5 | Loop | n/a (the reference does not loop) | n/a | n/a | n/a |
-| 6 | Determinism: cold-start middle frame vs the same frame in a full sequential render, byte for byte | ✅ frame 180 IDENTICAL (sha256 `6c515d0999076c58…`) | ✅ frame 180 IDENTICAL (`347196738b2c07fd…`) | ✅ frame 120 IDENTICAL (`9e5d7021079d1088…`) | ✅ frame 120 IDENTICAL (`44f1ca9dffef75c0…`) |
+| 6 | Determinism: cold-start middle frame vs the same frame in a full sequential render, byte for byte | ✅ frame 180 IDENTICAL (sha256 `6c515d0999076c58…`) | ✅ frame 180 IDENTICAL (`347196738b2c07fd…`) | ✅ frame 120 IDENTICAL (`7482c64382913395…`) | ✅ frame 120 IDENTICAL (`c6ac8809bc5add9e…`) |
 | 7 | Look over time, 5 frames | see 2.2 | see 2.2 (palette measures skipped) | see 2.2 | see 2.2 (framing measures skipped) |
-| 8 | Banding: middle frame, levels ×4 around the median; flat-area histogram has no gaps | ✅ `qc/out/01-…-banding.png`; 106 of 106 levels used | ✅ 106 / 106 | ✅ 63 / 63 | ✅ 62 / 62 |
+| 8 | Banding: middle frame, levels ×4 around the median; flat-area histogram has no gaps | ✅ `qc/out/01-…-banding.png`; 106 of 106 levels used | ✅ 106 / 106 | ✅ 62 / 62 | ✅ 62 / 62 |
 | 9 | ZIP test: fresh folder, `npm ci`, one 4K frame per composition | ✅ see section 5 | (same ZIP) | ✅ see section 5 | (same ZIP) |
-| 10 | Visual match (fresh sub-agents) | 3 rounds, see section 4 | 2 rounds: change clearly visible, yes; same concept, yes; quality "comparable" | 3 rounds, see section 4 | 3 rounds: change clearly visible, yes in all three; same concept, yes; same quality and density as the reference, no (the same gaps as V1, see sections 4 and 7) |
-| 11 | V2 distinctness (V1 and V2 side by side) | `qc/out/distinct-motor-assembly.png`; mean difference 36.6 / 44.7 / 40.0 (of 255) at start / middle / end; dominant hue 202° → 25° | (same image) | `qc/out/distinct-code-hologram.png` | mean difference 1.5 / 31.9 / 37.5 (of 255) at start / middle / end (V2 starts from V1's first pose by design); the hero panel grows about 1.6× against about 1.1× |
+| 10 | Visual match (fresh sub-agents) | 3 rounds, see section 4 | 2 rounds: change clearly visible, yes; same concept, yes; quality "comparable" | 3 rounds, see section 4 (before the no-overlap revision) | 3 rounds (before the no-overlap revision): change clearly visible, yes in all three; same concept, yes; same quality and density as the reference, no (the same gaps as V1, see sections 4 and 7) |
+| 11 | V2 distinctness (V1 and V2 side by side) | `qc/out/distinct-motor-assembly.png`; mean difference 36.6 / 44.7 / 40.0 (of 255) at start / middle / end; dominant hue 202° → 25° | (same image) | `qc/out/distinct-code-hologram.png` | mean difference 1.4 / 33.5 / 39.8 (of 255) at start / middle / end (V2 starts from V1's first pose by design); the hero panel grows about 1.6× against about 1.1× |
+| 12 | No overlapping cells (added on request): every framed panel's screen rectangle checked against every other, on all 240 frames of each video (`code-hologram/scripts/cells_check.ts`) | n/a | n/a | ✅ 0 overlaps; 64 cells, up to 15 on screen at once; smallest gap 13.9 px at 1080p | ✅ (the same check covers V1 and V2: 480 frames)
 
 All automated checks are scripted in `qc/qc_video.py` (checks 1–4 and 7–8), `qc/determinism.sh` (6), `qc/zip_test.sh` (9) and `qc/distinct.py` (11). Per-video results are in `qc/out/<video>-qc.json`.
 
@@ -609,6 +612,24 @@ The full, verbatim reports of every reviewer are in `qc/subagent-reports.md`. Be
 **Outcome: stopped here.** These notes now describe the V1 scene as a whole. The V1 reviewers raised the same points, often in opposite directions (round 3: "more blur in the corners, smaller text"; round 2: "text too small"). They are not caused by the camera change. V1 had already used its three review rounds, so no further changes were made. The remaining points are listed under "What is not matched" (section 7). The camera change itself was judged clearly visible in all three V2 rounds.
 
 
+#### Revision after delivery: no overlapping cells (code-hologram, videos 3 and 4)
+
+**Request:** "No overlap of cells in 3 and 4." I read "cells" as the framed code panels. Before this revision they were stacked and overlapped on screen, as in the reference.
+
+**Changes**
+- **Screen-space placement (`src/scene/hologram.ts`).** Every framed panel is projected through both camera moves (V1 and V2 share one layout) at 61 points in time, using bounding rectangles that already include the camera roll. A panel is placed only if its rectangle stays at least `LAYOUT.cellGap` (0.012 NDC, about 12 px at 1080p) from every panel already placed, at every sample.
+- **Placement order.** The heroes are placed first. Hero sub-panels search outwards from their old offsets (shrinking by up to 40%) until they find free space. Lattice panels get up to 200 random tries each. The two near-lens panels are kept only where they overlap nothing.
+- **Exact check (`scripts/cells_check.ts`).** It builds the real scene and drives the real camera through all 240 frames of V1 and of V2. It found 0 overlaps in 480 frames, with a smallest gap of 13.9 px.
+- **Density.** Stacking was no longer possible, so the lattice panel count went from 34 to 70. 64 cells are placed in total.
+- **Brightness.** Without the stacked layers, look-dev brightness dropped (p95 −33…−38%). I compensated:
+  - panel text 3.0 → 4.4; hero text 1.3 / 1.35 → 1.9; lattice text R(0.5,1.0) → R(0.8,1.5)
+  - glass fill 0.012 → 0.035 (frosted panels, as the reviewers asked); right-hero fill 1.6 → 3.0
+  - bloom intensity 0.9 → 1.25
+  - After this, p1–p99, saturation and hue are within ±10% / ±10° at all three look-dev moments, except p99 at frame 0 (+15.8%). See section 2.1.
+- **Re-checked.** Both videos were re-rendered and passed every step-8 check again (section 3). The code-hologram ZIP was rebuilt and re-tested (section 5).
+- **Not in scope.** Loose code lines without a frame are not cells; they can still pass in front of or behind a panel.
+- **No new review rounds.** The visual-match rounds above were run before this revision, and I did not run new ones for it.
+
 ## 5. ZIP test
 
 Each ZIP was unzipped into a new, empty folder outside the repository. Then I ran `npm ci` and rendered one 4K frame of every composition with `npx remotion still <id> --frame=N --scale=1 --gl=angle`.
@@ -616,7 +637,7 @@ Each ZIP was unzipped into a new, empty folder outside the repository. Then I ra
 | ZIP | Size | Files | `npm ci` | 4K stills (3840×2160) |
 |---|---|---|---|---|
 | `motor-assembly-project.zip` | 5.6 MB | 32 | ✅ OK | V1 frame 180 ✅ in 10 s · V2 frame 180 ✅ in 10 s · LookDev frame 1 ✅ in 10 s |
-| `code-hologram-project.zip` | 6.2 MB | 35 | ✅ OK | V1 frame 120 ✅ in 12 s · V2 frame 120 ✅ in 13 s · LookDev frame 1 ✅ in 12 s |
+| `code-hologram-project.zip` | 6.0 MB | 37 | ✅ OK | V1 frame 120 ✅ in 10 s · V2 frame 120 ✅ in 10 s · LookDev frame 1 ✅ in 9 s; `scripts/cells_check.ts` run from the unzipped copy: 0 overlaps |
 
 What each ZIP contains: `src/` (all code, both 4K compositions and the LookDev composition), `package.json` and `package-lock.json` (exact pinned versions), `remotion.config.ts`, `tsconfig.json`, `public/` (font and font licence), `scripts/` (`measure-look.py`, `lookdev.sh`), `lookdev/` (comparison images and tables), and `README.md`.
 
@@ -630,8 +651,8 @@ Measured on this build machine: a shared cloud container with software WebGL thr
 |---|---|---|---|---|---|
 | 01-V1-motor-assembly | 360 | 8 min 16 s | 1.38 s | ≈ 5–6 s | ≈ 30–35 min |
 | 02-V2-motor-assembly | 360 | 8 min 03 s | 1.34 s | ≈ 5–6 s | ≈ 30–35 min |
-| 03-V1-code-hologram | 240 | 11 min 01 s | 2.75 s | ≈ 11 s | ≈ 45 min |
-| 04-V2-code-hologram | 240 | 12 min 01 s | 3.00 s | ≈ 11 s | ≈ 45 min |
+| 03-V1-code-hologram | 240 | 7 min 59 s | 2.00 s | ≈ 8–9 s | ≈ 35–40 min |
+| 04-V2-code-hologram | 240 | 9 min 11 s | 2.30 s | ≈ 8–9 s | ≈ 35–40 min |
 
 The 4K estimates are four times the 1080p per-frame time, because every pass scales with the pixel count. In code-hologram that includes the nine depth-of-field slices and their blurs. A single cold 4K still took 10–13 s in the ZIP test, but that time includes bundling and starting the browser. The same numbers are in each project's README.
 
@@ -651,6 +672,7 @@ The 4K estimates are four times the 1080p per-frame time, because every pass sca
 
 **code-hologram**
 
+- **Panels no longer overlap.** In the reference, panels are stacked and overlap. On request they no longer do, so the reference's dense stacked clusters are now side-by-side panels with brighter text and frosted glass.
 - **Text.** It is cleaner and more legible than the reference's low-resolution, compressed micro-text. The reviewers alternated between "too big" and "too small" (round 1: too big; round 2: too small; round 3: too big). The final size sits between those, and brightness levels now match within 10%.
 - **Vertical edges and streaks.** The bright vertical edges of side-on panels and the long horizontal motion-smeared "data streaks" are only partly reproduced, through the bright code trails beside the hero panels.
 - **Depth of field.** It is shallower than the reference in places (strong bokeh in the corners). The step-4A look checks asked for more blur; the visual-match rounds asked for a more readable lattice.

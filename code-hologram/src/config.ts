@@ -25,7 +25,7 @@ export const COLORS = {
 
 export const COUNTS = {
   bigPanels: 2, // the two hero panels in focus
-  panels: 34, // other panels in the volume
+  panels: 70, // other panels in the volume
   floatingStrings: 160, // loose code lines without a frame
   gridLines: 70,
   dottedLines: 160,
@@ -109,6 +109,9 @@ export const LAYOUT = {
   refCamera: { pos: [-3.4, -0.6, 10.0] as Vec3, look: [0.9, 0.9, 0.0] as Vec3, fov: 40 },
   /** Camera roll in degrees (negative = content rotated counter-clockwise, as in the reference). Same in V1 and V2. */
   cameraRoll: -6,
+  /** Framed panels ("cells") never overlap on screen: samples per camera move checked, and the minimum gap (NDC x units). */
+  cellSamples: 60,
+  cellGap: 0.012,
   heroes: [
     {
       // left: clear dark glass holding only text
@@ -116,7 +119,7 @@ export const LAYOUT = {
       depth: 10.0,
       size: [3.3, 3.4] as [number, number],
       fill: 0.15,
-      text: 1.3,
+      text: 1.9,
       subs: [
         { off: [0.75, 1.15, -0.4] as Vec3, size: [1.8, 1.3] as [number, number] },
         { off: [-1.9, -0.8, -2.5] as Vec3, size: [2.7, 3.0] as [number, number] },
@@ -128,8 +131,8 @@ export const LAYOUT = {
       ndc: [0.71, 0.3] as [number, number],
       depth: 9.7,
       size: [4.3, 3.9] as [number, number], // wider: it is seen at an angle
-      fill: 1.6,
-      text: 1.35,
+      fill: 3.0,
+      text: 1.9,
       subs: [
         { off: [1.4, -0.4, -1.7] as Vec3, size: [3.8, 3.4] as [number, number] },
         { off: [0.6, 1.9, -0.9] as Vec3, size: [3.2, 1.5] as [number, number] },

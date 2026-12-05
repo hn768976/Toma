@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { COLORS, COUNTS, DOF, FPS, LAYOUT, TIMING, type CameraPath, type Vec3 } from "../config";
+import { CAMERA_V1, CAMERA_V2, COLORS, COUNTS, DOF, FPS, LAYOUT, TIMING, type CameraPath, type Vec3 } from "../config";
 import { LOOK } from "../look";
 import { mulberry32 } from "../engine/rng";
 import { clamp01, lerp, smoothstep } from "../engine/easing";
@@ -57,6 +57,67 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     return refCam.position.clone().addScaledVector(p, t);
   };
 
+  /* ---------------------------------------------------------------------------
+   * Cells (framed panels) never overlap on screen. Every candidate panel is
+   * projected through both camera moves (V1 and V2, so the layout is shared)
+   * at many points in time; a panel is placed only if its screen rectangle
+   * keeps a gap to every panel already placed at every sample.
+   * ------------------------------------------------------------------------- */
+  const roll = (LAYOUT.cameraRoll * Math.PI) / 180;
+  const probes: THREE.PerspectiveCamera[] = [];
+  for (const path of [CAMERA_V1, CAMERA_V2]) {
+    for (let k = 0; k <= LAYOUT.cellSamples; k++) {
+      const pose = cameraPose(path, k / LAYOUT.cellSamples);
+      const c = new THREE.PerspectiveCamera(path.fov, 16 / 9, 0.1, 300);
+      c.position.set(...pose.pos);
+      c.lookAt(new THREE.Vector3(...pose.look));
+      c.rotateZ(roll);
+      c.updateMatrixWorld();
+      probes.push(c);
+    }
+  }
+  type Box = [number, number, number, number] | null; // NDC min x, min y, max x, max y (null = off screen)
+  const cellBoxes = (pos: THREE.Vector3, size: [number, number], rotY: number): Box[] => {
+    const cy = Math.cos(rotY);
+    const sy = Math.sin(rotY);
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([a, b]) => new THREE.Vector3(pos.x + (a * size[0] * cy) / 2, pos.y + (b * size[1]) / 2, pos.z - (a * size[0] * sy) / 2));
+    return probes.map((c) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const w of corners) {
+        const v = w.clone().applyMatrix4(c.matrixWorldInverse);
+        if (v.z > -0.3) return [-1, -1, 1, 1] as Box; // reaches past the camera: treat as covering the frame
+        v.applyMatrix4(c.projectionMatrix);
+        x0 = Math.min(x0, v.x); y0 = Math.min(y0, v.y); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y);
+      }
+      if (x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) return null;
+      return [Math.max(x0, -1), Math.max(y0, -1), Math.min(x1, 1), Math.min(y1, 1)] as Box;
+    });
+  };
+  const cells: Box[][] = [];
+  /** Placed cells (world position, size, yaw), returned for the overlap check in qc/. */
+  const cellList: { pos: THREE.Vector3; size: [number, number]; rotY: number }[] = [];
+  const GAP = LAYOUT.cellGap;
+  const isFree = (bx: Box[]) =>
+    cells.every((o) =>
+      o.every((b, i) => {
+        const a = bx[i];
+        return !a || !b || a[2] + GAP <= b[0] || b[2] + GAP <= a[0] || a[3] + GAP * 1.78 <= b[1] || b[3] + GAP * 1.78 <= a[1];
+      }),
+    );
+  /** Claims screen space for a cell; returns false (and claims nothing) if it would overlap. */
+  const claimCell = (pos: THREE.Vector3, size: [number, number], rotY = 0) => {
+    const bx = cellBoxes(pos, size, rotY);
+    if (!isFree(bx)) return false;
+    cells.push(bx);
+    cellList.push({ pos: pos.clone(), size, rotY });
+    return true;
+  };
+
   const textCol = C(COLORS.text);
   const textBright = C(COLORS.textBright);
   const frameCol = C(COLORS.frame);
@@ -111,22 +172,36 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
   }
 
   /* hero panels: placed where the reference shows them at frame 0 */
-  for (const h of LAYOUT.heroes) {
-    const centre = onScreen(h.ndc[0], h.ndc[1], h.depth);
-    addPanel({ pos: centre, size: h.size, lineWorld: 0.115, frame: S.heroFrame, fill: h.fill, text: h.text, cut: 1 });
-    // bright code trails streaming out of the panel sides
+  const centres = LAYOUT.heroes.map((h) => onScreen(h.ndc[0], h.ndc[1], h.depth));
+  LAYOUT.heroes.forEach((h, i) => {
+    claimCell(centres[i], h.size); // the two heroes are laid out not to overlap each other (checked by qc/cells_check)
+    addPanel({ pos: centres[i], size: h.size, lineWorld: 0.115, frame: S.heroFrame, fill: h.fill, text: h.text, cut: 1 });
+  });
+  LAYOUT.heroes.forEach((h, i) => {
+    const centre = centres[i];
+    // bright code trails streaming out of the panel sides (text only, no frame)
     for (let k = 0; k < 3; k++) {
       const len = R(1.2, 2.6);
       const side = k === 1 ? -1 : 1;
       const p = centre.clone().add(new THREE.Vector3(side * (h.size[0] / 2 + len / 2 - 0.2), R(-1.4, 1.4), R(-0.6, 0.6)));
       addPanel({ pos: p, size: [len, 0.11], frame: 0, fill: 0, text: 2.0, lineWorld: 0.11 });
     }
-    // overlapping sub-panels that belong to the hero group
-    for (const s of h.subs) {
-      const p = centre.clone().add(new THREE.Vector3(s.off[0], s.off[1], s.off[2]));
-      addPanel({ pos: p, size: s.size, lineWorld: 0.11, frame: S.subFrame, fill: h.fill, text: h.text, cut: R(0.4, 1) });
+    // sub-panels of the hero group: tried at their layout offset, then searched
+    // outwards (and shrunk a little) until they find free screen space
+    for (const sub of h.subs) {
+      for (let t = 0; t < 160; t++) {
+        const spread = 0.4 + t * 0.05;
+        const k = t < 1 ? 1 : 1 - Math.min(0.4, t * 0.004);
+        const off = t < 1 ? sub.off : ([sub.off[0] + R(-1, 1) * spread, sub.off[1] + R(-1, 1) * spread, sub.off[2] + R(-0.5, 0.5)] as Vec3);
+        const size: [number, number] = [sub.size[0] * k, sub.size[1] * k];
+        const p = centre.clone().add(new THREE.Vector3(...off));
+        if (claimCell(p, size)) {
+          addPanel({ pos: p, size, lineWorld: 0.11, frame: S.subFrame, fill: h.fill, text: h.text, cut: R(0.4, 1) });
+          break;
+        }
+      }
     }
-  }
+  });
 
   /* lattice of panels filling the volume */
   /** True if a point would sit sharp and on screen next to the hero panels. */
@@ -137,26 +212,26 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     return depth > 7 && depth < 13 && Math.abs(n.x) < 1.05 && Math.abs(n.y) < 1.05;
   };
   for (let i = 0; i < COUNTS.panels; i++) {
-    const side = rnd() < 0.22;
-    let x = 0, y = 0, z = 0;
-    for (let tries = 0; tries < 40; tries++) {
-      z = R(-18, 2.0);
-      x = Math.round(R(-12, 16) / 0.6) * 0.6;
-      y = Math.round(R(-6, 8.5) / 0.4) * 0.4;
-      if (!crowdsHeroes(x, y, z)) break;
+    const framed = rnd() < 0.8;
+    for (let tries = 0; tries < 200; tries++) {
+      const side = rnd() < 0.22;
+      const z = R(-18, 2.0);
+      const x = Math.round(R(-12, 16) / 0.6) * 0.6;
+      const y = Math.round(R(-6, 8.5) / 0.4) * 0.4;
+      const size: [number, number] = [R(1.3, 3.4), R(1.0, 3.4)];
+      const rotY = side && z < -2 ? Math.PI / 2 : 0; // side-on only far back (near ones read as diagonal streaks)
+      if (crowdsHeroes(x, y, z)) continue;
+      const pos = new THREE.Vector3(x, y, z);
+      if (framed && !claimCell(pos, size, rotY)) continue;
+      addPanel({ pos, size, rotY, frame: framed ? S.latticeFrame : 0, fill: R(0.15, 0.6), text: R(0.8, 1.5), cut: R(0.35, 1) });
+      break;
     }
-    addPanel({
-      pos: [x, y, z],
-      size: [R(1.3, 3.4), R(1.0, 3.4)],
-      rotY: side && z < -2 ? Math.PI / 2 : 0, // side-on only far back (near ones read as diagonal streaks)
-      frame: rnd() < 0.8 ? S.latticeFrame : 0,
-      fill: R(0.15, 0.6),
-      text: R(0.5, 1.0),
-      cut: R(0.35, 1),
-    });
   }
-  /* a few panels close to the lens (strongly out of focus) */
-  for (const n of LAYOUT.nearPanels) addPanel({ pos: n.pos, size: n.size, fill: 1.2, cut: 1 });
+  /* a few panels close to the lens (strongly out of focus), only where they overlap nothing */
+  for (const n of LAYOUT.nearPanels) {
+    const pos = new THREE.Vector3(...n.pos);
+    if (claimCell(pos, n.size)) addPanel({ pos, size: n.size, fill: 1.2, cut: 1 });
+  }
 
   /* loose code lines without frames, some running along the depth axis */
   for (let i = 0; i < COUNTS.floatingStrings; i++) {
@@ -263,5 +338,5 @@ export function buildHologramScene(width: number, height: number, opts: { path: 
     return pose.focus;
   };
 
-  return { scene, camera, background, update, atlas, dof: { ...DOF } };
+  return { scene, camera, background, update, atlas, dof: { ...DOF }, cells: cellList };
 }

@@ -9,7 +9,7 @@ export const LOOK = {
   post: {
     toneMapping: "NEUTRAL", // keeps bright cyan cyan (ACES bleached it to white)
     exposure: 0.95,
-    bloom: { threshold: 0.45, smoothing: 0.25, intensity: 0.9, radius: 0.5 },
+    bloom: { threshold: 0.45, smoothing: 0.25, intensity: 1.25, radius: 0.5 },
     grain: 0.008,
     vignette: 0.0,
     vignetteRoundness: 2.0,
@@ -23,11 +23,11 @@ export const LOOK = {
   } satisfies PostLook as PostLook,
   scene: {
     panelFrame: 0.6, // border brightness
-    panelFill: 0.012,
+    panelFill: 0.035,
     heroFrame: 0.7, // hero panel border (relative)
     subFrame: 0.45, // border brightness of the hero sub-panels (relative)
     latticeFrame: 0.6, // border brightness of the non-hero panels (relative)
-    panelText: 3.0,
+    panelText: 4.4,
     gridIntensity: 0.09,
     dottedIntensity: 0.7,
     dashIntensity: 1.7,
