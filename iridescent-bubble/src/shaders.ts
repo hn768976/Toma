@@ -83,6 +83,7 @@ export const BUBBLE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uCaustic, uInnerMottle, uInnerTint;
 uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain, uRimSheen, uRimGlitter;
+uniform vec3 uRimHue;
 uniform vec2 uFilm;         // thickness range (nm)
 uniform float uFilmFlow;
 uniform vec3 uLightDir[3];
@@ -183,7 +184,7 @@ void main(){
   float glit = pow(max(gl1, 0.0), 3.0) + 0.7 * pow(max(gl2, 0.0), 3.0);
   float glBand = smoothstep(0.86, 0.92, rho) * (1.0 - smoothstep(0.985, 1.0, rho));
   vec3 glitCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * gl2), 0.5), 0.35);
-  vec3 rimCol = (strands + sheen + uRimGlitter * glit * glBand * glitCol) * around;
+  vec3 rimCol = (strands + sheen + uRimGlitter * glit * glBand * glitCol) * around * uRimHue;
   // hot cores go white
   float hot = dot(rimCol, vec3(0.333));
   rimCol = mix(rimCol, vec3(hot), smoothstep(1.0, 2.2, hot) * 0.5);
@@ -207,9 +208,9 @@ void main(){
 
   // crisp glints: short hot streaks on the rim, sharper and narrower than the rim band
   float glint = 0.0;
-  float gband = exp(-0.5 * pow((rho - (uRimPeak - 0.006)) / (uRimWidth * 0.55), 2.0));
+  float gband = exp(-0.5 * pow((rho - (uRimPeak - 0.01)) / (uRimWidth * 0.5), 2.0));
   for (int i = 0; i < 5; i++) {
-    float ga = uGlintP[i].x + 0.12 * sin(uTime * 0.35 * uGlintP[i].w + uGlintPhase[i]);
+    float ga = uGlintP[i].x + 0.35 * sin(uTime * 0.3 * uGlintP[i].w + uGlintPhase[i]);
     float da = atan(sin(ang - ga), cos(ang - ga));
     float along = exp(-0.5 * pow(da / uGlintP[i].y, 2.0));
     float tw = 0.45 + 0.55 * max(sin(uTime * uGlintP[i].w + uGlintPhase[i]), 0.0);
@@ -229,6 +230,7 @@ void main(){
  */
 export const HALO_FRAG = /* glsl */ `
 uniform float uTime, uHaloScale, uHaloW, uHaloGain;
+uniform vec3 uHaloTint;
 uniform sampler2D uGrid;
 varying vec3 vObj;
 varying vec3 vNView;
@@ -249,7 +251,7 @@ void main(){
   float smear = 0.5 + 0.9 * max(snoise(vec3(cos(ang) * 2.0, sin(ang) * 2.0, uTime * 0.3)), 0.0);
   float f = smoothstep(0.93, 0.99, r) * exp(-max(r - 0.99, 0.0) / uHaloW)
           * (1.0 - smoothstep(uHaloScale - 0.03, uHaloScale, r));
-  gl_FragColor = vec4(rimLight * f * smear * uHaloGain, 1.0);
+  gl_FragColor = vec4(rimLight * uHaloTint * f * smear * uHaloGain, 1.0);
 }
 `;
 

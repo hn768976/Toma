@@ -218,6 +218,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uRimNorm: { value: LOOK.rimStreakGain },
           uRimSheen: { value: LOOK.rimSheen },
           uRimGlitter: { value: LOOK.rimGlitter },
+          uRimHue: { value: new THREE.Vector3(...LOOK.rimHue) },
             uSpecGain: { value: LOOK.specGain },
             uFilm: { value: new THREE.Vector2(...BUBBLE.filmThickness) },
             uFilmFlow: { value: BUBBLE.filmFlow },
@@ -265,6 +266,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uHaloScale: { value: LOOK.haloScale },
             uHaloW: { value: LOOK.haloWidth },
             uHaloGain: { value: LOOK.haloGain },
+            uHaloTint: { value: new THREE.Vector3(...LOOK.haloTint) },
           },
         });
         const halo = new THREE.Mesh(mesh.geometry, haloMaterial);

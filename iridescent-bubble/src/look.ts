@@ -31,10 +31,14 @@ export const LOOK = {
   rimEven: 0.0,
   /** soft, smeared sheen under the rim streaks (relative to one streak line) */
   rimSheen: 0.22,
+  /** colour bias of the rim streaks (the reference's rim is mostly cyan, teal and white) */
+  rimHue: [0.8, 1.04, 1.08] as [number, number, number],
+  /** colour of the soft fringe outside the silhouette */
+  haloTint: [0.75, 1.0, 1.12] as [number, number, number],
   /** fine glitter of small bright glints along the rim band */
-  rimGlitter: 2.0,
+  rimGlitter: 0.0,
   /** extra gain on the interior (inside the rim zone) */
-  innerMapGain: 1.05,
+  innerMapGain: 1.12,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
   lightMapScale: 0.95,
   /** glossy crescent reflections in the outer interior: strength (0..1), base level and arc gain
@@ -63,9 +67,9 @@ export const LOOK = {
   haloWidth: 0.025,
   haloGain: 0.25,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
-  glintGain: 0.4,
+  glintGain: 0.5,
   /** how much the film colour tints the glints (0 = pure white) */
-  glintTint: 0.3,
+  glintTint: 0.35,
   /** bloom (UnrealBloomPass on half-float targets) */
   bloomStrength: 0.16,
   bloomRadius: 0.0,

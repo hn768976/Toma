@@ -19,7 +19,7 @@ export const BUBBLE = {
   /** sphere tessellation */
   segments: 256,
   /** surface wobble: displacement along the normal (fraction of radius) */
-  wobbleAmount: 0.009,
+  wobbleAmount: 0.012,
   /** spatial frequency of the wobble noise */
   wobbleFreq: 1.05,
   /** how fast the wobble evolves (noise units per second) */
@@ -65,9 +65,9 @@ export const ENV_LIGHTS: { dir: [number, number, number]; color: [number, number
  * half-width in degrees, gain = relative brightness, twinkle = rad/s, phase = rad.
  */
 export const GLINTS: { angleDeg: number; length: number; gain: number; twinkle: number; phase: number }[] = [
-  { angleDeg: 128, length: 7, gain: 1.0, twinkle: 0.9, phase: 0.0 },
-  { angleDeg: 62, length: 5, gain: 0.8, twinkle: 1.3, phase: 2.1 },
-  { angleDeg: 8, length: 8, gain: 0.9, twinkle: 0.7, phase: 4.0 },
-  { angleDeg: -42, length: 5, gain: 0.7, twinkle: 1.1, phase: 1.2 },
-  { angleDeg: 200, length: 7, gain: 0.6, twinkle: 0.8, phase: 5.1 },
+  { angleDeg: 128, length: 16, gain: 1.0, twinkle: 0.9, phase: 0.0 },
+  { angleDeg: 62, length: 12, gain: 0.8, twinkle: 1.3, phase: 2.1 },
+  { angleDeg: 8, length: 18, gain: 0.9, twinkle: 0.7, phase: 4.0 },
+  { angleDeg: -42, length: 12, gain: 0.7, twinkle: 1.1, phase: 1.2 },
+  { angleDeg: 200, length: 16, gain: 0.6, twinkle: 0.8, phase: 5.1 },
 ];
