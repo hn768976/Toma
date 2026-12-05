@@ -31,10 +31,10 @@ export const palettes: Record<"v1" | "v2", Palette> = {
     mist: "#F6FCFF",
     sparkle: "#FFFFFF",
   },
-  // Version 2: same luminance structure, amethyst / lavender ice.
+  // Version 2: amethyst / lavender ice; each colour has the same linear luminance as its V1 counterpart.
   v2: {
-    deep: "#8462BE",
-    mid: "#BFA9E3",
+    deep: "#A67CED",
+    mid: "#D0B8F7",
     pale: "#EEE6FB",
     ridge: "#FFFBFF",
     mist: "#FBF7FF",
