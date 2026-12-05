@@ -9,7 +9,6 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { noise2D } from "@remotion/noise";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -22,12 +21,15 @@ import {
   CAMERA_V2,
   ENV_LIGHTS,
   GLINTS,
-  INNER_KEYS,
-  KEY_STEP_S,
-  RIM_KEYS,
-  SPOT_KEYS,
 } from "./config";
 import { LOOK } from "./look";
+import {
+  LIGHTGRID_B64,
+  LIGHTGRID_FPS,
+  LIGHTGRID_FRAMES,
+  LIGHTGRID_RINGS,
+  LIGHTGRID_SECTORS,
+} from "./lightgrid";
 import { BUBBLE_FRAG, BUBBLE_VERT, FINISH_FRAG } from "./shaders";
 
 export type BubbleProps = {
@@ -42,58 +44,33 @@ const srgbToLinear = (v: number) => {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 };
 
-/** linear interpolation of a keyframe table sampled every KEY_STEP_S seconds */
-const sampleKeys = <T extends number[]>(keys: T[], tSec: number): number[] => {
-  const f = Math.min(Math.max(tSec / KEY_STEP_S, 0), keys.length - 1);
-  const i = Math.min(Math.floor(f), keys.length - 2);
+/** the measured light map (src/lightgrid.ts), decoded once, as linear RGB per frame/ring/sector */
+const GRID_LINEAR: Float32Array = (() => {
+  const bin = atob(LIGHTGRID_B64);
+  const out = new Float32Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = srgbToLinear(bin.charCodeAt(i));
+  return out;
+})();
+const GRID_CELLS = LIGHTGRID_RINGS * LIGHTGRID_SECTORS;
+
+/** light map at time t (s), linearly interpolated between reference frames, as half floats (RGBA) */
+const gridAtTime = (tSec: number, out: Uint16Array) => {
+  const f = Math.min(Math.max(tSec * LIGHTGRID_FPS, 0), LIGHTGRID_FRAMES - 1);
+  const i = Math.min(Math.floor(f), LIGHTGRID_FRAMES - 2);
   const a = f - i;
-  return keys[i].map((v, k) => v * (1 - a) + keys[i + 1][k] * a);
+  const o0 = i * GRID_CELLS * 3;
+  const o1 = (i + 1) * GRID_CELLS * 3;
+  for (let c = 0; c < GRID_CELLS; c++) {
+    for (let k = 0; k < 3; k++) {
+      const v = GRID_LINEAR[o0 + c * 3 + k] * (1 - a) + GRID_LINEAR[o1 + c * 3 + k] * a;
+      out[c * 4 + k] = THREE.DataUtils.toHalfFloat(v * LOOK.lightMapGain);
+    }
+    out[c * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
+  }
 };
 
-/**
- * shape normalisation so that the mean interior colour equals the keyframe colour.
- * Mean over the disc rho < 0.75 of shape * shade * (1 + amount * scale * gaussian), with the
- * spot at a typical offset; split into a constant part and a spot part so the norm can
- * follow the per-frame spot damping: norm(scale) = 1 / (A + scale * B).
- */
-const INNER_NORM_PARTS = (() => {
-  let a = 0;
-  let b = 0;
-  let n = 0;
-  for (let y = -0.75; y <= 0.75; y += 0.01) {
-    for (let x = -0.75; x <= 0.75; x += 0.01) {
-      const r2 = x * x + y * y;
-      if (r2 > 0.5625) continue;
-      const shape = 1 + LOOK.innerEdgeLift * r2 * r2;
-      const d2 = (x - 0.45) ** 2 + y * y; // typical highlight offset
-      const shade =
-        1 - LOOK.shadeOpposite * 0.5 * Math.max(0, Math.min(1, (-x / 0.75 + 0.2) / 1.1));
-      a += shape * shade;
-      b += shape * shade * LOOK.spotAmount * Math.exp(-d2 / (2 * LOOK.spotRadius ** 2));
-      n++;
-    }
-  }
-  return { a: a / n, b: b / n };
-})();
-const innerNorm = (spotScale: number) =>
-  1 / (INNER_NORM_PARTS.a + spotScale * INNER_NORM_PARTS.b);
-
-/** rim normalisation: mean of the band profile over the measured annulus 0.88..1.0 */
-const RIM_NORM = (() => {
-  let s = 0;
-  let w = 0;
-  for (let r = 0.88; r <= 1.0; r += 0.001) {
-    const band = Math.exp(-0.5 * ((r - LOOK.rimPeak) / LOOK.rimWidth) ** 2);
-    const inside =
-      Math.exp(-0.5 * ((r - LOOK.rimPeak) / (LOOK.rimWidth * 3.2)) ** 2) * 0.1;
-    s += (band + inside) * r;
-    w += r;
-  }
-  // the measured annulus reaches 1.04 R: about 1/3 of it lies outside the bubble
-  return (w / s) * 1.35;
-})();
-
 type Three = {
+  grid: THREE.DataTexture;
   renderer: THREE.WebGLRenderer;
   composer: EffectComposer;
   bloom: UnrealBloomPass;
@@ -123,17 +100,6 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
   // ---------- everything below is a pure function of `frame` ----------
   const state = useMemo(() => {
     const t = frame / fps;
-    const ik = sampleKeys(INNER_KEYS, t);
-    const rk = sampleKeys(RIM_KEYS, t);
-    const sk = sampleKeys(SPOT_KEYS, t);
-    // seeded, frame-safe flicker on top of the 0.2 s keyframes
-    const fl =
-      1 + BUBBLE.innerFlicker * noise2D("inner-flicker", t * BUBBLE.innerFlickerSpeed, 0) * 1.4;
-    const rf =
-      1 + BUBBLE.rimFlicker * noise2D("rim-flicker", t * BUBBLE.innerFlickerSpeed, 3) * 1.4;
-    const inner = ik.map((v) => srgbToLinear(v) * Math.max(fl, 0.05) * LOOK.innerGain);
-    const rim = rk.map((v) => srgbToLinear(v) * rf * LOOK.rimGain);
-
     // camera
     let az = 0;
     let el = 0;
@@ -153,21 +119,13 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
         CAMERA_V2.frameOffsetFrom +
         (CAMERA_V2.frameOffsetTo - CAMERA_V2.frameOffsetFrom) * p;
     }
-    // damp the spot for already-bright keys so flashes stay cyan instead of clipping white
-    const kl = 0.2126 * inner[0] + 0.7152 * inner[1] + 0.0722 * inner[2];
-    const bright = Math.min(Math.max((kl - 0.25) / 0.6, 0), 1);
-    const spotScale = 1 - LOOK.brightDamp * bright * bright * (3 - 2 * bright);
-    const sx = sk[0] * LOOK.spotOffsetGain;
-    const sy = -sk[1] * LOOK.spotOffsetGain;
-    const sl = Math.hypot(sx, sy);
-    const lim = sl > 0.75 ? 0.75 / sl : 1;
     // slow swell over the clip, eased
     const grow = interpolate(frame, [0, durationInFrames - 1], [BUBBLE.growFrom, BUBBLE.growTo], {
       easing: Easing.inOut(Easing.sin),
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-    return { t, inner, rim, spot: [sx * lim, sy * lim], spotScale, az, el, dist, offset, grow };
+    return { t, az, el, dist, offset, grow };
   }, [frame, fps, camera, durationInFrames]);
 
   useLayoutEffect(() => {
@@ -198,6 +156,20 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
         scene.background = new THREE.Color(0x000000);
         const cam = new THREE.PerspectiveCamera(CAMERA.fovDeg, pw / ph, 0.1, 100);
 
+        const grid = new THREE.DataTexture(
+          new Uint16Array(GRID_CELLS * 4),
+          LIGHTGRID_SECTORS,
+          LIGHTGRID_RINGS,
+          THREE.RGBAFormat,
+          THREE.HalfFloatType,
+        );
+        grid.wrapS = THREE.RepeatWrapping;
+        grid.wrapT = THREE.ClampToEdgeWrapping;
+        grid.magFilter = THREE.LinearFilter;
+        grid.minFilter = THREE.LinearFilter;
+        grid.generateMipmaps = false;
+        grid.colorSpace = THREE.NoColorSpace;
+        grid.needsUpdate = true;
         const material = new THREE.ShaderMaterial({
           vertexShader: BUBBLE_VERT,
           fragmentShader: BUBBLE_FRAG,
@@ -209,26 +181,14 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uWobble: { value: BUBBLE.wobbleAmount },
             uWobbleFreq: { value: BUBBLE.wobbleFreq },
             uWobbleSpeed: { value: BUBBLE.wobbleSpeed },
-            uInner: { value: new THREE.Vector3() },
-            uRim: { value: new THREE.Vector3() },
-            uSpot: { value: new THREE.Vector2() },
-            uInnerEdgeLift: { value: LOOK.innerEdgeLift },
-            uSpotAmount: { value: LOOK.spotAmount },
-            uSpotScale: { value: 1 },
-            uShade: { value: LOOK.shadeOpposite },
-            uRimDir: { value: LOOK.rimDirectional },
             uCaustic: { value: LOOK.caustics },
-            uSpotWhite: { value: LOOK.spotWhite },
-            uSpotWhiteR: { value: LOOK.spotWhiteRadius },
-            uSpotRadius: { value: LOOK.spotRadius },
             uInnerMottle: { value: LOOK.innerMottle },
             uInnerTint: { value: LOOK.innerTint },
-            uInnerNorm: { value: innerNorm(1) },
             uRimPeak: { value: LOOK.rimPeak },
             uRimWidth: { value: LOOK.rimWidth },
             uRimSat: { value: LOOK.rimSaturation },
             uRimMottle: { value: LOOK.rimMottle },
-            uRimNorm: { value: RIM_NORM },
+            uRimNorm: { value: LOOK.rimStreakGain },
             uSpecGain: { value: LOOK.specGain },
             uFilm: { value: new THREE.Vector2(...BUBBLE.filmThickness) },
             uFilmFlow: { value: BUBBLE.filmFlow },
@@ -243,6 +203,12 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uGlintPhase: { value: GLINTS.map((g) => g.phase) },
             uGlintGain: { value: LOOK.glintGain },
             uGlintTint: { value: LOOK.glintTint },
+            uGrid: { value: grid },
+            uGridScale: { value: LOOK.lightMapScale },
+            uRimFloor: { value: LOOK.rimFloor },
+            uRimZone: { value: new THREE.Vector2(...LOOK.rimZone) },
+            uGain: { value: 1 },
+            uInnerMapGain: { value: LOOK.innerMapGain },
           },
         });
         const mesh = new THREE.Mesh(
@@ -287,7 +253,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
           fragmentShader: FINISH_FRAG,
         });
         composer.addPass(finish);
-        three.current = { renderer, composer, bloom, finish, camera: cam, material, mesh, size: [pw, ph] };
+        three.current = { grid, renderer, composer, bloom, finish, camera: cam, material, mesh, size: [pw, ph] };
       }
 
       const T = three.current;
@@ -317,11 +283,8 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
       const u = T.material.uniforms;
       T.mesh.scale.setScalar(state.grow);
       u.uTime.value = state.t;
-      (u.uInner.value as THREE.Vector3).set(state.inner[0], state.inner[1], state.inner[2]);
-      (u.uRim.value as THREE.Vector3).set(state.rim[0], state.rim[1], state.rim[2]);
-      (u.uSpot.value as THREE.Vector2).set(state.spot[0], state.spot[1]);
-      u.uSpotScale.value = state.spotScale;
-      u.uInnerNorm.value = innerNorm(state.spotScale);
+      gridAtTime(state.t, T.grid.image.data as Uint16Array);
+      T.grid.needsUpdate = true;
       T.finish.uniforms.uFrame.value = frame;
       T.finish.uniforms.uSoft.value = LOOK.softness * (ph / 1080);
       (T.finish.uniforms.uRes.value as THREE.Vector2).set(pw, ph);

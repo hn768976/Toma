@@ -1,9 +1,8 @@
 /**
  * iridescent-bubble - geometry, timing, camera and colours in one place.
- * Colour/brightness timing keyframes (measured from the reference) live in
- * ./keyframes.ts.
+ * The light itself (colour, brightness and where it falls on the bubble, per frame) is the
+ * measured light map in ./lightgrid.ts.
  */
-export { INNER_KEYS, RIM_KEYS, SPOT_KEYS, KEY_STEP_S } from "./keyframes";
 
 export const FPS = 30;
 export const WIDTH = 3840;
@@ -29,10 +28,6 @@ export const BUBBLE = {
   filmThickness: [300, 820] as [number, number],
   /** how fast the iridescent swirl flows (noise units per second) */
   filmFlow: 0.12,
-  /** fast flicker of the inner light: relative std-dev and speed (noise units / s) */
-  innerFlicker: 0.3,
-  innerFlickerSpeed: 7.5,
-  rimFlicker: 0.06,
   /** slow swell of the bubble over the clip: scale at the first and last frame */
   growFrom: 0.975,
   growTo: 1.02,

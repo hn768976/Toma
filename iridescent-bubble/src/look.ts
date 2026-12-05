@@ -14,41 +14,33 @@ export const LOOK = {
   /** shoulder: values (display-encoded) above this start to roll off toward white */
   shoulderStart: 0.9,
   exposure: 1.0,
-  /** overall gain on the interior light (after keyframe colour) */
-  innerGain: 0.8,
   /** saturation boost applied in the finish pass (1 = none) */
   saturation: 1.3,
   /** streaky caustic detail inside the bubble */
-  caustics: 0.14,
-  /** shape of the interior light: base + k*rho^4 brightening toward the rim */
-  innerEdgeLift: 0.9,
-  /** soft inner light spot: amplitude and radius (bubble radii) */
-  spotAmount: 9.0,
-  /** white specular wash at the highlight: peak = spotWhite * L / (L + 0.08), L = current key luminance (linear) */
-  spotWhite: 1.2,
-  /** radius of that white core, bubble radii */
-  spotWhiteRadius: 0.2,
-  spotRadius: 0.65,
-  /** measured brightness centroids understate where the highlight sits: offset gain */
-  spotOffsetGain: 3.2,
-  /** darkening on the side opposite the highlight (0..1) */
-  shadeOpposite: 0.35,
-  /** the spot (and white spill) is damped when the key colour is already bright */
-  brightDamp: 0.55,
+  caustics: 0.3,
   /** blotchy variation of the interior light */
   innerMottle: 0.06,
   /** how much the iridescent tint colours the interior (0..1) */
   innerTint: 0.05,
-  /** rim: gain, peak position and width (rho = sin of view angle) */
-  rimGain: 1.1,
-  rimPeak: 0.952,
-  rimWidth: 0.027,
+  /** measured light map (src/lightgrid.ts): overall gain on the measured light */
+  lightMapGain: 1.0,
+  /** extra gain on the interior (inside the rim zone) */
+  innerMapGain: 0.78,
+  /** silhouette radius / measured radius (the map's radius includes the edge glow) */
+  lightMapScale: 0.95,
+  /** rim zone (rho): from here the rim streaks take over from the interior detail */
+  rimZone: [0.8, 0.9] as [number, number],
+  /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
+  rimFloor: 0.6,
+  /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
+  rimStreakGain: 1.25,
+  /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
+  rimPeak: 0.972,
+  rimWidth: 0.036,
   /** iridescence saturation on the rim (0 = white, 1 = full interference colour) */
-  rimSaturation: 0.55,
+  rimSaturation: 0.32,
   /** variation of rim brightness around the circumference */
   rimMottle: 0.85,
-  /** rim is brighter on the highlight side: 0 = uniform ring */
-  rimDirectional: 0.75,
   /** reflections of the env lights in the film */
   specGain: 0.3,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
@@ -56,13 +48,13 @@ export const LOOK = {
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */
-  bloomStrength: 0.24,
+  bloomStrength: 0.32,
   bloomRadius: 0.0,
   bloomThreshold: 0.1,
   /** width of the threshold's soft knee (luminance); avoids hard bloom contours */
   bloomKnee: 0.5,
   /** per-mip weights (finest first): keeps the glow tight like the reference */
-  bloomMipWeights: [1.0, 0.4, 0.1, 0.0, 0.0],
+  bloomMipWeights: [1.0, 0.4, 0.08, 0.0, 0.0],
   /** grain std-dev (0..1), faded out toward pure black */
   grain: 0.004,
   /** lens softness: gaussian blur sigma in 1080p pixels (scaled with resolution) */

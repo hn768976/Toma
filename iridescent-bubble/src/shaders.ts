@@ -55,11 +55,7 @@ void main(){
 
 export const BUBBLE_FRAG = /* glsl */ `
 uniform float uTime;
-uniform vec3 uInner;        // linear interior light colour (already flicker-scaled)
-uniform vec3 uRim;          // linear rim colour (already flicker-scaled)
-uniform vec2 uSpot;         // inner light spot offset, bubble radii, view space (+x right, +y up)
-uniform float uShade, uRimDir, uCaustic, uSpotWhite, uSpotWhiteR;
-uniform float uInnerEdgeLift, uSpotAmount, uSpotScale, uSpotRadius, uInnerMottle, uInnerTint, uInnerNorm;
+uniform float uCaustic, uInnerMottle, uInnerTint;
 uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain;
 uniform vec2 uFilm;         // thickness range (nm)
 uniform float uFilmFlow;
@@ -69,6 +65,9 @@ uniform float uLightSize[3];
 uniform vec4 uGlintP[5];     // angle (rad), half-length (rad), gain, twinkle (rad/s)
 uniform float uGlintPhase[5];
 uniform float uGlintGain, uGlintTint;
+uniform sampler2D uGrid;     // light map for this frame: 16 sectors x 6 rings, linear RGB
+uniform float uGridScale, uRimFloor, uGain, uInnerMapGain;
+uniform vec2 uRimZone;
 varying vec3 vObj;
 varying vec3 vNView;
 varying vec3 vPosView;
@@ -85,6 +84,18 @@ vec3 thinFilm(float dNm, float cosI) {
   return 1.0 - cos(6.283185307 * opd / lambda);
 }
 
+// measured light map lookup: rm = radius in measured radii, a01 = angle (0 = +x, ccw)
+vec3 gridAt(float rm, float a01) {
+  float c0 = 0.11, c1 = 0.335, c2 = 0.555, c3 = 0.74, c4 = 0.87, c5 = 0.96;
+  float v = rm <= c0 ? 0.0
+          : rm < c1 ? (rm - c0) / (c1 - c0)
+          : rm < c2 ? 1.0 + (rm - c1) / (c2 - c1)
+          : rm < c3 ? 2.0 + (rm - c2) / (c3 - c2)
+          : rm < c4 ? 3.0 + (rm - c3) / (c4 - c3)
+          : rm < c5 ? 4.0 + (rm - c4) / (c5 - c4) : 5.0;
+  return texture2D(uGrid, vec2(a01, (v + 0.5) / 6.0)).rgb;
+}
+
 void main(){
   vec3 V = normalize(-vPosView);
   vec3 N = normalize(vNView);
@@ -98,66 +109,44 @@ void main(){
   float dNm = mix(uFilm.x, uFilm.y, th) + 90.0 * vObj.y;   // a little thinner at the top, like a draining film
   vec3 film = thinFilm(dNm, c);
 
-  // ---- interior light ----
-  float shape = (1.0 + uInnerEdgeLift * pow(rho, 4.0));
-  vec2 dq = q - uSpot;
-  float spot = 1.0 + uSpotAmount * uSpotScale * exp(-dot(dq, dq) / (2.0 * uSpotRadius * uSpotRadius));
-  // the side facing away from the highlight is darker (reads as a lit, rounded volume)
-  float sl = length(uSpot);
-  float away = sl > 1e-3 ? dot(q, -uSpot / sl) : 0.0;
-  spot *= 1.0 - uShade * smoothstep(-0.6, 1.0, away) * min(sl * 2.5, 1.0);
+  // ---- large-scale light: the measured light map of the reference (src/lightgrid.ts) ----
+  // 6 rings x 16 sectors per frame, interpolated in time on the CPU and bilinearly here.
+  // rho is relative to the silhouette; the map is relative to the measured (glow-inclusive)
+  // radius, hence uGridScale.
+  float a01 = fract(atan(q.y, q.x) / 6.283185307 + 1.0);
+  vec3 base = gridAt(rho * uGridScale, a01);
+
+  // ---- fine structure on top (mean ~1, so the measured light level is kept) ----
   float mottle = 1.0 + uInnerMottle * snoise(vec3(q * 1.1, uTime * 0.5) + vec3(3.1, -1.7, 0.0));
-  vec3 innerTint = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(vec3(q * 0.9, uTime * 0.25))), 0.8), uInnerTint);
-  // streaky caustics: ridged noise stretched along arcs around the centre
   float ang = atan(q.y, q.x);
-  // long arcs: low frequency around the circumference, higher across it
   float c1 = snoise(vec3(cos(ang) * 0.9, sin(ang) * 0.9, rho * 2.2 + uTime * 0.18));
   float c2 = snoise(vec3(q * vec2(0.8, 2.2) + vec2(uTime * 0.12, 0.0), uTime * 0.3 + 4.0));
   float ridge = pow(1.0 - abs(c1), 2.5) * 0.8 + pow(1.0 - abs(c2), 2.5) * 0.4;
-  // faded out near the centre, where the arc coordinates pinch
   float caustic = 1.0 + uCaustic * (ridge - 0.25) * smoothstep(0.08, 0.45, rho);
-  vec3 inner = uInner * uInnerNorm * shape * spot * max(mottle, 0.0) * max(caustic, 0.2) * innerTint;
-  // white specular core of the highlight (clips like the reference's hot spot), stretched
-  // along the caustic streaks so it is not a perfect disc
-  // broad, irregular wash rather than a disc: the offset is warped by slow noise
-  // glassy reflection: a smooth wash stretched along the circumference (tangential), not a cloud
-  vec2 sd = sl > 1e-3 ? uSpot / sl : vec2(1.0, 0.0);
-  vec2 dl = vec2(dot(dq, sd), dot(dq, vec2(-sd.y, sd.x)));
-  float wcore = exp(-0.5 * (dl.x * dl.x / (uSpotWhiteR * uSpotWhiteR) + dl.y * dl.y / (1.6 * uSpotWhiteR * uSpotWhiteR)));
-  // its strength follows the current light level with a saturating curve: a faint wash in dark
-  // moments, never a clipped plateau in bright ones
-  float keyL = dot(uInner, vec3(0.2126, 0.7152, 0.0722));
-  // tinted by the key colour (hot cyan/blue, not neutral white) so the shoulder clips it
-  vec3 keyHue = uInner / max(max(uInner.r, uInner.g), max(uInner.b, 1e-4));
-  inner += mix(keyHue, vec3(0.8, 1.0, 1.0), 0.35) * uSpotWhite * keyL / (keyL + 0.08) * uSpotScale * wcore * smoothstep(0.0, 0.25, sl);
+  vec3 innerTint = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(vec3(q * 0.9, uTime * 0.25))), 0.8), uInnerTint);
+  vec3 innerDetail = max(mottle, 0.0) * max(caustic, 0.2) * innerTint;
 
-  // ---- iridescent rim: a crisp main line plus thinner, broken, wavy arcs just inside it
-  // (overlapping reflections of the film, so the silhouette reads doubled and streaky) ----
-  float ra0 = atan(q.y, q.x);
-  vec3 wp = vec3(cos(ra0) * 1.3, sin(ra0) * 1.3, uTime * 0.25);
+  // rim: a crisp main line plus thinner, broken, wavy arcs just inside it (overlapping film
+  // reflections: the silhouette reads doubled and streaky), long smeared streaks along it
+  vec3 wp = vec3(cos(ang) * 1.3, sin(ang) * 1.3, uTime * 0.25);
   float w2 = snoise(wp + vec3(7.0, 1.0, 0.0)), w3 = snoise(wp * 1.4 + vec3(-3.0, 5.0, 2.0));
   float g2 = pow(max(snoise(wp * 1.7 + vec3(1.0, 9.0, 0.0)) + 0.15, 0.0), 1.2) * 1.6;
   float g3 = pow(max(snoise(wp * 2.1 + vec3(-6.0, 2.0, 3.0)) + 0.05, 0.0), 1.2) * 1.6;
   float band = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 0.6), 2.0))
              + 0.85 * g2 * exp(-0.5 * pow((rho - (uRimPeak - 0.03 + 0.012 * w2)) / (uRimWidth * 0.32), 2.0))
              + 0.6 * g3 * exp(-0.5 * pow((rho - (uRimPeak - 0.065 + 0.018 * w3)) / (uRimWidth * 0.3), 2.0));
-  float inside = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 3.2), 2.0)) * 0.1; // wider soft shoulder
-  float ra = atan(q.y, q.x);
-  vec3 rp = vec3(cos(ra) * 1.6, sin(ra) * 1.6, uTime * 0.22 + flow);
+  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.11 + 0.02 * w2)) / (uRimWidth * 0.45), 2.0));
+  float arcs = pow(max(snoise(vec3(cos(ang) * 2.4, sin(ang) * 2.4, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
+  vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
   float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
   float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
-  // a little brighter on the upper right, like the reference's key reflection
-  around *= 1.0 + 0.35 * dot(normalize(q + 1e-5), vec2(0.6, 0.8));
-  // the hottest streaks go white (specular), the rest keep the film colour
   vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.35), smoothstep(0.6, 1.9, around));
-  float toward = sl > 1e-3 ? dot(normalize(q + 1e-5), uSpot / sl) : 0.0;
-  float dirGain = mix(1.0, 0.35 + 1.3 * smoothstep(-0.6, 0.9, toward), uRimDir * min(sl * 2.0, 1.0));
-  // broken rim: gated so some stretches fade almost to nothing, others sparkle
-  vec3 rim = uRim * uRimNorm * (band + inside) * max(around, 0.05) * dirGain * rimTint;
-  // inner refraction arcs: a second, broken, smeared band a little inside the rim
-  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.11 + 0.02 * w2)) / (uRimWidth * 0.45), 2.0));
-  float arcs = pow(max(snoise(vec3(cos(ra) * 2.4, sin(ra) * 2.4, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
-  rim += uRim * uRimNorm * 0.55 * arcBand * arcs * mix(vec3(1.0), film, uRimSat * 0.6) * dirGain;
+  float rimStruct = (band + 0.55 * arcBand * arcs) * max(around, 0.05);
+  // the rim zone keeps a floor of the measured light (the soft glassy shoulder) and the streaks
+  // carry the rest; uRimNorm scales the streaks so the zone's mean matches the map
+  vec3 rimDetail = (uRimFloor + uRimNorm * rimStruct) * rimTint;
+  float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
+  vec3 lit = base * mix(innerDetail * uInnerMapGain, rimDetail, wr);
 
   // ---- reflections of the studio lights in the film ----
   vec3 Vw = normalize(cameraPosition - vPosWorld);
@@ -176,7 +165,7 @@ void main(){
   float gband = exp(-0.5 * pow((rho - (uRimPeak - 0.006)) / (uRimWidth * 0.55), 2.0));
   for (int i = 0; i < 5; i++) {
     float ga = uGlintP[i].x + 0.12 * sin(uTime * 0.35 * uGlintP[i].w + uGlintPhase[i]);
-    float da = atan(sin(ra - ga), cos(ra - ga));
+    float da = atan(sin(ang - ga), cos(ang - ga));
     float along = exp(-0.5 * pow(da / uGlintP[i].y, 2.0));
     float tw = 0.45 + 0.55 * max(sin(uTime * uGlintP[i].w + uGlintPhase[i]), 0.0);
     glint += along * uGlintP[i].z * tw;
@@ -184,7 +173,7 @@ void main(){
   glint *= gband;
   spec += glint * uGlintGain * mix(vec3(1.0), film, uGlintTint);
 
-  gl_FragColor = vec4(inner + rim + spec, 1.0);
+  gl_FragColor = vec4(lit * uGain + spec, 1.0);
 }
 `;
 
