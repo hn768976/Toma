@@ -15,15 +15,18 @@ frames given to the visual-match agents, V1-vs-V2 sheets and look-dev side-by-si
 **Revision 2 (motion):** the first delivery's motion did not match the references. All four
 videos were re-made with corrected motion; see §1b for causes, fixes and before/after measurements.
 
+**Revision 3 (no lines in 3 and 4):** videos 3 and 4 were re-rendered with no border line or
+streak, only soft glow where cells meet (§1c).
+
 **Summary:** every technical check passes for all four videos:
 - specs, duration, decode, black/frozen/flicker scan, banding;
 - byte-for-byte determinism;
 - the ZIP test.
 
 Look measures stay within ±10% for most of the measures throughout each clip (A V1 20/24,
-B V1 20/24; see the look table). The fresh visual-match agents found the layout, timing,
+B V1 16/24 after the border lines were removed, see §1c; see the look table). The fresh visual-match agents found the layout, timing,
 colours and particles of **voronoi-glow** close, with a residual difference in border-line
-character. For **aurora-streaks** they still see clear differences in ray shape (folds versus
+character. Revision 3 then removed all border lines from voronoi-glow, on request (§1c). For **aurora-streaks** they still see clear differences in ray shape (folds versus
 straight rays), in the layout late in the clip, and in highlight size. Those were not fully
 fixed within the three rounds; see §7.
 
@@ -133,9 +136,11 @@ The two videos are measured at 30 fps and 480×270 grey. The measures:
 | **02 V2, revision 2** | **−0.079 / −0.083 / −0.088** | **0.038** | **5.4 / 12.2 / 18.2** | — | **1.96** |
 | **Reference B** | +0.045 / (watermark) / +0.046 | — | 3.4 / 4.4 / 7.2 | 0.50 | 0.86 |
 | 03 V1, first delivery | +0.031 / +0.025 / +0.002 | 0.046 | 3.5 / 8.4 / 19.0 | 0.66 | 1.07 |
-| **03 V1, revision 2** | **+0.040** / +0.030 / +0.007 | 0.047 | **2.8 / 8.0** / 20.6 | **0.53** | 1.07 |
+| 03 V1, revision 2 | +0.040 / +0.030 / +0.007 | 0.047 | 2.8 / 8.0 / 20.6 | 0.53 | 1.07 |
+| **03 V1, revision 3 (no lines)** | +0.004 / +0.012 / +0.013 (no line texture to track) | 0.047 | **1.3 / 3.7 / 8.3** | **0.42** | **0.90** |
 | 04 V2, first delivery | (camera move) | (camera move) | 3.1 / 8.6 / 15.7 | — | 1.06 |
-| **04 V2, revision 2** | (camera move) | (camera move) | **3.3 / 8.5 / 14.3** | — | 1.07 |
+| 04 V2, revision 2 | (camera move) | (camera move) | 3.3 / 8.5 / 14.3 | — | 1.07 |
+| **04 V2, revision 3 (no lines)** | (camera move) | (camera move) | **1.1 / 3.4 / 9.8** | — | **0.85** |
 
 What the numbers show:
 
@@ -147,24 +152,59 @@ What the numbers show:
   - The worst pop went from 48 to 19, below the reference's own 25.
   - In the kymographs (`qc/aurora-streaks-motion.png`, one row of pixels over time), the
     reference's rays trace diagonal streaks (steady leftward slide). The first delivery's
-    were near-vertical with horizontal flicker; revision 2's are diagonal like the
+    were near-vertical with horizontal flicker; the current ones are diagonal like the
     reference's.
 - **voronoi-glow (03, 04):**
-  - Jitter fell from 0.66 to 0.53, close to the reference's 0.50, and the mid-band drift
-    now matches (+0.040 vs +0.045).
-  - The kymographs (`qc/voronoi-glow-motion.png`) show far fewer of the horizontal
-    striations (twitches) that the first delivery had.
-  - **Not fully matched:**
-    - Our video still has more small pops than the reference (p90 8.0 vs 4.4).
-    - The single largest pop, 20.6 at frame 132, is a soft brightness change in the
-      bottom-right corner as a cell just outside the frame shrinks.
-    - The bottom band drifts right more slowly than in the reference (+0.007 vs +0.046).
-    - The block-flow error is unchanged at 0.047.
-  - These come from the fitted cell layout itself (10 seeds cannot follow every border the
-    reference moves), not from timing.
+  - Revision 2 cut jitter from 0.66 to 0.53. With the border lines removed (revision 3, §1c),
+    it is 0.42, a little smoother than the reference's 0.50.
+  - Most of the remaining pops were thin lines appearing, sliding and fading as cells grew and
+    shrank. Without lines, pops are at the reference's level: p90 3.7 vs 4.4, max 8.3 vs 7.2.
+    The first delivery had 8.4 / 19.0.
+  - In the kymographs (`qc/voronoi-glow-motion.png`), the sharp horizontal striations
+    (twitches) of the first delivery are gone. A few soft ones remain near the bottom, where
+    cells grow and shrink.
+  - The texture-drift numbers fell in revision 3 because that measure tracks fine texture, and
+    the lines were the fine texture. With only soft glow left, it has little to lock onto, so it
+    no longer says much for B.
+  - **Not fully matched:** the block-flow error is unchanged at 0.047, and the bottom of the
+    frame flows right less than in the reference. Both come from the fitted cell layout itself
+    (10 seeds cannot follow every border the reference moves), not from timing.
 
 ![](qc/aurora-streaks-motion.png)
 ![](qc/voronoi-glow-motion.png)
+
+## 1c. No border lines in videos 3 and 4 (revision 3)
+
+Feedback on revision 2: in videos 3 and 4, no line or streak should be visible. Two shader
+terms drew them along the cell borders:
+- a thin crisp core line (`ridgeGain`), added in the visual-match rounds;
+- a narrower glow band (`ridgeSharp`).
+
+Both are now 0 in `voronoi-glow/src/look.ts`, so the light where cells meet is only the soft,
+wide, rounded crest of the smooth-min field. Without them the frame was about 6 levels darker
+on average than the reference, so exposure went from 1.04 to 1.15 (mean luminance at frames
+40/76/120: 70/71/69, reference 70/73/68). A wider glow band was also tried and rejected: it
+drew hard circular edges around small growing cells, which are lines too.
+
+**Line check** (`scripts/line-check.py`, the 99.9th percentile per frame of a fine-minus-coarse
+blur difference, positive part only, in luma levels, watermark box excluded; a visible line
+scores well above 6):
+
+| Video | Median | Max | Frames with a visible line (> 6) |
+|---|---|---|---|
+| reference B | 4.22 | 7.25 | 25% |
+| 03 V1, first delivery (revision 2: same lines) | 8.55 | 11.16 | 75% |
+| 04 V2, first delivery (revision 2: same lines) | 7.48 | 9.12 | 61% |
+| **03 V1, now** | 0.90 | 1.10 | 0% |
+| **04 V2, now** | 0.78 | 0.90 | 0% |
+
+The new videos score at grain level in every frame; the first delivery had a visible line
+in 61–75% of frames. Even the reference scores higher, from its compression edges.
+
+**Cost:** the lines also supplied the brightest highlights. The peak glow is about 10% dimmer
+than the reference's (138 vs 154 levels) and regional contrast is lower, so B V1 now meets
+16 of 24 look measures (20 before) and B V2 12 of 14 (14 before). That is the trade for no
+lines.
 
 ## 2. Look table (`scripts/measure-look.py`)
 
@@ -210,32 +250,32 @@ V1: 20/24 within tolerance. V2: 13/20 (measures the change affects are not compa
 
 | Measure | Reference | 03-V1 V1 | ok | 04-V2 V2 | ok |
 |---|---|---|---|---|---|
-| `lum_p1` | 16.8 | 16.1 | ✅ | 16.8 | ✅ |
-| `lum_p5` | 21.0 | 19.4 | ✅ | 20.1 | ✅ |
-| `lum_p50` | 61.7 | 60.3 | ✅ | 62.3 | ✅ |
-| `lum_p95` | 128.3 | 129.6 | ✅ | 128.0 | ✅ |
-| `lum_p99` | 143.7 | 147.6 | ✅ | 144.4 | ✅ |
+| `lum_p1` | 16.8 | 17.5 | ✅ | 18.2 | ✅ |
+| `lum_p5` | 21.0 | 21.5 | ✅ | 22.3 | ✅ |
+| `lum_p50` | 61.7 | 60.6 | ✅ | 62.5 | ✅ |
+| `lum_p95` | 128.3 | 119.9 | ✅ | 115.8 | ✅ |
+| `lum_p99` | 143.7 | 133.0 | ✅ | 128.0 | ❌ |
 | `pct_above_90` | 0 | 0 | ✅ | 0 | ✅ |
-| `pct_below_5` | 0.255 | 0.009 | ✅ | 0.001 | ✅ |
-| `sat_mean` | 0.714 | 0.724 | ✅ | 0.725 | ✅ |
-| `hue_shadows` | 238.2 | 238.2 | ✅ | 236.9 | ✅ |
-| `hue_mids` | 212.1 | 210.3 | ✅ | 208.9 | ✅ |
-| `hue_highlights` | 188.2 | 186.0 | ✅ | 185.8 | ✅ |
-| `glow_r50_pct_h` | 31.2 | 29.4 | ✅ | — | — |
-| `glow_r25_pct_h` | 93.8 | 70.2 | ❌ | — | — |
+| `pct_below_5` | 0.255 | 0 | ✅ | 0 | ✅ |
+| `sat_mean` | 0.714 | 0.719 | ✅ | 0.72 | ✅ |
+| `hue_shadows` | 238.2 | 235.8 | ✅ | 234.5 | ✅ |
+| `hue_mids` | 212.1 | 210.2 | ✅ | 209.0 | ✅ |
+| `hue_highlights` | 188.2 | 188.4 | ✅ | 188.8 | ✅ |
+| `glow_r50_pct_h` | 31.2 | 41.3 | ❌ | — | — |
+| `glow_r25_pct_h` | 93.8 | 75.2 | ❌ | — | — |
 | `glow_r10_pct_h` | 100.0 | 100.0 | ✅ | — | — |
-| `glow_peak` | 154.5 | 162.0 | ✅ | 156.8 | ✅ |
-| `contrast_top` | 106.4 | 106.6 | ✅ | — | — |
-| `contrast_mid` | 93.1 | 103.3 | ❌ | — | — |
-| `contrast_bot` | 89.1 | 87.1 | ✅ | — | — |
-| `contrast_centre` | 92.3 | 99.2 | ✅ | — | — |
-| `contrast_border` | 109.3 | 112.9 | ✅ | — | — |
-| `grain_std` | 0.325 | 0.367 | ✅ | 0.343 | ✅ |
-| `detail_lapvar` | 3.61 | 2.71 | ❌ | — | — |
+| `glow_peak` | 154.5 | 138.2 | ❌ | 131.8 | ❌ |
+| `contrast_top` | 106.4 | 91.1 | ❌ | — | — |
+| `contrast_mid` | 93.1 | 89.8 | ✅ | — | — |
+| `contrast_bot` | 89.1 | 75.7 | ❌ | — | — |
+| `contrast_centre` | 92.3 | 82.7 | ❌ | — | — |
+| `contrast_border` | 109.3 | 101.8 | ✅ | — | — |
+| `grain_std` | 0.325 | 0.34 | ✅ | 0.321 | ✅ |
+| `detail_lapvar` | 3.61 | 2.39 | ❌ | — | — |
 | `vignette_ratio` | 0.945 | 1.25 | ❌ | — | — |
-| `mean_lum` | 66.8 | 65.5 | ✅ | 66.6 | ✅ |
+| `mean_lum` | 66.8 | 64.2 | ✅ | 64.8 | ✅ |
 
-V1: 20/24 within tolerance. V2: 14/14 (measures the change affects are not compared).
+V1: 16/24 within tolerance. V2: 12/14 (measures the change affects are not compared).
 
 ### Look-dev (step 4A): 3 stills, reference | ours | difference ×3
 
@@ -272,16 +312,16 @@ Measures that stay outside ±10%, and why:
 | Specs (1920×1080, h264, yuv420p, 30/1, 152 fr, no audio) | ✅ pass 1920×1080 h264 yuv420p 30/1 152 fr, 0 audio | ✅ pass 1920×1080 h264 yuv420p 30/1 152 fr, 0 audio | ✅ pass 1920×1080 h264 yuv420p 30/1 152 fr, 0 audio | ✅ pass 1920×1080 h264 yuv420p 30/1 152 fr, 0 audio |
 | Duration vs reference (≤ 1 frame) | ✅ pass 5.0667 s vs 5.05 s (Δ 0.0167 s) | ✅ pass 5.0667 s vs 5.05 s (Δ 0.0167 s) | ✅ pass 5.0667 s vs 5.05 s (Δ 0.0167 s) | ✅ pass 5.0667 s vs 5.05 s (Δ 0.0167 s) |
 | Full decode, no errors | ✅ pass | ✅ pass | ✅ pass | ✅ pass |
-| Black frames (mean < 5) | ✅ pass 0 (min mean 55.13) | ✅ pass 0 (min mean 61.58) | ✅ pass 0 (min mean 53.51) | ✅ pass 0 (min mean 54.09) |
+| Black frames (mean < 5) | ✅ pass 0 (min mean 55.13) | ✅ pass 0 (min mean 61.58) | ✅ pass 0 (min mean 50.93) | ✅ pass 0 (min mean 51.5) |
 | Frozen frames (diff < 0.02) | ✅ pass 0 | ✅ pass 0 | ✅ pass 0 | ✅ pass 0 |
-| Flicker (max mean-luma jump < 4) | ✅ pass 2.963 (ref 2.044) | ✅ pass 2.97 (ref 2.044) | ✅ pass 1.124 (ref 1.335) | ✅ pass 1.676 (ref 1.335) |
-| Frame-to-frame diff median / max (reference A 2.27 / 6.03, B 1.12 / 1.95 at 30 fps) | 1.947 / 5.363 | 2.018 / 5.412 | 1.101 / 2.244 | 1.098 / 2.766 |
-| Look over time (mean of 5 frames) | 20/24 | 13/20 | 20/24 | 14/14 |
-| Banding crop: distinct levels / empty gaps | 66 / 1 | 70 / 0 | 84 / 12 | 82 / 0 |
+| Flicker (max mean-luma jump < 4) | ✅ pass 2.963 (ref 2.044) | ✅ pass 2.97 (ref 2.044) | ✅ pass 0.811 (ref 1.335) | ✅ pass 1.791 (ref 1.335) |
+| Frame-to-frame diff median / max (reference A 2.27 / 6.03, B 1.12 / 1.95 at 30 fps) | 1.947 / 5.363 | 2.018 / 5.412 | 0.949 / 2.061 | 0.891 / 2.443 |
+| Look over time (mean of 5 frames) | 20/24 | 13/20 | 16/24 | 12/14 |
+| Banding crop: distinct levels / empty gaps | 66 / 1 | 70 / 0 | 70 / 27 | 65 / 0 |
 
 | Check | Result |
 |---|---|
-| **Determinism** (cold `remotion still` of frame 76 vs frame 76 of a full sequential render `--sequence --frames=0-86`, both PNG at 1080p) | ✅ all 4 byte-identical. `V1-aurora-streaks` sha256 a9a19d0800ae632e… = a9a19d0800ae632e…, 0 differing pixels; `V2-aurora-streaks` sha256 331853dc7b7f0674… = 331853dc7b7f0674…, 0 differing pixels; `V1-voronoi-glow` sha256 544331d6124b52c3… = 544331d6124b52c3…, 0 differing pixels; `V2-voronoi-glow` sha256 dc7ef310e0f462b2… = dc7ef310e0f462b2…, 0 differing pixels |
+| **Determinism** (cold `remotion still` of frame 76 vs frame 76 of a full sequential render `--sequence --frames=0-86`, both PNG at 1080p) | ✅ all 4 byte-identical. `V1-aurora-streaks` sha256 a9a19d0800ae632e… = a9a19d0800ae632e…, 0 differing pixels; `V2-aurora-streaks` sha256 331853dc7b7f0674… = 331853dc7b7f0674…, 0 differing pixels; `V1-voronoi-glow` sha256 fa9409840e319b61… = fa9409840e319b61…, 0 differing pixels; `V2-voronoi-glow` sha256 57e1aa2b2b53d6ce… = 57e1aa2b2b53d6ce…, 0 differing pixels |
 | **Loop check** | n/a: neither reference loops (step 2). |
 | **Banding** (darkest half-frame region at frame 76, levels stretched ×4: `qc/*-banding.png`) | ✅ no visible steps or contours in any of the four, only smooth gradients and grain. The "empty gaps" count for 03 is histogram gaps in a wide-range crop (sparse extreme levels), not steps; the ×4 view shows none. |
 | **Contact sheets** (1 frame/s: `qc/*-contact.png`) | ✅ no black, broken or repeated frames, and steady motion in all four. |
@@ -305,10 +345,10 @@ V1-aurora-streaks (3840, 2160) still (incl. bundling + browser start): 6.0 s
 V2-aurora-streaks (3840, 2160) still (incl. bundling + browser start): 5.3 s
 4K per frame (render of 11 frames minus 1 frame, /10): 2.10 s
 folder: <fresh temp folder>/aurora-streaks
-npm ci: 7 s
-V1-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 5.8 s
-V2-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 4.9 s
-4K per frame (render of 11 frames minus 1 frame, /10): 2.80 s
+npm ci: 13 s
+V1-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 4.4 s
+V2-voronoi-glow (3840, 2160) still (incl. bundling + browser start): 4.7 s
+4K per frame (render of 11 frames minus 1 frame, /10): 2.06 s
 folder: <fresh temp folder>/voronoi-glow
 ```
 
@@ -373,10 +413,10 @@ Machine: 4 CPU cores, software WebGL through ANGLE/SwiftShader, no GPU.
 |---|---|---|
 | `01-V1-aurora-streaks.mp4` | 199 s (3.3 min) | 1.31 s |
 | `02-V2-aurora-streaks.mp4` | 196 s (3.3 min) | 1.29 s |
-| `03-V1-voronoi-glow.mp4` | 264 s (4.4 min) | 1.74 s |
-| `04-V2-voronoi-glow.mp4` | 273 s (4.5 min) | 1.80 s |
+| `03-V1-voronoi-glow.mp4` | 225 s (3.8 min) | 1.48 s |
+| `04-V2-voronoi-glow.mp4` | 230 s (3.8 min) | 1.51 s |
 
-**4K estimate:** measured in the ZIP test as 10 extra 4K frames: **2.10 s/frame for aurora-streaks (~5.3 min per 152-frame video)** and **2.80 s/frame for voronoi-glow (~7.1 min)**. The shader always renders at 3840×2160; `--scale=0.5` only
+**4K estimate:** measured in the ZIP test as 10 extra 4K frames: **2.10 s/frame for aurora-streaks (~5.3 min per 152-frame video)** and **2.06 s/frame for voronoi-glow (~5.2 min)**. The shader always renders at 3840×2160; `--scale=0.5` only
 downsamples the screenshot, so 4K costs mainly the larger PNG screenshot and encode.
 
 ## 7. What couldn't be matched, and why
@@ -391,11 +431,10 @@ downsamples the screenshot, so 4K costs mainly the larger PNG screenshot and enc
     the reference has a diagonal band rising from the bottom. The model fit error grows at
     the end because the reference cuts to a black card.
   - **Hotspots:** ours are larger mint-white blooms rather than thin aqua streaks.
-- **voronoi-glow: border-line character.**
-  - The agents disagreed across rounds: line missing (round 1) vs too crisp (round 3).
-  - Where two neighbouring cells have near-equal weights, a weighted Voronoi border is a
-    straight segment. The low-frequency bend curves long borders, but some short ones stay
-    straight.
+- **voronoi-glow: border lines and peak glow.**
+  - The thin line the reference shows faintly on its brightest borders is deliberately not
+    drawn: on request, videos 3 and 4 show no line or streak (§1c).
+  - Without it, the peak glow is about 10% dimmer than the reference's.
   - The reference's faint concentric fringes and ring-like banding come from its
     compression and were not reproduced on purpose.
 - **Black end card:** the reference's last frame is a black stock-site end card. It is not part

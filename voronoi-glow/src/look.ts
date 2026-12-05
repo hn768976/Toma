@@ -5,10 +5,11 @@
  * adjust on top of it.
  */
 export const LOOK = {
-  /** overall brightness gain */
-  exposure: 1.04,
-  /** multiplier on the fitted thin border line's brightness (the crisp core of each border) */
-  ridgeGain: 1.2,
+  /** overall brightness gain (raised from 1.04 when the border line and band were switched off) */
+  exposure: 1.15,
+  /** multiplier on the fitted thin border line's brightness (the crisp core of each border).
+   *  0 = off: no line or streak is drawn along the borders, only the soft glow */
+  ridgeGain: 0,
   /** multiplier on the fitted thin line's width */
   ridgeWidthMul: 3,
   /** smoky low-contrast variation inside the dark cells */
@@ -17,8 +18,8 @@ export const LOOK = {
   ridgeVar: 0.4,
   /** smooth-min radius: rounds the bright crest along cell borders */
   smoothK: 0.07,
-  /** soft glow along cell borders (on top of the fitted thin line) */
-  ridgeSharp: 0.09,
+  /** narrower glow band along cell borders (0 = off; it reads as a streak) */
+  ridgeSharp: 0,
   ridgeSharpWidth: 0.14,
   /** low-frequency bend that curves the cell borders into arcs (frame heights) */
   bend: 0.07,

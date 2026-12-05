@@ -41,8 +41,8 @@ machine that path does not exist and Remotion uses its own browser.
 
 | Output | Per frame | Whole video (152 frames) |
 |---|---|---|
-| 1080p (`--scale=0.5`), measured | ~1.7 s | ~4.4 min |
-| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.8 s | ~7.1 min |
+| 1080p (`--scale=0.5`), measured | ~1.5 s | ~3.8 min |
+| 4K (`--scale=1`), estimated from 10 measured 4K frames (ZIP test) | ~2.1 s | ~5.2 min |
 
 The shader always runs at 4K. `--scale=0.5` only downsamples the result. With a GPU it is much
 faster.
@@ -68,7 +68,7 @@ cubic ease-in-out over the whole clip.
 | Duration, frame rate, size | `src/config.ts` (`DURATION_IN_FRAMES`, `FPS`, `WIDTH`, `HEIGHT`) |
 | Colours (luminance→colour ramp, sampled from the reference) | `src/config.ts` (`RAMP`) |
 | V2 camera: zoom, roll, drift | `src/config.ts` (`CAMERA_PUSH_ROLL`) |
-| Look: exposure, border line strength and width, soft border glow, haze (`smoothK`), smoky mottling, wispy variation along borders, border bend (curved arcs), warp, dust specks, grain, vignette | `src/look.ts` (shared by V1 and V2) |
+| Look: exposure, optional border line and glow band (off: `ridgeGain`, `ridgeSharp` = 0), haze (`smoothK`), smoky mottling, wispy variation along borders, border bend (curved arcs), warp, dust specks, grain, vignette | `src/look.ts` (shared by V1 and V2) |
 | Cell positions, sizes (weights) and timing per frame; brightness-model shape | `src/data/cell-track.json` (produced by the scripts below) |
 | The shader itself | `src/shaders/cells.ts` |
 
@@ -99,8 +99,10 @@ another index in `src/scenes/Cells.tsx`.
    cross (a visible pop). As a pair comes within 0.18 the weaker one fades out and the stronger
    takes the larger weight, which looks like one cell.
 4. The shader re-creates the field from that data. The darkening comes from a smooth-minimum
-   distance (rounded crests). The borders get a soft glow plus a thin core line, shown only
-   between full-size cells where the glow is bright. A low-frequency bend curves the borders into
+   distance (rounded crests), so the light where cells meet is a soft, wide glow with no
+   visible line or streak. The shader can also draw a thin core line and a narrower glow band
+   along each border; both are switched off (`ridgeGain` and `ridgeSharp` are 0 in
+   `src/look.ts`) and the exposure raised to keep the reference's brightness. A low-frequency bend curves the borders into
    long arcs. It adds mottling, a gentle domain warp, a few short-lived dust specks (hashed
    positions, no randomness), grain, and a ±1/255 dither. It computes everything in fp32
    in one pass, so there are no 8-bit intermediate buffers to band.
