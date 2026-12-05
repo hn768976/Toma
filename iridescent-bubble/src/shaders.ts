@@ -117,8 +117,10 @@ void main(){
   // white specular core of the highlight (clips like the reference's hot spot), stretched
   // along the caustic streaks so it is not a perfect disc
   // broad, irregular wash rather than a disc: the offset is warped by slow noise
-  vec2 dw = dq + 0.22 * vec2(snoise(vec3(q * 1.7, uTime * 0.4 + 9.0)), snoise(vec3(q * 1.7 + 5.2, uTime * 0.4 - 3.0)));
-  float wcore = exp(-dot(dw, dw) / (2.0 * uSpotWhiteR * uSpotWhiteR)) * clamp(caustic, 0.6, 1.6);
+  // glassy reflection: a smooth wash stretched along the circumference (tangential), not a cloud
+  vec2 sd = sl > 1e-3 ? uSpot / sl : vec2(1.0, 0.0);
+  vec2 dl = vec2(dot(dq, sd), dot(dq, vec2(-sd.y, sd.x)));
+  float wcore = exp(-0.5 * (dl.x * dl.x / (uSpotWhiteR * uSpotWhiteR) + dl.y * dl.y / (2.6 * uSpotWhiteR * uSpotWhiteR)));
   // its strength follows the current light level, so dark moments get only a faint glint
   float keyL = dot(uInner, vec3(0.2126, 0.7152, 0.0722));
   // tinted by the key colour (hot cyan/blue, not neutral white) so the shoulder clips it
@@ -131,16 +133,21 @@ void main(){
   // long smeared reflection streaks along the circumference, with dark gaps between them
   float ra = atan(q.y, q.x);
   vec3 rp = vec3(cos(ra) * 1.6, sin(ra) * 1.6, uTime * 0.22 + flow);
-  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
+  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0)
+           + 0.45 * pow(max(snoise(rp * 6.0 + vec3(-3.0, 1.0, uTime * 0.6)), 0.0), 1.5); // short glints
   float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
   // a little brighter on the upper right, like the reference's key reflection
   around *= 1.0 + 0.35 * dot(normalize(q + 1e-5), vec2(0.6, 0.8));
   // the hottest streaks go white (specular), the rest keep the film colour
-  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.15), smoothstep(1.0, 1.9, around));
+  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.15), smoothstep(0.8, 1.6, around));
   float toward = sl > 1e-3 ? dot(normalize(q + 1e-5), uSpot / sl) : 0.0;
   float dirGain = mix(1.0, 0.35 + 1.3 * smoothstep(-0.6, 0.9, toward), uRimDir * min(sl * 2.0, 1.0));
   // broken rim: gated so some stretches fade almost to nothing, others sparkle
   vec3 rim = uRim * uRimNorm * (band + inside) * max(around, 0.05) * dirGain * rimTint;
+  // inner refraction arcs: a second, broken, smeared band a little inside the rim
+  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.075)) / (uRimWidth * 1.6), 2.0));
+  float arcs = pow(max(snoise(vec3(cos(ra) * 2.4, sin(ra) * 2.4, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
+  rim += uRim * uRimNorm * 0.55 * arcBand * arcs * mix(vec3(1.0), film, uRimSat * 0.6) * dirGain;
 
   // ---- reflections of the studio lights in the film ----
   vec3 Vw = normalize(cameraPosition - vPosWorld);

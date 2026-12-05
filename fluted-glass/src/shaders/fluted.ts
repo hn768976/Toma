@@ -100,7 +100,9 @@ vec4 glass(float x, float vy, float phase) {
   float cx = 2.0 * x - 1.0;
   float s = (x - uOffset) / uPitch;
   // faint static streaks in the glass (two scales, in flute units)
-  float streak = 0.65 * vnoise1(s * 7.0, 1u) + 0.35 * vnoise1(s * 23.0, 2u);
+  // a slow looping shimmer: the streak field drifts back and forth once per loop (phase-periodic)
+  float sh = 0.35 * sin(TAU * phase) + 0.2 * sin(2.0 * TAU * phase + 1.3);
+  float streak = 0.65 * vnoise1(s * 7.0 + sh, 1u) + 0.35 * vnoise1(s * 23.0 - 1.7 * sh, 2u);
   float li = floor(s + 0.5);                       // index of the nearest flute edge
   float lv = rnd(uvec3(uint(int(li) + 1000), 5u, 9u)) - 0.5; // per-line variation
   float d = (s - li) * uPitch - uEdgeShift;

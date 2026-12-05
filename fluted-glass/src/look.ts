@@ -25,7 +25,7 @@ export const LOOK = {
   /** extra ring darkening at the frame edges (mostly in green -> vivid red fringes) */
   edgeRingEdge: 0.35,
   /** amplitude (luminance units) of faint static streaks inside the glass */
-  streaks: 3.5,
+  streaks: 5.5,
   /**
    * lateral chromatic aberration: channel sampled at 0.5 + (x-0.5)*(1+k).
    * Positive k pulls that channel toward the centre (red fringe on the inner side).
@@ -33,14 +33,14 @@ export const LOOK = {
   caRed: 0.0175,
   caBlue: -0.002,
   /** how much of its own red the displaced line core keeps (gold core + red fringe) */
-  coreRedKeep: 0.45,
+  coreRedKeep: 0.7,
   /** soft glow ramp on the left side of each edge line: amplitude (luminance units) and width (frame widths) */
   lineGlow: 14,
   lineGlowWidth: 7 / 768,
   /** extra exposure in the middle of the frame: L *= 1 + k*(1 - (2x-1)^2) */
   centerLift: 0.03,
   /** fraction of the edge colour's R,G,B lost at the left/right frame edges (scaled by (2x-1)^2) */
-  coreFade: [0.0, 0.0, 0.45] as [number, number, number],
+  coreFade: [0.0, 0.16, 0.75] as [number, number, number],
   /** film grain std-dev (0..1 units), applied in the final pass */
   grain: 0.002,
   /** +-1/255 triangular dither against banding */
