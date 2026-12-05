@@ -20,3 +20,4 @@ const sandboxHeadlessShell =
 if (existsSync(sandboxHeadlessShell)) {
   Config.setBrowserExecutable(sandboxHeadlessShell);
 }
+

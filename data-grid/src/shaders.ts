@@ -207,7 +207,11 @@ void main() {
   // film grain (composition-space cells of 2x2 4K px) and ±1/255 dither
   vec2 cell = floor(gl_FragCoord.xy * (uCompW / uRes.x) / 2.);
   col += (hash13(vec3(cell, uFrame)) - .5) * 2. * uGrain;
-  col += (hash13(vec3(gl_FragCoord.xy, uFrame + 77.)) - .5) / 255.;
+  // triangular-PDF dither spanning ±1/255, identical on R, G and B so it survives the
+  // RGB → limited-range YUV 4:2:0 conversion (otherwise the sky shows 8-bit contours).
+  // The pattern is fixed over time: H.264 at CRF 16 discards dither that changes every frame,
+  // but keeps a static one (coded once, then copied in the static sky).
+  col += (hash13(vec3(gl_FragCoord.xy, 77.)) + hash13(vec3(gl_FragCoord.yx, 151.)) - 1.) / 255.;
   gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
 }
 `;

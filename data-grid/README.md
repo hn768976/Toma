@@ -91,7 +91,7 @@ glow and the seamless loop.
 - The dust layout comes from a seeded `mulberry32` at module level.
 - Nothing runs on a clock: there is no `useFrame` and no `requestAnimationFrame`.
 - Each frame renders synchronously into a half-float target and then to the canvas, inside `delayRender`.
-- The output gets ±1/255 dither.
+- The output gets a ±1/255 triangular dither, the same on R, G and B and fixed over time, so H.264 keeps more of it in the smooth sky (dither that changes every frame is discarded by the encoder).
 - The grid moves a whole number of cells per loop.
 - Each dust particle rides with the grid for exactly one loop, fading in and out at the ends of its life, so the loop is seamless.
 - The grain pattern repeats with the loop.
