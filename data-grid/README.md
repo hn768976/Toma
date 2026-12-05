@@ -1,61 +1,116 @@
-# Remotion + React Three Fiber Starter Template
+# data-grid
 
-<p align="center">
-    <img src="demo.gif" style="border-radius: 5px">
-</p>
+An original 3D motion loop: a glowing diagonal grid of fine lines and bright nodes lies
+on a plane under a pale blue sky glow. It has shallow depth of field, fine dust along
+the plane and large soft bokeh motes in the foreground. The grid slides left and
+slightly away, and the loop is seamless.
 
-[This is a template repository, click "Use this template" to create a repository based off this template!](https://github.com/remotion-dev/remotion-template-three/generate)
+It is built in Remotion with three.js through `@remotion/three` (WebGL 2) and uses no
+image, video or AI assets.
 
-This is a lightweight boilerplate for [Remotion](https://github.com/remotion-dev/remotion) with [React Three Fiber](https://github.com/pmndrs/react-three-fiber) and [@remotion/three](https://remotion.dev/docs/three) preinstalled.
+| Composition | Size | Frames | What it is |
+| --- | --- | --- | --- |
+| `V1-data-grid` | 3840×2160, 30 fps | 390 (13.0 s), seamless loop | The closest match to the reference: low, grazing camera |
+| `V2-data-grid` | 3840×2160, 30 fps | 390 (13.0 s), seamless loop | Same scene, seen from a high, steep camera angle |
+| `LookDev-data-grid` | 3840×2160 | 3 | Three look-development moments of V1 (start, middle, end) |
+| `LoopCheck-data-grid` | 3840×2160 | 1 | The frame after the last; must equal frame 0 |
 
-- [Remotion documentation](https://remotion.dev)
-- [React Three Fiber documentation](https://docs.pmnd.rs/react-three-fiber)
-- [@remotion/three documentation](https://remotion.dev/docs/three)
+## Install
 
-This example features a phone with a screen. You can easily switch out the video and change a series of parameters, like size, color, aspect ratio, corner radius etc. of the phone.
+Requires Node 20.19+, 22.13+ or 24+.
 
-You can also simply delete everything inside the canvas to start off with your own 3D project.
-
-## Commands
-
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
+```bash
+npm ci
 ```
 
-**Start Preview**
+## Preview
 
-```console
+```bash
 npm run dev
 ```
 
-**Render MP4 video**
+## Render at 4K (full composition size)
 
-```console
-npx remotion render
+```bash
+npx remotion render V1-data-grid out/V1-data-grid-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
+```bash
+npx remotion render V2-data-grid out/V2-data-grid-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
 ```
 
-## Docs
+The delivered 1080p files used the same command with `--scale=0.5`. The scene renders
+at the output resolution, and every size in pixels (line widths, blur, dust) is defined at
+1080p and scaled. That means 1080p and 4K show the same picture.
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+## What Version 2 changes, and why
 
-## Help
+**The change is the camera angle only.**
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+| | V1 | V2 |
+| --- | --- | --- |
+| Height above the plane | 1.85 cells | 6.2 cells |
+| Tilt | 15° down | 42° down |
+| Turn | 0° | 12° |
 
-## Issues
+Focus stays on the ground point at frame centre. Palette, grid, dust, motion,
+loop and look settings are identical.
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+Why: the reference's character comes from its low, grazing perspective. The grid
+recedes to a hazy horizon and only a thin band is sharp. A high, steep view of the
+same world turns that into an overhead pattern of diamonds that is almost all in
+focus. It is a clearly different shot from the same scene, and it keeps the colour, the
+glow and the seamless loop.
 
-## License
+## Where to change things
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+- **`src/config.ts`**:
+  - colours (`palette`: background centre and edge, line, dot and dust colours)
+  - grid (`cell`, `yawDeg`, `loopCells`: how many whole cells the grid travels per loop, which sets speed and direction)
+  - counts (`dust.fineCount`, `dust.moteCount`, `tileCells`, `seed`)
+  - timing (`DURATION_IN_FRAMES`, `FPS`)
+  - the two camera presets
+- **`src/look.ts`**: every look setting, in tuning order:
+  - exposure
+  - background glow (the light)
+  - haze and fog
+  - depth-of-field aperture
+  - line, dot, speck and dust glow
+  - grain
+  - diffusion and vignette (the lens)
+- **`src/shaders.ts`**: the GLSL:
+  - `GRID_FRAG`: analytic anti-aliased lines, nodes and specks, with depth-of-field blur per pixel
+  - `DUST_*`: dust and bokeh points
+  - `FINAL_FRAG`: background, diffusion, haze, ACES tone map, grain and dither
+- **`src/GridScene.tsx`**: the scene, camera and render pipeline.
 
-The content of this template is licensed under MIT.
+## Determinism and the loop
+
+- Every value derives from `useCurrentFrame()`.
+- The dust layout comes from a seeded `mulberry32` at module level.
+- Nothing runs on a clock: there is no `useFrame` and no `requestAnimationFrame`.
+- Each frame renders synchronously into a half-float target and then to the canvas, inside `delayRender`.
+- The output gets ±1/255 dither.
+- The grid moves a whole number of cells per loop.
+- Each dust particle rides with the grid for exactly one loop, fading in and out at the ends of its life, so the loop is seamless.
+- The grain pattern repeats with the loop.
+- A frame rendered on its own is byte-identical to the same frame from a full render.
+
+## Render times
+
+These were measured in the build sandbox, which has 4 vCPUs and no GPU (SwiftShader through ANGLE):
+
+| | Per frame | Whole video |
+| --- | --- | --- |
+| 1080p (`--scale=0.5`), V1 | RENDER_V1 | |
+| 1080p (`--scale=0.5`), V2 | RENDER_V2 | |
+| 4K (`--scale=1`), measured single frame | RENDER_4K | |
+| 4K estimate for the full video | | EST_4K |
+
+A machine with a GPU will be much faster.
+
+## Notes
+
+- `remotion.config.ts` points Remotion at a Playwright headless shell, but only if that
+  exact sandbox path exists. On any other machine Remotion uses its own browser.
+- No audio, because the reference has none.

@@ -1,57 +1,25 @@
-import { Composition, staticFile } from "remotion";
-import { Scene, myCompSchema } from "./Scene";
-import { getMediaMetadata } from "./helpers/get-media-metadata";
+import React from "react";
+import { Composition, useCurrentFrame } from "remotion";
+import { cameras, DURATION_IN_FRAMES, FPS, HEIGHT, lookDevFrames, WIDTH } from "./config";
+import { GridScene } from "./GridScene";
 
-// Welcome to the Remotion Three Starter Kit!
-// Two compositions have been created, showing how to use
-// the `ThreeCanvas` component and the `useVideoTexture` hook.
+const V1: React.FC = () => <GridScene camera={cameras.v1} />;
+const V2: React.FC = () => <GridScene camera={cameras.v2} />;
 
-// You can play around with the example or delete everything inside the canvas.
+/** LookDev: frame i of this 3-frame composition renders LookDev moment i of V1. */
+/** Loop check: renders the frame after the last one (should equal frame 0). */
+const LoopCheck: React.FC = () => <GridScene camera={cameras.v1} frameOverride={DURATION_IN_FRAMES} />;
 
-// Remotion Docs:
-// https://remotion.dev/docs
-
-// @remotion/three Docs:
-// https://remotion.dev/docs/three
-
-// React Three Fiber Docs:
-// https://docs.pmnd.rs/react-three-fiber/getting-started/introduction
-
-export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <Composition
-        id="Scene"
-        component={Scene}
-        fps={30}
-        durationInFrames={300}
-        width={1280}
-        height={720}
-        schema={myCompSchema}
-        defaultProps={{
-          deviceType: "phone",
-          phoneColor: "rgb(110, 152, 191)" as const,
-          baseScale: 1,
-          mediaMetadata: null,
-          videoSrc: null,
-        }}
-        calculateMetadata={async ({ props }) => {
-          const videoSrc =
-            props.deviceType === "phone"
-              ? staticFile("phone.mp4")
-              : staticFile("tablet.mp4");
-
-          const mediaMetadata = await getMediaMetadata(videoSrc);
-
-          return {
-            props: {
-              ...props,
-              mediaMetadata,
-              videoSrc,
-            },
-          };
-        }}
-      />
-    </>
-  );
+const LookDev: React.FC = () => {
+  const i = useCurrentFrame();
+  return <GridScene camera={cameras.v1} frameOverride={lookDevFrames[i]} />;
 };
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition id="V1-data-grid" component={V1} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="V2-data-grid" component={V2} durationInFrames={DURATION_IN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="LookDev-data-grid" component={LookDev} durationInFrames={lookDevFrames.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="LoopCheck-data-grid" component={LoopCheck} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} />
+  </>
+);

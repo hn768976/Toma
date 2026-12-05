@@ -1,8 +1,8 @@
 // Colours, counts and timings. Edit here; V1 and V2 share everything except `palettes`.
 
 export const FPS = 30;
-/** Reference A is 25.025 s (750 frames @ 29.97). round(25.025 * 30) = 751. */
-export const DURATION_IN_FRAMES = 751;
+/** Reference A has 750 frames (25.025 s @ 29.97); 750 frames @ 30 = 25.000 s, within one frame. */
+export const DURATION_IN_FRAMES = 750;
 export const WIDTH = 3840;
 export const HEIGHT = 2160;
 
