@@ -41,8 +41,8 @@ downscaling a 4K frame.
 
 ## What Version 2 changes, and why
 
-**The change is the palette only.** The cool aqua ice (`#62A0B8` to `#F8FCFA`) becomes
-amethyst/lavender ice (`#8C6CC4` to `#FFFBFF`) with the same luminance structure.
+**The change is the palette only.** The cool aqua ice (`#5596B2` to `#F8FCFA`) becomes
+amethyst/lavender ice (`#7E5EBA` to `#FFFBFF`) with the same luminance structure.
 Everything else is identical, frame for frame: ice relief, mist timing, sparkle timing,
 grain and vignette.
 
@@ -57,7 +57,8 @@ the look and shows that the look holds up in a different colour.
   (`sparkles`: slots, twinkle periods, sizes, placement bias, seed; `mist`: evolve
   speed and drift), duration and fps, and the LookDev frames.
 - **`src/look.ts`**: every look setting, in tuning order: exposure, light, ice
-  texture, mist (atmosphere), sparkle glow, grain (texture) and vignette (lens).
+  texture (crystal grain direction and stretch, crisp veins, fine crinkles, soft streaks,
+  relief), mist (atmosphere), sparkle glow, grain (texture) and vignette (lens).
 - **`src/mist-guide.ts`**: a coarse 32×18 map, every 0.5 s, of where the mist gathers
   over time. It was measured from the reference's timing with
   `scripts/extract-mist-guide.py` and holds only placement and density numbers, no

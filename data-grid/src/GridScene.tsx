@@ -55,7 +55,7 @@ const dustAttributes = (() => {
     let h: number;
     if (i < dustCfg.fineCount) {
       // most fine specks gather along the grid lines, the rest drift between them
-      if (rnd() < 0.5) {
+      if (rnd() < 0.85) {
         const along = rnd() < 0.5;
         const off = (rnd() - 0.5) * 0.12 * (0.3 + rnd());
         if (along) u = Math.round(u) + off;
@@ -65,7 +65,7 @@ const dustAttributes = (() => {
       size[i] = look.dustSizePx * (0.55 + 0.9 * rnd());
       bright[i] = 0.35 + 0.65 * Math.pow(rnd(), 1.5);
     } else {
-      h = 0.03 + Math.pow(rnd(), 1.3) * 1.1;
+      h = 0.03 + Math.pow(rnd(), 1.3) * 0.35;
       size[i] = look.moteSizePx * (0.7 + 0.8 * rnd());
       bright[i] = 0.4 + 0.6 * rnd();
     }

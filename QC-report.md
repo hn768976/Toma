@@ -63,16 +63,16 @@ measure-look on 5 reference frames (`qc/refA-look.json`):
 | --- | --- |
 | Source | 768×432, 29.97 fps, **390 frames**, 13.013 s, no audio |
 | Output | 390 frames at 30 fps = 13.000 s (−0.013 s) |
-| 2D / 3D | **3D**: a perspective plane seen from a low, grazing camera (about 15° down), with shallow depth of field |
+| 2D / 3D | **3D**: a perspective plane seen from a low, grazing camera (about 11° down), with shallow depth of field |
 | Loop | **Yes**. Mean |last − first| is 0.65, about the size of one frame-to-frame step (median 0.19, max 0.57). The composition loops pixel-exactly. |
-| Elements | (1) A diagonal (45°) lattice of thin glowing lines on the ground plane. (2) Bright round nodes at the intersections; out of focus, these become soft bokeh discs in the foreground. (3) A fine halftone and dust stipple along the plane. (4) A few floating motes. (5) A pale sky glow behind the horizon. |
+| Elements | (1) A skewed square lattice of thin glowing lines on the ground plane, turned about 34° to the view: one family of lines runs nearly level and the other slopes down to the right. (2) Bright round nodes at the intersections; out of focus, these become soft bokeh discs in the foreground. (3) A fine halftone and dust stipple along the plane. (4) A few floating motes. (5) A pale sky glow behind the horizon. |
 | Motion | The grid slides left and slightly away from the camera, about −25, −10 px per second at 960 px wide (measured by phase correlation and by tracking nodes) |
 | Colours (sampled) | p1 `#A9BFE2`, p50 `#C8D9F1`, p99.5 `#E7F1FF`; centre `#E6F1FE`; corners `#B1C6E6`. Hue is about 215° and saturation 0.17. |
 | Light | Soft and emissive: a broad glow centred just above the horizon, slightly left of centre. Lines and nodes are cool white. |
 | Atmosphere | Milky haze around the horizon. The far grid fades into it, and the near grid melts into blur. |
 | Texture / lens | Very low grain (about 0.0013), soft overall with only a narrow sharp band; vignette 0.815 |
 | Technology | **three.js through `@remotion/three`** (WebGL 2) with custom shaders. Depth of field is analytic, per pixel and per particle, from the true view depth with energy conserved. The scene renders into a half-float target, then a final pass applies the background, diffusion, haze, ACES tone map, grain and dither. |
-| V2 change | **Camera angle**: from 1.85 cells high and 15° down to 6.2 cells high, 42° down and turned 12°. The grazing perspective is this shot's signature, so a steep, high view gives a clearly different picture of the same world, while keeping colour, glow, motion and the loop. |
+| V2 change | **Camera angle**: from 1.4 cells high and 11° down to 6.2 cells high, 42° down and turned 12°. The grazing perspective is this shot's signature, so a steep, high view gives a clearly different picture of the same world, while keeping colour, glow, motion and the loop. |
 
 measure-look on 5 reference frames (`qc/refB-look.json`):
 

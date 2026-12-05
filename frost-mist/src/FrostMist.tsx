@@ -174,6 +174,13 @@ const init = (canvas: HTMLCanvasElement, palette: Palette, key: string): GLState
   setU(gl, iceProg, "uMid", hex(palette.mid));
   setU(gl, iceProg, "uPale", hex(palette.pale));
   setU(gl, iceProg, "uRidge", hex(palette.ridge));
+  setU(gl, iceProg, "uVeins", look.veins);
+  setU(gl, iceProg, "uVeinWidth", look.veinWidthPx);
+  setU(gl, iceProg, "uAniso", look.grainStretch);
+  setU(gl, iceProg, "uAngle", (look.grainAngleDeg * Math.PI) / 180);
+  setU(gl, iceProg, "uStreaks", look.streaks);
+  setU(gl, iceProg, "uCrinkle", look.crinkle);
+  setU(gl, iceProg, "uCrinkleScale", look.crinkleScale);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 

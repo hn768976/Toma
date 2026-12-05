@@ -85,7 +85,7 @@ void main() {
   float fog = exp(-uFogDensity * max(vDepth - uFogStart, 0.));
   // in front of the focus band the lines melt away, while the defocused nodes stay as faint bokeh discs
   float near = smoothstep(uNearFade.x, uNearFade.y, vDepth);
-  vec3 col = (uLineCol * lines * uLineI * near + uDotCol * ((dots + halo) * uDotI * mix(.35, 1., near) + specks * uSubI * near)) * fog;
+  vec3 col = (uLineCol * lines * uLineI * near + uDotCol * ((dots + halo) * uDotI * mix(.2, 1., near) + specks * uSubI * near)) * fog;
   gl_FragColor = vec4(col, 1.0);
 }
 `;

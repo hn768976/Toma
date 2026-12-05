@@ -1,6 +1,6 @@
 # data-grid
 
-An original 3D motion loop: a glowing diagonal grid of fine lines and bright nodes lies
+An original 3D motion loop: a glowing, skewed grid of fine lines and bright nodes lies
 on a plane under a pale blue sky glow. It has shallow depth of field, fine dust along
 the plane and large soft bokeh motes in the foreground. The grid slides left and
 slightly away, and the loop is seamless.
@@ -49,8 +49,8 @@ at the output resolution, and every size in pixels (line widths, blur, dust) is 
 
 | | V1 | V2 |
 | --- | --- | --- |
-| Height above the plane | 1.85 cells | 6.2 cells |
-| Tilt | 15° down | 42° down |
+| Height above the plane | 1.4 cells | 6.2 cells |
+| Tilt | 11° down | 42° down |
 | Turn | 0° | 12° |
 
 Focus stays on the ground point at frame centre. Palette, grid, dust, motion,

@@ -14,29 +14,29 @@ export const look = {
   hazeBand: [0.5, 0.16] as [number, number],
 
   // 3. atmosphere
-  fogDensity: 0.75, // exponential fade of the grid with distance (per cell)
-  fogStart: 6.6, // cells before fog starts
-  nearFade: [3.4, 6.0] as [number, number], // grid fades in between these distances (cells)
+  fogDensity: 0.55, // exponential fade of the grid with distance (per cell)
+  fogStart: 7.6, // cells before fog starts
+  nearFade: [3.2, 6.0] as [number, number], // grid fades in between these distances (cells)
 
   // depth of field: blur circle diameter in px at 1080p = aperture * |d - focus| / d
   aperture: 40,
 
   // 4. glow
   lineWidth: 0.0032, // half-width of a grid line, cells
-  lineIntensity: 2.8,
-  dotRadius: 0.0062, // cells
-  dotIntensity: 40,
-  dotHalo: 0.22, // soft halo around each dot (relative)
+  lineIntensity: 4.5,
+  dotRadius: 0.008, // cells
+  dotIntensity: 60,
+  dotHalo: 0.08, // soft halo around each dot (relative)
   dotHaloSize: 3.4, // halo radius relative to the dot radius
   // fine halftone of specks on the plane
   speckGrid: 14, // specks per cell along each axis
   speckDensity: 0.4, // fraction of speck positions that are lit
   speckRadius: 0.0036, // cells
-  speckIntensity: 5,
+  speckIntensity: 9,
   dustSizePx: 1.3, // fine dust speck radius at 1080p
-  dustIntensity: 4,
+  dustIntensity: 6,
   moteSizePx: 7,
-  moteIntensity: 1.2,
+  moteIntensity: 0.8,
 
   // 5. texture
   grain: 0.0004, // film grain amplitude (display space)
@@ -45,5 +45,5 @@ export const look = {
   // diffusion filter (glow): share of the scene light spread over a disc of this radius at 1080p
   diffusion: 0.3,
   diffusionRadiusPx: 7,
-  vignette: 0.05, // extra vignette (the background gradient already darkens the edges)
+  vignette: 0.03, // extra vignette (the background gradient already darkens the edges)
 };

@@ -54,7 +54,12 @@ uniform float uPoolAmount;
 uniform float uDiffuse, uSpec, uSpecPow, uRelief, uFrost, uPool, uCreaseLines, uDirectional, uRipple, uFlecks, uEdge;
 uniform vec3 uLight, uLightCol;
 uniform vec3 uDeep, uMid, uPale, uRidge;
+uniform float uVeins, uVeinWidth, uAniso, uAngle, uStreaks, uCrinkle, uCrinkleScale;
 out vec4 outColor;
+
+mat2 rot2(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+// the ice grows in elongated crystals: rotate so x runs along the grain, then stretch
+vec2 grain2(vec2 p){ return (rot2(uAngle) * p) * vec2(1. / uAniso, 1.); }
 
 float ridged(vec2 p, int oct){
   float s = 0., a = .5, w = 1.;
@@ -80,6 +85,24 @@ float crease(vec2 p){
   }
   return f2 - f1;
 }
+// thin, crisp, bright crystal veins at four scales (frost feathers and hairline cracks).
+// e = one 1080p pixel in ice units, so the lines stay 1-2 px wide at any scale.
+float veins(vec2 p, vec2 w, float e){
+  vec2 a = grain2(p + w * .9);
+  float v = 0., amp = 1., sc = 1.3;
+  for (int i = 0; i < 4; i++){
+    // straight-edged cell borders give angular, crystalline lines (not smooth noodles)
+    float n = crease(a * sc + float(i) * 7.31);
+    float wid = uVeinWidth * e * sc * 2.2;              // ~line width in cell units
+    float line = 1. - smoothstep(0., wid, n);
+    float keep = smoothstep(-.05, .35, gnoise(a * sc * .45 + float(i) * 3.7 + 11.)); // broken, not a net
+    v = max(v, amp * line * keep);
+    a = rot2(.42) * a * 1.05 + 1.7;                     // branch off at an angle, like feathers
+    sc *= 2.15; amp *= .78;
+  }
+  return v;
+}
+
 // thin bright lines along the two largest crease layers (glassy edges)
 float creaseLines(vec2 p){
   vec2 q = vec2(fbm(p * .5, 4), fbm(p * .5 + vec2(5.2, 1.3), 4));
@@ -114,9 +137,10 @@ void main(){
   float aspect = uRes.x / uRes.y;
   vec2 p = vec2(uv.x, uv.y / aspect) * uScale;
   float e = uScale / 1920.0;                 // fixed epsilon: one 1080p pixel
-  float h = height(p);
-  float hx = height(p + vec2(e, 0.)) - h;
-  float hy = height(p + vec2(0., e)) - h;
+  vec2 ps = rot2(-uAngle) * grain2(p) ;       // relief also stretched along the grain
+  float h = height(ps);
+  float hx = height(rot2(-uAngle) * grain2(p + vec2(e, 0.))) - h;
+  float hy = height(rot2(-uAngle) * grain2(p + vec2(0., e))) - h;
   vec3 N = normalize(vec3(-hx / e * .03 * uRelief, -hy / e * .03 * uRelief, 1.));
   vec3 L = normalize(uLight);
   float difDir = dot(N, L) - L.z;            // raking part (directional)
@@ -140,7 +164,7 @@ void main(){
   vec2 pc = (uv - vec2(.56, .53)) * vec2(1., .62);
   float pool = exp(-dot(pc, pc) / (uPool * uPool));
   frost += uPoolAmount * pool;
-  frost = smoothstep(.05, .6, frost) * uFrost;
+  frost = smoothstep(-.25, .95, frost) * uFrost;   // soft-edged, not blotches
   // edges darker (corners sit ~15% below centre in the reference)
   vec2 vc = (uv - vec2(.52, .58)) * vec2(1., .75);
   float edge = smoothstep(.12, .55, length(vc));
@@ -152,7 +176,19 @@ void main(){
   vec2 fo = hash22(fc) - .5;
   float fleck = step(.86, hash12(fc + 7.)) * exp(-dot(ff - fo * .6, ff - fo * .6) * 140.);
   float calm = (1. - frost * .45) * (1. - .3 * smoothstep(.5, 1., uv.y));              // frosty patches are smoother
-  float tone = .6 + ripple * uRipple * calm + dif * uDiffuse * 3. * calm + (h - .55) * .18 * calm - deep * .7 - edge * uEdge;
+  // soft refraction streaks along the grain (the blurred layer under the surface)
+  vec2 gs = grain2(p);
+  float streak = fbm(gs * vec2(1.2, 3.4) + vec2(4.4, 1.9), 5);
+  vec2 wq = vec2(fbm(p * .5, 3), fbm(p * .5 + 3.3, 3));
+  float vn = veins(p, wq, e);
+  // dense fine crinkles: sharp ridged noise along the grain, a bright crest with a dark
+  // crease beside it, 5-30 px across (the crumpled-cellophane detail of real frost)
+  vec2 cq = gs * uCrinkleScale + 1.3 * vec2(fbm(p * 1.7, 3), fbm(p * 1.7 + 6.1, 3));
+  float c1 = 1. - abs(gnoise(cq)); c1 = pow(c1, 6.);
+  float c2 = 1. - abs(gnoise(rot2(.6) * cq * 2.3 + 5.)); c2 = pow(c2, 8.);
+  float c1s = 1. - abs(gnoise(cq + vec2(.06, .03))); c1s = pow(c1s, 6.);
+  float crink = (c1 - c1s) * 1.4 + (c1 + .6 * c2) * .5 - .18;
+  float tone = .6 + crink * uCrinkle * (1. - frost * .4) + streak * uStreaks + ripple * uRipple * calm + dif * uDiffuse * 3. * calm + (h - .55) * .18 * calm - deep * .7 - edge * uEdge;
   tone = mix(tone, .94, frost * (1. - deep));   // frost never fills the deep pool
   tone += pool * .12 * uPoolAmount;
   tone = clamp(tone, 0., 1.);
@@ -161,6 +197,8 @@ void main(){
   float hl = clamp(spec * uSpec + ridgeLine * .55 + creaseLines(p) * uCreaseLines * (.4 + .6 * max(dif * 6., 0.)), 0., 1.) * (1. - frost * .5);
   col = mix(col, uRidge * uLightCol, hl);
   col = mix(col, uRidge, fleck * uFlecks);
+  // crisp crystal veins on top (bright, thin; dimmer where the frost is thick)
+  col = mix(col, uRidge, clamp(vn * uVeins * (1. - frost * .35), 0., 1.));
   outColor = vec4(col, 1.);
 }
 `;

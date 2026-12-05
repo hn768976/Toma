@@ -24,8 +24,8 @@ export type Palette = {
 export const palettes: Record<"v1" | "v2", Palette> = {
   // Sampled from the reference: p1 #7CB5CD, p25 #C7E3F0, p75 #E4F5FD, p99.5 #F8FFFF.
   v1: {
-    deep: "#62A0B8",
-    mid: "#A9CEDE",
+    deep: "#5596B2",
+    mid: "#9CC6DB",
     pale: "#D6ECF6",
     ridge: "#F8FCFA",
     mist: "#F6FCFF",
@@ -33,8 +33,8 @@ export const palettes: Record<"v1" | "v2", Palette> = {
   },
   // Version 2: same luminance structure, amethyst / lavender ice.
   v2: {
-    deep: "#8C6CC4",
-    mid: "#C6B2E6",
+    deep: "#7E5EBA",
+    mid: "#BBA5E0",
     pale: "#EEE6FB",
     ridge: "#FFFBFF",
     mist: "#FBF7FF",
@@ -44,7 +44,7 @@ export const palettes: Record<"v1" | "v2", Palette> = {
 
 export const sparkles = {
   /** number of sparkle slots; each slot twinkles, then re-appears elsewhere */
-  slots: 54,
+  slots: 64,
   /** twinkle period range in seconds (fade in + fade out) */
   periodMin: 1.1,
   periodMax: 2.4,
@@ -54,7 +54,7 @@ export const sparkles = {
   sizeMin: 0.013,
   sizeMax: 0.03,
   /** >1 pushes sparkles toward the left / bottom of frame */
-  biasLeft: 1.35,
+  biasLeft: 1.6,
   biasBottom: 1.35,
   seed: 20260412,
 };
