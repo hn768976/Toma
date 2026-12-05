@@ -99,6 +99,7 @@ type Three = {
   finish: ShaderPass;
   camera: THREE.PerspectiveCamera;
   material: THREE.ShaderMaterial;
+  mesh: THREE.Mesh;
   size: [number, number];
 };
 
@@ -159,7 +160,13 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
     const sy = -sk[1] * LOOK.spotOffsetGain;
     const sl = Math.hypot(sx, sy);
     const lim = sl > 0.75 ? 0.75 / sl : 1;
-    return { t, inner, rim, spot: [sx * lim, sy * lim], spotScale, az, el, dist, offset };
+    // slow swell over the clip, eased
+    const grow = interpolate(frame, [0, durationInFrames - 1], [BUBBLE.growFrom, BUBBLE.growTo], {
+      easing: Easing.inOut(Easing.sin),
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    return { t, inner, rim, spot: [sx * lim, sy * lim], spotScale, az, el, dist, offset, grow };
   }, [frame, fps, camera, durationInFrames]);
 
   useLayoutEffect(() => {
@@ -269,7 +276,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
           fragmentShader: FINISH_FRAG,
         });
         composer.addPass(finish);
-        three.current = { renderer, composer, bloom, finish, camera: cam, material, size: [pw, ph] };
+        three.current = { renderer, composer, bloom, finish, camera: cam, material, mesh, size: [pw, ph] };
       }
 
       const T = three.current;
@@ -297,6 +304,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
       cam.updateProjectionMatrix();
 
       const u = T.material.uniforms;
+      T.mesh.scale.setScalar(state.grow);
       u.uTime.value = state.t;
       (u.uInner.value as THREE.Vector3).set(state.inner[0], state.inner[1], state.inner[2]);
       (u.uRim.value as THREE.Vector3).set(state.rim[0], state.rim[1], state.rim[2]);

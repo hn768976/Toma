@@ -116,21 +116,31 @@ void main(){
   vec3 inner = uInner * uInnerNorm * shape * spot * max(mottle, 0.0) * max(caustic, 0.2) * innerTint;
   // white specular core of the highlight (clips like the reference's hot spot), stretched
   // along the caustic streaks so it is not a perfect disc
-  float wcore = exp(-dot(dq, dq) / (2.0 * uSpotWhiteR * uSpotWhiteR)) * clamp(caustic, 0.6, 1.6);
+  // broad, irregular wash rather than a disc: the offset is warped by slow noise
+  vec2 dw = dq + 0.22 * vec2(snoise(vec3(q * 1.7, uTime * 0.4 + 9.0)), snoise(vec3(q * 1.7 + 5.2, uTime * 0.4 - 3.0)));
+  float wcore = exp(-dot(dw, dw) / (2.0 * uSpotWhiteR * uSpotWhiteR)) * clamp(caustic, 0.6, 1.6);
+  // its strength follows the current light level, so dark moments get only a faint glint
+  float keyL = dot(uInner, vec3(0.2126, 0.7152, 0.0722));
   // tinted by the key colour (hot cyan/blue, not neutral white) so the shoulder clips it
   vec3 keyHue = uInner / max(max(uInner.r, uInner.g), max(uInner.b, 1e-4));
-  inner += mix(keyHue, vec3(0.8, 1.0, 1.0), 0.35) * uSpotWhite * uSpotScale * wcore * smoothstep(0.0, 0.25, sl);
+  inner += mix(keyHue, vec3(0.8, 1.0, 1.0), 0.35) * min(uSpotWhite * keyL, 1.6) * uSpotScale * wcore * smoothstep(0.0, 0.25, sl);
 
   // ---- iridescent rim (fresnel-like band just inside the silhouette) ----
   float band = exp(-0.5 * pow((rho - uRimPeak) / uRimWidth, 2.0));
   float inside = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 3.2), 2.0)) * 0.1; // wider soft shoulder
-  float around = 0.55 + uRimMottle * 1.6 * pow(1.0 - abs(snoise(vObj * 6.0 + vec3(flow * 2.0, 0.0, -flow))), 3.0) + 0.3 * fbm3(vObj * 2.0 - flow);
-  vec3 rimTint = mix(vec3(1.0), film, uRimSat);
+  // long smeared reflection streaks along the circumference, with dark gaps between them
+  float ra = atan(q.y, q.x);
+  vec3 rp = vec3(cos(ra) * 1.6, sin(ra) * 1.6, uTime * 0.22 + flow);
+  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
+  float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
+  // a little brighter on the upper right, like the reference's key reflection
+  around *= 1.0 + 0.35 * dot(normalize(q + 1e-5), vec2(0.6, 0.8));
+  // the hottest streaks go white (specular), the rest keep the film colour
+  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.15), smoothstep(1.0, 1.9, around));
   float toward = sl > 1e-3 ? dot(normalize(q + 1e-5), uSpot / sl) : 0.0;
   float dirGain = mix(1.0, 0.35 + 1.3 * smoothstep(-0.6, 0.9, toward), uRimDir * min(sl * 2.0, 1.0));
   // broken rim: gated so some stretches fade almost to nothing, others sparkle
-  float gate = smoothstep(-0.35, 0.45, snoise(vObj * 1.7 + vec3(-flow, flow * 1.3, 0.0)));
-  vec3 rim = uRim * uRimNorm * (band + inside) * max(around, 0.05) * dirGain * rimTint * (0.25 + 1.5 * gate);
+  vec3 rim = uRim * uRimNorm * (band + inside) * max(around, 0.05) * dirGain * rimTint;
 
   // ---- reflections of the studio lights in the film ----
   vec3 Vw = normalize(cameraPosition - vPosWorld);

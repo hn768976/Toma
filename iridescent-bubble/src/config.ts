@@ -20,9 +20,9 @@ export const BUBBLE = {
   /** sphere tessellation */
   segments: 256,
   /** surface wobble: displacement along the normal (fraction of radius) */
-  wobbleAmount: 0.007,
+  wobbleAmount: 0.016,
   /** spatial frequency of the wobble noise */
-  wobbleFreq: 1.1,
+  wobbleFreq: 0.8,
   /** how fast the wobble evolves (noise units per second) */
   wobbleSpeed: 0.55,
   /** thin-film thickness range in nanometres (min, max) */
@@ -33,6 +33,9 @@ export const BUBBLE = {
   innerFlicker: 0.3,
   innerFlickerSpeed: 7.5,
   rimFlicker: 0.06,
+  /** slow swell of the bubble over the clip: scale at the first and last frame */
+  growFrom: 0.975,
+  growTo: 1.02,
 };
 
 /** Camera framing. V1 matches the reference: centred, bubble radius = 0.264 x frame height. */
