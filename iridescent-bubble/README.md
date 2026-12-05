@@ -1,9 +1,19 @@
 # iridescent-bubble
 
-A single soap-like bubble floating in pure black: a thin iridescent rim (cyan, lilac, green
-glints), an interior lit by a soft, drifting cyan-blue light with a hot specular core, and a
-light that flickers and swells to bright aqua flashes over the 14 seconds. 3D, rendered with
+A single soap-like bubble floating in pure black. Several coloured lights wash across it at
+once (deep blue, aqua, pink and white, amber), flickering and swelling to bright flashes over the
+14 seconds. A luminous, streaky iridescent rim with white glints frames it. 3D, rendered with
 three.js (WebGL 2) driven entirely by the Remotion frame number. It does not loop.
+
+**How the light is made.** The large-scale light is a light map measured from the reference by
+`scripts/measure-lightgrid.py`, stored in `src/lightgrid.ts`. For every reference
+frame it holds the median colour of 6 rings × 16 sectors around the bubble centre: 96 colours,
+a coarse map of where each coloured light falls. Each video frame interpolates it in time and
+paints it onto the sphere by view angle. Everything finer is procedural, on top of it:
+- the rim streaks and broken inner arcs;
+- the thin-film interference colours and the glints;
+- the caustic streaks and the wobble;
+- bloom and grain.
 
 | Composition                 | Size        | FPS | Frames | Notes                                      |
 | --------------------------- | ----------- | --- | ------ | ------------------------------------------ |
@@ -54,7 +64,7 @@ on a normal machine that path does not exist and Remotion downloads its own brow
 **Camera movement.** V1 holds a locked-off, centred camera like the reference. V2 does a slow,
 eased push-in that orbits about 60° around the bubble and drifts from slightly above to slightly
 below it, while the framing slides from left of centre to right of centre. The bubble, film,
-light timing, flicker and finish are identical: both compositions render the same `Bubble`
+light map, flicker and finish are identical: both compositions render the same `Bubble`
 component and only the `camera` prop differs.
 
 The subject is a single 3D object on black. A palette change would fight the reference's
@@ -65,11 +75,12 @@ viewpoint orbits, and the composition shifts. It is still clearly the same bubbl
 
 ## Where to change things
 
-- **Colours and light timing:** `src/keyframes.ts` holds the interior colour, rim colour and
-  highlight position every 0.2 s, measured from the reference (`INNER_KEYS`, `RIM_KEYS`,
-  `SPOT_KEYS`; sRGB 0–255). Edit or replace these to recolour or retime the light.
-- **Bubble, film and flicker:** `src/config.ts` → `BUBBLE` (wobble, film thickness range, which
-  sets the iridescent colours, flow speed, flicker amount and speed).
+- **Colours and light timing:** `src/lightgrid.ts`, the measured light map (sRGB bytes:
+  frame × ring × sector × RGB at 25 fps). Recolour all of it at once with `lightMapGain` /
+  `innerMapGain` in `src/look.ts`, or the finish-pass `saturation`. Regenerate it from another
+  clip with `scripts/measure-lightgrid.py` (Python 3 + numpy + Pillow; give it a folder of PNG frames). Its playback speed is `LIGHTGRID_FPS`.
+- **Bubble and film:** `src/config.ts` → `BUBBLE` (wobble, film thickness range, which sets the
+  iridescent colours, flow speed, swell over the clip).
 - **Timing:** `src/config.ts` → `TIMING.durationInFrames`.
 - **Camera:** `src/config.ts` → `CAMERA` (V1) and `CAMERA_V2` (start/end azimuth, elevation,
   distance and framing offset of the move).
@@ -81,8 +92,8 @@ viewpoint orbits, and the composition shifts. It is still clearly the same bubbl
 
 ## Determinism
 
-Every value is a pure function of `useCurrentFrame()`: the keyframes are interpolated by time,
-the flicker uses seeded `@remotion/noise`, the film and wobble use shader noise of `uTime`, and
+Every value is a pure function of `useCurrentFrame()`: the light map is interpolated by time
+(its flicker is part of the measured map), the film and wobble use shader noise of `uTime`, and
 the grain/dither use an integer hash of pixel and frame. No `Math.random`, no
 `requestAnimationFrame`, no `useFrame`, no clocks, no temporal anti-aliasing (4× MSAA on a
 half-float target instead). The renderer is created behind `delayRender`, each frame renders

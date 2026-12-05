@@ -66,7 +66,7 @@ uniform vec4 uGlintP[5];     // angle (rad), half-length (rad), gain, twinkle (r
 uniform float uGlintPhase[5];
 uniform float uGlintGain, uGlintTint;
 uniform sampler2D uGrid;     // light map for this frame: 16 sectors x 6 rings, linear RGB
-uniform float uGridScale, uRimFloor, uGain, uInnerMapGain;
+uniform float uGridScale, uRimFloor, uGain, uInnerMapGain, uArcs, uArcBase, uArcGain;
 uniform vec2 uRimZone;
 varying vec3 vObj;
 varying vec3 vNView;
@@ -114,7 +114,11 @@ void main(){
   // rho is relative to the silhouette; the map is relative to the measured (glow-inclusive)
   // radius, hence uGridScale.
   float a01 = fract(atan(q.y, q.x) / 6.283185307 + 1.0);
-  vec3 base = gridAt(rho * uGridScale, a01);
+  // the interior keeps the inner rings' light right out to the rim; the outer rings (the
+  // reference's thin bright rim) light only the rim streaks, so the bright edge stays a set of
+  // thin lines instead of being smeared into a wide band
+  vec3 baseIn = gridAt(min(rho * uGridScale, 0.74), a01);
+  vec3 baseRim = gridAt(0.915, a01);
 
   // ---- fine structure on top (mean ~1, so the measured light level is kept) ----
   float mottle = 1.0 + uInnerMottle * snoise(vec3(q * 1.1, uTime * 0.5) + vec3(3.1, -1.7, 0.0));
@@ -125,10 +129,16 @@ void main(){
   float caustic = 1.0 + uCaustic * (ridge - 0.25) * smoothstep(0.08, 0.45, rho);
   vec3 innerTint = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(vec3(q * 0.9, uTime * 0.25))), 0.8), uInnerTint);
   vec3 innerDetail = max(mottle, 0.0) * max(caustic, 0.2) * innerTint;
+  // glossy crescent reflections: thin, broken arcs along the circumference in the outer part of
+  // the interior over a slightly darker base (mean ~1, so the measured light level is kept)
+  float cr = snoise(vec3(cos(ang) * 0.75, sin(ang) * 0.75, rho * 5.5 - uTime * 0.2));
+  float arcsIn = pow(max(cr, 0.0), 1.3);
+  float wArc = smoothstep(0.5, 0.82, rho) * uArcs;
+  innerDetail *= mix(1.0, uArcBase + uArcGain * arcsIn, wArc);
 
   // rim: a crisp main line plus thinner, broken, wavy arcs just inside it (overlapping film
   // reflections: the silhouette reads doubled and streaky), long smeared streaks along it
-  vec3 wp = vec3(cos(ang) * 1.3, sin(ang) * 1.3, uTime * 0.25);
+  vec3 wp = vec3(cos(ang) * 2.6, sin(ang) * 2.6, uTime * 0.25);
   float w2 = snoise(wp + vec3(7.0, 1.0, 0.0)), w3 = snoise(wp * 1.4 + vec3(-3.0, 5.0, 2.0));
   float g2 = pow(max(snoise(wp * 1.7 + vec3(1.0, 9.0, 0.0)) + 0.15, 0.0), 1.2) * 1.6;
   float g3 = pow(max(snoise(wp * 2.1 + vec3(-6.0, 2.0, 3.0)) + 0.05, 0.0), 1.2) * 1.6;
@@ -136,8 +146,8 @@ void main(){
              + 0.85 * g2 * exp(-0.5 * pow((rho - (uRimPeak - 0.03 + 0.012 * w2)) / (uRimWidth * 0.32), 2.0))
              + 0.6 * g3 * exp(-0.5 * pow((rho - (uRimPeak - 0.065 + 0.018 * w3)) / (uRimWidth * 0.3), 2.0));
   float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.11 + 0.02 * w2)) / (uRimWidth * 0.45), 2.0));
-  float arcs = pow(max(snoise(vec3(cos(ang) * 2.4, sin(ang) * 2.4, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
-  vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
+  float arcs = pow(max(snoise(vec3(cos(ang) * 4.5, sin(ang) * 4.5, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
+  vec3 rp = vec3(cos(ang) * 3.6, sin(ang) * 3.6, uTime * 0.22 + flow);
   float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
   float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
   vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.35), smoothstep(0.6, 1.9, around));
@@ -146,7 +156,7 @@ void main(){
   // carry the rest; uRimNorm scales the streaks so the zone's mean matches the map
   vec3 rimDetail = (uRimFloor + uRimNorm * rimStruct) * rimTint;
   float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
-  vec3 lit = base * mix(innerDetail * uInnerMapGain, rimDetail, wr);
+  vec3 lit = mix(baseIn * innerDetail * uInnerMapGain, baseRim * rimDetail, wr);
 
   // ---- reflections of the studio lights in the film ----
   vec3 Vw = normalize(cameraPosition - vPosWorld);

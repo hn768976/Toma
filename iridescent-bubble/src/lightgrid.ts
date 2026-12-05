@@ -1,5 +1,5 @@
 /**
- * Light map of the reference, measured by work/A_lightgrid.py: for each reference frame (25 fps)
+ * Light map of the reference, measured by scripts/measure-lightgrid.py: for each reference frame (25 fps)
  * the median sRGB colour of 6 rings x 16 sectors around the bubble centre (ring edges
  * [0.0, 0.22, 0.45, 0.66, 0.82, 0.92, 1.0] of the measured radius; sector 0 starts at +x and runs
  * counter-clockwise). Layout: frame, ring, sector, rgb (uint8). Generated: do not edit by hand.

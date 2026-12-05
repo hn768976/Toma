@@ -61,7 +61,12 @@ time on 5 frames), `make-zip.sh` (packaging).
 - **Technology:** three.js r187, imperative, with a custom `ShaderMaterial`:
   - Simplex-noise wobble.
   - Thin-film interference for the rim and the reflections.
-  - Interior light from measured keyframes.
+  - Large-scale light from a light map measured from the reference (final version, see
+    section 8). For each reference frame it holds the median colour of 6 rings × 16 sectors
+    around the bubble centre. It is interpolated in time and painted onto the sphere by view
+    angle. The first versions used one keyframed interior colour plus a single highlight
+    instead.
+  - Procedural detail on top: rim streaks and broken inner arcs, rim glints, caustic streaks.
   - Post-processing: half-float 4× MSAA composer, `UnrealBloomPass` with tightened mip weights,
     and a custom finish pass (softness, saturation, highlight shoulder, exact-black clamp,
     grain, dither).
@@ -158,3 +163,9 @@ __RENDER_TIMES__
 ## 7. What could not be matched, and why
 
 __UNMATCHED__
+
+---
+
+## 8. Revision after review: bubble V1 and V2 did not look like the reference
+
+__REVISION__

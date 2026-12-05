@@ -38,7 +38,7 @@ G = np.array(grids)                                   # frames x 6 x 16 x 3 (sRG
 Gs = G.copy(); Gs[1:-1] = (G[:-2] + 2 * G[1:-1] + G[2:]) / 4
 b = np.clip(np.round(Gs), 0, 255).astype(np.uint8)
 open(sys.argv[2], "w").write(
-    "/**\n * Light map of the reference, measured by work/A_lightgrid.py: for each reference frame (25 fps)\n"
+    "/**\n * Light map of the reference, measured by scripts/measure-lightgrid.py: for each reference frame (25 fps)\n"
     " * the median sRGB colour of 6 rings x 16 sectors around the bubble centre (ring edges\n"
     f" * {RING_EDGES} of the measured radius; sector 0 starts at +x and runs\n"
     " * counter-clockwise). Layout: frame, ring, sector, rgb (uint8). Generated: do not edit by hand.\n */\n"

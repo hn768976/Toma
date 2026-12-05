@@ -65,9 +65,9 @@ export const ENV_LIGHTS: { dir: [number, number, number]; color: [number, number
  * half-width in degrees, gain = relative brightness, twinkle = rad/s, phase = rad.
  */
 export const GLINTS: { angleDeg: number; length: number; gain: number; twinkle: number; phase: number }[] = [
-  { angleDeg: 128, length: 4.5, gain: 1.0, twinkle: 0.9, phase: 0.0 },
-  { angleDeg: 62, length: 3, gain: 0.8, twinkle: 1.3, phase: 2.1 },
-  { angleDeg: 8, length: 5.5, gain: 0.9, twinkle: 0.7, phase: 4.0 },
-  { angleDeg: -42, length: 3.5, gain: 0.7, twinkle: 1.1, phase: 1.2 },
-  { angleDeg: 200, length: 4, gain: 0.6, twinkle: 0.8, phase: 5.1 },
+  { angleDeg: 128, length: 2.5, gain: 1.0, twinkle: 0.9, phase: 0.0 },
+  { angleDeg: 62, length: 2, gain: 0.8, twinkle: 1.3, phase: 2.1 },
+  { angleDeg: 8, length: 3, gain: 0.9, twinkle: 0.7, phase: 4.0 },
+  { angleDeg: -42, length: 2, gain: 0.7, twinkle: 1.1, phase: 1.2 },
+  { angleDeg: 200, length: 2.5, gain: 0.6, twinkle: 0.8, phase: 5.1 },
 ];

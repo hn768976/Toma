@@ -15,9 +15,9 @@ export const LOOK = {
   shoulderStart: 0.9,
   exposure: 1.0,
   /** saturation boost applied in the finish pass (1 = none) */
-  saturation: 1.3,
+  saturation: 1.0,
   /** streaky caustic detail inside the bubble */
-  caustics: 0.3,
+  caustics: 0.22,
   /** blotchy variation of the interior light */
   innerMottle: 0.06,
   /** how much the iridescent tint colours the interior (0..1) */
@@ -25,15 +25,20 @@ export const LOOK = {
   /** measured light map (src/lightgrid.ts): overall gain on the measured light */
   lightMapGain: 1.0,
   /** extra gain on the interior (inside the rim zone) */
-  innerMapGain: 0.78,
+  innerMapGain: 0.82,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
   lightMapScale: 0.95,
+  /** glossy crescent reflections in the outer interior: strength (0..1), base level and arc gain
+   * (base + gain * mean(arcs) should be ~1 so the measured light level is kept) */
+  arcs: 1.0,
+  arcBase: 0.75,
+  arcGain: 1.6,
   /** rim zone (rho): from here the rim streaks take over from the interior detail */
-  rimZone: [0.8, 0.9] as [number, number],
+  rimZone: [0.86, 0.94] as [number, number],
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
-  rimFloor: 0.6,
+  rimFloor: 0.35,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
-  rimStreakGain: 1.25,
+  rimStreakGain: 1.7,
   /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
   rimPeak: 0.972,
   rimWidth: 0.036,
@@ -44,7 +49,7 @@ export const LOOK = {
   /** reflections of the env lights in the film */
   specGain: 0.3,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
-  glintGain: 1.8,
+  glintGain: 1.0,
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */

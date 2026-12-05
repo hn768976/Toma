@@ -209,6 +209,9 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uRimZone: { value: new THREE.Vector2(...LOOK.rimZone) },
             uGain: { value: 1 },
             uInnerMapGain: { value: LOOK.innerMapGain },
+            uArcs: { value: LOOK.arcs },
+            uArcBase: { value: LOOK.arcBase },
+            uArcGain: { value: LOOK.arcGain },
           },
         });
         const mesh = new THREE.Mesh(
