@@ -82,7 +82,7 @@ vec3 gridAt(float rm, float a01) {
 export const BUBBLE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uCaustic, uInnerMottle, uInnerTint;
-uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain, uRimSheen;
+uniform float uRimPeak, uRimWidth, uRimSat, uRimMottle, uRimNorm, uSpecGain, uRimSheen, uRimGlitter;
 uniform vec2 uFilm;         // thickness range (nm)
 uniform float uFilmFlow;
 uniform vec3 uLightDir[3];
@@ -176,7 +176,14 @@ void main(){
   // a soft, smeared sheen under the strands, about a tenth of the radius wide, mostly pale
   vec3 sheenCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(rp * 0.7 + vec3(2.0, 0.0, 5.0))), 0.4), uRimSat * 0.4);
   vec3 sheen = uRimSheen * exp(-0.5 * pow((rho - (uRimPeak - 0.035)) / 0.03, 2.0)) * sheenCol;
-  vec3 rimCol = (strands + sheen) * around;
+  // glitter: many small, elongated bright glints along the band (the reference's sparkly, caustic
+  // rim). High-frequency noise stretched along the circle, kept only at its peaks.
+  float gl1 = snoise(vec3(cos(ang) * 9.0, sin(ang) * 9.0, rho * 55.0 + uTime * 0.9));
+  float gl2 = snoise(vec3(cos(ang) * 14.0, sin(ang) * 14.0, rho * 80.0 - uTime * 1.3 + 9.0));
+  float glit = pow(max(gl1, 0.0), 3.0) + 0.7 * pow(max(gl2, 0.0), 3.0);
+  float glBand = smoothstep(0.86, 0.92, rho) * (1.0 - smoothstep(0.985, 1.0, rho));
+  vec3 glitCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * gl2), 0.5), 0.35);
+  vec3 rimCol = (strands + sheen + uRimGlitter * glit * glBand * glitCol) * around;
   // hot cores go white
   float hot = dot(rimCol, vec3(0.333));
   rimCol = mix(rimCol, vec3(hot), smoothstep(1.0, 2.2, hot) * 0.5);

@@ -29,8 +29,8 @@ export const BUBBLE = {
   /** how fast the iridescent swirl flows (noise units per second) */
   filmFlow: 0.12,
   /** slow swell of the bubble over the clip: scale at the first and last frame */
-  growFrom: 0.975,
-  growTo: 1.02,
+  growFrom: 1.015,
+  growTo: 1.03,
 };
 
 /** Camera framing. V1 matches the reference: centred, bubble radius = 0.264 x frame height. */

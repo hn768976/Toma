@@ -5,25 +5,25 @@
 | lum_p1 | 0 | 0 | +0 | 5/5 |
 | lum_p5 | 0 | 0 | +0 | 5/5 |
 | lum_p50 | 0 | 0 | +0 | 5/5 |
-| lum_p95 | 72.3 | 117 | — | skipped (the V2 change) |
-| lum_p99 | 177 | 213 | — | skipped (the V2 change) |
-| pct_above_90 | 0.277 | 0.748 | — | skipped (the V2 change) |
-| pct_below_5 | 90.5 | 84.6 | — | skipped (the V2 change) |
-| sat_mean | 0.412 | 0.377 | -9% | 3/5 |
-| hue_shadow | 210 | 215 | +5.1° | 4/5 |
-| hue_mid | 211 | 220 | +9.0° | 4/5 |
-| hue_high | 198 | 203 | +4.6° | 4/5 |
-| glow_r50 | 0.0195 | 0.0417 | — | skipped (the V2 change) |
-| glow_r25 | 0.0505 | 0.0805 | — | skipped (the V2 change) |
-| glow_r10 | 0.104 | 0.207 | — | skipped (the V2 change) |
-| haze_top | 48.9 | 78.1 | — | skipped (the V2 change) |
-| haze_mid | 117 | 169 | — | skipped (the V2 change) |
-| haze_bot | 50 | 91.9 | — | skipped (the V2 change) |
-| haze_near | 169 | 205 | — | skipped (the V2 change) |
-| haze_far | 0 | 51 | — | skipped (the V2 change) |
-| grain | 0.596 | 0.561 | -4% | 5/5 |
+| lum_p95 | 72.3 | 89.8 | — | skipped (the V2 change) |
+| lum_p99 | 177 | 188 | — | skipped (the V2 change) |
+| pct_above_90 | 0.277 | 0.259 | — | skipped (the V2 change) |
+| pct_below_5 | 90.5 | 85.8 | — | skipped (the V2 change) |
+| sat_mean | 0.412 | 0.395 | -4% | 5/5 |
+| hue_shadow | 210 | 215 | +5.4° | 4/5 |
+| hue_mid | 211 | 220 | +9.3° | 4/5 |
+| hue_high | 198 | 197 | -0.7° | 3/5 |
+| glow_r50 | 0.0195 | 0.0375 | — | skipped (the V2 change) |
+| glow_r25 | 0.0505 | 0.0714 | — | skipped (the V2 change) |
+| glow_r10 | 0.104 | 0.18 | — | skipped (the V2 change) |
+| haze_top | 48.9 | 54.7 | — | skipped (the V2 change) |
+| haze_mid | 117 | 145 | — | skipped (the V2 change) |
+| haze_bot | 50 | 69.8 | — | skipped (the V2 change) |
+| haze_near | 169 | 177 | — | skipped (the V2 change) |
+| haze_far | 0 | 35.7 | — | skipped (the V2 change) |
+| grain | 0.596 | 0.586 | -2% | 5/5 |
 | grain_black | 0 | 0 | +0 | 5/5 |
-| detail | 15.2 | 16.3 | — | skipped (the V2 change) |
+| detail | 15.2 | 15.9 | — | skipped (the V2 change) |
 | vignette | 0 | 0 | +0 | 5/5 |
 
-Overall: 45/50 measure-frames within tolerance (90%).
+Overall: 46/50 measure-frames within tolerance (92%).

@@ -217,6 +217,7 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uRimMottle: { value: LOOK.rimMottle },
             uRimNorm: { value: LOOK.rimStreakGain },
           uRimSheen: { value: LOOK.rimSheen },
+          uRimGlitter: { value: LOOK.rimGlitter },
             uSpecGain: { value: LOOK.specGain },
             uFilm: { value: new THREE.Vector2(...BUBBLE.filmThickness) },
             uFilmFlow: { value: BUBBLE.filmFlow },

@@ -17,9 +17,9 @@ export const LOOK = {
   /** saturation boost applied in the finish pass (1 = none) */
   saturation: 1.0,
   /** streaky caustic detail inside the bubble */
-  caustics: 0.1,
+  caustics: 0.06,
   /** blotchy variation of the interior light */
-  innerMottle: 0.03,
+  innerMottle: 0.0,
   /** how much the iridescent tint colours the interior (0..1) */
   innerTint: 0.02,
   /** measured light map (src/lightgrid.ts): overall gain on the measured light */
@@ -31,6 +31,8 @@ export const LOOK = {
   rimEven: 0.0,
   /** soft, smeared sheen under the rim streaks (relative to one streak line) */
   rimSheen: 0.22,
+  /** fine glitter of small bright glints along the rim band */
+  rimGlitter: 2.0,
   /** extra gain on the interior (inside the rim zone) */
   innerMapGain: 1.05,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
@@ -65,7 +67,7 @@ export const LOOK = {
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */
-  bloomStrength: 0.22,
+  bloomStrength: 0.16,
   bloomRadius: 0.0,
   bloomThreshold: 0.1,
   /** width of the threshold's soft knee (luminance); avoids hard bloom contours */
