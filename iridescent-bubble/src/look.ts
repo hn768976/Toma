@@ -32,7 +32,7 @@ export const LOOK = {
   /** soft, smeared sheen under the rim streaks (relative to one streak line) */
   rimSheen: 0.4,
   /** extra gain on the interior (inside the rim zone) */
-  innerMapGain: 0.95,
+  innerMapGain: 1.05,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
   lightMapScale: 0.95,
   /** glossy crescent reflections in the outer interior: strength (0..1), base level and arc gain
@@ -45,7 +45,7 @@ export const LOOK = {
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
   rimFloor: 0.38,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
-  rimStreakGain: 5.0,
+  rimStreakGain: 4.2,
   /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
   rimPeak: 0.972,
   rimWidth: 0.05,

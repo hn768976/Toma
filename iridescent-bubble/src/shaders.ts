@@ -152,40 +152,37 @@ void main(){
   innerDetail *= mix(1.0, uArcBase + uArcGain * arcsIn, wArc);
   innerDetail *= 1.0 + 0.4 * smoothstep(0.72, 0.93, rho);
 
-  // rim: a wide band of broken, overlapping streaks (the reference's doubled, streaky film edge).
-  // Five layers at stepped radii inside the silhouette; each wobbles in radius, is gated into
-  // long arc segments and takes its own film colour, so pink, green and cyan flashes alternate
-  // along the band and the hot cores go white.
-  vec3 rimCol = vec3(0.0);
-  for (int k = 0; k < 5; k++) {
+  // rim: streaky, smeared film strands (the reference's doubled, swirling edge). Eight thin
+  // strands from just inside the silhouette in to about 0.83 R; each wanders slowly in radius
+  // (so strands cross, merge and double), is gated into long arcs and changes film colour along
+  // its length. The inner ones are the faint crescent reflections inside the edge.
+  vec3 strands = vec3(0.0);
+  for (int k = 0; k < 8; k++) {
     float fk = float(k);
-    vec3 p = vec3(cos(ang), sin(ang), 0.0) * (1.5 + 0.3 * fk) + vec3(fk * 3.7, -fk * 2.3, uTime * 0.22 + flow * 0.5 + fk * 1.9);
-    float wob = snoise(p + vec3(11.0, 0.0, 0.0));
-    float gate = pow(max(snoise(p) + 0.02, 0.0), 1.3) * 2.8;
-    float r0 = uRimPeak - 0.002 - fk * 0.019 + 0.008 * wob;
-    float wdt = uRimWidth * (0.12 + 0.04 * fk);
-    float line = exp(-0.5 * pow((rho - r0) / wdt, 2.0)) * gate * (1.0 - 0.12 * fk);
-    vec3 col = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, fract(0.37 * fk + 0.5 + 0.35 * wob)), 0.45), uRimSat);
-    rimCol += line * col;
+    vec3 ca = vec3(cos(ang), sin(ang), 0.0);
+    float wander = snoise(ca * 0.8 + vec3(fk * 2.9, -fk * 1.7, uTime * 0.15 + fk * 2.1));
+    float gate = pow(max(snoise(ca * 1.2 + vec3(-fk * 3.3, fk * 4.1, uTime * 0.2 + flow * 0.5)) + 0.12 - 0.03 * fk, 0.0), 1.2) * 2.4;
+    float r0 = uRimPeak + 0.008 - fk * 0.022 + 0.02 * wander;
+    float wdt = uRimWidth * (0.1 + 0.03 * fk);
+    float line = exp(-0.5 * pow((rho - r0) / wdt, 2.0)) * gate * (k < 5 ? 1.0 - 0.1 * fk : 0.45);
+    vec3 col = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, fract(0.37 * fk + 0.5 + 0.4 * wander)), 0.45), uRimSat);
+    strands += line * col;
   }
-  // long smeared streaks along the circumference modulate the whole band
-  vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
-  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
-  float around = 0.3 + uRimMottle * 2.2 * pow(st, 1.5);
-  float stri = 0.8 + 0.4 * pow(max(snoise(vec3(cos(ang) * 3.0, sin(ang) * 3.0, rho * 70.0 + uTime * 0.4)), 0.0), 0.7);
-  // a soft, smeared sheen under the lines (the reference's band is about a tenth of the radius
-  // wide), uneven around the circle and in saturated film colour
-  vec3 sheenCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(rp * 0.7 + vec3(2.0, 0.0, 5.0))), 0.4), uRimSat * 0.45);
-  float sheenGate = 0.35 + 1.3 * max(snoise(rp * 1.3 + vec3(-5.0, 3.0, 1.0)), 0.0);
-  rimCol += uRimSheen * sheenGate * exp(-0.5 * pow((rho - (uRimPeak - 0.035)) / 0.03, 2.0)) * sheenCol;
-  rimCol *= around * stri;
+  // strength varies in long arcs around the circle (not in spots)
+  vec3 rp = vec3(cos(ang) * 0.9, sin(ang) * 0.9, uTime * 0.22 + flow);
+  float around = 0.35 + uRimMottle * 1.6 * pow(max(snoise(rp), 0.0) + 0.5 * max(snoise(rp * 1.7 + vec3(4.0, -2.0, 0.0)), 0.0), 1.2);
+  // a soft, smeared sheen under the strands, about a tenth of the radius wide, mostly pale
+  vec3 sheenCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * snoise(rp * 0.7 + vec3(2.0, 0.0, 5.0))), 0.4), uRimSat * 0.4);
+  vec3 sheen = uRimSheen * exp(-0.5 * pow((rho - (uRimPeak - 0.035)) / 0.03, 2.0)) * sheenCol;
+  vec3 rimCol = (strands + sheen) * around;
   // hot cores go white
   float hot = dot(rimCol, vec3(0.333));
-  rimCol = mix(rimCol, vec3(hot), smoothstep(0.8, 1.8, hot) * 0.85);
+  rimCol = mix(rimCol, vec3(hot), smoothstep(0.7, 1.6, hot) * 0.85);
   vec3 rimTint = mix(vec3(1.0), film, uRimSat * 0.5);
-  vec3 rimDetail = uRimFloor * rimTint + uRimNorm * rimCol;
   float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
-  vec3 lit = mix(baseIn * innerDetail * uInnerMapGain, baseRim * rimDetail, wr);
+  // the strands sit on top of the interior/rim hand-off, so the inner crescents show inside it
+  vec3 lit = mix(baseIn * innerDetail * uInnerMapGain, baseRim * uRimFloor * rimTint, wr)
+           + baseRim * uRimNorm * rimCol;
 
   // ---- reflections of the studio lights in the film ----
   vec3 Vw = normalize(cameraPosition - vPosWorld);
