@@ -66,6 +66,9 @@ uniform float uFilmFlow;
 uniform vec3 uLightDir[3];
 uniform vec3 uLightCol[3];
 uniform float uLightSize[3];
+uniform vec4 uGlintP[5];     // angle (rad), half-length (rad), gain, twinkle (rad/s)
+uniform float uGlintPhase[5];
+uniform float uGlintGain, uGlintTint;
 varying vec3 vObj;
 varying vec3 vNView;
 varying vec3 vPosView;
@@ -120,32 +123,39 @@ void main(){
   // glassy reflection: a smooth wash stretched along the circumference (tangential), not a cloud
   vec2 sd = sl > 1e-3 ? uSpot / sl : vec2(1.0, 0.0);
   vec2 dl = vec2(dot(dq, sd), dot(dq, vec2(-sd.y, sd.x)));
-  float wcore = exp(-0.5 * (dl.x * dl.x / (uSpotWhiteR * uSpotWhiteR) + dl.y * dl.y / (2.6 * uSpotWhiteR * uSpotWhiteR)));
-  // its strength follows the current light level, so dark moments get only a faint glint
+  float wcore = exp(-0.5 * (dl.x * dl.x / (uSpotWhiteR * uSpotWhiteR) + dl.y * dl.y / (1.6 * uSpotWhiteR * uSpotWhiteR)));
+  // its strength follows the current light level with a saturating curve: a faint wash in dark
+  // moments, never a clipped plateau in bright ones
   float keyL = dot(uInner, vec3(0.2126, 0.7152, 0.0722));
   // tinted by the key colour (hot cyan/blue, not neutral white) so the shoulder clips it
   vec3 keyHue = uInner / max(max(uInner.r, uInner.g), max(uInner.b, 1e-4));
-  inner += mix(keyHue, vec3(0.8, 1.0, 1.0), 0.35) * min(uSpotWhite * keyL, 1.6) * uSpotScale * wcore * smoothstep(0.0, 0.25, sl);
+  inner += mix(keyHue, vec3(0.8, 1.0, 1.0), 0.35) * uSpotWhite * keyL / (keyL + 0.08) * uSpotScale * wcore * smoothstep(0.0, 0.25, sl);
 
-  // ---- iridescent rim (fresnel-like band just inside the silhouette) ----
-  float band = exp(-0.5 * pow((rho - uRimPeak) / uRimWidth, 2.0));
+  // ---- iridescent rim: a crisp main line plus thinner, broken, wavy arcs just inside it
+  // (overlapping reflections of the film, so the silhouette reads doubled and streaky) ----
+  float ra0 = atan(q.y, q.x);
+  vec3 wp = vec3(cos(ra0) * 1.3, sin(ra0) * 1.3, uTime * 0.25);
+  float w2 = snoise(wp + vec3(7.0, 1.0, 0.0)), w3 = snoise(wp * 1.4 + vec3(-3.0, 5.0, 2.0));
+  float g2 = pow(max(snoise(wp * 1.7 + vec3(1.0, 9.0, 0.0)) + 0.15, 0.0), 1.2) * 1.6;
+  float g3 = pow(max(snoise(wp * 2.1 + vec3(-6.0, 2.0, 3.0)) + 0.05, 0.0), 1.2) * 1.6;
+  float band = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 0.6), 2.0))
+             + 0.85 * g2 * exp(-0.5 * pow((rho - (uRimPeak - 0.03 + 0.012 * w2)) / (uRimWidth * 0.32), 2.0))
+             + 0.6 * g3 * exp(-0.5 * pow((rho - (uRimPeak - 0.065 + 0.018 * w3)) / (uRimWidth * 0.3), 2.0));
   float inside = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 3.2), 2.0)) * 0.1; // wider soft shoulder
-  // long smeared reflection streaks along the circumference, with dark gaps between them
   float ra = atan(q.y, q.x);
   vec3 rp = vec3(cos(ra) * 1.6, sin(ra) * 1.6, uTime * 0.22 + flow);
-  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0)
-           + 0.45 * pow(max(snoise(rp * 6.0 + vec3(-3.0, 1.0, uTime * 0.6)), 0.0), 1.5); // short glints
+  float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
   float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
   // a little brighter on the upper right, like the reference's key reflection
   around *= 1.0 + 0.35 * dot(normalize(q + 1e-5), vec2(0.6, 0.8));
   // the hottest streaks go white (specular), the rest keep the film colour
-  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.15), smoothstep(0.8, 1.6, around));
+  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.35), smoothstep(0.6, 1.9, around));
   float toward = sl > 1e-3 ? dot(normalize(q + 1e-5), uSpot / sl) : 0.0;
   float dirGain = mix(1.0, 0.35 + 1.3 * smoothstep(-0.6, 0.9, toward), uRimDir * min(sl * 2.0, 1.0));
   // broken rim: gated so some stretches fade almost to nothing, others sparkle
   vec3 rim = uRim * uRimNorm * (band + inside) * max(around, 0.05) * dirGain * rimTint;
   // inner refraction arcs: a second, broken, smeared band a little inside the rim
-  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.075)) / (uRimWidth * 1.6), 2.0));
+  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.11 + 0.02 * w2)) / (uRimWidth * 0.45), 2.0));
   float arcs = pow(max(snoise(vec3(cos(ra) * 2.4, sin(ra) * 2.4, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
   rim += uRim * uRimNorm * 0.55 * arcBand * arcs * mix(vec3(1.0), film, uRimSat * 0.6) * dirGain;
 
@@ -160,6 +170,19 @@ void main(){
     spec += uLightCol[i] * exp(-a / (uLightSize[i] * uLightSize[i]));
   }
   spec *= film * fres * uSpecGain;
+
+  // crisp glints: short hot streaks on the rim, sharper and narrower than the rim band
+  float glint = 0.0;
+  float gband = exp(-0.5 * pow((rho - (uRimPeak - 0.006)) / (uRimWidth * 0.55), 2.0));
+  for (int i = 0; i < 5; i++) {
+    float ga = uGlintP[i].x + 0.12 * sin(uTime * 0.35 * uGlintP[i].w + uGlintPhase[i]);
+    float da = atan(sin(ra - ga), cos(ra - ga));
+    float along = exp(-0.5 * pow(da / uGlintP[i].y, 2.0));
+    float tw = 0.45 + 0.55 * max(sin(uTime * uGlintP[i].w + uGlintPhase[i]), 0.0);
+    glint += along * uGlintP[i].z * tw;
+  }
+  glint *= gband;
+  spec += glint * uGlintGain * mix(vec3(1.0), film, uGlintTint);
 
   gl_FragColor = vec4(inner + rim + spec, 1.0);
 }

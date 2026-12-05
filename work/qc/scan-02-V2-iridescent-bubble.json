@@ -1,0 +1,15 @@
+{
+ "frames": 420,
+ "mean_lum_min": 4.3588480949401855,
+ "mean_lum_max": 66.58150482177734,
+ "mean_lum_avg": 20.663108825683594,
+ "near_black_frames": [],
+ "longest_frozen_run": 0,
+ "median_frame_diff": 1.5893603563308716,
+ "max_mean_jump": 9.368873596191406,
+ "p99_mean_jump": 7.471986770629883,
+ "max_jump_at_frame": 342,
+ "ref_max_mean_jump": 10.062244415283203,
+ "ref_p99_mean_jump": 6.847384452819824,
+ "ref_median_frame_diff": 3.0532796382904053
+}

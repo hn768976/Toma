@@ -63,3 +63,16 @@ export const ENV_LIGHTS: { dir: [number, number, number]; color: [number, number
   { dir: [0.65, -0.55, 0.5], color: [0.75, 0.85, 1.0], size: 0.25 },
   { dir: [0.9, 0.35, -0.2], color: [0.9, 0.8, 1.0], size: 0.3 },
 ];
+
+/**
+ * Crisp white glints on the rim: short, hot streaks along the circumference (view space,
+ * angle in degrees, 0 = right, 90 = top) that drift a little and pulse slowly. length = angular
+ * half-width in degrees, gain = relative brightness, twinkle = rad/s, phase = rad.
+ */
+export const GLINTS: { angleDeg: number; length: number; gain: number; twinkle: number; phase: number }[] = [
+  { angleDeg: 128, length: 4.5, gain: 1.0, twinkle: 0.9, phase: 0.0 },
+  { angleDeg: 62, length: 3, gain: 0.8, twinkle: 1.3, phase: 2.1 },
+  { angleDeg: 8, length: 5.5, gain: 0.9, twinkle: 0.7, phase: 4.0 },
+  { angleDeg: -42, length: 3.5, gain: 0.7, twinkle: 1.1, phase: 1.2 },
+  { angleDeg: 200, length: 4, gain: 0.6, twinkle: 0.8, phase: 5.1 },
+];

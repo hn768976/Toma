@@ -19,15 +19,15 @@ export const LOOK = {
   /** saturation boost applied in the finish pass (1 = none) */
   saturation: 1.3,
   /** streaky caustic detail inside the bubble */
-  caustics: 0.25,
+  caustics: 0.14,
   /** shape of the interior light: base + k*rho^4 brightening toward the rim */
-  innerEdgeLift: 0.15,
+  innerEdgeLift: 0.9,
   /** soft inner light spot: amplitude and radius (bubble radii) */
   spotAmount: 9.0,
-  /** white specular wash at the highlight: gain x current key luminance (linear, capped at 1.6) */
-  spotWhite: 5.0,
+  /** white specular wash at the highlight: peak = spotWhite * L / (L + 0.08), L = current key luminance (linear) */
+  spotWhite: 1.2,
   /** radius of that white core, bubble radii */
-  spotWhiteRadius: 0.28,
+  spotWhiteRadius: 0.2,
   spotRadius: 0.65,
   /** measured brightness centroids understate where the highlight sits: offset gain */
   spotOffsetGain: 3.2,
@@ -36,31 +36,37 @@ export const LOOK = {
   /** the spot (and white spill) is damped when the key colour is already bright */
   brightDamp: 0.55,
   /** blotchy variation of the interior light */
-  innerMottle: 0.12,
+  innerMottle: 0.06,
   /** how much the iridescent tint colours the interior (0..1) */
   innerTint: 0.05,
   /** rim: gain, peak position and width (rho = sin of view angle) */
-  rimGain: 0.85,
+  rimGain: 1.1,
   rimPeak: 0.952,
   rimWidth: 0.027,
   /** iridescence saturation on the rim (0 = white, 1 = full interference colour) */
-  rimSaturation: 0.58,
+  rimSaturation: 0.55,
   /** variation of rim brightness around the circumference */
   rimMottle: 0.85,
   /** rim is brighter on the highlight side: 0 = uniform ring */
   rimDirectional: 0.75,
   /** reflections of the env lights in the film */
   specGain: 0.3,
+  /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
+  glintGain: 1.8,
+  /** how much the film colour tints the glints (0 = pure white) */
+  glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */
-  bloomStrength: 0.16,
+  bloomStrength: 0.24,
   bloomRadius: 0.0,
   bloomThreshold: 0.1,
+  /** width of the threshold's soft knee (luminance); avoids hard bloom contours */
+  bloomKnee: 0.5,
   /** per-mip weights (finest first): keeps the glow tight like the reference */
-  bloomMipWeights: [1.0, 0.3, 0.05, 0.0, 0.0],
+  bloomMipWeights: [1.0, 0.4, 0.1, 0.0, 0.0],
   /** grain std-dev (0..1), faded out toward pure black */
   grain: 0.004,
   /** lens softness: gaussian blur sigma in 1080p pixels (scaled with resolution) */
-  softness: 0.3,
+  softness: 0.12,
   /** +-1/255 dither (not applied on the black background) */
   dither: 1.0 / 255,
   /** anything darker than this (0..1) is forced to exact black, so the bg keys cleanly */

@@ -73,7 +73,8 @@ viewpoint orbits, and the composition shifts. It is still clearly the same bubbl
 - **Timing:** `src/config.ts` → `TIMING.durationInFrames`.
 - **Camera:** `src/config.ts` → `CAMERA` (V1) and `CAMERA_V2` (start/end azimuth, elevation,
   distance and framing offset of the move).
-- **Studio light reflections:** `src/config.ts` → `ENV_LIGHTS`.
+- **Studio light reflections:** `src/config.ts` → `ENV_LIGHTS`. **Rim glints** (count, position,
+  length, brightness, pulse): `src/config.ts` → `GLINTS`.
 - **Look (tone mapping, highlight, rim, bloom, softness, grain, dither, black clamp):**
   `src/look.ts`. Every setting has a comment.
 - Shaders: `src/shaders.ts`; scene and post-processing: `src/Bubble.tsx`.

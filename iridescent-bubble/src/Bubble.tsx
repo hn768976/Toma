@@ -21,6 +21,7 @@ import {
   CAMERA,
   CAMERA_V2,
   ENV_LIGHTS,
+  GLINTS,
   INNER_KEYS,
   KEY_STEP_S,
   RIM_KEYS,
@@ -234,6 +235,14 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
             uLightDir: { value: ENV_LIGHTS.map((l) => new THREE.Vector3(...l.dir)) },
             uLightCol: { value: ENV_LIGHTS.map((l) => new THREE.Vector3(...l.color)) },
             uLightSize: { value: ENV_LIGHTS.map((l) => l.size) },
+            uGlintP: {
+              value: GLINTS.map(
+                (g) => new THREE.Vector4((g.angleDeg * Math.PI) / 180, (g.length * Math.PI) / 180, g.gain, g.twinkle),
+              ),
+            },
+            uGlintPhase: { value: GLINTS.map((g) => g.phase) },
+            uGlintGain: { value: LOOK.glintGain },
+            uGlintTint: { value: LOOK.glintTint },
           },
         });
         const mesh = new THREE.Mesh(
@@ -258,6 +267,8 @@ export const Bubble: React.FC<BubbleProps> = ({ camera, frameOverride }) => {
           LOOK.bloomThreshold,
         );
         bloom.compositeMaterial.uniforms.bloomFactors.value = LOOK.bloomMipWeights;
+        // wide threshold knee: the default (0.01) switches bloom on along a hard contour
+        (bloom.highPassUniforms as Record<string, THREE.IUniform>).smoothWidth.value = LOOK.bloomKnee;
         composer.addPass(bloom);
         composer.addPass(new OutputPass());
         const finish = new ShaderPass({
