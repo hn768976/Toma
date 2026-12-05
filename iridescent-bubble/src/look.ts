@@ -26,8 +26,11 @@ export const LOOK = {
   lightMapGain: 1.0,
   // contrast expansion of the measured light map around each frame's mean (1 = as measured)
   lightMapContrast: 1.3,
+  // the outer two rings (rim light) are pulled this far toward their ring mean, so the rim stays
+  // lit all the way round as in the reference
+  rimEven: 0.4,
   /** extra gain on the interior (inside the rim zone) */
-  innerMapGain: 0.82,
+  innerMapGain: 0.95,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
   lightMapScale: 0.95,
   /** glossy crescent reflections in the outer interior: strength (0..1), base level and arc gain
@@ -36,11 +39,11 @@ export const LOOK = {
   arcBase: 0.85,
   arcGain: 1.0,
   /** rim zone (rho): from here the rim streaks take over from the interior detail */
-  rimZone: [0.83, 0.93] as [number, number],
+  rimZone: [0.89, 0.95] as [number, number],
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
-  rimFloor: 0.55,
+  rimFloor: 0.38,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
-  rimStreakGain: 2.2,
+  rimStreakGain: 5.0,
   /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
   rimPeak: 0.972,
   rimWidth: 0.05,
@@ -49,18 +52,18 @@ export const LOOK = {
   /** variation of rim brightness around the circumference */
   rimMottle: 0.85,
   /** reflections of the env lights in the film */
-  specGain: 0.4,
+  specGain: 0.22,
   /** soft fringe outside the edge (additive shell): shell size (bubble radii), fall-off width
    * outside the silhouette (bubble radii) and gain on the measured rim light */
   haloScale: 1.08,
   haloWidth: 0.025,
-  haloGain: 0.5,
+  haloGain: 0.25,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
   glintGain: 0.35,
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */
-  bloomStrength: 0.32,
+  bloomStrength: 0.22,
   bloomRadius: 0.0,
   bloomThreshold: 0.1,
   /** width of the threshold's soft knee (luminance); avoids hard bloom contours */

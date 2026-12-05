@@ -158,11 +158,11 @@ void main(){
   vec3 rimCol = vec3(0.0);
   for (int k = 0; k < 5; k++) {
     float fk = float(k);
-    vec3 p = vec3(cos(ang), sin(ang), 0.0) * (1.1 + 0.3 * fk) + vec3(fk * 3.7, -fk * 2.3, uTime * 0.22 + flow * 0.5 + fk * 1.9);
+    vec3 p = vec3(cos(ang), sin(ang), 0.0) * (1.5 + 0.3 * fk) + vec3(fk * 3.7, -fk * 2.3, uTime * 0.22 + flow * 0.5 + fk * 1.9);
     float wob = snoise(p + vec3(11.0, 0.0, 0.0));
-    float gate = pow(max(snoise(p) + 0.12, 0.0), 1.1) * 1.8;
-    float r0 = uRimPeak - 0.004 - fk * 0.027 + 0.012 * wob;
-    float wdt = uRimWidth * (0.15 + 0.05 * fk);
+    float gate = pow(max(snoise(p) + 0.02, 0.0), 1.3) * 2.8;
+    float r0 = uRimPeak - 0.002 - fk * 0.019 + 0.008 * wob;
+    float wdt = uRimWidth * (0.12 + 0.04 * fk);
     float line = exp(-0.5 * pow((rho - r0) / wdt, 2.0)) * gate * (1.0 - 0.12 * fk);
     vec3 col = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, fract(0.37 * fk + 0.5 + 0.35 * wob)), 0.45), uRimSat);
     rimCol += line * col;
@@ -170,12 +170,12 @@ void main(){
   // long smeared streaks along the circumference modulate the whole band
   vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
   float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
-  float around = 0.55 + uRimMottle * 1.4 * pow(st, 1.3);
-  float stri = 0.6 + 0.8 * pow(max(snoise(vec3(cos(ang) * 5.0, sin(ang) * 5.0, rho * 70.0 + uTime * 0.4)), 0.0), 0.7);
+  float around = 0.45 + uRimMottle * 1.6 * pow(st, 1.3);
+  float stri = 0.8 + 0.4 * pow(max(snoise(vec3(cos(ang) * 3.0, sin(ang) * 3.0, rho * 70.0 + uTime * 0.4)), 0.0), 0.7);
   rimCol *= around * stri;
   // hot cores go white
   float hot = dot(rimCol, vec3(0.333));
-  rimCol = mix(rimCol, vec3(hot), smoothstep(0.9, 2.0, hot) * 0.6);
+  rimCol = mix(rimCol, vec3(hot), smoothstep(0.6, 1.5, hot) * 0.8);
   vec3 rimTint = mix(vec3(1.0), film, uRimSat * 0.5);
   vec3 rimDetail = uRimFloor * rimTint + uRimNorm * rimCol;
   float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
@@ -191,7 +191,7 @@ void main(){
     float a = 1.0 - dot(R, normalize(uLightDir[i]));
     spec += uLightCol[i] * exp(-a / (uLightSize[i] * uLightSize[i]));
   }
-  spec *= mix(vec3(1.0), film, 0.35) * (0.35 + 0.65 * fres) * uSpecGain;
+  spec *= mix(vec3(1.0), film, 0.05) * (0.35 + 0.65 * fres) * uSpecGain;
 
   // crisp glints: short hot streaks on the rim, sharper and narrower than the rim band
   float glint = 0.0;

@@ -61,23 +61,36 @@ const gridAtTime = (tSec: number, out: Uint16Array) => {
   const a = f - i;
   const o0 = i * GRID_CELLS * 3;
   const o1 = (i + 1) * GRID_CELLS * 3;
-  // interpolate in time, then expand the contrast around the frame's mean per channel
-  // (v' = m * (v / m)^C): the cell medians average the reference's light-and-dark contrast away
+  // interpolate in time, then expand the contrast around the frame's mean luminance
+  // (scale each cell by (Y / mY)^(C-1), so hues are kept): the cell medians average the
+  // reference's light-and-dark contrast away. The outer two rings (the rim light) are then
+  // pulled toward their ring mean so the rim stays lit all the way round.
   const tmp = GRID_TMP;
-  const mean = [0, 0, 0];
+  let mY = 0;
   for (let c = 0; c < GRID_CELLS; c++) {
     for (let k = 0; k < 3; k++) {
-      const v = GRID_LINEAR[o0 + c * 3 + k] * (1 - a) + GRID_LINEAR[o1 + c * 3 + k] * a;
-      tmp[c * 3 + k] = v;
-      mean[k] += v / GRID_CELLS;
+      tmp[c * 3 + k] = GRID_LINEAR[o0 + c * 3 + k] * (1 - a) + GRID_LINEAR[o1 + c * 3 + k] * a;
     }
+    mY += (0.2126 * tmp[c * 3] + 0.7152 * tmp[c * 3 + 1] + 0.0722 * tmp[c * 3 + 2]) / GRID_CELLS;
+  }
+  mY = Math.max(mY, 1e-4);
+  for (let c = 0; c < GRID_CELLS; c++) {
+    const Y = Math.max(0.2126 * tmp[c * 3] + 0.7152 * tmp[c * 3 + 1] + 0.0722 * tmp[c * 3 + 2], 1e-5);
+    const g = Math.pow(Y / mY, LOOK.lightMapContrast - 1);
+    for (let k = 0; k < 3; k++) tmp[c * 3 + k] *= g;
+  }
+  for (let ring = LIGHTGRID_RINGS - 2; ring < LIGHTGRID_RINGS; ring++) {
+    const m = [0, 0, 0];
+    for (let sct = 0; sct < LIGHTGRID_SECTORS; sct++)
+      for (let k = 0; k < 3; k++) m[k] += tmp[(ring * LIGHTGRID_SECTORS + sct) * 3 + k] / LIGHTGRID_SECTORS;
+    for (let sct = 0; sct < LIGHTGRID_SECTORS; sct++)
+      for (let k = 0; k < 3; k++) {
+        const i = (ring * LIGHTGRID_SECTORS + sct) * 3 + k;
+        tmp[i] = tmp[i] * (1 - LOOK.rimEven) + m[k] * LOOK.rimEven;
+      }
   }
   for (let c = 0; c < GRID_CELLS; c++) {
-    for (let k = 0; k < 3; k++) {
-      const m = Math.max(mean[k], 1e-4);
-      const v = m * Math.pow(Math.max(tmp[c * 3 + k], 0) / m, LOOK.lightMapContrast);
-      out[c * 4 + k] = THREE.DataUtils.toHalfFloat(v * LOOK.lightMapGain);
-    }
+    for (let k = 0; k < 3; k++) out[c * 4 + k] = THREE.DataUtils.toHalfFloat(tmp[c * 3 + k] * LOOK.lightMapGain);
     out[c * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
   }
 };

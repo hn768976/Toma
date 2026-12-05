@@ -19,9 +19,9 @@ export const BUBBLE = {
   /** sphere tessellation */
   segments: 256,
   /** surface wobble: displacement along the normal (fraction of radius) */
-  wobbleAmount: 0.008,
+  wobbleAmount: 0.011,
   /** spatial frequency of the wobble noise */
-  wobbleFreq: 0.8,
+  wobbleFreq: 1.05,
   /** how fast the wobble evolves (noise units per second) */
   wobbleSpeed: 0.55,
   /** thin-film thickness range in nanometres (min, max) */
