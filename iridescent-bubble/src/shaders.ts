@@ -1,3 +1,4 @@
+import { LIGHTGRID_RING_EDGES, LIGHTGRID_RINGS } from "./lightgrid";
 /**
  * GLSL for the iridescent bubble (three.js ShaderMaterial, WebGL 2).
  * 3D simplex noise: Ashima Arts / Stefan Gustavson (MIT licence).
@@ -53,6 +54,31 @@ void main(){
 }
 `;
 
+
+/** light-map ring centres (measured radii) and the derived lookups, baked into the GLSL */
+const RING_C = LIGHTGRID_RING_EDGES.slice(0, -1).map((e, i) => (e + LIGHTGRID_RING_EDGES[i + 1]) / 2);
+const NR = LIGHTGRID_RINGS;
+const glslF = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+/** interior light is sampled no further out than this ring centre (the outer two rings are the rim) */
+const INNER_MAX = RING_C[NR - 3];
+/** rim light: midway between the two outer rings */
+const RIM_R = (RING_C[NR - 2] + RING_C[NR - 1]) / 2;
+const GRID_GLSL: string = /* glsl */ `
+const int NR = ${NR};
+const float RC[${NR}] = float[${NR}](${RING_C.map(glslF).join(", ")});
+// measured light map lookup: rm = radius in measured radii, a01 = angle (0 = +x, ccw)
+vec3 gridAt(float rm, float a01) {
+  float v = 0.0;
+  if (rm >= RC[NR - 1]) v = float(NR - 1);
+  else if (rm > RC[0]) {
+    for (int i = 0; i < NR - 1; i++) {
+      if (rm >= RC[i] && rm < RC[i + 1]) v = float(i) + (rm - RC[i]) / (RC[i + 1] - RC[i]);
+    }
+  }
+  return texture2D(uGrid, vec2(a01, (v + 0.5) / float(NR))).rgb;
+}
+`;
+
 export const BUBBLE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uCaustic, uInnerMottle, uInnerTint;
@@ -84,18 +110,7 @@ vec3 thinFilm(float dNm, float cosI) {
   return 1.0 - cos(6.283185307 * opd / lambda);
 }
 
-// measured light map lookup: rm = radius in measured radii, a01 = angle (0 = +x, ccw)
-vec3 gridAt(float rm, float a01) {
-  float c0 = 0.11, c1 = 0.335, c2 = 0.555, c3 = 0.74, c4 = 0.87, c5 = 0.96;
-  float v = rm <= c0 ? 0.0
-          : rm < c1 ? (rm - c0) / (c1 - c0)
-          : rm < c2 ? 1.0 + (rm - c1) / (c2 - c1)
-          : rm < c3 ? 2.0 + (rm - c2) / (c3 - c2)
-          : rm < c4 ? 3.0 + (rm - c3) / (c4 - c3)
-          : rm < c5 ? 4.0 + (rm - c4) / (c5 - c4) : 5.0;
-  return texture2D(uGrid, vec2(a01, (v + 0.5) / 6.0)).rgb;
-}
-
+${GRID_GLSL}
 void main(){
   vec3 V = normalize(-vPosView);
   vec3 N = normalize(vNView);
@@ -110,15 +125,15 @@ void main(){
   vec3 film = thinFilm(dNm, c);
 
   // ---- large-scale light: the measured light map of the reference (src/lightgrid.ts) ----
-  // 6 rings x 16 sectors per frame, interpolated in time on the CPU and bilinearly here.
+  // rings x sectors per frame, interpolated in time on the CPU and bilinearly here.
   // rho is relative to the silhouette; the map is relative to the measured (glow-inclusive)
   // radius, hence uGridScale.
   float a01 = fract(atan(q.y, q.x) / 6.283185307 + 1.0);
   // the interior keeps the inner rings' light right out to the rim; the outer rings (the
   // reference's thin bright rim) light only the rim streaks, so the bright edge stays a set of
   // thin lines instead of being smeared into a wide band
-  vec3 baseIn = gridAt(min(rho * uGridScale, 0.74), a01);
-  vec3 baseRim = gridAt(0.915, a01);
+  vec3 baseIn = gridAt(min(rho * uGridScale, ${glslF(INNER_MAX)}), a01);
+  vec3 baseRim = gridAt(${glslF(RIM_R)}, a01);
 
   // ---- fine structure on top (mean ~1, so the measured light level is kept) ----
   float mottle = 1.0 + uInnerMottle * snoise(vec3(q * 1.1, uTime * 0.5) + vec3(3.1, -1.7, 0.0));
@@ -136,25 +151,33 @@ void main(){
   float wArc = smoothstep(0.5, 0.82, rho) * uArcs;
   innerDetail *= mix(1.0, uArcBase + uArcGain * arcsIn, wArc);
 
-  // rim: a crisp main line plus thinner, broken, wavy arcs just inside it (overlapping film
-  // reflections: the silhouette reads doubled and streaky), long smeared streaks along it
-  vec3 wp = vec3(cos(ang) * 2.6, sin(ang) * 2.6, uTime * 0.25);
-  float w2 = snoise(wp + vec3(7.0, 1.0, 0.0)), w3 = snoise(wp * 1.4 + vec3(-3.0, 5.0, 2.0));
-  float g2 = pow(max(snoise(wp * 1.7 + vec3(1.0, 9.0, 0.0)) + 0.15, 0.0), 1.2) * 1.6;
-  float g3 = pow(max(snoise(wp * 2.1 + vec3(-6.0, 2.0, 3.0)) + 0.05, 0.0), 1.2) * 1.6;
-  float band = exp(-0.5 * pow((rho - uRimPeak) / (uRimWidth * 0.6), 2.0))
-             + 0.85 * g2 * exp(-0.5 * pow((rho - (uRimPeak - 0.03 + 0.012 * w2)) / (uRimWidth * 0.32), 2.0))
-             + 0.6 * g3 * exp(-0.5 * pow((rho - (uRimPeak - 0.065 + 0.018 * w3)) / (uRimWidth * 0.3), 2.0));
-  float arcBand = exp(-0.5 * pow((rho - (uRimPeak - 0.11 + 0.02 * w2)) / (uRimWidth * 0.45), 2.0));
-  float arcs = pow(max(snoise(vec3(cos(ang) * 4.5, sin(ang) * 4.5, uTime * 0.3 - flow + 2.0)), 0.0), 1.4);
-  vec3 rp = vec3(cos(ang) * 3.6, sin(ang) * 3.6, uTime * 0.22 + flow);
+  // rim: a wide band of broken, overlapping streaks (the reference's doubled, streaky film edge).
+  // Five layers at stepped radii inside the silhouette; each wobbles in radius, is gated into
+  // long arc segments and takes its own film colour, so pink, green and cyan flashes alternate
+  // along the band and the hot cores go white.
+  vec3 rimCol = vec3(0.0);
+  for (int k = 0; k < 5; k++) {
+    float fk = float(k);
+    vec3 p = vec3(cos(ang), sin(ang), 0.0) * (1.1 + 0.3 * fk) + vec3(fk * 3.7, -fk * 2.3, uTime * 0.22 + flow * 0.5 + fk * 1.9);
+    float wob = snoise(p + vec3(11.0, 0.0, 0.0));
+    float gate = pow(max(snoise(p) + 0.12, 0.0), 1.1) * 1.8;
+    float r0 = uRimPeak - 0.004 - fk * 0.027 + 0.012 * wob;
+    float wdt = uRimWidth * (0.15 + 0.05 * fk);
+    float line = exp(-0.5 * pow((rho - r0) / wdt, 2.0)) * gate * (1.0 - 0.12 * fk);
+    vec3 col = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, fract(0.37 * fk + 0.5 + 0.35 * wob)), 0.45), uRimSat);
+    rimCol += line * col;
+  }
+  // long smeared streaks along the circumference modulate the whole band
+  vec3 rp = vec3(cos(ang) * 1.6, sin(ang) * 1.6, uTime * 0.22 + flow);
   float st = max(snoise(rp), 0.0) + 0.6 * max(snoise(rp * 2.3 + vec3(4.0, -2.0, 0.0)), 0.0);
-  float around = 0.45 + uRimMottle * 1.8 * pow(st, 1.3);
-  vec3 rimTint = mix(mix(vec3(1.0), film, uRimSat), vec3(1.35), smoothstep(0.6, 1.9, around));
-  float rimStruct = (band + 0.55 * arcBand * arcs) * max(around, 0.05);
-  // the rim zone keeps a floor of the measured light (the soft glassy shoulder) and the streaks
-  // carry the rest; uRimNorm scales the streaks so the zone's mean matches the map
-  vec3 rimDetail = (uRimFloor + uRimNorm * rimStruct) * rimTint;
+  float around = 0.55 + uRimMottle * 1.4 * pow(st, 1.3);
+  float stri = 0.6 + 0.8 * pow(max(snoise(vec3(cos(ang) * 5.0, sin(ang) * 5.0, rho * 70.0 + uTime * 0.4)), 0.0), 0.7);
+  rimCol *= around * stri;
+  // hot cores go white
+  float hot = dot(rimCol, vec3(0.333));
+  rimCol = mix(rimCol, vec3(hot), smoothstep(0.9, 2.0, hot) * 0.6);
+  vec3 rimTint = mix(vec3(1.0), film, uRimSat * 0.5);
+  vec3 rimDetail = uRimFloor * rimTint + uRimNorm * rimCol;
   float wr = smoothstep(uRimZone.x, uRimZone.y, rho);
   vec3 lit = mix(baseIn * innerDetail * uInnerMapGain, baseRim * rimDetail, wr);
 
@@ -168,7 +191,7 @@ void main(){
     float a = 1.0 - dot(R, normalize(uLightDir[i]));
     spec += uLightCol[i] * exp(-a / (uLightSize[i] * uLightSize[i]));
   }
-  spec *= film * fres * uSpecGain;
+  spec *= mix(vec3(1.0), film, 0.35) * (0.35 + 0.65 * fres) * uSpecGain;
 
   // crisp glints: short hot streaks on the rim, sharper and narrower than the rim band
   float glint = 0.0;
@@ -201,6 +224,7 @@ varying vec3 vPosView;
 varying vec3 vNWorld;
 varying vec3 vPosWorld;
 ${NOISE_GLSL}
+${GRID_GLSL}
 void main(){
   vec3 V = normalize(-vPosView);
   vec3 N = normalize(vNView);
@@ -208,7 +232,7 @@ void main(){
   float r = sqrt(1.0 - c * c) * uHaloScale;          // radius in bubble radii
   vec2 q = N.xy;
   float a01 = fract(atan(q.y, q.x) / 6.283185307 + 1.0);
-  vec3 rimLight = texture2D(uGrid, vec2(a01, 4.5 / 6.0)).rgb;
+  vec3 rimLight = gridAt(${glslF(RIM_R)}, a01);
   float ang = atan(q.y, q.x);
   float smear = 0.5 + 0.9 * max(snoise(vec3(cos(ang) * 2.0, sin(ang) * 2.0, uTime * 0.3)), 0.0);
   float f = smoothstep(0.93, 0.99, r) * exp(-max(r - 0.99, 0.0) / uHaloW)

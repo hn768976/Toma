@@ -54,15 +54,28 @@ const GRID_LINEAR: Float32Array = (() => {
 const GRID_CELLS = LIGHTGRID_RINGS * LIGHTGRID_SECTORS;
 
 /** light map at time t (s), linearly interpolated between reference frames, as half floats (RGBA) */
+const GRID_TMP = new Float64Array(GRID_CELLS * 3);
 const gridAtTime = (tSec: number, out: Uint16Array) => {
   const f = Math.min(Math.max(tSec * LIGHTGRID_FPS, 0), LIGHTGRID_FRAMES - 1);
   const i = Math.min(Math.floor(f), LIGHTGRID_FRAMES - 2);
   const a = f - i;
   const o0 = i * GRID_CELLS * 3;
   const o1 = (i + 1) * GRID_CELLS * 3;
+  // interpolate in time, then expand the contrast around the frame's mean per channel
+  // (v' = m * (v / m)^C): the cell medians average the reference's light-and-dark contrast away
+  const tmp = GRID_TMP;
+  const mean = [0, 0, 0];
   for (let c = 0; c < GRID_CELLS; c++) {
     for (let k = 0; k < 3; k++) {
       const v = GRID_LINEAR[o0 + c * 3 + k] * (1 - a) + GRID_LINEAR[o1 + c * 3 + k] * a;
+      tmp[c * 3 + k] = v;
+      mean[k] += v / GRID_CELLS;
+    }
+  }
+  for (let c = 0; c < GRID_CELLS; c++) {
+    for (let k = 0; k < 3; k++) {
+      const m = Math.max(mean[k], 1e-4);
+      const v = m * Math.pow(Math.max(tmp[c * 3 + k], 0) / m, LOOK.lightMapContrast);
       out[c * 4 + k] = THREE.DataUtils.toHalfFloat(v * LOOK.lightMapGain);
     }
     out[c * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
