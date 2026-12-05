@@ -95,7 +95,7 @@ Measured on the build machine (software GL through ANGLE/SwiftShader, no GPU):
 
 | Output | Time per frame | 420 frames |
 | ------ | -------------- | ---------- |
-| 1080p (`--scale=0.5`), measured | ≈ __A1080__ s | ≈ __A1080TOTAL__ |
-| 4K (`--scale=1`), estimated | ≈ __A4K__ s | ≈ __A4KTOTAL__ |
+| 1080p (`--scale=0.5`), measured | ≈ 0.77–0.88 s | ≈ 5.4–6.1 min |
+| 4K (`--scale=1`), estimated from a 10-frame 4K test | ≈ 3–3.6 s | ≈ 21–25 min |
 
 On a machine with a real GPU both are much faster.
