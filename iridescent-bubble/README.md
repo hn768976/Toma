@@ -7,10 +7,14 @@ three.js (WebGL 2) driven entirely by the Remotion frame number. It does not loo
 
 **How the light is made.** The large-scale light is a light map measured from the reference by
 `scripts/measure-lightgrid.py`, stored in `src/lightgrid.ts`. For every reference
-frame it holds the median colour of 6 rings × 16 sectors around the bubble centre: 96 colours,
-a coarse map of where each coloured light falls. Each video frame interpolates it in time and
-paints it onto the sphere by view angle. Everything finer is procedural, on top of it:
-- the rim streaks and broken inner arcs;
+frame it holds the median colour of 9 rings × 24 sectors around the bubble centre: 216 colours,
+a coarse map of where each coloured light falls. The stock watermark of the reference is masked
+out before the medians are taken (it is static, so it is found as the sharp detail in the
+clip's temporal median), so no trace of it reaches the light. Each video frame interpolates the
+map in time, expands its contrast a little (`lightMapContrast`) and paints it onto the sphere
+by view angle. Everything finer is procedural, on top of it:
+- the rim: a wide band of five broken, overlapping streak layers in thin-film colours;
+- the broken inner arcs;
 - the thin-film interference colours and the glints;
 - the caustic streaks and the wobble;
 - bloom and grain.
@@ -77,8 +81,11 @@ viewpoint orbits, and the composition shifts. It is still clearly the same bubbl
 
 - **Colours and light timing:** `src/lightgrid.ts`, the measured light map (sRGB bytes:
   frame × ring × sector × RGB at 25 fps). Recolour all of it at once with `lightMapGain` /
-  `innerMapGain` in `src/look.ts`, or the finish-pass `saturation`. Regenerate it from another
-  clip with `scripts/measure-lightgrid.py` (Python 3 + numpy + Pillow; give it a folder of PNG frames). Its playback speed is `LIGHTGRID_FPS`.
+  `innerMapGain` in `src/look.ts`, its light/dark contrast with `lightMapContrast`, or the finish-pass `saturation`. Regenerate it from another
+  clip with `scripts/measure-lightgrid.py` (Python 3 + numpy + Pillow; give it a folder of PNG frames; the watermark-mask box in the script is specific to the reference clip). Its playback
+  speed is `LIGHTGRID_FPS`.
+- **Rim:** `src/look.ts` → `rimPeak`, `rimWidth` (spacing and width of the five streak layers),
+  `rimStreakGain`, `rimSaturation`, `rimMottle`, `rimZone`, `rimFloor`.
 - **Bubble and film:** `src/config.ts` → `BUBBLE` (wobble, film thickness range, which sets the
   iridescent colours, flow speed, swell over the clip).
 - **Timing:** `src/config.ts` → `TIMING.durationInFrames`.
