@@ -28,9 +28,9 @@ export const LOOK = {
   lightMapContrast: 1.2,
   // the outer two rings (rim light) are pulled this far toward their ring mean, so the rim stays
   // lit all the way round as in the reference
-  rimEven: 0.15,
+  rimEven: 0.0,
   /** soft, smeared sheen under the rim streaks (relative to one streak line) */
-  rimSheen: 0.4,
+  rimSheen: 0.22,
   /** extra gain on the interior (inside the rim zone) */
   innerMapGain: 1.05,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
@@ -45,23 +45,23 @@ export const LOOK = {
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
   rimFloor: 0.38,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
-  rimStreakGain: 4.2,
+  rimStreakGain: 3.4,
   /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
   rimPeak: 0.972,
   rimWidth: 0.05,
   /** iridescence saturation on the rim (0 = white, 1 = full interference colour) */
-  rimSaturation: 0.75,
+  rimSaturation: 0.95,
   /** variation of rim brightness around the circumference */
   rimMottle: 0.85,
   /** reflections of the env lights in the film */
-  specGain: 0.22,
+  specGain: 0.15,
   /** soft fringe outside the edge (additive shell): shell size (bubble radii), fall-off width
    * outside the silhouette (bubble radii) and gain on the measured rim light */
   haloScale: 1.08,
   haloWidth: 0.025,
   haloGain: 0.25,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
-  glintGain: 0.6,
+  glintGain: 0.4,
   /** how much the film colour tints the glints (0 = pure white) */
   glintTint: 0.3,
   /** bloom (UnrealBloomPass on half-float targets) */
