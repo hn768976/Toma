@@ -103,10 +103,10 @@ These were measured in the build sandbox, which has 4 vCPUs and no GPU (SwiftSha
 
 | | Per frame | Whole video |
 | --- | --- | --- |
-| 1080p (`--scale=0.5`), V1 | RENDER_V1 | |
-| 1080p (`--scale=0.5`), V2 | RENDER_V2 | |
-| 4K (`--scale=1`), measured single frame | RENDER_4K | |
-| 4K estimate for the full video | | EST_4K |
+| 1080p (`--scale=0.5`), V1 | 0.37 s | 2.4 min (143 s, 390 frames) |
+| 1080p (`--scale=0.5`), V2 | 0.34 s | 2.2 min (134 s) |
+| 4K (`--scale=1`), measured | 1.75 s (20-frame 4K render: 37 s; one `remotion still`: 5 s including start-up) | |
+| 4K estimate for the full video | | about 11 min per version |
 
 A machine with a GPU will be much faster.
 

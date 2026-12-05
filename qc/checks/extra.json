@@ -2,41 +2,45 @@
  "01-V1-frost-mist": {
   "ref_frames": 750,
   "ref_dur": 25.031,
-  "loop": "Not applicable: the reference does not loop (analysis, section 1). Last-to-first mean diff 11.86 grey levels.",
+  "loop": "Not applicable: the reference does not loop (section 1). Last-to-first mean diff 11.86 grey levels.",
   "loop_ok": null,
   "determinism": "frame 375: cold still = frame from a warm sequence render, byte-identical (0 differing pixels)",
   "determinism_ok": true,
-  "banding_note": "no visible steps at \u00d74",
-  "contact_note": ""
+  "banding_note": "no steps: the ice texture and grain cover every area",
+  "contact_note": "",
+  "banding_ok": true
  },
  "02-V2-frost-mist": {
   "ref_frames": 750,
   "ref_dur": 25.031,
-  "loop": "Not applicable: the reference does not loop (analysis, section 1). Last-to-first mean diff 0.00 grey levels.",
+  "loop": "Not applicable: the reference does not loop (section 1). Last-to-first mean diff 10.75 grey levels.",
   "loop_ok": null,
   "determinism": "frame 375: cold still = frame from a warm sequence render, byte-identical (0 differing pixels)",
   "determinism_ok": true,
-  "banding_note": "no visible steps at \u00d74",
-  "contact_note": ""
+  "banding_note": "no steps: the ice texture and grain cover every area",
+  "contact_note": "",
+  "banding_ok": true
  },
  "03-V1-data-grid": {
   "ref_frames": 390,
   "ref_dur": 13.013,
-  "loop": "`LoopCheck-data-grid` (frame 390) vs frame 0: pixel-identical, 0 differing pixels",
+  "loop": "`LoopCheck-data-grid` (frame 390) vs frame 0: pixel-identical (0 differing pixels)",
   "loop_ok": true,
   "determinism": "frame 195: cold still = frame from a warm sequence render, byte-identical (0 differing pixels)",
   "determinism_ok": true,
-  "banding_note": "no visible steps at \u00d74",
-  "contact_note": ""
+  "banding_note": "faint 1-LSB rings in the smooth sky glow, much reduced by the static \u00b11/255 dither (8-bit H.264 limit; not visible at normal levels)",
+  "contact_note": "(13 tiles; the last two slots of the 5\u00d73 sheet are empty)",
+  "banding_ok": null
  },
  "04-V2-data-grid": {
   "ref_frames": 390,
   "ref_dur": 13.013,
-  "loop": "Same loop code as V1 (only the camera differs); encoded last-to-first mean diff 1.05, a normal one-frame step",
+  "loop": "Same loop code as V1 (only the camera differs); encoded last-to-first mean diff 1.07 grey levels, the size of one frame step",
   "loop_ok": true,
   "determinism": "frame 195: cold still = frame from a warm sequence render, byte-identical (0 differing pixels)",
   "determinism_ok": true,
-  "banding_note": "no visible steps at \u00d74",
-  "contact_note": ""
+  "banding_note": "faint 1-LSB rings in the smooth sky glow, much reduced by the static \u00b11/255 dither (8-bit H.264 limit; not visible at normal levels)",
+  "contact_note": "(13 tiles; the last two slots of the 5\u00d73 sheet are empty)",
+  "banding_ok": null
  }
 }
