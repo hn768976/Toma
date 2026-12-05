@@ -7,5 +7,9 @@ refs/
 */.claude/
 */skills-lock.json
 node_modules/
-out/
+out/*
+# the delivered videos; the two frost-mist ones are over GitHub's 100 MB file limit, so each is
+# stored in two parts (rejoin: cat out/01-V1-frost-mist.mp4.part-* > out/01-V1-frost-mist.mp4)
+!out/0[3-4]-*.mp4
+!out/0[1-2]-*.mp4.part-*
 __pycache__/
