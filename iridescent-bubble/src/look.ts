@@ -25,18 +25,18 @@ export const LOOK = {
   /** measured light map (src/lightgrid.ts): overall gain on the measured light */
   lightMapGain: 1.0,
   // contrast expansion of the measured light map around each frame's mean (1 = as measured)
-  lightMapContrast: 1.2,
+  lightMapContrast: 1.1,
   // the outer two rings (rim light) are pulled this far toward their ring mean, so the rim stays
   // lit all the way round as in the reference
   rimEven: 0.0,
   /** soft, smeared sheen under the rim streaks (relative to one streak line) */
-  rimSheen: 0.22,
+  rimSheen: 0.16,
   /** colour bias of the rim streaks (the reference's rim is mostly cyan, teal and white) */
-  rimHue: [0.8, 1.04, 1.08] as [number, number, number],
+  rimHue: [0.72, 1.05, 1.1] as [number, number, number],
   /** colour of the soft fringe outside the silhouette */
   haloTint: [0.75, 1.0, 1.12] as [number, number, number],
   /** fine glitter of small bright glints along the rim band */
-  rimGlitter: 0.0,
+  rimGlitter: 1.0,
   /** extra gain on the interior (inside the rim zone) */
   innerMapGain: 1.12,
   /** silhouette radius / measured radius (the map's radius includes the edge glow) */
@@ -51,7 +51,7 @@ export const LOOK = {
   /** share of the measured rim light that stays smooth (the rest is carried by the streaks) */
   rimFloor: 0.38,
   /** gain of the rim streak structure (sets the rim zone's mean against the measured light) */
-  rimStreakGain: 3.4,
+  rimStreakGain: 3.8,
   /** rim streaks: peak position and width (rho = sin of view angle, 1 = silhouette) */
   rimPeak: 0.972,
   rimWidth: 0.05,
@@ -65,7 +65,7 @@ export const LOOK = {
    * outside the silhouette (bubble radii) and gain on the measured rim light */
   haloScale: 1.08,
   haloWidth: 0.025,
-  haloGain: 0.25,
+  haloGain: 0.14,
   /** crisp rim glints (config GLINTS): overall gain (linear, >1 clips to white) */
   glintGain: 0.5,
   /** how much the film colour tints the glints (0 = pure white) */

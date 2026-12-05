@@ -165,7 +165,7 @@ void main(){
     float wander = snoise(ca * 0.8 + vec3(fk * 2.9, -fk * 1.7, uTime * 0.15 + fk * 2.1));
     float gate = pow(max(snoise(ca * 1.2 + vec3(-fk * 3.3, fk * 4.1, uTime * 0.2 + flow * 0.5)) + 0.12 - 0.03 * fk, 0.0), 1.2) * 2.4;
     float r0 = uRimPeak + 0.008 - fk * 0.022 + 0.02 * wander;
-    float wdt = uRimWidth * (0.1 + 0.03 * fk);
+    float wdt = uRimWidth * (0.08 + 0.025 * fk);
     float line = exp(-0.5 * pow((rho - r0) / wdt, 2.0)) * gate * (k < 5 ? 1.0 - 0.1 * fk : 0.25);
     vec3 col = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, fract(0.37 * fk + 0.5 + 0.4 * wander)), 0.45), uRimSat);
     float fine = 0.55 + 0.9 * pow(max(snoise(vec3(ca.xy * 4.0, rho * 90.0 + fk * 7.0 + uTime * 0.3)), 0.0), 0.8);
@@ -179,8 +179,8 @@ void main(){
   vec3 sheen = uRimSheen * exp(-0.5 * pow((rho - (uRimPeak - 0.035)) / 0.03, 2.0)) * sheenCol;
   // glitter: many small, elongated bright glints along the band (the reference's sparkly, caustic
   // rim). High-frequency noise stretched along the circle, kept only at its peaks.
-  float gl1 = snoise(vec3(cos(ang) * 9.0, sin(ang) * 9.0, rho * 55.0 + uTime * 0.9));
-  float gl2 = snoise(vec3(cos(ang) * 14.0, sin(ang) * 14.0, rho * 80.0 - uTime * 1.3 + 9.0));
+  float gl1 = snoise(vec3(cos(ang) * 6.0, sin(ang) * 6.0, rho * 75.0 + uTime * 0.9));
+  float gl2 = snoise(vec3(cos(ang) * 9.0, sin(ang) * 9.0, rho * 110.0 - uTime * 1.3 + 9.0));
   float glit = pow(max(gl1, 0.0), 3.0) + 0.7 * pow(max(gl2, 0.0), 3.0);
   float glBand = smoothstep(0.86, 0.92, rho) * (1.0 - smoothstep(0.985, 1.0, rho));
   vec3 glitCol = mix(vec3(1.0), thinFilm(mix(uFilm.x, uFilm.y, 0.5 + 0.5 * gl2), 0.5), 0.35);
