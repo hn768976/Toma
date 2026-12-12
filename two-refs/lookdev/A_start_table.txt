@@ -2,28 +2,28 @@ measure                            ref      mine      diff
 lum_p1                            0.00      0.00      0.0%
 lum_p5                            0.00      0.00      0.0%
 lum_p50                           0.00      0.00      0.0%
-lum_p95                          12.58     13.25      5.3%
-lum_p99                          36.42     48.55     33.3%
-pct_above90                       0.07      0.02    -69.1%
-pct_below5                       88.86     89.69      0.9%
-mean_lum                          2.18      2.27      4.1%
-mean_sat                         81.77     82.05      0.4%
+lum_p95                          12.58     11.70     -7.0%
+lum_p99                          36.42     40.23     10.5%
+pct_above90                       0.07      0.02    -78.0%
+pct_below5                       88.86     89.33      0.5%
+mean_lum                          2.18      2.08     -4.6%
+mean_sat                         81.77     82.63      1.1%
 hue_shadow                       187.4     184.7       2.7 deg
-frac_shadow                      10.47      8.68    -17.1%
-hue_mid                          180.8     183.6      -2.8 deg
-frac_mid                          4.01      3.67     -8.3%
-hue_high                         177.9     179.4      -1.4 deg
-frac_high                         1.03      1.62     57.0%
+frac_shadow                      10.47     10.51      0.4%
+hue_mid                          180.8     182.9      -2.1 deg
+frac_mid                          4.01      3.45    -14.0%
+hue_high                         177.9     176.3       1.6 deg
+frac_high                         1.03      1.18     14.8%
 glow_r50                          0.52      0.78     50.0%
-glow_r25                          2.60      3.39     30.0%
+glow_r25                          2.60      1.82    -30.0%
 glow_r10                          7.68      6.51    -15.3%
 contrast_top                      0.00      0.00      0.0%
 mean_top                          0.03      0.00    -99.6%
-contrast_mid                     30.66     37.24     21.5%
-mean_mid                          7.23      7.27      0.6%
+contrast_mid                     30.66     30.78      0.4%
+mean_mid                          7.23      6.92     -4.2%
 contrast_bot                      0.39      0.31    -21.3%
-mean_bot                          0.07      0.32    373.3%
-grain_std                         1.95      2.31     18.4%
-grain_std_black                   0.35      0.71    105.6%
-detail_lapvar                    95.17     80.56    -15.4%
+mean_bot                          0.07      0.07      1.0%
+grain_std                         1.95      2.19     12.1%
+grain_std_black                   0.35      0.39     12.0%
+detail_lapvar                    95.17     65.83    -30.8%
 vignette_corner_over_centre       0.00      0.00      0.0%
