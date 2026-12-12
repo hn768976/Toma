@@ -1,0 +1,29 @@
+measure                            ref      mine      diff
+lum_p1                            2.02      2.41     19.4%
+lum_p5                            4.27      6.26     46.6%
+lum_p50                          16.49     13.71    -16.8%
+lum_p95                          27.42     30.62     11.7%
+lum_p99                          31.91     34.38      7.7%
+pct_above90                       0.00      0.00      0.0%
+pct_below5                        7.11      3.93    -44.7%
+mean_lum                         15.90     15.49     -2.6%
+mean_sat                         64.68     61.93     -4.3%
+hue_shadow                       202.7     202.0       0.7 deg
+frac_shadow                      30.33     34.51     13.8%
+hue_mid                          203.8     203.8       0.0 deg
+frac_mid                         63.50     59.54     -6.2%
+hue_high                         205.2     204.7       0.5 deg
+frac_high                         0.26      0.65    146.4%
+glow_r50                          6.90      8.72     26.4%
+glow_r25                         34.64     28.52    -17.7%
+glow_r10                         51.04     52.08      2.0%
+contrast_top                     14.91     19.60     31.4%
+mean_top                         16.33     10.41    -36.2%
+contrast_mid                     19.48     23.41     20.2%
+mean_mid                         20.38     18.42     -9.6%
+contrast_bot                     22.90     21.81     -4.8%
+mean_bot                         11.69     18.10     54.9%
+grain_std                         0.46      0.73     59.2%
+grain_std_black                   0.46      0.00   -100.0%
+detail_lapvar                     1.84      5.15    179.8%
+vignette_corner_over_centre       0.69      0.70      1.6%
