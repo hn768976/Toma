@@ -7,11 +7,11 @@ export const LOOK = {
 	grainFloor: 0.004,
 	dither: 1.0,
 	// scene controls
-	lightGain: 1.4, // overall strength of the sky light on the clouds
+	lightGain: 1.55, // overall strength of the sky light on the clouds
 	ambient: 0.02, // light that reaches the clouds regardless of the light field
 	cloudContrast: 1.12,
 	cloudDetail: 0.25, // fine-scale (texture) detail amount
 	haze: 0.085, // lifted mist between cloud layers
 	rainGain: 0.27,
-	hotGain: 0.24,
+	hotGain: 0.5,
 };

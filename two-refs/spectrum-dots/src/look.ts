@@ -7,7 +7,7 @@ export const LOOK = {
 	grainFloor: 0.03, // grain fades to nothing below this luminance: the black stays exactly #000000
 	dither: 1.0,
 	// scene (intensity) controls
-	haze: 0.1, // soft vertical haze/reflection around the centre line
+	haze: 0.06, // soft vertical haze/reflection around the centre line
 	pillarGain: 1.0,
 	trailGain: 1.7,
 	bokehGain: 1.5,

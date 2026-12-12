@@ -14,7 +14,7 @@ export const RAIN_COLOR = '#5f8199';
 
 /** Moving light behind the clouds (sheet lightning / sky glow). x,y,rx,ry are fractions of the frame. keys: [seconds, strength]. */
 export const LIGHTS = [
-	{name: 'left-low', x: 0.06, y: 0.7, rx: 0.6, ry: 0.55, keys: [[0, 0.8], [4, 0.72], [8, 0.62], [12, 0.5], [18, 0.4], [24, 0.5], [30, 0.7]]},
+	{name: 'left-low', x: 0.06, y: 0.55, rx: 0.6, ry: 0.55, keys: [[0, 0.8], [4, 0.72], [8, 0.62], [12, 0.5], [18, 0.4], [24, 0.5], [30, 0.7]]},
 	{name: 'right-mid', x: 1.02, y: 0.44, rx: 0.55, ry: 0.2, keys: [[0, 0.1], [8, 0.35], [14, 0.6], [20, 0.75], [26, 0.95], [30, 1.0]]},
 	{name: 'centre-low', x: 0.55, y: 0.95, rx: 0.5, ry: 0.35, keys: [[0, 0.5], [6, 0.4], [10, 0.35], [18, 0.3], [24, 0.25], [30, 0.4]]},
 ] as const;

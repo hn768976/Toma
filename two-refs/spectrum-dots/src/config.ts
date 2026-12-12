@@ -14,7 +14,7 @@ export const GEOMETRY = {
 	lineX1: 758,
 	wave2Y: 217, // thin upper curve
 	bokehCell: 20, // size of the grid cell that holds one floating particle
-	bokehChance: 0.2, // probability a cell has a particle
+	bokehChance: 0.34, // probability a cell has a particle
 };
 
 /** Timing beats (frames @30fps), measured on the reference. */
@@ -22,8 +22,8 @@ export const TIMING = {
 	stepFrame: 296, // the whole spectrum brightens abruptly here (9.87 s)
 	endFrame: 594, // ...and drops back for the last 6 frames
 	rampInFrames: 24, // soft fade-in at the very start (reference starts slightly dimmer)
-	gainBase: 1.2,
-	gainBoost: 1.62, // = 1.35 x base (measured step at frame 296)
+	gainBase: 1.72,
+	gainBoost: 2.32, // = 1.35 x base (measured step at frame 296)
 };
 
 /** Colour ramps: intensity (0..~2) -> colour. stops are the intensities at which C1..C4 are reached. */
@@ -31,7 +31,7 @@ export type Palette = {name: string; c1: string; c2: string; c3: string; c4: str
 
 export const PALETTES: Record<'teal' | 'ember', Palette> = {
 	// Version 1: matches the reference (hue 178-187 deg, ~80% saturation)
-	teal: {name: 'teal', c1: '#0a3a3e', c2: '#2aa6a4', c3: '#6fdad7', c4: '#c6fffa', stops: [0.14, 0.5, 1.0, 1.5]},
+	teal: {name: 'teal', c1: '#0a3a3e', c2: '#2aa89f', c3: '#6fdbd0', c4: '#c6fffa', stops: [0.14, 0.5, 1.0, 1.5]},
 	// Version 2: same design, different palette: magenta -> rose -> peach -> warm white (luminance-matched to the teal ramp)
 	ember: {name: 'ember', c1: '#8f0a5a', c2: '#ff5a95', c3: '#ffa872', c4: '#fff1d4', stops: [0.14, 0.5, 1.0, 1.5]},
 };
