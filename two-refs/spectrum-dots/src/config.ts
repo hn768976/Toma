@@ -32,6 +32,6 @@ export type Palette = {name: string; c1: string; c2: string; c3: string; c4: str
 export const PALETTES: Record<'teal' | 'ember', Palette> = {
 	// Version 1: matches the reference (hue 178-187 deg, ~80% saturation)
 	teal: {name: 'teal', c1: '#0a3a3e', c2: '#2aa6a4', c3: '#6fdad7', c4: '#c6fffa', stops: [0.14, 0.5, 1.0, 1.5]},
-	// Version 2: same design, different palette: deep violet -> magenta -> amber -> warm white
-	ember: {name: 'ember', c1: '#2e0a46', c2: '#c2185b', c3: '#ff8a30', c4: '#fff0d0', stops: [0.14, 0.5, 1.0, 1.5]},
+	// Version 2: same design, different palette: magenta -> rose -> peach -> warm white (luminance-matched to the teal ramp)
+	ember: {name: 'ember', c1: '#8f0a5a', c2: '#ff5a95', c3: '#ffa872', c4: '#fff1d4', stops: [0.14, 0.5, 1.0, 1.5]},
 };

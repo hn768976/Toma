@@ -6,7 +6,7 @@ t = json.load(open(f'{ROOT}/work/timings.json'))  # per-frame seconds measured a
 tpl = open(f'{ROOT}/scripts/readme-template.md').read()
 PROJ = {
  'spectrum-dots': dict(frames=600, seconds=20, scene='SpectrumScene',
-   v2='the colour palette (teal → violet / magenta / amber; same ramp structure, same intensities)',
+   v2='the colour palette (teal → magenta / rose / peach; luminance-matched to the teal ramp)',
    why='The reference is a flat, single-hue light graphic on pure black, so there is no depth or scene for a camera change to act on; the colour ramp is the one thing that visibly changes the whole piece at a glance while leaving the dot-matrix design, timing and brightness structure identical.',
    table='| Colours (the two palettes: `teal` = V1, `ember` = V2) | `src/config.ts` → `PALETTES` |\n| Column count / pitch, centre line, particle density | `src/config.ts` → `GEOMETRY` |\n| Timing (brightness step at 9.87 s, drop at 19.8 s, fade-in) | `src/config.ts` → `TIMING` |'),
  'storm-rain': dict(frames=900, seconds=30, scene='StormScene',
