@@ -7,7 +7,7 @@ export const REF_TO_COMP = 5;
 
 /** Colour ramp for cloud brightness (0..~1.4): measured hex values of the reference (shadow, mid, light, highlight, lightning). */
 export const CLOUD_RAMP = {
-	stops: [0.0, 0.22, 0.5, 0.78, 1.0, 1.4] as number[],
+	stops: [0.0, 0.22, 0.5, 0.78, 1.0, 2.6] as number[],
 	colors: ['#00050a', '#08171f', '#142733', '#294558', '#38607c', '#86a4f2'],
 };
 export const RAIN_COLOR = '#5f8199';

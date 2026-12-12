@@ -126,10 +126,10 @@ void main() {
 		hot += exp(-dot(d, d));
 	}
 	float flick = 0.85 + 0.15 * sin(t * 13.0) * sin(t * 5.3 + 1.0);
-	B += uHotGain * uHot * flick * hot * (0.25 + 0.9 * dens) * 0.9;
+	float hotI = uHotGain * uHot * flick * hot * (0.25 + 0.9 * dens);
 	B += uHaze * (1.0 - dens) * L;
 	{ vec2 dv = (uv - uVoidP.xy) / uVoidP.zw; B *= 1.0 - uVoid * exp(-dot(dv, dv)); } // dark void
-	vec3 col = ramp(B);
+	vec3 col = ramp(B) + hotI * vec3(0.30, 0.42, 0.80); // periwinkle lightning hot spots
 
 	// ---- rain (three depth layers)
 	float r = 0.0;
