@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef} from 'react';
-import {useCurrentFrame, useVideoConfig} from 'remotion';
+import {continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
 import {POST_FRAG, VERT} from './post';
 
 export type UniformValue = number | number[];
@@ -162,6 +162,11 @@ export const GLScene: React.FC<{
 		setUniforms(gl, postProg, {...common, ...postUniforms});
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 		gl.finish();
+		// Force the software-GL pipeline to complete, then hold the render until the browser has presented the
+		// canvas (two animation frames). rAF is used only to wait for presentation: it never drives visuals.
+		gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+		const handle = delayRender('present canvas', {timeoutInMilliseconds: 60000});
+		requestAnimationFrame(() => requestAnimationFrame(() => continueRender(handle)));
 	}, [frame, width, height, fps, sceneFrag, sceneUniforms, postUniforms]);
 
 	useLayoutEffect(
