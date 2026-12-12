@@ -17,17 +17,19 @@ npm ci
 
 Remotion normally downloads its own browser. If your machine cannot, add `--browser-executable=/path/to/chromium` to the commands below.
 
+**Always render with `--concurrency=1`.** With software WebGL (headless, no GPU) several parallel browser tabs occasionally produce a half-drawn frame; one tab at a time is deterministic and not slower (the shader is the bottleneck, not the encoder). With a real GPU you can raise it.
+
 ## Render (4K, full quality)
 
 ```bash
-npx remotion render V1-{{NAME}} out/V1-{{NAME}}-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
-npx remotion render V2-{{NAME}} out/V2-{{NAME}}-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V1-{{NAME}} out/V1-{{NAME}}-4k.mp4 --codec=h264 --scale=1 --gl=angle --concurrency=1 --crf=16 --pixel-format=yuv420p
+npx remotion render V2-{{NAME}} out/V2-{{NAME}}-4k.mp4 --codec=h264 --scale=1 --gl=angle --concurrency=1 --crf=16 --pixel-format=yuv420p
 ```
 
 ## Render (1080p, what the delivered MP4s are)
 
 ```bash
-npx remotion render V1-{{NAME}} out/V1-{{NAME}}-1080p.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V1-{{NAME}} out/V1-{{NAME}}-1080p.mp4 --codec=h264 --scale=0.5 --gl=angle --concurrency=1 --crf=16 --pixel-format=yuv420p
 ```
 
 Single frame, e.g. a 4K PNG of frame 150: `npx remotion still V1-{{NAME}} out/f150.png --frame=150 --scale=1 --gl=angle`

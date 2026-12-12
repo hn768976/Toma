@@ -104,17 +104,22 @@ export const GLScene: React.FC<{
 }> = ({sceneFrag, sceneUniforms, postUniforms, frameOffset = 0, fps}) => {
 	const frame = useCurrentFrame() + frameOffset;
 	const {width, height} = useVideoConfig();
-	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const canvasRef = useRef<HTMLCanvasElement>(null); // visible 2D canvas
+	const glCanvasRef = useRef<HTMLCanvasElement | null>(null); // off-screen WebGL canvas
 	const ctxRef = useRef<Ctx | null>(null);
 
 	useLayoutEffect(() => {
-		const canvas = canvasRef.current!;
+		const out = canvasRef.current!;
 		const dpr = window.devicePixelRatio || 1;
 		const w = Math.round(width * dpr);
 		const h = Math.round(height * dpr);
-		if (canvas.width !== w || canvas.height !== h) {
+		if (!glCanvasRef.current) glCanvasRef.current = document.createElement('canvas');
+		const canvas = glCanvasRef.current;
+		if (canvas.width !== w || canvas.height !== h || out.width !== w || out.height !== h) {
 			canvas.width = w;
 			canvas.height = h;
+			out.width = w;
+			out.height = h;
 			ctxRef.current = null;
 		}
 		if (!ctxRef.current) {
@@ -165,6 +170,10 @@ export const GLScene: React.FC<{
 		// Force the software-GL pipeline to complete, then hold the render until the browser has presented the
 		// canvas (two animation frames). rAF is used only to wait for presentation: it never drives visuals.
 		gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+		// Synchronous copy into the visible 2D canvas: the page never shows a half-presented WebGL surface.
+		const c2d = out.getContext('2d', {alpha: false})!;
+		c2d.imageSmoothingEnabled = false;
+		c2d.drawImage(canvas, 0, 0);
 		const handle = delayRender('present canvas', {timeoutInMilliseconds: 60000});
 		requestAnimationFrame(() => requestAnimationFrame(() => continueRender(handle)));
 	}, [frame, width, height, fps, sceneFrag, sceneUniforms, postUniforms]);
