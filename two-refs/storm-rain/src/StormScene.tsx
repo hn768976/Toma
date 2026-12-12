@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill, interpolate} from 'remotion';
 import {GLScene, hex, type Uniforms} from './gl/GLScene';
 import {HASH_GLSL} from './gl/post';
-import {CLOUD_RAMP, COMP, HOT, LIGHTS, RAIN, RAIN_COLOR, REF_TO_COMP, WIND} from './config';
+import {CLOUD_RAMP, COMP, HOT, LIGHTS, RAIN, RAIN_COLOR, REF_TO_COMP, VOID, WIND} from './config';
 import {LOOK} from './look';
 
 /**
@@ -18,6 +18,8 @@ uniform float uTime;
 uniform float uRoll;       // camera roll in radians (Version 2)
 uniform vec4 uLight[3];    // x, y, rx, ry (fractions of frame)
 uniform vec3 uLightS;      // strengths
+uniform vec4 uVoidP;       // x, y, rx, ry of the dark void
+uniform float uVoid;       // void strength
 uniform float uHot;        // lightning hot-spot strength
 uniform vec3 uHotSpot[3];  // x, y, radius (reference px)
 uniform float uDensity;    // rain slot density
@@ -72,7 +74,7 @@ float rainLayer(vec2 p, float t, vec4 pl, vec3 pm, float seed){
 	const float SPAN = 760.0;
 	for (int dc = -1; dc <= 1; dc++) {
 		int c = c0 + dc;
-		for (int j = 0; j < 5; j++) {
+		for (int j = 0; j < 4; j++) {
 			int key = c * 7 + j + int(seed) * 100003;
 			float L = lenMin + (lenMax - lenMin) * rnd(key, 2);
 			float sp = speed * (0.88 + 0.24 * rnd(key, 3));
@@ -105,7 +107,7 @@ void main() {
 	vec2 uv = p / vec2(768.0, 432.0);
 
 	// ---- clouds
-	vec2 q = vec2((p.x - uWind * t) / 215.0, p.y / 80.0);
+	vec2 q = vec2((p.x - uWind * t) / 320.0, p.y / 105.0);
 	vec2 w1 = vec2(fbm(q * 0.8 + vec2(3.1, 1.7) + vec2(uWarp * t, 0.0), 4), fbm(q * 0.8 + vec2(8.3, 2.8) - vec2(0.0, uWarp * t), 4));
 	float base = fbm(q + 0.5 * (w1 - 0.5), 5);
 	float fr = fbm(q * vec2(2.6, 3.4) + 1.2 * (w1 - 0.5) + vec2(40.0, 7.0), 5);
@@ -126,6 +128,7 @@ void main() {
 	float flick = 0.85 + 0.15 * sin(t * 13.0) * sin(t * 5.3 + 1.0);
 	B += uHotGain * uHot * flick * hot * (0.25 + 0.9 * dens) * 0.9;
 	B += uHaze * (1.0 - dens) * L;
+	{ vec2 dv = (uv - uVoidP.xy) / uVoidP.zw; B *= 1.0 - uVoid * exp(-dot(dv, dv)); } // dark void
 	vec3 col = ramp(B);
 
 	// ---- rain (three depth layers)
@@ -165,6 +168,7 @@ export const StormScene: React.FC<{rollDeg?: number; frameOffset?: number}> = ({
 			uContrast: LOOK.cloudContrast,
 			uRoll: (rollDeg * Math.PI) / 180,
 			uLight: LIGHTS.flatMap((l) => [l.x, l.y, l.rx, l.ry]),
+			uVoidP: [VOID.x, VOID.y, VOID.rx, VOID.ry],
 		};
 		return (frame: number, fps: number): Uniforms => {
 			const t = frame / fps;
@@ -172,6 +176,7 @@ export const StormScene: React.FC<{rollDeg?: number; frameOffset?: number}> = ({
 				...static_,
 				uLightS: LIGHTS.map((l) => keyed(l.keys as unknown as number[][], t)),
 				uHot: keyed(HOT.keys, t),
+				uVoid: keyed(VOID.keys, t),
 				uDensity: keyed(RAIN.densityKeys, t),
 			};
 		};

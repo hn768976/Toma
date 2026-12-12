@@ -13,8 +13,8 @@ export const GEOMETRY = {
 	lineX0: 5, // the bright centre line starts/ends slightly inside the frame
 	lineX1: 758,
 	wave2Y: 217, // thin upper curve
-	bokehCell: 16, // size of the grid cell that holds one floating particle
-	bokehChance: 0.34, // probability a cell has a particle
+	bokehCell: 20, // size of the grid cell that holds one floating particle
+	bokehChance: 0.2, // probability a cell has a particle
 };
 
 /** Timing beats (frames @30fps), measured on the reference. */
@@ -22,8 +22,8 @@ export const TIMING = {
 	stepFrame: 296, // the whole spectrum brightens abruptly here (9.87 s)
 	endFrame: 594, // ...and drops back for the last 6 frames
 	rampInFrames: 24, // soft fade-in at the very start (reference starts slightly dimmer)
-	gainBase: 0.95,
-	gainBoost: 1.28, // = 1.35 x base (measured step at frame 296)
+	gainBase: 1.2,
+	gainBoost: 1.62, // = 1.35 x base (measured step at frame 296)
 };
 
 /** Colour ramps: intensity (0..~2) -> colour. stops are the intensities at which C1..C4 are reached. */
