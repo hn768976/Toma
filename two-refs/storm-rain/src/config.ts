@@ -33,12 +33,12 @@ export const WIND = {cloudSpeed: 13, warpSpeed: 0.035}; // reference px per seco
 /** Rain: three depth layers. width = column pitch, len = streak length range (reference px), speed = px/s. */
 export const RAIN = {
 	layers: [
-		{width: 4, lenMin: 20, lenMax: 38, speed: 760, sigma: 0.55, amp: 0.55},
-		{width: 9, lenMin: 42, lenMax: 78, speed: 1000, sigma: 0.95, amp: 0.8},
-		{width: 15, lenMin: 62, lenMax: 112, speed: 1300, sigma: 1.3, amp: 1.0},
+		{width: 4, lenMin: 20, lenMax: 38, speed: 760, sigma: 0.8, amp: 0.55},
+		{width: 9, lenMin: 42, lenMax: 78, speed: 1000, sigma: 1.2, amp: 0.8},
+		{width: 15, lenMin: 62, lenMax: 112, speed: 1300, sigma: 1.6, amp: 1.0},
 	],
 	/** fraction of streak slots active: ramps up as the storm starts, then holds (seconds) */
-	densityKeys: [[0, 0], [1.5, 0], [4, 0.06], [7, 0.35], [11, 0.75], [30, 1.0]] as number[][],
+	densityKeys: [[0, 0], [1.5, 0], [4, 0.06], [7, 0.35], [11, 0.62], [30, 0.8]] as number[][],
 };
 
 /** Version 2: the one change is the camera angle: a roll of this many degrees (rain falls along the tilted axis). */

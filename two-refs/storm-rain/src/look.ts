@@ -12,6 +12,6 @@ export const LOOK = {
 	cloudContrast: 1.12,
 	cloudDetail: 0.25, // fine-scale (texture) detail amount
 	haze: 0.085, // lifted mist between cloud layers
-	rainGain: 0.27,
+	rainGain: 0.2,
 	hotGain: 0.5,
 };
