@@ -1,0 +1,16 @@
+node_modules/
+out/
+build/
+# installed agent skills (reinstall with `npx remotion skills add` / `npx skills add CloudAI-X/threejs-skills`)
+robot-holotable/.agents/
+robot-holotable/.claude/
+microbe-drift/.agents/
+microbe-drift/.claude/
+# intermediate look-dev rounds and scratch QC renders
+*/lookdev/round*/
+*/lookdev/round*.txt
+work/refs/
+work/qc/determinism/
+work/qc/frames/
+work/qc/*.png
+work/qc/*.log

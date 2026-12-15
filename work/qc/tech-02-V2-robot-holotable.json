@@ -1,0 +1,34 @@
+{
+ "video": {
+  "width": 1920,
+  "height": 1080,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "frames": 300,
+  "duration": 10.0,
+  "audio_streams": 0
+ },
+ "ref": {
+  "width": 898,
+  "height": 506,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "frames": 300,
+  "duration": 10.004,
+  "audio_streams": 1
+ },
+ "decode_errors": "",
+ "scan": {
+  "frames_scanned": 300,
+  "min_mean": 57.983890533447266,
+  "max_mean": 83.43722534179688,
+  "black_frames": 0,
+  "frozen_pairs(diff<0.05)": 0,
+  "min_interframe_diff": 0.2593750059604645,
+  "median_interframe_diff": 1.073472261428833,
+  "max_brightness_jump": 1.071807861328125,
+  "median_brightness_jump": 0.10993194580078125
+ }
+}
