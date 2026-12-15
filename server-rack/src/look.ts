@@ -4,13 +4,13 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 0.84,
+    exposure: 0.72,
     toneMapping: "agx",
     bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.55, radius: 0.6, levels: 6 },
-    dof: { enabled: true, focusDistance: 0.3, focusRange: 0.08, bokehScale: 5.5 },
+    dof: { enabled: true, focusDistance: 0.3, focusRange: 0.06, bokehScale: 7.5 },
     vignette: { strength: 0.25, radius: 0.55, softness: 0.65 },
-    grain: 0.016,
-    lift: [0.0, 0.0003, 0.0012],
+    grain: 0.009,
+    lift: [0.0, 0.0, 0.0004],
     gain: [1, 1, 1],
     saturation: 1.0,
   } satisfies PostLook as PostLook,
@@ -18,5 +18,5 @@ export const LOOK = {
   envIntensity: 0.9, // reflections from the procedural softbox environment
   hemiIntensity: 0.15,
   ledHalo: 1.0,
-  hazeStrength: 0.02, // soft blue haze sprite over the far end of the rack
+  hazeStrength: 0.01, // soft blue haze sprite over the far end of the rack
 };

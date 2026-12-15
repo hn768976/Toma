@@ -8,9 +8,9 @@ export const WIDTH = 3840;
 export const HEIGHT = 2160;
 
 export const RACK = {
-  bays: 27, // drive bays per 2U chassis
+  bays: 30, // drive bays per 2U chassis
   bayPitch: 0.0178,
-  chassisWidth: 0.4986,
+  chassisWidth: 0.55,
   unit: 0.04445, // 1U
   // chassis stack, bottom → top (type, height in U)
   stack: [
@@ -51,7 +51,7 @@ export type Palette = {
 };
 
 export const PALETTE_V1: Palette = {
-  fog: "#020818",
+  fog: "#000208",
   envTop: "#2a5ab0",
   envBottom: "#020410",
   key: "#7cc0ff",
@@ -59,17 +59,17 @@ export const PALETTE_V1: Palette = {
   warm: "#ffa040",
   warmIntensity: 1.7,
   rim: "#7aa8ff",
-  plate: "#7c9ce4",
-  body: "#33507e",
-  tab: "#3a8aa0",
+  plate: "#a4b0f4",
+  body: "#2a3c9c",
+  tab: "#1a5a50",
   plateEmissive: "#0c1640",
-  latch: "#c09868",
-  latchDark: "#3a3028",
+  latch: "#a4b0f4",
+  latchDark: "#4a3018",
   latchEmissive: 0.0,
   led: "#59ff8c",
-  led2: "#a8d8ff",
-  ledIntensity: 6,
-  handle: "#6a5a62",
+  led2: "#59ff8c",
+  ledIntensity: 5,
+  handle: "#a898b8",
   chassis: "#0c1430",
   amber: "#ffa030",
 };
@@ -101,10 +101,10 @@ export const PALETTE_V2: Palette = {
 export const CAMERA = {
   // Fitted to landmarks in the reference (bay positions and pitch): a telephoto view, about
   // 0.53 m from the rack, yawed ~62° to its face. The camera trucks parallel to the rack (+x).
-  fov: 15.5,
+  fov: 17,
   // y = 0 is the centre of the main 2U drive chassis
-  from: { pos: [0.5612, -0.0025, 0.18], target: [0.1155, 0.0024, 0.0] },
-  to: { pos: [0.7812, -0.0025, 0.18], target: [0.3355, 0.0024, 0.0] },
+  from: { pos: [0.5737, -0.0025, 0.2113], target: [0.1205, 0.0024, 0.0] },
+  to: { pos: [0.8337, -0.0025, 0.2113], target: [0.3805, 0.0024, 0.0] },
 };
 
 // Look-dev moments (seconds into the clip): start, middle, peak (brightest frame).

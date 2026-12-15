@@ -62,20 +62,11 @@ const ventCanvas = () => {
   const g = cv.getContext("2d")!;
   g.fillStyle = "#9aa4c0";
   g.fillRect(0, 0, cv.width, cv.height);
-  const R = 5.2;
-  const dx = R * Math.sqrt(3);
-  for (let row = 0; row * R * 1.5 < cv.height + R; row++) {
-    for (let col = 0; col * dx < cv.width + dx; col++) {
-      const x = col * dx + (row % 2 ? dx / 2 : 0);
-      const y = row * R * 1.5;
-      g.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = Math.PI / 6 + (k * Math.PI) / 3;
-        g.lineTo(x + Math.cos(a) * (R - 1.1), y + Math.sin(a) * (R - 1.1));
-      }
-      g.closePath();
+  // horizontal slats in short blocks
+  for (let y = 6; y < cv.height - 4; y += 9) {
+    for (let x = 4; x < cv.width - 4; x += 64) {
       g.fillStyle = "#05060a";
-      g.fill();
+      g.fillRect(x, y, 58, 4);
     }
   }
   const t = new THREE.CanvasTexture(cv);
@@ -180,8 +171,8 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   });
   const mBody = new THREE.MeshStandardMaterial({ color: c(p.body), metalness: 0.55, roughness: 0.28, roughnessMap: noise, bumpMap: noise, bumpScale: 0.8 });
   const mTab = new THREE.MeshStandardMaterial({ color: c(p.tab), metalness: 0.3, roughness: 0.4 });
-  const mLip = new THREE.MeshStandardMaterial({ color: c(p.rim), metalness: 0.8, roughness: 0.25 });
-  const mSlot = new THREE.MeshStandardMaterial({ color: c("#070b22"), metalness: 0.3, roughness: 0.6 });
+  const mLip = new THREE.MeshStandardMaterial({ color: c(p.rim), metalness: 0.8, roughness: 0.25, emissive: c(p.rim), emissiveIntensity: 0.3 });
+  const mSlot = new THREE.MeshStandardMaterial({ color: c("#03050f"), metalness: 0.2, roughness: 0.7 });
   const mLatch = new THREE.MeshStandardMaterial({
     color: c(p.latch),
     metalness: 0.1,
@@ -221,6 +212,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const tabs = inst(mTab, nBays);
   const lips = inst(mLip, nBays);
   const slots = inst(mSlot, nBays);
+  const notches = inst(mLip, nBays);
   const latches = inst(mLatch, nBays);
   const latchesDark = inst(new THREE.MeshStandardMaterial({ color: c(p.latchDark), metalness: 0.5, roughness: 0.38, roughnessMap: noise }), nBays);
   const leds = inst(mLed, nBays);
@@ -255,7 +247,8 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       // handle body (dark), raised top block (pale), recessed slot, orange right edge, lit bottom lip
       set(bodies, bi, cx, y0 + 0.037, 0.001, w, 0.058, 0.006);
       set(tops, bi, cx, y0 + 0.0725, 0.003, w, 0.0135, 0.01);
-      set(slots, bi, cx - 0.0008, y0 + 0.054, 0.0042, w * 0.56, 0.022, 0.001);
+      set(slots, bi, cx - 0.0008, y0 + 0.048, 0.0042, w * 0.5, 0.03, 0.0012);
+      set(notches, bi, cx - 0.0008, y0 + 0.0635, 0.0046, w * 0.3, 0.0022, 0.0012);
       set(latches, bi, cx + w / 2 - 0.0005, y0 + 0.0725, 0.0045, 0.0011, 0.0135, 0.0092);
       set(latchesDark, bi, cx + w / 2 - 0.0007, y0 + 0.037, 0.0026, 0.0014, 0.058, 0.0052);
       set(lips, bi, cx, y0 + 0.0072, 0.0035, w, 0.0026, 0.006);
@@ -286,7 +279,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       }
     }
   });
-  [tops, bodies, tabs, lips, slots, latches, latchesDark, leds].forEach((m) => (m.instanceMatrix.needsUpdate = true));
+  [tops, bodies, tabs, lips, slots, notches, latches, latchesDark, leds].forEach((m) => (m.instanceMatrix.needsUpdate = true));
   const ledCol = c(p.led);
   const tmpCol = new THREE.Color();
   const ledCol2 = c(p.led2);
@@ -315,8 +308,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       rail.position.set(W / 2, yy, -0.002);
       scene.add(rail);
     }
-    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 32), mSilver);
-    btn.rotation.x = Math.PI / 2;
+    const btn = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.006), mSilver);
     btn.position.set(W * 0.7, y0 + H * 0.5, 0.004);
     scene.add(btn);
     const tab = new THREE.Mesh(box, mLatch);
@@ -370,9 +362,9 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     a.position.set(-0.115, yOff + k * 0.016 - 0.12, 0.01);
     scene.add(a);
   }
-  for (let k = 0; k < 22; k++) {
+  for (let k = 0; k < 30; k++) {
     const a = new THREE.Mesh(box, amberMat);
-    a.scale.set(0.004, 0.003, 0.001);
+    a.scale.set(0.005, 0.004, 0.001);
     a.position.set(-0.17 - 0.03 * (k % 3), yOff + k * 0.019 - 0.2, -0.02);
     scene.add(a);
   }
@@ -408,8 +400,8 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   side.scale.set(0.004, postH, 0.5);
   side.position.set(W + 0.09, yOff + yAcc / 2, -0.2);
   scene.add(side);
-  const glowStrip = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: c(p.warm).multiplyScalar(1.2) }));
-  glowStrip.scale.set(0.004, postH, 0.004);
+  const glowStrip = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: c(p.warm).multiplyScalar(2.2) }));
+  glowStrip.scale.set(0.012, postH, 0.004);
   glowStrip.position.set(W + 0.11, yOff + yAcc / 2, -0.08);
   scene.add(glowStrip);
 
