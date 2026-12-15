@@ -44,28 +44,6 @@ const makeLayout = () => {
   // chip keep-out
   markRect(-1.45, -1.45, 1.45, 1.45, 2);
 
-  // slabs
-  const slabs: Slab[] = [];
-  for (let n = 0; n < BOARD.blocks * 4 && slabs.length < BOARD.blocks; n++) {
-    const long = rng() < 0.25;
-    let w = range(rng, 0.08, 0.9);
-    let d = range(rng, 0.08, 0.9);
-    if (long) {
-      if (rng() < 0.5) w *= 2.8; else d *= 2.8;
-    }
-    const x = range(rng, -E, E);
-    const z = range(rng, -E, E);
-    const dx = Math.max(Math.abs(x) - w / 2, 0);
-    const dz = Math.max(Math.abs(z) - d / 2, 0);
-    if (Math.hypot(dx, dz) < BOARD.chipKeepOut) continue;
-    // keep a few corridors around the chip free for buses
-    const r = Math.hypot(x, z);
-    if (r < 4.2 && rng() < 0.6) continue;
-    const h = rng() < 0.15 ? range(rng, 0.16, 0.3) : range(rng, 0.03, 0.12);
-    slabs.push({ x, z, w, d, h });
-    markRect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 1);
-  }
-
   const traces: Trace[] = [];
   const free = (x: number, z: number) => {
     const k = cell(x, z);
@@ -121,8 +99,8 @@ const makeLayout = () => {
   for (let b = 0; b < BOARD.buses; b++) {
     // weight the front (+z) and left sides like the reference
     const side = sides[rng() < 0.42 ? 0 : rng() < 0.45 ? 1 : rng() < 0.6 ? 2 : 3];
-    const k = 3 + Math.floor(rng() * 8);
-    const spacing = 0.11;
+    const k = 3 + Math.floor(rng() * 9);
+    const spacing = 0.075;
     const along = range(rng, -0.95, 0.95 - k * spacing);
     const turn = rng() < 0.5 ? 1 : -1;
     const d0 = side.dirIdx;
@@ -130,10 +108,10 @@ const makeLayout = () => {
     const pattern = [
       { dirIdx: d0, len: range(rng, 0.25, 0.9) },
       { dirIdx: d1, len: range(rng, 0.3, 1.6) },
-      { dirIdx: d0, len: range(rng, 1.0, 4.5) },
+      { dirIdx: d0, len: range(rng, 2.0, 7.0) },
       { dirIdx: (d0 - turn + 8) % 8, len: range(rng, 0.2, 1.4) },
-      { dirIdx: d0, len: range(rng, 0.4, 3.0) },
-    ].slice(0, 3 + Math.floor(rng() * 3));
+      { dirIdx: d0, len: range(rng, 1.0, 5.0) },
+    ].slice(0, 4 + Math.floor(rng() * 2));
     for (let i = 0; i < k; i++) {
       const off = along + i * spacing;
       const sx = side.n[0] * 1.3 + side.t[0] * off;
@@ -147,6 +125,35 @@ const makeLayout = () => {
       traces.push({ pts, base: baseFor(rng), seed: rng(), stray: false });
     }
   }
+  // slabs
+  const slabs: Slab[] = [];
+  for (let n = 0; n < BOARD.blocks * 4 && slabs.length < BOARD.blocks; n++) {
+    const long = rng() < 0.25;
+    let w = range(rng, 0.05, 0.6);
+    let d = range(rng, 0.05, 0.6);
+    if (long) {
+      if (rng() < 0.5) w *= 2.8; else d *= 2.8;
+    }
+    const x = range(rng, -E, E);
+    const z = range(rng, -E, E);
+    const dx = Math.max(Math.abs(x) - w / 2, 0);
+    const dz = Math.max(Math.abs(z) - d / 2, 0);
+    if (Math.hypot(dx, dz) < BOARD.chipKeepOut) continue;
+    // keep a few corridors around the chip free for buses
+    const r = Math.hypot(x, z);
+    if (r < 3.0 && rng() < 0.5) continue;
+    // keep the routed buses clear
+    let hit = false;
+    for (let xx = x - w / 2; xx <= x + w / 2 && !hit; xx += G) for (let zz = z - d / 2; zz <= z + d / 2; zz += G) {
+      const kk = cell(xx, zz);
+      if (kk >= 0 && occ[kk] === 3) { hit = true; break; }
+    }
+    if (hit) continue;
+    const h = rng() < 0.12 ? range(rng, 0.14, 0.28) : range(rng, 0.02, 0.1);
+    slabs.push({ x, z, w, d, h });
+    markRect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 1);
+  }
+
   // stray traces everywhere on the board
   for (let n = 0, made = 0; n < BOARD.strayTraces * 6 && made < BOARD.strayTraces; n++) {
     const x = range(rng, -E * 0.9, E * 0.9);
@@ -156,7 +163,7 @@ const makeLayout = () => {
     const segs: { dir: [number, number]; len: number }[] = [];
     const ns = 2 + Math.floor(rng() * 3);
     for (let s = 0; s < ns; s++) {
-      segs.push({ dir: DIRS[di], len: range(rng, 0.25, 1.8) });
+      segs.push({ dir: DIRS[di], len: range(rng, 0.4, 2.8) });
       di = (di + (rng() < 0.5 ? 1 : -1) + 8) % 8;
     }
     const pts = walk([x, z], segs, 0);
@@ -230,7 +237,7 @@ void main() {
   // soft edge across the ribbon: hot core, darker edges
   float across = 1.0 - smoothstep(0.55, 1.0, abs(vAcross.x));
   // traces are lit hardest near the chip and fall off outwards
-  float nearChip = mix(1.7, 0.45, smoothstep(1.4, 9.0, vRad));
+  float nearChip = mix(1.7, 0.28, smoothstep(1.4, 7.5, vRad));
   float core = 1.0 - smoothstep(0.0, 0.45, abs(vAcross.x));
   vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.25);
   gl_FragColor = vec4(hot * nearChip * (0.3 + 0.7 * across), 1.0);
@@ -245,7 +252,7 @@ const buildTraceMesh = (p: Palette) => {
   const seed: number[] = [];
   const across: number[] = [];
   const idx: number[] = [];
-  const W = 0.024; // half width
+  const W = 0.011; // half width
   const y = 0.004;
   for (const tr of LAYOUT.traces) {
     let acc = 0;
@@ -432,6 +439,33 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     slabs.setMatrixAt(i, m4);
   });
   scene.add(slabs);
+  // second layer: smaller blocks stacked on a share of the slabs (finer, stepped greeble)
+  const sr = mulberry32(0x57ac);
+  const top = LAYOUT.slabs.filter(() => sr() < 0.45);
+  const slabs2 = new THREE.InstancedMesh(box, slabMat, top.length);
+  top.forEach((s, i) => {
+    const w = s.w * range(sr, 0.3, 0.75);
+    const d = s.d * range(sr, 0.3, 0.75);
+    const h = range(sr, 0.015, 0.06);
+    m4.compose(new THREE.Vector3(s.x + range(sr, -1, 1) * (s.w - w) / 2, s.h + h / 2, s.z + range(sr, -1, 1) * (s.d - d) / 2), q, new THREE.Vector3(w, h, d));
+    slabs2.setMatrixAt(i, m4);
+  });
+  scene.add(slabs2);
+  // soft additive blue under-glow over the foreground board
+  const gcv = document.createElement("canvas");
+  gcv.width = gcv.height = 128;
+  const gg = gcv.getContext("2d")!;
+  const grad = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.45, "rgba(255,255,255,0.35)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  gg.fillStyle = grad;
+  gg.fillRect(0, 0, 128, 128);
+  const glowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gcv), color: c(p.under).multiplyScalar(LOOK.underGlow), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
+  const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), glowMat);
+  glowPlane.rotation.x = -Math.PI / 2;
+  glowPlane.position.set(-0.8, 0.35, 4.2);
+  scene.add(glowPlane);
 
   // glints: thin emissive bits along slab top edges (they shimmer)
   const gr = mulberry32(0x6117);
@@ -477,15 +511,15 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const lidNoise = noiseTexture(0x11d);
   void lidNoise;
   const lidMat = new THREE.MeshPhysicalMaterial({ color: c(p.lid), metalness: 0.9, roughness: 0.34, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
-  const lid = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.16, 2.0, 4, 0.07), lidMat);
-  lid.position.y = 0.26;
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.3, 2.0, 6, 0.12), lidMat);
+  lid.position.y = 0.33;
   scene.add(lid);
   const rimMat = new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain) });
   const rimTop = new THREE.Mesh(ringFrame(2.0, 1.965, 0.09, 0.01), rimMat);
-  rimTop.position.y = 0.335;
+  rimTop.position.y = 0.474;
   scene.add(rimTop);
   const rimBase = new THREE.Mesh(ringFrame(2.06, 2.025, 0.1, 0.01), new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain * 0.6) }));
-  rimBase.position.y = 0.185;
+  rimBase.position.y = 0.19;
   scene.add(rimBase);
   const tabMat = new THREE.MeshStandardMaterial({ color: c("#9aa6b2"), roughness: 0.35, metalness: 0.8 });
   for (const [x, z, w, d] of [[-0.55, 1.08, 0.42, 0.14], [1.08, 0.45, 0.14, 0.42]] as const) {

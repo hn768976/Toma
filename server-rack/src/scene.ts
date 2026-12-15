@@ -60,7 +60,7 @@ const ventCanvas = () => {
   cv.width = 1024;
   cv.height = 96;
   const g = cv.getContext("2d")!;
-  g.fillStyle = "#9aa4c0";
+  g.fillStyle = "#4a5470";
   g.fillRect(0, 0, cv.width, cv.height);
   // horizontal slats in short blocks
   for (let y = 6; y < cv.height - 4; y += 9) {
@@ -117,7 +117,7 @@ const buildEnv = (renderer: THREE.WebGLRenderer, p: Palette) => {
   };
   box(p.key, 5, 8, 3, [-3, 4, 5]); // large cool softbox front-left-up (gloss gradient on the faces)
   box(p.rim, 3, 8, 1.2, [0, 7, 2]); // overhead strip (rail highlights)
-  box(p.warm, 3, 1.5, 6, [7, 0, 1]); // warm strip to the right
+  box(p.warm, 1.2, 1.5, 6, [7, 0, -2]); // warm strip to the right (behind)
   const pm = new THREE.PMREMGenerator(renderer);
   const rt = pm.fromScene(envScene, 0.02);
   pm.dispose();
@@ -140,9 +140,9 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   key.position.set(-1.0, 0.8, 0.55);
   scene.add(key);
   const warm = new THREE.DirectionalLight(c(p.warm), p.warmIntensity);
-  warm.position.set(1.0, 0.3, 0.02);
+  warm.position.set(1.0, 0.25, -0.2); // grazing from behind-right: side faces only
   scene.add(warm);
-  const warmPt = new THREE.PointLight(c(p.warm), p.warmIntensity * 0.06, 0, 2);
+  const warmPt = new THREE.PointLight(c(p.warm), 0, 0, 2);
   warmPt.position.set(0.75, 0.12, 0.12);
   scene.add(warmPt);
   // top-down falloff light: caddy tops brighter than their bottoms (inverse-square gradient)
@@ -171,8 +171,8 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   });
   const mBody = new THREE.MeshStandardMaterial({ color: c(p.body), metalness: 0.55, roughness: 0.28, roughnessMap: noise, bumpMap: noise, bumpScale: 0.8 });
   const mTab = new THREE.MeshStandardMaterial({ color: c(p.tab), metalness: 0.3, roughness: 0.4 });
-  const mLip = new THREE.MeshStandardMaterial({ color: c(p.rim), metalness: 0.8, roughness: 0.25, emissive: c(p.rim), emissiveIntensity: 0.3 });
-  const mSlot = new THREE.MeshStandardMaterial({ color: c("#03050f"), metalness: 0.2, roughness: 0.7 });
+  const mLip = new THREE.MeshStandardMaterial({ color: c(p.rim), metalness: 0.8, roughness: 0.25, emissive: c(p.rim), emissiveIntensity: 0.6 });
+  const mSlot = new THREE.MeshStandardMaterial({ color: c("#070c26"), metalness: 0.4, roughness: 0.5 });
   const mLatch = new THREE.MeshStandardMaterial({
     color: c(p.latch),
     metalness: 0.1,
@@ -180,7 +180,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     emissive: c(p.latch),
     emissiveIntensity: p.latchEmissive,
   });
-  const mChassis = new THREE.MeshStandardMaterial({ color: c(p.chassis), metalness: 0.85, roughness: 0.32, roughnessMap: noise });
+  const mChassis = new THREE.MeshStandardMaterial({ color: c(p.chassis), metalness: 0.85, roughness: 0.32, roughnessMap: noise, emissive: c(p.rim), emissiveIntensity: 0.05 });
   const mBack = new THREE.MeshStandardMaterial({ color: c("#020309"), metalness: 0.2, roughness: 0.9 });
   const mHandle = new THREE.MeshStandardMaterial({ color: c(p.handle), metalness: 0.5, roughness: 0.4 });
   const mLed = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -212,7 +212,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const tabs = inst(mTab, nBays);
   const lips = inst(mLip, nBays);
   const slots = inst(mSlot, nBays);
-  const notches = inst(mLip, nBays);
+  const notches = inst(mTab, nBays);
   const latches = inst(mLatch, nBays);
   const latchesDark = inst(new THREE.MeshStandardMaterial({ color: c(p.latchDark), metalness: 0.5, roughness: 0.38, roughnessMap: noise }), nBays);
   const leds = inst(mLed, nBays);
@@ -247,13 +247,13 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       // handle body (dark), raised top block (pale), recessed slot, orange right edge, lit bottom lip
       set(bodies, bi, cx, y0 + 0.037, 0.001, w, 0.058, 0.006);
       set(tops, bi, cx, y0 + 0.0725, 0.003, w, 0.0135, 0.01);
-      set(slots, bi, cx - 0.0008, y0 + 0.048, 0.0042, w * 0.5, 0.03, 0.0012);
+      set(slots, bi, cx - 0.0008, y0 + 0.051, 0.0042, w * 0.46, 0.022, 0.0012);
       set(notches, bi, cx - 0.0008, y0 + 0.0635, 0.0046, w * 0.3, 0.0022, 0.0012);
       set(latches, bi, cx + w / 2 - 0.0005, y0 + 0.0725, 0.0045, 0.0011, 0.0135, 0.0092);
       set(latchesDark, bi, cx + w / 2 - 0.0007, y0 + 0.037, 0.0026, 0.0014, 0.058, 0.0052);
       set(lips, bi, cx, y0 + 0.0072, 0.0035, w, 0.0026, 0.006);
       set(tabs, bi, cx - 0.001, y0 + 0.0815, 0.002, w * 0.55, 0.0032, 0.006, tabQ);
-      set(leds, bi, cx - 0.0015, y0 + 0.0855, 0.0012, 0.0034, 0.0017, 0.001);
+      set(leds, bi, cx - 0.0015, y0 + 0.0855, 0.0012, 0.0026, 0.0014, 0.001);
       ledBase.push({ idx: bi, active: hash01(bi * 7 + 3) < RACK.activeLedFraction, phase: hash01(bi * 13 + 1), rate: 0.6 + 2.4 * hash01(bi * 29 + 5) });
     }
     // rack ears at both ends; U handle on the left end only (the right end meets the cabinet frame)
@@ -295,7 +295,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     back.position.set(W / 2, y0 + H / 2, -0.012);
     scene.add(back);
     const ventPanel = new THREE.Mesh(box, mVent);
-    ventPanel.scale.set(W * 0.62, H * 0.62, 0.003);
+    ventPanel.scale.set(W * 0.62, H * 0.5, 0.003);
     ventPanel.position.set(W * 0.34, y0 + H * 0.5, 0.0);
     scene.add(ventPanel);
     const ventPanel2 = new THREE.Mesh(box, mVent);
@@ -365,7 +365,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   for (let k = 0; k < 30; k++) {
     const a = new THREE.Mesh(box, amberMat);
     a.scale.set(0.005, 0.004, 0.001);
-    a.position.set(-0.17 - 0.03 * (k % 3), yOff + k * 0.019 - 0.2, -0.02);
+    a.position.set(-0.07 - 0.012 * (k % 2), yOff + k * 0.014 - 0.2, 0.035);
     scene.add(a);
   }
   // soft blue haze glowing in front of the far (left) end of the rack
@@ -432,7 +432,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     camera.position.lerpVectors(P0, P1, e);
     const tgt = new THREE.Vector3().lerpVectors(T0, T1, e);
     camera.lookAt(tgt);
-    look.dof.focusDistance = camera.position.distanceTo(tgt);
+    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.86; // near-right caddies crisp
     // LED activity: deterministic per LED and per frame
     for (const l of ledBase) {
       let k = p.ledIntensity;

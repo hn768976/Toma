@@ -11,17 +11,17 @@ export const BOARD = {
   seed: 0xc0ffee,
   extent: 14, // board half-size
   grid: 0.1, // routing grid
-  blocks: 3400, // raised slabs/components scattered over the board
+  blocks: 5200, // raised slabs/components scattered over the board
   chipKeepOut: 2.1, // no slabs within this radius of the chip centre
-  buses: 110, // groups of parallel traces leaving the chip
-  strayTraces: 320, // short traces elsewhere on the board
-  glints: 420, // tiny emissive bits on far slabs (the blue glints)
+  buses: 150, // groups of parallel traces leaving the chip
+  strayTraces: 450, // short traces elsewhere on the board
+  glints: 160, // tiny emissive bits on far slabs (the blue glints)
 };
 
 export const TIMING = {
   pushInEnd: 7.0, // seconds: the dolly-in eases out by here (V1)
   pulseSpeed: [1.2, 3.2] as const, // units / second along a trace
-  pulsesPerTrace: 2,
+  pulsesPerTrace: 3,
   sparkFraction: 0.24, // fraction of pulses that are warm (orange/red) sparks
 };
 
@@ -45,9 +45,9 @@ export const PALETTE: Palette = {
   fog: "#05080e",
   board: "#0a1017",
   slab: "#0f161f",
-  trace: "#2f8fff",
+  trace: "#2aa8ff",
   traceHot: "#e6f6ff",
-  spark: "#ff4a78",
+  spark: "#ff7a3a",
   lid: "#262c33",
   rim: "#d8ecff",
   key: "#a8ccff",
@@ -61,8 +61,8 @@ export type CameraKey = { t: number; dist: number; elev: number; azim: number; l
 // V1: push in from far with an ease-out, then an almost-still hold with a slow creep.
 export const CAMERA_V1: CameraKey[] = [
   { t: 0, dist: 16.5, elev: 36, azim: 30, lookY: 0.3 },
-  { t: 7, dist: 11.6, elev: 33, azim: 32, lookY: 0.5 },
-  { t: 20, dist: 11.2, elev: 32.5, azim: 33, lookY: 0.5 },
+  { t: 7, dist: 11.6, elev: 33, azim: 32, lookY: -0.15 },
+  { t: 20, dist: 11.2, elev: 32.5, azim: 33, lookY: -0.15 },
 ];
 
 // V2 (camera movement): a continuous 90° orbit around the chip at the hold distance,
