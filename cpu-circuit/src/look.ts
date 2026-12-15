@@ -4,9 +4,9 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 1.0,
+    exposure: 1.1,
     toneMapping: "agx",
-    bloom: { threshold: 1.0, smoothing: 0.25, intensity: 0.75, radius: 0.66, levels: 7 },
+    bloom: { threshold: 1.0, smoothing: 0.25, intensity: 1.0, radius: 0.72, levels: 7 },
     dof: { enabled: true, focusDistance: 10, focusRange: 3.2, bokehScale: 6.0 },
     vignette: { strength: 0.45, radius: 0.32, softness: 0.85 },
     grain: 0.005,
@@ -15,13 +15,13 @@ export const LOOK = {
     saturation: 1.0,
   } satisfies PostLook as PostLook,
   fogDensity: 0.05,
-  envIntensity: 0.34,
+  envIntensity: 0.27,
   traceBase: 1.1, // HDR emissive multiplier of a lit trace
   traceDim: 0.25, // fraction of traces that are only faintly lit
   pulseGain: 5.0, // HDR multiplier of a pulse head
   rimGain: 2.3, // chip rim emissive (white-hot edge)
   glintGain: 4.0,
-  strayGain: 0.7, // stray traces away from the chip are dimmer
+  strayGain: 0.35, // stray traces away from the chip are dimmer
   underIntensity: 14,
   underGlow: 0.06, // soft additive blue glow over the foreground board
   keyIntensity: 0.8,

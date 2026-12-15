@@ -98,7 +98,7 @@ const makeLayout = () => {
   ];
   for (let b = 0; b < BOARD.buses; b++) {
     // weight the front (+z) and left sides like the reference
-    const side = sides[rng() < 0.42 ? 0 : rng() < 0.45 ? 1 : rng() < 0.6 ? 2 : 3];
+    const side = sides[rng() < 0.5 ? 0 : rng() < 0.4 ? 1 : rng() < 0.75 ? 2 : 3];
     const k = 3 + Math.floor(rng() * 9);
     const spacing = 0.075;
     const along = range(rng, -0.95, 0.95 - k * spacing);
@@ -108,10 +108,10 @@ const makeLayout = () => {
     const pattern = [
       { dirIdx: d0, len: range(rng, 0.25, 0.9) },
       { dirIdx: d1, len: range(rng, 0.3, 1.6) },
-      { dirIdx: d0, len: range(rng, 2.0, 7.0) },
+      { dirIdx: d0, len: range(rng, 0.8, 3.2) },
       { dirIdx: (d0 - turn + 8) % 8, len: range(rng, 0.2, 1.4) },
-      { dirIdx: d0, len: range(rng, 1.0, 5.0) },
-    ].slice(0, 4 + Math.floor(rng() * 2));
+      { dirIdx: d0, len: range(rng, 0.5, 2.0) },
+    ].slice(0, 3 + Math.floor(rng() * 3));
     for (let i = 0; i < k; i++) {
       const off = along + i * spacing;
       const sx = side.n[0] * 1.3 + side.t[0] * off;
@@ -129,8 +129,8 @@ const makeLayout = () => {
   const slabs: Slab[] = [];
   for (let n = 0; n < BOARD.blocks * 4 && slabs.length < BOARD.blocks; n++) {
     const long = rng() < 0.25;
-    let w = range(rng, 0.05, 0.6);
-    let d = range(rng, 0.05, 0.6);
+    let w = range(rng, 0.12, 1.1);
+    let d = range(rng, 0.12, 1.1);
     if (long) {
       if (rng() < 0.5) w *= 2.8; else d *= 2.8;
     }
@@ -218,6 +218,8 @@ float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return f
 void main() {
   // slow breathing of each trace's brightness
   float breathe = 0.7 + 0.3 * sin(6.2831853 * (uTime / (6.0 + 6.0 * vSeed) + vSeed * 3.1));
+  // shared slow surge, brightest around 5-6 s like the reference
+  breathe *= 0.8 + 0.3 * sin(6.2831853 * (uTime - 4.0) / 9.0 + 1.0);
   float flick = 0.65 + 0.7 * h11(vSeed * 211.0 + floor(uTime * 10.0));
   vec3 col = uTrace * uBase * vBase * breathe * flick;
   // pulses running outwards along the trace
@@ -239,7 +241,7 @@ void main() {
   // traces are lit hardest near the chip and fall off outwards
   float nearChip = mix(1.7, 0.28, smoothstep(1.4, 7.5, vRad));
   float core = 1.0 - smoothstep(0.0, 0.45, abs(vAcross.x));
-  vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.25);
+  vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.15);
   gl_FragColor = vec4(hot * nearChip * (0.3 + 0.7 * across), 1.0);
   #include <fog_fragment>
 }`;
@@ -462,9 +464,9 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   gg.fillStyle = grad;
   gg.fillRect(0, 0, 128, 128);
   const glowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gcv), color: c(p.under).multiplyScalar(LOOK.underGlow), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
-  const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), glowMat);
+  const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), glowMat);
   glowPlane.rotation.x = -Math.PI / 2;
-  glowPlane.position.set(-0.8, 0.35, 4.2);
+  glowPlane.position.set(0.0, 0.35, 3.0);
   scene.add(glowPlane);
 
   // glints: thin emissive bits along slab top edges (they shimmer)
@@ -502,7 +504,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   scene.add(vias);
 
   // chip
-  const substrate = new THREE.Mesh(new RoundedBoxGeometry(2.7, 0.1, 2.7, 2, 0.03), new THREE.MeshStandardMaterial({ color: c("#0d131a"), roughness: 0.5, metalness: 0.4 }));
+  const substrate = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.1, 2.4, 2, 0.03), new THREE.MeshStandardMaterial({ color: c("#0d131a"), roughness: 0.5, metalness: 0.4 }));
   substrate.position.y = 0.05;
   scene.add(substrate);
   const socket = new THREE.Mesh(new RoundedBoxGeometry(2.25, 0.08, 2.25, 2, 0.04), new THREE.MeshStandardMaterial({ color: c("#141b24"), roughness: 0.4, metalness: 0.6 }));
@@ -510,12 +512,12 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   scene.add(socket);
   const lidNoise = noiseTexture(0x11d);
   void lidNoise;
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: c(p.lid), metalness: 0.9, roughness: 0.34, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: c(p.lid), metalness: 0.9, roughness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 1.0 });
   const lid = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.3, 2.0, 6, 0.12), lidMat);
   lid.position.y = 0.33;
   scene.add(lid);
   const rimMat = new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain) });
-  const rimTop = new THREE.Mesh(ringFrame(2.0, 1.965, 0.09, 0.01), rimMat);
+  const rimTop = new THREE.Mesh(ringFrame(2.0, 1.94, 0.12, 0.012), rimMat);
   rimTop.position.y = 0.474;
   scene.add(rimTop);
   const rimBase = new THREE.Mesh(ringFrame(2.06, 2.025, 0.1, 0.01), new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain * 0.6) }));

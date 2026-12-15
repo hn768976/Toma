@@ -238,7 +238,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     for (const yy of [y0 + 0.0018, y0 + H - 0.0018]) {
       const rail = new THREE.Mesh(box, mChassis);
       rail.scale.set(W, 0.0036, 0.014);
-      rail.position.set(W / 2, yy, -0.003);
+      rail.position.set(W / 2, yy, -0.0065); // recessed behind the caddy fronts
       scene.add(rail);
     }
     for (let i = 0; i < RACK.bays; i++, bi++) {
@@ -251,7 +251,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       set(notches, bi, cx - 0.0008, y0 + 0.0635, 0.0046, w * 0.3, 0.0022, 0.0012);
       set(latches, bi, cx + w / 2 - 0.0005, y0 + 0.0725, 0.0045, 0.0011, 0.0135, 0.0092);
       set(latchesDark, bi, cx + w / 2 - 0.0007, y0 + 0.037, 0.0026, 0.0014, 0.058, 0.0052);
-      set(lips, bi, cx, y0 + 0.0072, 0.0035, w, 0.0026, 0.006);
+      set(lips, bi, cx, y0 + 0.0068, 0.0035, w, 0.0012, 0.006);
       set(tabs, bi, cx - 0.001, y0 + 0.0815, 0.002, w * 0.55, 0.0032, 0.006, tabQ);
       set(leds, bi, cx - 0.0015, y0 + 0.0855, 0.0012, 0.0026, 0.0014, 0.001);
       ledBase.push({ idx: bi, active: hash01(bi * 7 + 3) < RACK.activeLedFraction, phase: hash01(bi * 13 + 1), rate: 0.6 + 2.4 * hash01(bi * 29 + 5) });
@@ -334,7 +334,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   };
   mkPost(-0.032);
   mkPost(W + 0.032);
-  const amberMat = new THREE.MeshBasicMaterial({ color: c(p.amber).multiplyScalar(2.5) });
+  const amberMat = new THREE.MeshBasicMaterial({ color: c(p.amber).multiplyScalar(1.3) });
   for (let k = 0; k < 14; k++) {
     const a = new THREE.Mesh(box, amberMat);
     a.scale.set(0.0025, 0.002, 0.001);
@@ -365,7 +365,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   for (let k = 0; k < 30; k++) {
     const a = new THREE.Mesh(box, amberMat);
     a.scale.set(0.005, 0.004, 0.001);
-    a.position.set(-0.07 - 0.012 * (k % 2), yOff + k * 0.014 - 0.2, 0.035);
+    a.position.set(-0.11 - 0.012 * (k % 2), yOff + k * 0.014 - 0.2, -0.01);
     scene.add(a);
   }
   // soft blue haze glowing in front of the far (left) end of the rack
