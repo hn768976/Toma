@@ -241,7 +241,7 @@ void main() {
   // traces are lit hardest near the chip and fall off outwards
   float nearChip = mix(1.7, 0.28, smoothstep(1.4, 7.5, vRad));
   float core = 1.0 - smoothstep(0.0, 0.45, abs(vAcross.x));
-  vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.15);
+  vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.08);
   gl_FragColor = vec4(hot * nearChip * (0.3 + 0.7 * across), 1.0);
   #include <fog_fragment>
 }`;
@@ -472,15 +472,46 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   // glints: thin emissive bits along slab top edges (they shimmer)
   const gr = mulberry32(0x6117);
   const glintN = BOARD.glints;
-  const glints = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0xffffff }), glintN);
+  // irregular "energy leak" glints: flat additive patches with a seeded blob/streak texture
+  const gcv2 = document.createElement("canvas");
+  gcv2.width = 128;
+  gcv2.height = 64;
+  const g2 = gcv2.getContext("2d")!;
+  g2.fillStyle = "black";
+  g2.fillRect(0, 0, 128, 64);
+  const gb = mulberry32(0x91a7);
+  for (let k = 0; k < 14; k++) {
+    const x = 20 + gb() * 88;
+    const y = 14 + gb() * 36;
+    const r = 3 + gb() * 12;
+    const grd = g2.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, `rgba(255,255,255,${0.5 + gb() * 0.5})`);
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    g2.fillStyle = grd;
+    g2.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g2.strokeStyle = "rgba(255,255,255,0.8)";
+  g2.lineWidth = 1.5;
+  for (let k = 0; k < 5; k++) {
+    g2.beginPath();
+    g2.moveTo(10 + gb() * 108, 10 + gb() * 44);
+    g2.lineTo(10 + gb() * 108, 10 + gb() * 44);
+    g2.stroke();
+  }
+  const glintGeo = new THREE.PlaneGeometry(1, 1);
+  glintGeo.rotateX(-Math.PI / 2);
+  const glints = new THREE.InstancedMesh(
+    glintGeo,
+    new THREE.MeshBasicMaterial({ color: 0xffffff, map: new THREE.CanvasTexture(gcv2), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
+    glintN,
+  );
   const glintInfo: { k: number; ph: number }[] = [];
   for (let i = 0; i < glintN; i++) {
     const s = LAYOUT.slabs[Math.floor(gr() * LAYOUT.slabs.length)];
-    const alongX = gr() < 0.5;
-    const len = range(gr, 0.12, 0.45);
-    const ox = alongX ? range(gr, -s.w / 2 + len / 2, s.w / 2 - len / 2) : (gr() < 0.5 ? -1 : 1) * (s.w / 2);
-    const oz = alongX ? (gr() < 0.5 ? -1 : 1) * (s.d / 2) : range(gr, -s.d / 2 + len / 2, s.d / 2 - len / 2);
-    m4.compose(new THREE.Vector3(s.x + ox, s.h + 0.002, s.z + oz), q, new THREE.Vector3(alongX ? len : 0.02, 0.003, alongX ? 0.02 : len));
+    const gw = Math.min(s.w, range(gr, 0.2, 0.8));
+    const gd = Math.min(s.d, range(gr, 0.1, 0.4));
+    const rq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), gr() < 0.5 ? 0 : Math.PI / 2);
+    m4.compose(new THREE.Vector3(s.x + range(gr, -0.3, 0.3) * s.w, s.h + 0.003, s.z + range(gr, -0.3, 0.3) * s.d), rq, new THREE.Vector3(gw, 1, gd));
     glints.setMatrixAt(i, m4);
     glintInfo.push({ k: Math.pow(gr(), 2.2) * 1.4, ph: gr() });
   }

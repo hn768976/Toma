@@ -78,21 +78,23 @@ export const PALETTE_V1: Palette = {
 // (crimson/magenta key light, cyan latches and LEDs).
 export const PALETTE_V2: Palette = {
   ...PALETTE_V1,
-  fog: "#10030a",
-  envTop: "#7a0f3a",
+  fog: "#040105",
+  envTop: "#5a0a2c",
   envBottom: "#0a0206",
   key: "#ff3a6a",
   warm: "#2ad8ff",
-  rim: "#ff7aa0",
+  rim: "#ff6a9a",
   plate: "#f0b8c8",
-  body: "#7a2040",
+  body: "#3a0c20",
   tab: "#30a0b0",
   plateEmissive: "#3a0818",
   latch: "#2ab8e0",
   latchDark: "#0a3040",
   led: "#4af0ff",
+  ledIntensity: 3.5,
+  led2: "#4af0ff",
   handle: "#8a8aa0",
-  chassis: "#2a0a18",
+  chassis: "#16060e",
   amber: "#40e0ff",
 };
 

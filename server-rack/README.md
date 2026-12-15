@@ -84,7 +84,13 @@ pmndrs post chain under React-Three-Fiber would need `useFrame`, which is not al
 
 ## Render times (this machine: 4 vCPU, no GPU, SwiftShader WebGL via `--gl=angle`)
 
-RENDER_TIMES_PLACEHOLDER
+| Output | Measured / estimated |
+|---|---|
+| 1080p (`--scale=0.5`), full 301-frame render | **measured 6 m 08 s ≈ 1.22 s/frame** (default concurrency, PNG intermediates) |
+| 4K (`--scale=1`) | **measured 162 s for 30 frames ≈ 5.4 s/frame** (with another render running at the same time); an estimated **4–5.5 s/frame ≈ 20–28 min** for all 301 frames on this machine |
+| One 4K still (`remotion still`, cold) | ~9.5 s including browser start-up |
+
+On a machine with a real GPU (`--gl=angle` on hardware), expect several times faster.
 
 ## Tools
 

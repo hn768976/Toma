@@ -11,11 +11,11 @@ export const BOARD = {
   seed: 0xc0ffee,
   extent: 14, // board half-size
   grid: 0.1, // routing grid
-  blocks: 3200, // raised slabs/components scattered over the board
+  blocks: 6000, // raised slabs/components scattered over the board
   chipKeepOut: 2.1, // no slabs within this radius of the chip centre
   buses: 150, // groups of parallel traces leaving the chip
   strayTraces: 250, // short traces elsewhere on the board
-  glints: 60, // tiny emissive bits on far slabs (the blue glints)
+  glints: 520, // tiny emissive bits on far slabs (the blue glints)
 };
 
 export const TIMING = {
