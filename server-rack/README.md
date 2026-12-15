@@ -1,0 +1,93 @@
+# server-rack — Remotion project (V1 + V2, 4K compositions)
+
+A close, telephoto shot of a data-centre rack: rows of 2U 24+-bay drive chassis, green status
+LEDs, cool blue key light with warm amber edges, shallow depth of field. The camera trucks
+laterally along the rack face for 10.03 s (301 frames at 30 fps).
+
+All geometry, textures and lighting are procedural (three.js r187 + pmndrs `postprocessing`).
+There are no external assets, fonts, models or images.
+
+| Composition | Size | Frames | What it is |
+|---|---|---|---|
+| `V1-server-rack` | 3840×2160, 30 fps | 301 | Matches the reference look and motion |
+| `V2-server-rack` | 3840×2160, 30 fps | 301 | Same scene and camera, **different colour palette** |
+| `LookDev-server-rack` | 3840×2160 | 3 | The three look-dev moments (0 s, 5 s, 7.5 s) as stills |
+
+## Install
+
+```bash
+npm ci
+```
+
+Node 20.19+ / 22.13+. The versions of every package are pinned in `package.json` and
+`package-lock.json`.
+
+## Render at 4K (full resolution)
+
+```bash
+npx remotion render V1-server-rack out/V1-server-rack-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion render V2-server-rack out/V2-server-rack-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+```
+
+One 4K frame as a still (quick test):
+
+```bash
+npx remotion still V1-server-rack out/v1-frame150-4k.png --frame=150 --scale=1 --gl=angle
+```
+
+1080p (how the delivered MP4s were made):
+
+```bash
+npx remotion render V1-server-rack out/01-V1-server-rack.mp4 --codec=h264 --scale=0.5 --gl=angle --crf=16 --pixel-format=yuv420p
+```
+
+The canvas renders at `composition size × --scale` (it reads the device pixel ratio that
+`--scale` sets), so `--scale=1` gives real 4K, not an upscale. Blur sizes (bloom, depth of field)
+and grain are scaled by resolution, so 1080p and 4K look the same.
+
+Preview: `npm run dev` (Remotion Studio renders at 35 % resolution for speed; `studioScale` in
+`src/engine/Stage.tsx`).
+
+## Version 2: what changes and why
+
+**V2 changes the colour palette only.** The key light goes from cool steel blue to crimson/magenta,
+the warm amber edge light becomes cyan, and the LEDs and latches turn cyan. The geometry, camera
+path, timing, depth of field, bloom and grain are identical (`src/Root.tsx` builds both from the
+same `makeRackBuilder`, with `PALETTE_V1` or `PALETTE_V2`).
+
+Why the palette: this shot is a near-static lateral truck at a telephoto focal length, and its
+identity is its lighting mood (blue data-centre light with warm rims). A camera-angle or
+movement change would be subtle on a slow 10 s truck and hard to see at a glance. A palette
+swap is obvious immediately while the design stays the same.
+
+## Where to change things
+
+| What | File |
+|---|---|
+| Duration, frame rate, size | `src/config.ts` (`DURATION_IN_FRAMES`, `FPS`, `WIDTH`, `HEIGHT`) |
+| Colours (both versions) | `src/config.ts` (`PALETTE_V1`, `PALETTE_V2`) |
+| Counts: bays per chassis, chassis stack, LED activity | `src/config.ts` (`RACK`) |
+| Camera path and lens | `src/config.ts` (`CAMERA`) |
+| Look: exposure, tone mapping, bloom, depth of field, vignette, grain, fog, haze | `src/look.ts` |
+| Geometry, materials, lights | `src/scene.ts` |
+| Post chain (half-float HDR → DoF → mipmap bloom → AgX → grain → dither) | `src/engine/post.ts` |
+
+## Determinism
+
+Every value comes from the frame number: no `Math.random()` (seeded `mulberry32`), no
+`requestAnimationFrame`, `useFrame`, `Date.now()` or `useState`, no temporal effects. The scene
+is built synchronously behind `delayRender`. A frame rendered on its own is byte-identical to the
+same frame in a sequential render (checked; see the QC report).
+
+The project uses three.js directly (`src/engine/Stage.tsx`) instead of `<ThreeCanvas>`, because a
+pmndrs post chain under React-Three-Fiber would need `useFrame`, which is not allowed.
+
+## Render times (this machine: 4 vCPU, no GPU, SwiftShader WebGL via `--gl=angle`)
+
+RENDER_TIMES_PLACEHOLDER
+
+## Tools
+
+- `scripts/measure-look.py`: look metrics for a frame (numpy + Pillow).
+- `scripts/lookdev.sh <reference.mp4>`: renders the 3 look-dev stills and writes
+  `lookdev/compare-*.png` (reference | ours | difference) and a metric table.

@@ -1,0 +1,111 @@
+// Everything you are likely to tweak: timing, counts, palettes, camera path.
+// Units are metres (the rack is modelled at real-world size).
+
+export const FPS = 30;
+// Reference: 10.04 s @ 25 fps (251 frames) → round(10.04 × 30) = 301 frames = 10.0333 s.
+export const DURATION_IN_FRAMES = 301;
+export const WIDTH = 3840;
+export const HEIGHT = 2160;
+
+export const RACK = {
+  bays: 27, // drive bays per 2U chassis
+  bayPitch: 0.0178,
+  chassisWidth: 0.4986,
+  unit: 0.04445, // 1U
+  // chassis stack, bottom → top (type, height in U)
+  stack: [
+    { type: "drives", u: 2 },
+    { type: "drives", u: 2 },
+    { type: "drives", u: 2 },
+    { type: "server", u: 1 },
+    { type: "server", u: 1 },
+    { type: "drives", u: 2 },
+  ] as const,
+  mainIndex: 2, // the 2U chassis the camera frames
+  // fraction of LEDs that flicker with disk activity
+  activeLedFraction: 0.35,
+};
+
+export type Palette = {
+  fog: string;
+  envTop: string;
+  envBottom: string;
+  key: string; // cool key light from the front-left
+  keyIntensity: number;
+  warm: string; // grazing warm light from the right
+  warmIntensity: number;
+  rim: string; // light catching the top edges of rails
+  plate: string; // drive caddy raised top block albedo
+  body: string; // drive caddy handle body albedo
+  tab: string; // small latch tab under the LED
+  plateEmissive: string;
+  latch: string; // caddy latch edge on the raised top block (orange in V1)
+  latchDark: string; // the same edge along the handle body, in shadow
+  latchEmissive: number;
+  led: string;
+  led2: string; // some LEDs are blue-white
+  ledIntensity: number;
+  handle: string; // rack-ear handles
+  chassis: string;
+  amber: string; // tiny status lights on the rack post
+};
+
+export const PALETTE_V1: Palette = {
+  fog: "#020818",
+  envTop: "#2a5ab0",
+  envBottom: "#020410",
+  key: "#7cc0ff",
+  keyIntensity: 4.5,
+  warm: "#ffa040",
+  warmIntensity: 1.7,
+  rim: "#7aa8ff",
+  plate: "#7c9ce4",
+  body: "#33507e",
+  tab: "#3a8aa0",
+  plateEmissive: "#0c1640",
+  latch: "#c09868",
+  latchDark: "#3a3028",
+  latchEmissive: 0.0,
+  led: "#59ff8c",
+  led2: "#a8d8ff",
+  ledIntensity: 6,
+  handle: "#6a5a62",
+  chassis: "#0c1430",
+  amber: "#ffa030",
+};
+
+// Version 2: same scene, same camera, a different colour palette
+// (crimson/magenta key light, cyan latches and LEDs).
+export const PALETTE_V2: Palette = {
+  ...PALETTE_V1,
+  fog: "#10030a",
+  envTop: "#7a0f3a",
+  envBottom: "#0a0206",
+  key: "#ff3a6a",
+  warm: "#2ad8ff",
+  rim: "#ff7aa0",
+  plate: "#f0b8c8",
+  body: "#7a2040",
+  tab: "#30a0b0",
+  plateEmissive: "#3a0818",
+  latch: "#2ab8e0",
+  latchDark: "#0a3040",
+  led: "#4af0ff",
+  handle: "#8a8aa0",
+  chassis: "#2a0a18",
+  amber: "#40e0ff",
+};
+
+// Camera path (lateral truck along the rack face, slight push and rise).
+// t is 0..1 over the clip; positions are eased with CAMERA.ease.
+export const CAMERA = {
+  // Fitted to landmarks in the reference (bay positions and pitch): a telephoto view, about
+  // 0.53 m from the rack, yawed ~62° to its face. The camera trucks parallel to the rack (+x).
+  fov: 15.5,
+  // y = 0 is the centre of the main 2U drive chassis
+  from: { pos: [0.5612, -0.0025, 0.18], target: [0.1155, 0.0024, 0.0] },
+  to: { pos: [0.7812, -0.0025, 0.18], target: [0.3355, 0.0024, 0.0] },
+};
+
+// Look-dev moments (seconds into the clip): start, middle, peak (brightest frame).
+export const LOOKDEV_SECONDS = [0, 5, 7.5];
