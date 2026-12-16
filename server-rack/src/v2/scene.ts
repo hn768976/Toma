@@ -11,7 +11,7 @@ import { GlbPart, parseGlb } from "../engine/glb";
 import caddyGlb from "../models/caddy_v2";
 import server1uGlb from "../models/server1u";
 import { CAMERA, RACK } from "../config";
-import { CABLES, DURATION_IN_FRAMES, FPS, LEDS, NEIGHBOURS, PALETTE as P } from "./config";
+import { CABLES, DURATION_IN_FRAMES, FPS, LAYOUT, LEDS, NEIGHBOURS, PALETTE as P } from "./config";
 import { LOOK } from "./look";
 
 const c = (hex: string) => new THREE.Color(hex);
@@ -91,6 +91,34 @@ const softDot = () => {
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(cv);
+};
+
+// LED lens: hot core, saturated rim (the instance colour carries the hue and HDR intensity)
+const lensTex = () => {
+  const cv = document.createElement("canvas");
+  cv.width = 64;
+  cv.height = 40;
+  const g = cv.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 20, 2, 32, 20, 30);
+  grad.addColorStop(0, "rgb(255,255,255)");
+  grad.addColorStop(0.45, "rgb(150,150,150)");
+  grad.addColorStop(1, "rgb(70,70,70)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 40);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+};
+const bboxUv = (geo: THREE.BufferGeometry) => {
+  geo.computeBoundingBox();
+  const b = geo.boundingBox!;
+  const p = geo.attributes.position;
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    uv[i * 2] = (p.getX(i) - b.min.x) / Math.max(1e-6, b.max.x - b.min.x);
+    uv[i * 2 + 1] = (p.getY(i) - b.min.y) / Math.max(1e-6, b.max.y - b.min.y);
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 };
 
 // planar UVs from the front plane (x, y in metres / tile size); GLB parts have no UVs
@@ -175,6 +203,9 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const rimTop = new THREE.DirectionalLight(c(P.rim), LOOK.rimTopIntensity);
   rimTop.position.set(0.25, 1.0, -0.35);
   scene.add(rimTop);
+  const rimLeft = new THREE.DirectionalLight(c(P.rimLeft), LOOK.rimLeftIntensity);
+  rimLeft.position.set(-1.0, 0.5, 0.25); // grazing ~15-20 deg off the rack face: lips, rails, top edges
+  scene.add(rimLeft);
   const rimSide = new THREE.DirectionalLight(c(P.rim), LOOK.rimSideIntensity);
   rimSide.position.set(1.0, 0.25, -0.45);
   scene.add(rimSide);
@@ -183,9 +214,13 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const brushed = noiseTex(256, 0.5, 0.04, 0x0b5a);
   const powder = noiseTex(256, 0.0, 0.35, 0x0b5b);
   const perf = perfTex();
+  const lens = lensTex();
 
   const U = RACK.unit;
-  const W = RACK.chassisWidth;
+  // the V2 row is wider than V1 (extra bays), so it runs on past the right edge of the frame and
+  // never ends in view during the camera move
+  const W = RACK.chassisWidth + LAYOUT.extraBays * RACK.bayPitch;
+  const BAYS = RACK.bays + LAYOUT.extraBays;
   const pitch = RACK.bayPitch;
 
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
@@ -198,7 +233,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
     switch (part.material) {
       case "head":
         planarUv(part.geometry, 0.0012, 0.0012);
-        return std({ color: c(P.graphite), metalness: 0.15, roughness: 0.62, roughnessMap: powder, bumpMap: powder, bumpScale: 0.12 }); // fine powder coat (paint)
+        return std({ color: c(P.graphite), metalness: 0.6, roughness: 0.42, roughnessMap: powder, bumpMap: powder, bumpScale: 0.12 }); // fine metallic powder coat: soft sheen
       case "body":
         planarUv(part.geometry, 0.02, 0.08);
         return std({ color: c(P.brushed), metalness: 0.85, roughness: 0.3, roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.25 });
@@ -209,16 +244,17 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       case "grip": return std({ color: c(P.charcoal), metalness: 0.9, roughness: 0.3 });
       case "trim": return std({ color: c(P.trimDark), metalness: 0.95, roughness: 0.38 });
       case "strip": return std({ color: c("#050607"), metalness: 0.5, roughness: 0.5 });
-      case "latch": return std({ color: c(P.latchDark), metalness: 0.85, roughness: 0.32 });
+      case "latch": return std({ color: c(P.latchDark), metalness: 0.85, roughness: 0.55 });
       case "foot": return std({ color: c(P.charcoal), metalness: 0.85, roughness: 0.35 });
       case "led_status":
       case "led_act":
       case "led_s":
-        return new THREE.MeshBasicMaterial({ color: 0xffffff });
+        bboxUv(part.geometry);
+        return new THREE.MeshBasicMaterial({ color: 0xffffff, map: lens });
       // 1U server front: dark charcoal panel, dark bay; the orange latch is removed
       case "panel":
         planarUv(part.geometry, 0.08, 0.08);
-        return std({ color: c(P.charcoal), metalness: 0.8, roughness: 0.4, roughnessMap: brushed });
+        return std({ color: c("#121417"), metalness: 0.8, roughness: 0.5, roughnessMap: brushed });
       case "bay": return std({ color: c("#0c0e11"), metalness: 0.5, roughness: 0.8 });
       case "rail": return std({ color: c(P.charcoal), metalness: 0.9, roughness: 0.28 });
       case "latch_tab":
@@ -267,7 +303,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       rail.position.set(W / 2, yy, -0.0065);
       scene.add(rail);
     }
-    for (let i = 0; i < RACK.bays; i++) caddyMatrices.push(new THREE.Matrix4().makeTranslation(x0 + (i + 0.5) * pitch, y0 + 0.0035, 0.0005));
+    for (let i = 0; i < BAYS; i++) caddyMatrices.push(new THREE.Matrix4().makeTranslation(x0 + (i + 0.5) * pitch, y0 + 0.0035, 0.0005));
     for (const side of [-1, 1]) {
       const ex = side < 0 ? -0.011 : W + 0.011;
       const ear = new THREE.Mesh(box, mCharcoal);
@@ -311,7 +347,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
         kind: "activity",
         col: pickCol(hash01(k * 11 + 4), LEDS.activityBlue, LEDS.activityAmber),
         // 0 busy bursts, 1 regular blink, 2 mostly on with drop-outs, 3 idle (occasional blip)
-        mode: m < 0.35 ? 0 : m < 0.6 ? 1 : m < 0.8 ? 2 : 3,
+        mode: m < 0.08 ? 4 : m < 0.38 ? 0 : m < 0.62 ? 1 : m < 0.82 ? 2 : 3,
         rate: 2.5 + 8.0 * hash01(k * 13 + 5), // changes per second (at most ~10: every LED state lasts 3+ frames)
         duty: 0.3 + 0.4 * hash01(k * 17 + 6),
         phase: hash01(k * 19 + 7),
@@ -332,6 +368,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
     back.position.set(W / 2, y0 + U / 2, -0.012);
     scene.add(back);
     serverMatrices.push(new THREE.Matrix4().makeTranslation(0, y0, 0));
+    serverMatrices.push(new THREE.Matrix4().makeTranslation(RACK.chassisWidth, y0, 0)); // the 1U front continues
     for (const side of [-1, 1]) {
       const ear = new THREE.Mesh(box, mCharcoal);
       ear.scale.set(0.02, U - 0.001, 0.004);
@@ -360,8 +397,8 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       const x = xa + ((xb - xa) * s) / 600;
       // a slight sag between ties, a little twist so the bundle does not look extruded
       const u = ((x - xa) / CABLES.tieSpacing) % 1;
-      const sag = 0.0012 * Math.sin(Math.PI * u);
-      const tw = 0.15 * Math.sin(x * 40 + k);
+      const sag = 0.002 * Math.sin(Math.PI * u);
+      const tw = 0.04 * Math.sin(x * 6 + k);
       pts.push(new THREE.Vector3(x, bundleY + oy * Math.cos(tw) - oz * Math.sin(tw) - sag, bundleZ + oz * Math.cos(tw) + oy * Math.sin(tw)));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
@@ -393,7 +430,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
 
   // ---- second rack row: cabinets continuing to the left, in soft focus, with blinking LEDs ----
   const nb = NEIGHBOURS;
-  const nbTrayMat = std({ color: c(P.graphite), metalness: 0.7, roughness: 0.45, roughnessMap: brushed });
+  const nbTrayMat = std({ color: c("#0c0e11"), metalness: 0.7, roughness: 0.5, roughnessMap: brushed }); // darker than the hero trays
   const nbTrayGeo = new THREE.BoxGeometry(pitch * 0.9, 2 * U - 0.008, 0.012);
   const nbLedGeo = new THREE.BoxGeometry(0.002, 0.0012, 0.001);
   const trays: THREE.Matrix4[] = [];
@@ -482,6 +519,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       }
       case 1: return (tSec * (0.5 + 0.5 * l.phase) + l.phase) % 1 < l.duty ? 1 : 0; // slow 0.5-1 Hz blink
       case 2: return hash01(k * 3 + Math.floor(tSec * l.rate + l.phase * 30)) < 0.45 ? 1 : 0; // random busy
+      case 4: return hash01(k * 7 + Math.floor(tSec * 15)) < 0.55 ? 1 : 0; // fast busy (state every 2 frames)
       default: return (tSec / (2 + 3 * l.phase) + l.phase) % 1 < 0.08 ? 1 : 0; // idle blip
     }
   };

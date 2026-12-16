@@ -305,13 +305,14 @@ void main() {
   float edge = smoothstep(0.15, 0.85, a);
   vec3 base = uMetal + uTrace * uBase * vBase * breathe * edge;
   vec3 col = vec3(0.0);
+  float guide = 0.0;
   // light pulses following the trace exactly: toward the chip (inward) or away from it (outward),
   // each with its own seeded speed, period and phase, so activity is steady but never in step
   for (int i = 0; i < ${LOOK.pulsesPerTrace}; i++) {
     float fi = float(i);
     float s = h11(vSeed * 97.0 + fi * 13.7);
     float speed = mix(uSpeed.x, uSpeed.y, s);
-    float period = vLen / speed + 1.0 + 5.0 * h11(vSeed * 31.0 + fi);
+    float period = vLen / speed + 2.0 + 8.0 * h11(vSeed * 31.0 + fi);
     float tt = mod(uTime + period * h11(vSeed * 7.0 + fi * 3.3), period);
     float inward = step(0.5, h11(vSeed * 61.0 + fi * 7.9));
     float head = mix(tt * speed, vLen - tt * speed, inward);
@@ -326,12 +327,16 @@ void main() {
     float ends = smoothstep(0.0, 0.08, vDist) * smoothstep(0.0, 0.08, vLen - vDist);
     vec3 pc = mix(uHot, mix(uSpark, uHot, 0.45), isSpark); // the few warm pulses are softened
     col += pc * tail * ends * uPulse * (0.7 + 0.3 * s);
+    // the trace itself glows faintly around a passing pulse, so its path stays readable
+    guide += exp(-abs(along) / 0.45) * ends;
   }
   // edges are lit hardest near the chip; pulses stay bright everywhere
   float nearChip = mix(1.2, 0.3, smoothstep(1.4, 7.5, vRad));
   float core = 1.0 - smoothstep(0.0, 0.85, a);
   // far pulses fade out: on the blurred far board their traces are barely visible
-  gl_FragColor = vec4((base * nearChip + col * core * mix(1.0, 0.12, smoothstep(5.0, 11.0, vRad))) * vGain, 1.0);
+  float farFade = mix(1.0, 0.12, smoothstep(5.0, 11.0, vRad));
+  vec3 path = uTrace * 0.32 * min(guide, 1.0) * edge * farFade;
+  gl_FragColor = vec4((base * nearChip + path + col * core * farFade) * vGain, 1.0);
   #include <fog_fragment>
 }`;
 
@@ -404,7 +409,7 @@ const buildTraceMesh = (p: Palette, pxH: number) => {
         uTailLen: { value: LOOK.pulseTail },
         uHalfW: { value: W },
         uPxWorld: { value: (2 * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2)) / pxH },
-        uMinPx: { value: 0.75 },
+        uMinPx: { value: 1.0 },
         uHeadLen: { value: LOOK.pulseHeadLen },
       },
     ]),
@@ -433,29 +438,6 @@ const noiseTexture = (seed: number) => {
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
-};
-
-const roundedRectShape = (w: number, r: number) => {
-  const s = new THREE.Shape();
-  const h = w / 2;
-  s.moveTo(-h + r, -h);
-  s.lineTo(h - r, -h);
-  s.quadraticCurveTo(h, -h, h, -h + r);
-  s.lineTo(h, h - r);
-  s.quadraticCurveTo(h, h, h - r, h);
-  s.lineTo(-h + r, h);
-  s.quadraticCurveTo(-h, h, -h, h - r);
-  s.lineTo(-h, -h + r);
-  s.quadraticCurveTo(-h, -h, -h + r, -h);
-  return s;
-};
-const ringFrame = (outer: number, inner: number, r: number, depth: number) => {
-  const s = roundedRectShape(outer, r);
-  const hole = roundedRectShape(inner, r * 0.8);
-  s.holes.push(new THREE.Path(hole.getPoints(32).reverse()));
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 });
-  g.rotateX(-Math.PI / 2);
-  return g;
 };
 
 const buildEnv = (renderer: THREE.WebGLRenderer, p: Palette) => {
@@ -511,7 +493,7 @@ const subtleRoughness = (seed: number) => {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const a = n1[(Math.floor(y / 32) % 8) * 8 + (Math.floor(x / 32) % 8)];
     const b = n2[(Math.floor(y / 8) % 32) * 32 + (Math.floor(x / 8) % 32)];
-    const v = 0.8 + 0.12 * a + 0.06 * b + 0.02 * r();
+    const v = 0.86 + 0.02 * a + 0.02 * b + 0.06 * r();
     const o = (y * size + x) * 4;
     img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(v * 255);
     img.data[o + 3] = 255;
@@ -597,7 +579,7 @@ const buildLidEnv = (renderer: THREE.WebGLRenderer, p: Palette) => {
       }),
     ),
   );
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshBasicMaterial({ color: c(p.key).multiplyScalar(2.2), side: THREE.DoubleSide }));
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), new THREE.MeshBasicMaterial({ color: c(p.key).multiplyScalar(3.6), side: THREE.DoubleSide }));
   card.position.set(0, 10, -10);
   card.lookAt(0, 0, 0);
   envScene.add(card);
@@ -616,11 +598,13 @@ const buildLidEnv = (renderer: THREE.WebGLRenderer, p: Palette) => {
 // distance to the edge), so the edges catch the light like a small chamfer at any slab size.
 // uNear: depth (camera units) where the focus band starts; components in front of it are darkened
 const slabNearU = { value: 8.0 };
+const slabFarU = { value: 12.0 };
 const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
   // roughness 0.32-0.4 with subtle variation (V1: 0.32 flat)
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.65, roughnessMap: tex });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNear = slabNearU;
+    sh.uniforms.uFar = slabFarU;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vLocal;\nvarying vec3 vScl;\nvarying vec3 vObjN;\nvarying float vDepth;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvDepth = -mvPosition.z;")
@@ -629,7 +613,8 @@ const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
         "#include <begin_vertex>\nvLocal = position;\nvObjN = normal;\nvScl = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));",
       );
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vLocal;\nvarying vec3 vScl;\nvarying vec3 vObjN;\nvarying float vDepth;\nuniform float uNear;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLocal;\nvarying vec3 vScl;\nvarying vec3 vObjN;\nvarying float vDepth;\nuniform float uNear;\nuniform float uFar;")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  // far block tops: rough, so the key light makes no field of glints in the far blur\n  roughnessFactor = mix(roughnessFactor, 0.85, smoothstep(uFar, uFar + 4.0, vDepth));")
       .replace("#include <color_fragment>", "#include <color_fragment>\n  // defocused foreground stays dark (its glints would bloom into big bokeh discs)\n  diffuseColor.rgb *= 1.0 - 0.8 * smoothstep(uNear + 0.5, uNear - 2.0, vDepth);")
       .replace(
         "#include <normal_fragment_begin>",
@@ -639,10 +624,11 @@ const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
           // distances (world units) to the face's edges along its two in-plane axes
           vec3 dEdge = (0.5 - abs(vLocal)) * vScl;
           vec3 sgn = sign(vLocal);
-          float bw = 0.018;
+          float bw = 0.024;
+          float farK = 1.0 - smoothstep(uFar, uFar + 5.0, vDepth); // no bevel glints in the far blur
           vec3 n = vObjN;
           if (an.y > 0.5) {
-            n += (1.0 - smoothstep(0.0, bw, dEdge.x)) * vec3(sgn.x, 0.0, 0.0) + (1.0 - smoothstep(0.0, bw, dEdge.z)) * vec3(0.0, 0.0, sgn.z);
+            n += farK * ((1.0 - smoothstep(0.0, bw, dEdge.x)) * vec3(sgn.x, 0.0, 0.0) + (1.0 - smoothstep(0.0, bw, dEdge.z)) * vec3(0.0, 0.0, sgn.z));
           } else if (an.x > 0.5) {
             n += (1.0 - smoothstep(0.0, bw, dEdge.y)) * vec3(0.0, sgn.y, 0.0) + (1.0 - smoothstep(0.0, bw, dEdge.z)) * vec3(0.0, 0.0, sgn.z);
           } else {
@@ -730,7 +716,10 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   const pr = mulberry32(0x9105);
   const pinM: THREE.Matrix4[] = [];
   for (const s of LAYOUT.slabs) {
-    if (s.h > 0.17 || Math.max(s.w, s.d) < 0.3 || Math.max(s.w, s.d) > 1.6 || pr() > 0.22) continue;
+    // foreground components (towards the camera, in focus) get pin rows more often
+    const fg = s.x * 0.54 + s.z * 0.84;
+    const share = fg > 1.8 && fg < 5.5 && Math.hypot(s.x, s.z) < 6 ? 0.8 : 0.22;
+    if (s.h > 0.17 || Math.max(s.w, s.d) < 0.3 || Math.max(s.w, s.d) > 1.6 || pr() > share) continue;
     const alongX = s.w >= s.d;
     const L = alongX ? s.w : s.d;
     const n = Math.max(3, Math.floor((L - 0.06) / 0.055));
@@ -845,7 +834,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   const lidMat = new THREE.MeshPhysicalMaterial({
     color: c("#3a4048"),
     metalness: 0.9,
-    roughness: 0.42,
+    roughness: 0.36,
     roughnessMap: rTex,
     bumpMap: hTex,
     bumpScale: 1.0,
@@ -857,18 +846,30 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   const lid = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.3, 2.0, 8, 0.1), lidMat);
   lid.position.y = 0.33;
   scene.add(lid);
-  const rimMat = new THREE.MeshBasicMaterial({ color: c("#cfe2ff").multiplyScalar(LOOK.rimGain) });
-  const rimTop = new THREE.Mesh(ringFrame(2.0, 1.982, 0.1, 0.006), rimMat);
-  rimTop.position.y = 0.4805;
-  scene.add(rimTop);
+  // V2: no separate emissive rim ring (it floated outside the rounded lid); the bevel catches the light
   // faint cool edge light around the package (HDR, picked up by the bloom)
   const edgeCol = c(LOOK.edgeLightColor);
-  const edgeLight = new THREE.Mesh(ringFrame(2.43, 2.4, 0.04, 0.012), new THREE.MeshBasicMaterial({ color: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain) }));
-  edgeLight.position.y = 0.09;
-  scene.add(edgeLight);
-  const socketEdge = new THREE.Mesh(ringFrame(2.27, 2.25, 0.05, 0.008), new THREE.MeshBasicMaterial({ color: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain * 0.45) }));
-  socketEdge.position.y = 0.175;
-  scene.add(socketEdge);
+  // soft cool glow field around the package (falls off with distance from its edge; no hard line)
+  const edgeGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.4, 3.4),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { col: { value: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain) } },
+      vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
+      fragmentShader: `uniform vec3 col; varying vec2 vP;
+        float sdRoundBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+        void main(){ float d = sdRoundBox(vP, vec2(1.2), 0.04); float g = d < 0.0 ? 0.0 : exp(-d / 0.07) * 0.8 + exp(-d / 0.25) * 0.2; gl_FragColor = vec4(col * g, 1.0); }`,
+    }),
+  );
+  edgeGlow.rotation.x = -Math.PI / 2;
+  edgeGlow.position.y = 0.011;
+  scene.add(edgeGlow);
+  // cool light from the camera side, low: the lid's front walls and bevel catch the edge light
+  const wallLight = new THREE.PointLight(edgeCol, LOOK.wallLight, 0, 2);
+  wallLight.position.set(1.4, 0.12, 2.1);
+  scene.add(wallLight);
   // soft halo on the board around the package
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTex, color: edgeCol.clone().multiplyScalar(LOOK.edgeHalo), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
   halo.rotation.x = -Math.PI / 2;
@@ -937,6 +938,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
     look.dof.focusDistance = camera.position.distanceTo(new THREE.Vector3(0, 0.3, 0));
     traceU.uTime.value = tSec;
     slabNearU.value = look.dof.focusDistance - look.dof.focusRange * 0.5;
+    slabFarU.value = look.dof.focusDistance + look.dof.focusRange * 0.5;
     const lr = LOOK.liftRamp;
     const lu = Math.min(1, tSec / lr.seconds);
     const ls = lr.from + (lr.to - lr.from) * lu * lu * (3 - 2 * lu);

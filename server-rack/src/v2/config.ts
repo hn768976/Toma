@@ -15,6 +15,7 @@ export const PALETTE = {
   envBottom: "#020306",
   key: "#86a6d8", // soft cool front-left key
   rim: "#5aa8ff", // cool blue rim along tray edges and rails
+  rimLeft: "#5a8cff", // grazing cool rim from above-left
   // neutral dark metals
   graphite: "#1e2126", // powder-coated tray fronts
   brushed: "#2a2d33", // brushed lower tray fronts
@@ -45,6 +46,10 @@ export const LEDS = {
   neighbourIntensity: 6.0, // LEDs of the rack row on the left (they become bokeh)
 };
 
+export const LAYOUT = {
+  extraBays: 12, // the drive row is extended by this many bays to the right of V1's chassis
+};
+
 export const NEIGHBOURS = {
   cabinets: 3, // cabinets in the row continuing to the left
   right: 2, // cabinets continuing to the right (the row does not end inside the frame)
@@ -54,6 +59,6 @@ export const NEIGHBOURS = {
 
 export const CABLES = {
   count: 7,
-  radius: 0.0016,
-  tieSpacing: 0.085,
+  radius: 0.0014,
+  tieSpacing: 0.26,
 };

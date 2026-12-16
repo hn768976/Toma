@@ -62,6 +62,54 @@ and grain are scaled by resolution, so 1080p and 4K look the same.
 Preview: `npm run dev` (Remotion Studio renders at 35 % resolution for speed; `studioScale` in
 `src/engine/Stage.tsx`).
 
+## V2 revision (`V2rev-server-rack`)
+
+A revised version of V1 with the same camera path, depth of field and row-of-drives composition
+(10 s, 300 frames, 3840×2160, 30 fps). Source: `src/v2/` (scene, config, look) and the drive-tray
+model `models/caddy_v2.sculta`. V1 (`V1-server-rack`) is unchanged.
+
+Render the full 4K video:
+
+```bash
+npx remotion render V2rev-server-rack out/01-V2-server-rack-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+```
+
+One 4K frame (the delivered still is frame 150):
+
+```bash
+npx remotion still V2rev-server-rack out/01-V2-server-rack.png --frame=150 --scale=1 --gl=angle
+```
+
+720p preview (how the delivered preview was made: Remotion cannot stitch a video at a
+non-integer scaled size, so render a PNG sequence at 1280×720 and encode it with ffmpeg):
+
+```bash
+npx remotion render V2rev-server-rack out/seq --sequence --image-format=png --scale=0.3333333333 --gl=angle
+ffmpeg -framerate 30 -i out/seq/element-%03d.png -c:v libx264 -crf 18 -pix_fmt yuv420p out/01-V2-server-rack-720p.mp4
+```
+
+What changed from V1:
+- Drive trays rebuilt in Sculta as dark graphite metal: powder-coated upper fronts with a crisp
+  bevelled lip, brushed lower fronts, perforated mesh vent panels, recessed pull handles, thin
+  metal side trims and small dark metal latch levers.
+- Rack frame, rails, ears and posts in dark charcoal metal; the pull handles are dark metal (no
+  pink-red tubes, no pinkish strips); everything except the LEDs is neutral dark metal under cool
+  blue light.
+- Every drive has a status LED (steady, mostly green, a few blue or amber) and a separate activity
+  LED that blinks on its own seeded pattern (bursts of fast flicker, slow 0.5–1 Hz blinks, random
+  busy blinking or rare idle blips; mostly green and blue, a few amber). Emissive 3–8×, tight bloom.
+- The orange-and-grey latch at the top edge is gone; a neat cable bundle (seven cables with ties)
+  runs along the top rail past both edges of the frame.
+- Darker, moodier lighting: a cool rim light grazing the tray lips and rails from above, light
+  haze, a deep navy-to-black background gradient.
+- The empty area on the left is a second rack row receding in soft focus, with its own blinking
+  LEDs as bokeh; the row also continues to the right, so the rack never ends inside the frame.
+
+Where to change things (V2): colours, LED colours, rates and intensities, neighbouring cabinets and
+cables in `src/v2/config.ts`; exposure, bloom, depth of field, haze and light intensities in
+`src/v2/look.ts`; the tray model in `models/caddy_v2.sculta` (rebuild with
+`scripts/build-models.sh`).
+
 ## Version 2: what changes and why
 
 **V2 changes the colour palette only.** The key light goes from cool steel blue to crimson/magenta,

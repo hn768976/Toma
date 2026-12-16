@@ -17,20 +17,21 @@ export const LOOK = {
   // data flow
   traceBase: 0.2, // faint blue edge of an idle trace
   pulseGain: 9.0, // HDR multiplier of a pulse head (3-10x)
-  pulseTail: 0.15, // world-units length of a pulse's fading tail
+  pulseTail: 0.22, // world-units length of a pulse's fading tail
   pulseHeadLen: 0.035,
-  warmPulseFraction: 0.06, // a few softened warm pulses (V1: 0.15)
+  warmPulseFraction: 0.0, // no warm/pink pulses (V1: 0.15): cyan-white only
   pulsesPerTrace: 2, // fewer, clearer pulses (V1: 3)
-  nodeGain: 3.2, // static glowing nodes at trace junctions
-  nodes: 70,
+  nodeGain: 2.6, // static glowing nodes at trace junctions
+  nodes: 12,
   // chip
-  edgeLightGain: 1.3,
+  edgeLightGain: 0.9,
+  wallLight: 0.7, // cool low light from the camera side onto the lid walls
   edgeLightColor: "#4fb4ff", // cool cyan-blue
   edgeHalo: 0.16, // soft glow on the board around the package // faint cool edge light around the package (emissive, HDR)
   rimGain: 0.2, // faint emissive edge; the lid's bevel itself catches the light
   lidReflection: 1.0,
   // background depth
-  specks: 26, // a sparse handful of soft out-of-focus specks far behind
+  specks: 8, // a sparse handful of soft out-of-focus specks far behind
   speckGain: 2.2,
   hazeTop: 0.05, // cool haze over the far board (top of frame)
 };

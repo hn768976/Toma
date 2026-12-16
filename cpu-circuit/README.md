@@ -44,6 +44,54 @@ npx remotion render V1-cpu-circuit out/03-V1-cpu-circuit.mp4 --codec=h264 --scal
 The canvas renders at `composition size × --scale`, so `--scale=1` gives real 4K. Blur sizes
 (bloom, depth of field) and grain are scaled by resolution, so 1080p and 4K look the same.
 
+## V2 revision (`V2rev-cpu-circuit`)
+
+A revised version of V1 with the same camera path (push-in, then slow drift), navy palette, shallow
+depth of field and composition (20 s, 600 frames, 3840×2160, 30 fps). Source: `src/v2/` (scene
+and look; the board layout is V1's, so the composition is identical). V1 (`V1-cpu-circuit`) is
+unchanged.
+
+Render the full 4K video:
+
+```bash
+npx remotion render V2rev-cpu-circuit out/03-V2-cpu-circuit-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+```
+
+One 4K frame (the delivered still is frame 330):
+
+```bash
+npx remotion still V2rev-cpu-circuit out/03-V2-cpu-circuit.png --frame=330 --scale=1 --gl=angle
+```
+
+720p preview (Remotion cannot stitch a video at a non-integer scaled size, so render a PNG
+sequence at 1280×720 and encode it with ffmpeg):
+
+```bash
+npx remotion render V2rev-cpu-circuit out/seq --sequence --image-format=png --scale=0.3333333333 --gl=angle
+ffmpeg -framerate 30 -i out/seq/element-%03d.png -c:v libx264 -crf 18 -pix_fmt yuv420p out/03-V2-cpu-circuit-720p.mp4
+```
+
+What changed from V1:
+- Chip lid: a dark, finely brushed heat spreader with a faint embossed square, small etched
+  generic lettering and a pin-1 dot; rounded bevelled edges that catch the light; a soft reflection
+  that slides slowly across the top over the clip.
+- Data flow: light pulses travel along the traces, toward and away from the chip, each a bright
+  round head with a short fading tail, on seeded staggered timings (no shared surge, so activity is
+  steady but never a synchronised wave). Traces keep a minimum on-screen width (energy-preserving),
+  so they do not break into dashes at 720p. A few small static glowing nodes sit at trace bends.
+- The floating sparkle dots and blue glint patches are gone; only a sparse handful of soft
+  out-of-focus specks remain far behind the chip.
+- Board detail: components have shaded bevel edges and subtle surface texture; pin rows on some
+  components; tiny solder pads at trace ends and next to components.
+- A faint cool cyan-blue edge light and soft glow around the chip package; a cool rim light from
+  behind; a light cool haze over the far board.
+- The defocused foreground no longer washes out to grey (the near-field blur is scaled to 40 %;
+  the far blur is V1's).
+
+Where to change things (V2): everything V2-specific is in `src/v2/look.ts` (pulse brightness,
+length and count, node count, edge light, haze, specks, near blur) and `src/v2/scene.ts`;
+the board layout, palette and camera path are V1's (`src/config.ts`).
+
 ## Version 2: what changes and why
 
 **V2 changes the camera movement only.** V1 pushes in toward the chip from far away, eases out by
