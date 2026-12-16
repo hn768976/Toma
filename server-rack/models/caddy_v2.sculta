@@ -17,10 +17,10 @@ grip = box(11, 1.3, 1.2, at=(-0.6, -8.2, 0), z0=42.6) | mat("grip", color=(0.12,
 head = box(W - 1.2, 12.5, 29.5, at=(0, -6.25, 0), z0=46) | mat("head", color=(0.06,0.065,0.075), metallic=0.55, roughness=0.6) | bevel(top_rim, 2.2, segs=3) | bevel(vertical, 0.5)
 # thin chamfered trim down both sides of the front (catches the rim light)
 trim = [box(0.6, 0.6, 28.5, at=(s * (W/2 - 0.9), -12.6, 0), z0=46.5) for s in [-1, 1]] + [box(0.6, 0.6, 42, at=(s * (W/2 - 0.9), -9.1, 0), z0=3.5) for s in [-1, 1]] | mat("trim", color=(0.35,0.37,0.4), metallic=0.95, roughness=0.25)
-# LED strip with the status LED (left) and the activity LED (right)
+# LED strip with the status LED (left) and the activity LED (right), clearly apart
 strip = box(W - 1.2, 11, 5.2, at=(0, -5.5, 0), z0=75.5) | mat("strip", color=(0.02,0.02,0.025), metallic=0.5, roughness=0.5)
-led_status = box(2.0, 1.0, 1.2, at=(-6.5, -11.4, 0), z0=78.2) | mat("led_status", color=(0.3,1,0.5), emissive=(0.3,1,0.5))
-led_act = box(2.0, 1.0, 1.2, at=(-3.2, -11.4, 0), z0=78.2) | mat("led_act", color=(0.3,0.6,1), emissive=(0.3,0.6,1))
+led_status = box(2.4, 1.0, 1.5, at=(-7.0, -11.4, 0), z0=78.0) | mat("led_status", color=(0.3,1,0.5), emissive=(0.3,1,0.5))
+led_act = box(2.4, 1.0, 1.5, at=(-1.0, -11.4, 0), z0=78.0) | mat("led_act", color=(0.3,0.6,1), emissive=(0.3,0.6,1))
 # small metal latch lever under the LEDs
 latch = box(8, 2.6, 1.8) | bevel(all, 0.4, segs=2) | rot(-20, 0, 0) | move(3.0, -13.2, 75.4) | mat("latch", color=(0.55,0.57,0.6), metallic=0.95, roughness=0.22)
 foot = box(W - 1.2, 10.5, 1.4, at=(0, -5.2, 0), z0=1.2) | mat("foot", color=(0.05,0.05,0.06), metallic=0.85, roughness=0.35)

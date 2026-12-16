@@ -21,7 +21,8 @@ export const PALETTE = {
   mesh: "#3a3e46", // perforated vent panels
   trimDark: "#33373e", // thin side trims on the tray fronts
   card: "#8aa4cc", // soft reflection card (environment only)
-  trim: "#5c6168", // bright metal trim and latches
+  trim: "#5c6168", // bright metal trim
+  latchDark: "#2a2d33", // small metal latch levers under the LEDs
   charcoal: "#1d2024", // rack frame, rails, posts, ears, handles
   handle: "#2c3037",
   cable: "#0c0d0f",
@@ -34,7 +35,7 @@ export const PALETTE = {
 };
 
 export const LEDS = {
-  statusIntensity: 5.0, // steady status LED (HDR multiplier; bloom only above 1.0)
+  statusIntensity: 3.2, // steady status LED, dimmer than activity (HDR multiplier; bloom only above 1.0)
   activityIntensity: 8.0, // activity LED when on
   offLevel: 0.035, // an LED that is off still shows a dark lens
   statusBlue: 0.14, // share of status LEDs that are blue (the rest green)
@@ -46,6 +47,7 @@ export const LEDS = {
 
 export const NEIGHBOURS = {
   cabinets: 3, // cabinets in the row continuing to the left
+  right: 2, // cabinets continuing to the right (the row does not end inside the frame)
   width: 0.6,
   chassis: 8, // 2U drive chassis per cabinet, centred on the main chassis height
 };

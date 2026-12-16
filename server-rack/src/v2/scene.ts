@@ -96,10 +96,16 @@ const softDot = () => {
 // planar UVs from the front plane (x, y in metres / tile size); GLB parts have no UVs
 const planarUv = (geo: THREE.BufferGeometry, tileX: number, tileY: number) => {
   const p = geo.attributes.position;
+  const n = geo.attributes.normal;
   const uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
-    uv[i * 2] = p.getX(i) / tileX;
-    uv[i * 2 + 1] = p.getY(i) / tileY;
+    // fronts project on (x, y); side faces on (z, y); top/bottom faces on (x, z)
+    const ax = Math.abs(n.getX(i));
+    const ay = Math.abs(n.getY(i));
+    const u = ax > 0.6 ? p.getZ(i) : p.getX(i);
+    const v = ay > 0.6 ? p.getZ(i) : p.getY(i);
+    uv[i * 2] = u / tileX;
+    uv[i * 2 + 1] = v / tileY;
   }
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 };
@@ -191,8 +197,8 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const materialFor = (part: GlbPart): THREE.Material | null => {
     switch (part.material) {
       case "head":
-        planarUv(part.geometry, 0.004, 0.004);
-        return std({ color: c(P.graphite), metalness: 0.15, roughness: 0.52, roughnessMap: powder, bumpMap: powder, bumpScale: 0.6 }); // powder coat (paint)
+        planarUv(part.geometry, 0.0012, 0.0012);
+        return std({ color: c(P.graphite), metalness: 0.15, roughness: 0.62, roughnessMap: powder, bumpMap: powder, bumpScale: 0.12 }); // fine powder coat (paint)
       case "body":
         planarUv(part.geometry, 0.02, 0.08);
         return std({ color: c(P.brushed), metalness: 0.85, roughness: 0.3, roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.25 });
@@ -203,7 +209,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       case "grip": return std({ color: c(P.charcoal), metalness: 0.9, roughness: 0.3 });
       case "trim": return std({ color: c(P.trimDark), metalness: 0.95, roughness: 0.38 });
       case "strip": return std({ color: c("#050607"), metalness: 0.5, roughness: 0.5 });
-      case "latch": return std({ color: c(P.trim), metalness: 0.95, roughness: 0.22 });
+      case "latch": return std({ color: c(P.latchDark), metalness: 0.85, roughness: 0.32 });
       case "foot": return std({ color: c(P.charcoal), metalness: 0.85, roughness: 0.35 });
       case "led_status":
       case "led_act":
@@ -213,7 +219,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       case "panel":
         planarUv(part.geometry, 0.08, 0.08);
         return std({ color: c(P.charcoal), metalness: 0.8, roughness: 0.4, roughnessMap: brushed });
-      case "bay": return std({ color: c(P.graphite), metalness: 0.6, roughness: 0.5 });
+      case "bay": return std({ color: c("#0c0e11"), metalness: 0.5, roughness: 0.8 });
       case "rail": return std({ color: c(P.charcoal), metalness: 0.9, roughness: 0.28 });
       case "latch_tab":
       case "latch_server":
@@ -341,8 +347,8 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const bundleY = topRailY + 0.0075;
   const bundleZ = 0.0175;
   const cr = CABLES.radius;
-  const xa = -0.06;
-  const xb = W + 0.08;
+  const xa = -0.9; // runs on past both edges of the frame (no loose ends in view)
+  const xb = W + 0.9;
   const nTies = Math.floor((xb - xa) / CABLES.tieSpacing);
   const mCable = std({ color: c(P.cable), metalness: 0.1, roughness: 0.42 });
   const mCableAlt = std({ color: c(P.cableAlt), metalness: 0.1, roughness: 0.42 });
@@ -350,8 +356,8 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const offs: [number, number][] = [[0, 0], ...Array.from({ length: 6 }, (_, k) => [Math.cos((k * Math.PI) / 3) * 2.05 * cr, Math.sin((k * Math.PI) / 3) * 2.05 * cr] as [number, number])];
   offs.slice(0, CABLES.count).forEach(([oy, oz], k) => {
     const pts: THREE.Vector3[] = [];
-    for (let s = 0; s <= 200; s++) {
-      const x = xa + ((xb - xa) * s) / 200;
+    for (let s = 0; s <= 600; s++) {
+      const x = xa + ((xb - xa) * s) / 600;
       // a slight sag between ties, a little twist so the bundle does not look extruded
       const u = ((x - xa) / CABLES.tieSpacing) % 1;
       const sag = 0.0012 * Math.sin(Math.PI * u);
@@ -359,7 +365,7 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
       pts.push(new THREE.Vector3(x, bundleY + oy * Math.cos(tw) - oz * Math.sin(tw) - sag, bundleZ + oz * Math.cos(tw) + oy * Math.sin(tw)));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 400, cr, 12, false), k === 2 || k === 5 ? mCableAlt : mCable));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 1600, cr, 12, false), k === 2 || k === 5 ? mCableAlt : mCable));
   });
   const mTie = std({ color: c(P.tie), metalness: 0.2, roughness: 0.7 });
   for (let t = 0; t <= nTies; t++) {
@@ -384,10 +390,6 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   frame.scale.set(0.03, postH, 0.06);
   frame.position.set(W + 0.07, yOff + yAcc / 2, 0.01);
   scene.add(frame);
-  const sideWall = new THREE.Mesh(box, mBack);
-  sideWall.scale.set(0.004, postH, 0.5);
-  sideWall.position.set(W + 0.09, yOff + yAcc / 2, -0.2);
-  scene.add(sideWall);
 
   // ---- second rack row: cabinets continuing to the left, in soft focus, with blinking LEDs ----
   const nb = NEIGHBOURS;
@@ -398,8 +400,11 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
   const ledS: THREE.Matrix4[] = [];
   const ledA: THREE.Matrix4[] = [];
   const mainY = chassisY[RACK.mainIndex] + yOff;
-  for (let k = 0; k < nb.cabinets; k++) {
-    const left = -0.075 - (k + 1) * (nb.width + 0.03); // left edge of the cabinet
+  const lefts = [
+    ...Array.from({ length: nb.cabinets }, (_, k) => -0.075 - (k + 1) * (nb.width + 0.03)),
+    ...Array.from({ length: nb.right }, (_, k) => W + 0.09 + k * (nb.width + 0.03)),
+  ];
+  for (const left of lefts) { // left edge of each neighbouring cabinet
     const xs = left + 0.04;
     for (const px of [left + 0.012, left + nb.width + 0.015]) {
       const post = new THREE.Mesh(box, mCharcoal);
@@ -468,10 +473,16 @@ export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
     if (l.kind === "status") return 1;
     const k = l.idx * 131 + l.rate * 17;
     switch (l.mode) {
-      case 0: return hash01(k + Math.floor(tSec * l.rate + l.phase * 50)) > 0.42 ? 1 : 0; // busy bursts
-      case 1: return (tSec * l.rate * 0.25 + l.phase) % 1 < l.duty ? 1 : 0; // regular blink
-      case 2: return hash01(k * 3 + Math.floor(tSec * l.rate + l.phase * 30)) > 0.12 ? 1 : 0; // on, brief drop-outs
-      default: return (tSec / (2 + 3 * l.phase) + l.phase) % 1 < 0.06 ? 1 : 0; // idle blip
+      case 0: {
+        // bursts: a few hundred ms of fast 2-6 Hz flicker, then quiet
+        const win = Math.floor(tSec * 1.2 + l.phase * 7);
+        if (hash01(k + win * 13) < 0.5) return 0;
+        const f = 2 + 4 * l.duty;
+        return (tSec * f + l.phase) % 1 < 0.5 ? 1 : 0;
+      }
+      case 1: return (tSec * (0.5 + 0.5 * l.phase) + l.phase) % 1 < l.duty ? 1 : 0; // slow 0.5-1 Hz blink
+      case 2: return hash01(k * 3 + Math.floor(tSec * l.rate + l.phase * 30)) < 0.45 ? 1 : 0; // random busy
+      default: return (tSec / (2 + 3 * l.phase) + l.phase) % 1 < 0.08 ? 1 : 0; // idle blip
     }
   };
 

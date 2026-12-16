@@ -6,7 +6,7 @@ export const LOOK = {
     exposure: 0.8,
     toneMapping: "agx",
     // tight core + medium + wide halo (mipmap bloom); only HDR values above 1.0 bloom
-    bloom: { threshold: 1.0, smoothing: 0.2, intensity: 0.42, radius: 0.32, levels: 6 },
+    bloom: { threshold: 1.0, smoothing: 0.2, intensity: 0.5, radius: 0.36, levels: 6 },
     dof: { enabled: true, focusDistance: 0.3, focusRange: 0.17, bokehScale: 5.0 },
     vignette: { strength: 0.35, radius: 0.5, softness: 0.7 },
     grain: 0.008,
@@ -14,11 +14,11 @@ export const LOOK = {
     gain: [1, 1, 1],
     saturation: 1.0,
   } satisfies PostLook as PostLook,
-  fogDensity: 1.25, // FogExp2 density (per metre): light atmospheric haze
+  fogDensity: 0.85, // FogExp2 density (per metre): light atmospheric haze
   envIntensity: 1.2,
   hemiIntensity: 0.2,
   keyIntensity: 1.3,
-  rimTopIntensity: 2.6, // grazing from above-behind: lights tray lips, rail tops, cable tops
-  rimSideIntensity: 0.95, // grazing from the right-behind: tray side trims and handles
-  hazeStrength: 0.05, // soft cool haze sprites in depth
+  rimTopIntensity: 3.2, // grazing from above-behind: lights tray lips, rail tops, cable tops
+  rimSideIntensity: 0.35, // grazing from the right-behind: tray side trims and handles
+  hazeStrength: 0.025, // soft cool haze sprites in depth
 };

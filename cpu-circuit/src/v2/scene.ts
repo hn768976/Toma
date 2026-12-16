@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Builder } from "../engine/Stage";
+import type { Post } from "../engine/post";
 import { mulberry32, range, Rng } from "../engine/random";
 import { BOARD, CAMERA_FOV, CameraKey, DURATION_IN_FRAMES, FPS, Palette, TIMING } from "../config";
 import { LOOK } from "./look";
@@ -248,17 +249,29 @@ attribute float aDist;
 attribute float aLen;
 attribute float aBase;
 attribute float aSeed;
+attribute vec2 aAcross; // x: -1/+1 across the trace, y: -1/+1 at the segment start/end
+attribute vec2 aNrm; // unit normal of the segment in the board plane (x, z)
+attribute vec2 aTan; // unit tangent of the segment in the board plane (x, z)
+uniform float uHalfW; // half width of a trace (world units)
+uniform float uPxWorld; // world size of one output pixel at distance 1
+uniform float uMinPx; // minimum half width in output pixels
 varying float vDist;
 varying float vLen;
 varying float vBase;
 varying float vSeed;
 varying vec2 vAcross;
 varying float vRad;
-attribute vec2 aAcross;
+varying float vGain;
 #include <fog_pars_vertex>
 void main() {
   vDist = aDist; vLen = aLen; vBase = aBase; vSeed = aSeed; vAcross = aAcross; vRad = length(position.xz);
-  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  // position is the centre line; widen to at least uMinPx pixels, and dim by the same factor so
+  // a far trace keeps its total brightness (no beading or crawling at 720p)
+  float depth = max(0.1, -(modelViewMatrix * vec4(position, 1.0)).z);
+  float w = max(uHalfW, uMinPx * uPxWorld * depth);
+  vGain = uHalfW / w;
+  vec3 p = position + vec3(aNrm.x, 0.0, aNrm.y) * aAcross.x * w + vec3(aTan.x, 0.0, aTan.y) * aAcross.y * w;
+  vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }`;
@@ -281,6 +294,7 @@ varying float vBase;
 varying float vSeed;
 varying vec2 vAcross;
 varying float vRad;
+varying float vGain;
 #include <fog_pars_fragment>
 float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 void main() {
@@ -293,7 +307,7 @@ void main() {
   vec3 col = vec3(0.0);
   // light pulses following the trace exactly: toward the chip (inward) or away from it (outward),
   // each with its own seeded speed, period and phase, so activity is steady but never in step
-  for (int i = 0; i < ${TIMING.pulsesPerTrace}; i++) {
+  for (int i = 0; i < ${LOOK.pulsesPerTrace}; i++) {
     float fi = float(i);
     float s = h11(vSeed * 97.0 + fi * 13.7);
     float speed = mix(uSpeed.x, uSpeed.y, s);
@@ -304,26 +318,32 @@ void main() {
     // signed distance along the direction of travel (negative = behind the head)
     float along = mix(vDist - head, head - vDist, inward);
     float isSpark = step(h11(vSeed * 51.0 + fi * 5.1), uSparkFrac);
-    float tail = along < 0.0 ? exp(along / uTailLen) : exp(-along / uHeadLen);
+    // a bright round head (2-3x the start of the tail) and an exponentially fading tail
+    float headG = exp(-(along * along) / (uHeadLen * uHeadLen));
+    float tail = along < 0.0 ? 0.38 * exp(along / uTailLen) : 0.0;
+    tail += headG;
     // fade in/out at the trace ends so no pulse pops on or off
     float ends = smoothstep(0.0, 0.08, vDist) * smoothstep(0.0, 0.08, vLen - vDist);
-    vec3 pc = mix(uHot, uSpark, isSpark);
+    vec3 pc = mix(uHot, mix(uSpark, uHot, 0.45), isSpark); // the few warm pulses are softened
     col += pc * tail * ends * uPulse * (0.7 + 0.3 * s);
   }
   // edges are lit hardest near the chip; pulses stay bright everywhere
-  float nearChip = mix(1.5, 0.35, smoothstep(1.4, 7.5, vRad));
+  float nearChip = mix(1.2, 0.3, smoothstep(1.4, 7.5, vRad));
   float core = 1.0 - smoothstep(0.0, 0.85, a);
-  gl_FragColor = vec4(base * nearChip + col * core * mix(1.0, 0.6, smoothstep(2.0, 9.0, vRad)), 1.0);
+  // far pulses fade out: on the blurred far board their traces are barely visible
+  gl_FragColor = vec4((base * nearChip + col * core * mix(1.0, 0.12, smoothstep(5.0, 11.0, vRad))) * vGain, 1.0);
   #include <fog_fragment>
 }`;
 
-const buildTraceMesh = (p: Palette) => {
+const buildTraceMesh = (p: Palette, pxH: number) => {
   const pos: number[] = [];
   const dist: number[] = [];
   const len: number[] = [];
   const base: number[] = [];
   const seed: number[] = [];
   const across: number[] = [];
+  const nrm: number[] = [];
+  const tan: number[] = [];
   const idx: number[] = [];
   const W = 0.006; // half width (thin, etched)
   const y = 0.004;
@@ -337,20 +357,18 @@ const buildTraceMesh = (p: Palette) => {
       const sl = Math.hypot(x1 - x0, z1 - z0);
       const tx = (x1 - x0) / sl;
       const tz = (z1 - z0) / sl;
-      const nx = -tz * W;
-      const nz = tx * W;
-      // extend slightly so corners overlap
-      const ex = tx * W;
-      const ez = tz * W;
       const v = pos.length / 3;
-      pos.push(x0 - nx - ex, y, z0 - nz - ez, x0 + nx - ex, y, z0 + nz - ez, x1 + nx + ex, y, z1 + nz + ez, x1 - nx + ex, y, z1 - nz + ez);
+      pos.push(x0, y, z0, x0, y, z0, x1, y, z1, x1, y, z1);
       dist.push(acc, acc, acc + sl, acc + sl);
       for (let k = 0; k < 4; k++) {
         len.push(L);
         base.push(tr.base);
         seed.push(tr.seed);
+        nrm.push(-tz, tx);
+        tan.push(tx, tz);
       }
-      across.push(-1, 0, 1, 0, 1, 0, -1, 0);
+      // across (-1/+1) and along (-1 at the start, +1 at the end: corners overlap by one width)
+      across.push(-1, -1, 1, -1, 1, 1, -1, 1);
       idx.push(v, v + 2, v + 1, v, v + 3, v + 2);
       acc += sl;
     }
@@ -362,6 +380,9 @@ const buildTraceMesh = (p: Palette) => {
   g.setAttribute("aBase", new THREE.Float32BufferAttribute(base, 1));
   g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
   g.setAttribute("aAcross", new THREE.Float32BufferAttribute(across, 2));
+  g.setAttribute("aNrm", new THREE.Float32BufferAttribute(nrm, 2));
+  g.setAttribute("aTan", new THREE.Float32BufferAttribute(tan, 2));
+  g.computeBoundingSphere();
   g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
     vertexShader: traceVert,
@@ -378,9 +399,12 @@ const buildTraceMesh = (p: Palette) => {
         uSpark: { value: c(p.spark) },
         uBase: { value: LOOK.traceBase },
         uPulse: { value: LOOK.pulseGain },
-        uSparkFrac: { value: TIMING.sparkFraction },
+        uSparkFrac: { value: LOOK.warmPulseFraction },
         uSpeed: { value: new THREE.Vector2(TIMING.pulseSpeed[0], TIMING.pulseSpeed[1]) },
         uTailLen: { value: LOOK.pulseTail },
+        uHalfW: { value: W },
+        uPxWorld: { value: (2 * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2)) / pxH },
+        uMinPx: { value: 0.75 },
         uHeadLen: { value: LOOK.pulseHeadLen },
       },
     ]),
@@ -512,16 +536,18 @@ const lidTextures = () => {
   const h = hc.getContext("2d")!;
   h.fillStyle = "rgb(128,128,128)";
   h.fillRect(0, 0, S, S);
-  for (let i = 0; i < 2600; i++) {
-    // brushed: long thin horizontal streaks
+  for (let i = 0; i < 6000; i++) {
+    // brushed: fine, even horizontal streaks across the whole lid (start anywhere, run off both
+    // edges, so the density is uniform)
     const y = r() * S;
-    const x = r() * S - 200;
-    const v = 128 + (r() - 0.5) * 26;
-    h.strokeStyle = `rgba(${v},${v},${v},0.35)`;
-    h.lineWidth = 0.6 + r() * 1.2;
+    const len = 300 + r() * 700;
+    const x = r() * (S + len) - len;
+    const v = 128 + (r() - 0.5) * 16;
+    h.strokeStyle = `rgba(${v},${v},${v},0.3)`;
+    h.lineWidth = 0.5 + r() * 0.6;
     h.beginPath();
     h.moveTo(x, y);
-    h.lineTo(x + 200 + r() * 600, y + (r() - 0.5) * 1.5);
+    h.lineTo(x + len, y + (r() - 0.5) * 1.0);
     h.stroke();
   }
   // faint embossed square (raised inner field with a soft chamfer)
@@ -604,7 +630,7 @@ const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
       );
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vLocal;\nvarying vec3 vScl;\nvarying vec3 vObjN;\nvarying float vDepth;\nuniform float uNear;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n  // defocused foreground stays dark (its glints would bloom into big bokeh discs)\n  diffuseColor.rgb *= 1.0 - 0.7 * smoothstep(uNear, uNear - 3.0, vDepth);")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n  // defocused foreground stays dark (its glints would bloom into big bokeh discs)\n  diffuseColor.rgb *= 1.0 - 0.8 * smoothstep(uNear + 0.5, uNear - 2.0, vDepth);")
       .replace(
         "#include <normal_fragment_begin>",
         `#include <normal_fragment_begin>
@@ -613,7 +639,7 @@ const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
           // distances (world units) to the face's edges along its two in-plane axes
           vec3 dEdge = (0.5 - abs(vLocal)) * vScl;
           vec3 sgn = sign(vLocal);
-          float bw = 0.012;
+          float bw = 0.018;
           vec3 n = vObjN;
           if (an.y > 0.5) {
             n += (1.0 - smoothstep(0.0, bw, dEdge.x)) * vec3(sgn.x, 0.0, 0.0) + (1.0 - smoothstep(0.0, bw, dEdge.z)) * vec3(0.0, 0.0, sgn.z);
@@ -644,7 +670,7 @@ const softSprite = () => {
 };
 
 // ---------------- scene ----------------
-export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder => ({ renderer }) => {
+export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder => ({ renderer, pxH }) => {
   const scene = new THREE.Scene();
   scene.background = c(p.background);
   scene.fog = new THREE.FogExp2(c(p.fog), LOOK.fogDensity);
@@ -752,7 +778,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   scene.add(glowPlane);
 
   // traces + vias
-  const traces = buildTraceMesh(p);
+  const traces = buildTraceMesh(p, pxH);
   scene.add(traces);
   const viaGeo = new THREE.RingGeometry(0.035, 0.065, 20);
   viaGeo.rotateX(-Math.PI / 2);
@@ -831,12 +857,12 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   const lid = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.3, 2.0, 8, 0.1), lidMat);
   lid.position.y = 0.33;
   scene.add(lid);
-  const rimMat = new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain) });
+  const rimMat = new THREE.MeshBasicMaterial({ color: c("#cfe2ff").multiplyScalar(LOOK.rimGain) });
   const rimTop = new THREE.Mesh(ringFrame(2.0, 1.982, 0.1, 0.006), rimMat);
   rimTop.position.y = 0.4805;
   scene.add(rimTop);
   // faint cool edge light around the package (HDR, picked up by the bloom)
-  const edgeCol = c(p.under).lerp(c(p.rim), 0.2);
+  const edgeCol = c(LOOK.edgeLightColor);
   const edgeLight = new THREE.Mesh(ringFrame(2.43, 2.4, 0.04, 0.012), new THREE.MeshBasicMaterial({ color: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain) }));
   edgeLight.position.y = 0.09;
   scene.add(edgeLight);
@@ -844,11 +870,11 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   socketEdge.position.y = 0.175;
   scene.add(socketEdge);
   // soft halo on the board around the package
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new THREE.MeshBasicMaterial({ map: glowTex, color: edgeCol.clone().multiplyScalar(0.09), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTex, color: edgeCol.clone().multiplyScalar(LOOK.edgeHalo), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = 0.012;
   scene.add(halo);
-  const tabMat = new THREE.MeshStandardMaterial({ color: c("#9aa6b2"), roughness: 0.35, metalness: 0.8 });
+  const tabMat = new THREE.MeshStandardMaterial({ color: c("#3c444e"), roughness: 0.4, metalness: 0.8 });
   for (const [x, z, w, d] of [[-0.55, 1.08, 0.42, 0.14], [1.08, 0.45, 0.14, 0.42]] as const) {
     const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), tabMat);
     t.position.set(x, 0.18, z);
@@ -886,7 +912,21 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   const look = { ...LOOK.post, dof: { ...LOOK.post.dof } };
   const tgt = new THREE.Vector3();
   const traceU = (traces.material as THREE.ShaderMaterial).uniforms;
-  const update = (frame: number) => {
+  // The depth-of-field library blurs the whole image into the near field, which washes the
+  // defocused foreground out to grey. V2 keeps the far blur as V1 and scales the near circle of
+  // confusion down (LOOK.nearBlur), so the foreground stays soft but dark.
+  let cocPatched = false;
+  const patchCoC = (post: Post) => {
+    if (cocPatched || !post.dof) return;
+    const m = post.dof.cocMaterial as unknown as THREE.ShaderMaterial;
+    const a = "gl_FragColor.rg=magnitude*vec2(step(signedDistance,0.0),step(0.0,signedDistance));";
+    if (!m.fragmentShader.includes(a)) throw new Error("depth-of-field CoC shader changed: near-blur patch not applied");
+    m.fragmentShader = m.fragmentShader.replace(a, `gl_FragColor.rg=magnitude*vec2(${LOOK.nearBlur.toFixed(3)}*step(signedDistance,0.0),step(0.0,signedDistance));`);
+    m.needsUpdate = true;
+    cocPatched = true;
+  };
+  const update = (frame: number, post: Post) => {
+    patchCoC(post);
     const tSec = frame / FPS;
     const k = camAt(camKeys, tSec, true);
     const el = THREE.MathUtils.degToRad(k.elev);
@@ -904,5 +944,5 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
     // the lid's soft reflection slides slowly across the top as the camera drifts
     lidMat.envMapRotation.set(0, -0.55 + 1.1 * (tSec / (DURATION_IN_FRAMES / FPS)), 0);
   };
-  return { scene, camera, look, update: (f) => update(f) };
+  return { scene, camera, look, update: (f, post) => update(f, post) };
 };

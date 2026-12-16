@@ -9,20 +9,25 @@ export const LOOK = {
     ...V1.post,
     exposure: 1.05,
     // tight core + medium glow + wide soft halo (mipmap bloom); only HDR values above 1.0 bloom
-    bloom: { threshold: 1.0, smoothing: 0.2, intensity: 0.85, radius: 0.7, levels: 7 },
+    bloom: { threshold: 1.0, smoothing: 0.2, intensity: 1.0, radius: 0.8, levels: 7 },
     grain: 0.006,
     lift: [0.0012, 0.0018, 0.003],
   } satisfies PostLook as PostLook,
+  nearBlur: 0.4, // near-field (foreground) blur relative to V1; the far blur is unchanged
   // data flow
-  traceBase: 0.32, // faint blue edge of an idle trace
-  pulseGain: 8.0, // HDR multiplier of a pulse head (3-10x)
-  pulseTail: 0.24, // world-units length of a pulse's fading tail
-  pulseHeadLen: 0.03,
+  traceBase: 0.2, // faint blue edge of an idle trace
+  pulseGain: 9.0, // HDR multiplier of a pulse head (3-10x)
+  pulseTail: 0.15, // world-units length of a pulse's fading tail
+  pulseHeadLen: 0.035,
+  warmPulseFraction: 0.06, // a few softened warm pulses (V1: 0.15)
+  pulsesPerTrace: 2, // fewer, clearer pulses (V1: 3)
   nodeGain: 3.2, // static glowing nodes at trace junctions
   nodes: 70,
   // chip
-  edgeLightGain: 2.6, // faint cool edge light around the package (emissive, HDR)
-  rimGain: 1.1, // thin bright edge on the lid
+  edgeLightGain: 1.3,
+  edgeLightColor: "#4fb4ff", // cool cyan-blue
+  edgeHalo: 0.16, // soft glow on the board around the package // faint cool edge light around the package (emissive, HDR)
+  rimGain: 0.2, // faint emissive edge; the lid's bevel itself catches the light
   lidReflection: 1.0,
   // background depth
   specks: 26, // a sparse handful of soft out-of-focus specks far behind
