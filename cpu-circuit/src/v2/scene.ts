@@ -288,6 +288,7 @@ uniform float uSparkFrac;
 uniform vec2 uSpeed;
 uniform float uTailLen;
 uniform float uHeadLen;
+uniform vec3 uCyan;
 varying float vDist;
 varying float vLen;
 varying float vBase;
@@ -325,7 +326,8 @@ void main() {
     tail += headG;
     // fade in/out at the trace ends so no pulse pops on or off
     float ends = smoothstep(0.0, 0.08, vDist) * smoothstep(0.0, 0.08, vLen - vDist);
-    vec3 pc = mix(uHot, mix(uSpark, uHot, 0.45), isSpark); // the few warm pulses are softened
+    vec3 pc = mix(uCyan, uHot, clamp(headG, 0.0, 1.0) * 0.8); // cyan pulse, near-white head
+    pc = mix(pc, mix(uSpark, uHot, 0.45), isSpark);
     col += pc * tail * ends * uPulse * (0.7 + 0.3 * s);
     // the trace itself glows faintly around a passing pulse, so its path stays readable
     guide += exp(-abs(along) / 0.45) * ends;
@@ -407,9 +409,10 @@ const buildTraceMesh = (p: Palette, pxH: number) => {
         uSparkFrac: { value: LOOK.warmPulseFraction },
         uSpeed: { value: new THREE.Vector2(TIMING.pulseSpeed[0], TIMING.pulseSpeed[1]) },
         uTailLen: { value: LOOK.pulseTail },
+        uCyan: { value: c(LOOK.pulseCyan) },
         uHalfW: { value: W },
         uPxWorld: { value: (2 * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2)) / pxH },
-        uMinPx: { value: 1.0 },
+        uMinPx: { value: 1.3 },
         uHeadLen: { value: LOOK.pulseHeadLen },
       },
     ]),
@@ -579,7 +582,7 @@ const buildLidEnv = (renderer: THREE.WebGLRenderer, p: Palette) => {
       }),
     ),
   );
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), new THREE.MeshBasicMaterial({ color: c(p.key).multiplyScalar(3.6), side: THREE.DoubleSide }));
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), new THREE.MeshBasicMaterial({ color: c(p.key).multiplyScalar(6.0), side: THREE.DoubleSide }));
   card.position.set(0, 10, -10);
   card.lookAt(0, 0, 0);
   envScene.add(card);
@@ -634,6 +637,9 @@ const slabMaterial = (color: THREE.Color, tex: THREE.Texture) => {
           } else {
             n += (1.0 - smoothstep(0.0, bw, dEdge.y)) * vec3(0.0, sgn.y, 0.0) + (1.0 - smoothstep(0.0, bw, dEdge.x)) * vec3(sgn.x, 0.0, 0.0);
           }
+          // corners: limit the combined tilt so highlights run along edges instead of pooling at corners
+          vec3 tilt = n - vObjN;
+          if (length(tilt) > 0.9) n = vObjN + normalize(tilt) * 0.9;
           // instances are axis-aligned and unrotated, so object directions are world directions
           normal = normalize((viewMatrix * vec4(normalize(n), 0.0)).xyz);
         }`,
@@ -818,7 +824,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   }
   spGeo.setAttribute("position", new THREE.Float32BufferAttribute(spPos, 3));
   spGeo.setAttribute("color", new THREE.Float32BufferAttribute(spCol, 3));
-  scene.add(new THREE.Points(spGeo, new THREE.PointsMaterial({ size: 0.07, map: softSprite(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  scene.add(new THREE.Points(spGeo, new THREE.PointsMaterial({ size: 0.22, map: softSprite(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
 
   // chip package
   const substrate = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.1, 2.4, 3, 0.03), new THREE.MeshStandardMaterial({ color: c("#0d131a"), roughness: 0.45, metalness: 0.5 }));
@@ -860,7 +866,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
       vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
       fragmentShader: `uniform vec3 col; varying vec2 vP;
         float sdRoundBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-        void main(){ float d = sdRoundBox(vP, vec2(1.2), 0.04); float g = d < 0.0 ? 0.0 : exp(-d / 0.07) * 0.8 + exp(-d / 0.25) * 0.2; gl_FragColor = vec4(col * g, 1.0); }`,
+        void main(){ float d = sdRoundBox(vP, vec2(1.2), 0.04); float g = d < 0.0 ? 0.0 : exp(-d / 0.07) * 0.8 + exp(-d / 0.25) * 0.2; g *= 1.0 - smoothstep(1.25, 1.65, max(abs(vP.x), abs(vP.y))); gl_FragColor = vec4(col * g, 1.0); }`,
     }),
   );
   edgeGlow.rotation.x = -Math.PI / 2;

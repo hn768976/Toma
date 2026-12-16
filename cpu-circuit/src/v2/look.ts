@@ -16,7 +16,8 @@ export const LOOK = {
   nearBlur: 0.4, // near-field (foreground) blur relative to V1; the far blur is unchanged
   // data flow
   traceBase: 0.2, // faint blue edge of an idle trace
-  pulseGain: 9.0, // HDR multiplier of a pulse head (3-10x)
+  pulseGain: 9.0,
+  pulseCyan: "#6fd8ff", // pulse colour (the head goes near white) // HDR multiplier of a pulse head (3-10x)
   pulseTail: 0.22, // world-units length of a pulse's fading tail
   pulseHeadLen: 0.035,
   warmPulseFraction: 0.0, // no warm/pink pulses (V1: 0.15): cyan-white only
@@ -31,7 +32,7 @@ export const LOOK = {
   rimGain: 0.2, // faint emissive edge; the lid's bevel itself catches the light
   lidReflection: 1.0,
   // background depth
-  specks: 8, // a sparse handful of soft out-of-focus specks far behind
-  speckGain: 2.2,
+  specks: 10, // a sparse handful of soft out-of-focus specks far behind
+  speckGain: 2.0,
   hazeTop: 0.05, // cool haze over the far board (top of frame)
 };
