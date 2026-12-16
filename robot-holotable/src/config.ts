@@ -68,7 +68,7 @@ export type IconSpec = { glyph: "lock" | "pen" | "gears" | "chart"; pos: Vec3; s
 export const ICONS: IconSpec[] = [
   { glyph: "lock", pos: [-1.2, 1.9, 0.92], size: 0.25 },
   { glyph: "pen", pos: [-0.72, 1.98, -1.0], size: 0.22 },
-  { glyph: "gears", pos: [1.0, 1.92, -0.32], size: 0.23 },
+  { glyph: "gears", pos: [1.0, 2.0, -0.32], size: 0.27 },
   { glyph: "chart", pos: [1.02, 1.82, 1.5], size: 0.26 },
 ];
 
@@ -82,17 +82,19 @@ export const GESTURES = {
 
 // Palette (sRGB hex). V1 and V2 share it (V2 changes only the camera move).
 export const PALETTE = {
-  bgDeep: "#0d1030",
-  bgNavy: "#0b1436",
+  bgDeep: "#0b0e2b",
+  bgNavy: "#070c28",
   backLight: "#2433b8",
   floor: "#34497c",
   floorGrid: "#7b93d6",
   robotShell: "#aebfdc",
-  robotJoint: "#28324c",
-  visor: "#0c1222",
+  robotJoint: "#1a2236",
+  visor: "#060a14",
   pedestal: "#8ea4cf",
   tableTop: "#0b1832",
-  holo: "#38d6ff",
+  holo: "#00c6ff",
+  iconHalo: "#1f5cff",
+  hazeLight: "#2a4fd0",
   holoDeep: "#1f7fe0",
   ring: "#00b2ff",
   screenTint: "#2f8fd6",
@@ -101,6 +103,6 @@ export const PALETTE = {
   accentCyan: "#58e0ff",
   keyLight: "#c0d6ff",
   frontLight: "#b9c9ff",
-  rimLight: "#4f86ff",
+  rimLight: "#3f9aff",
   fillLight: "#6fb0ff",
 };

@@ -69,7 +69,10 @@ export class Robot {
       hip.add(part("thigh_panel", [0, -0.045, 0]));
       const knee = new THREE.Group();
       knee.position.y = -0.33;
-      knee.add(mesh(sph(0.056), m.joint, [0, 0, 0]));
+      knee.add(mesh(sph(0.052), m.joint, [0, 0, 0]));
+      // knee pad with a dark inlay on the front
+      knee.add(part("knee_cap", [0, 0.0, 0.05]));
+      knee.add(part("knee_panel", [0, 0.0, 0.05]));
       knee.add(part("shin", [0, -0.04, 0]));
       knee.add(part("shin_panel", [0, -0.04, 0]));
       const ankle = new THREE.Group();

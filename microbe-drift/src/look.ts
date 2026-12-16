@@ -10,16 +10,16 @@ export const LOOK = {
   // Light: soft, broad, cool key from above-left (no hard speculars in the reference)
   keyDir: [-0.45, 0.7, 0.55] as [number, number, number],
   keyAmount: 0.2, // +/- brightness across the cell from the key
-  rimPower: 1.4, // how quickly the core thins out toward the silhouette
+  rimPower: 0.9, // how quickly the core thins out toward the silhouette
   alphaCenter: 1.0, // cells are solid (kept for reference; shading carries the softness)
   alphaRim: 1.0,
 
   // Surface texture at three scales
-  lumpAmp: 0.1, // silhouette lumps (vertex displacement, x radius)
+  lumpAmp: 0.07, // silhouette lumps (vertex displacement, x radius)
   lumpFreq: 1.5,
   mottleAmp: 0.14, // medium blotches inside the body
   mottleFreq: 2.2,
-  bumpAmp: 0.4, // fine bump on the shading normal
+  bumpAmp: 0.25, // fine bump on the shading normal
   bumpFreq: 2.6,
 
   // Atmosphere: distant cells dissolve into the milky medium
@@ -31,8 +31,8 @@ export const LOOK = {
   dofMax: 0.06,
   dofMin: 0.0008, // even the focus plane is slightly soft in the reference
   // Backlight: a pale, near-white glow builds just inside the silhouette (translucency)
-  rimGlow: 0.28,
-  rimGlowColor: "#dcebf8",
+  rimGlow: 0.38,
+  rimGlowColor: "#c9ddf0",
   // Diffusion: soft halo around in-focus edges (mix of a wide blur over the image)
   diffusion: 0.03,
   diffusionSigma: 0.006, // fraction of frame height
@@ -40,8 +40,8 @@ export const LOOK = {
   defocusFade: 0.8,
   frontFade: 0.32, // near-camera blur is paler too, but stays denser than the far bokeh
   // Thin darker outline right at the silhouette
-  outline: 0.12,
-  spikeLength: 1.25, // cilia length on the spiky microbes (x body radius)
+  outline: 0.0, // no darker outline: the rim is lighter (fresnel) instead
+  spikeLength: 1.0, // cilia length on the spiky microbes (x body radius)
   // Final pass
   grain: 0.9, // film grain std-dev in 1/255 units (hash of pixel and frame)
   vignette: 0.0, // faint cool corner falloff

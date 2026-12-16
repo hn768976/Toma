@@ -359,14 +359,14 @@ export const makeTableHud = () => {
   ctx.beginPath();
   ctx.arc(0, 0, m, 0, Math.PI * 2);
   ctx.fill();
-  ring(960, 14, 1);
-  ring(900, 5, 0.8, [40, 22]);
-  ring(820, 9, 0.9);
-  ring(700, 4, 0.6, [10, 14]);
-  ring(560, 12, 0.85);
-  ring(420, 4, 0.7, [60, 30]);
-  ring(300, 8, 0.9);
-  ring(140, 10, 1);
+  ring(960, 20, 1);
+  ring(900, 9, 0.9, [40, 22]);
+  ring(820, 14, 1);
+  ring(700, 7, 0.75, [10, 14]);
+  ring(560, 16, 0.95);
+  ring(420, 7, 0.8, [60, 30]);
+  ring(300, 12, 1);
+  ring(140, 14, 1);
   ctx.setLineDash([]);
   // ticks
   for (let i = 0; i < 180; i++) {
@@ -401,6 +401,56 @@ export const makeTableHud = () => {
     ctx.fillStyle = `rgba(100,220,255,${0.2 + rand() * 0.35})`;
     ctx.beginPath();
     ctx.ellipse(Math.cos(a) * r, Math.sin(a) * r, 18 + rand() * 50, 10 + rand() * 30, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return toTex(c);
+};
+
+// ---------------------------------------------------------------------------
+// Inner HUD ring for the table top (turns slowly): ticks, arcs and small nodes
+// ---------------------------------------------------------------------------
+export const makeHudRing = () => {
+  const S = 1024;
+  const { c, ctx } = canvas(S, S);
+  const m = S / 2;
+  ctx.translate(m, m);
+  const ring = (r: number, w: number, a: number, dash?: number[]) => {
+    ctx.setLineDash(dash ?? []);
+    ctx.lineWidth = w;
+    ctx.strokeStyle = `rgba(150,240,255,${a})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  ring(495, 10, 1);
+  ring(455, 5, 0.85, [26, 16]);
+  ring(300, 8, 0.95);
+  ring(190, 4, 0.8, [8, 10]);
+  ring(90, 9, 1);
+  ctx.setLineDash([]);
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2;
+    const long = i % 6 === 0;
+    ctx.strokeStyle = `rgba(170,245,255,${long ? 1 : 0.7})`;
+    ctx.lineWidth = long ? 6 : 3;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 380, Math.sin(a) * 380);
+    ctx.lineTo(Math.cos(a) * (long ? 440 : 418), Math.sin(a) * (long ? 440 : 418));
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    ctx.lineWidth = 22;
+    ctx.strokeStyle = "rgba(120,230,255,0.75)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 340, a + 0.1, a + 0.9);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.fillStyle = "rgba(220,252,255,1)";
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 300, Math.sin(a) * 300, 11, 0, Math.PI * 2);
     ctx.fill();
   }
   return toTex(c);

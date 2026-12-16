@@ -1,10 +1,10 @@
 # microbe-drift (Remotion + three.js)
 
 A slow dolly through a bright, milky medium full of solid microbes: round cocci, rods, short
-chains and small spiked (ciliated) cells. A deep layered depth of field melts the background into
+chains and spiked (ciliated) cells with fine, slightly uneven cilia. A deep layered depth of field melts the background into
 soft bokeh. Cell bodies are **opaque**, with depth test and depth write on, so nothing shows through
-them. Softness comes only from shading (a slightly darker core, a lighter fresnel rim, bumpy
-texture) and from the depth-of-field blur.
+them. Softness comes only from shading (a slightly darker centre fading to a lighter fresnel rim,
+no dark outline, bumpy texture) and from the depth-of-field blur.
 Everything is procedural, with no images or models.
 
 | Composition | Size | FPS | Frames | Duration |

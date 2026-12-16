@@ -50,8 +50,10 @@ void main(){
   // ciliated fringe: radial fins, ringed along the body
   if (uFin > 0.0) {
     float th = atan(p.z, p.x);
-    float fin = pow(max(0.0, cos(th * 26.0 + yy * 4.3 + uSeed)), 30.0) * pow(max(0.0, cos(yy * 11.0 + th * 3.0 + uSeed)), 6.0);
+    // fine, slightly uneven cilia: many thin spikes with noise-varied length
+    float fin = pow(max(0.0, cos(th * 46.0 + yy * 5.7 + uSeed)), 26.0) * pow(max(0.0, cos(yy * 19.0 + th * 4.0 + uSeed)), 3.0) * (0.55 + 0.45 * snoise(vec3(th * 6.0, yy * 6.0, uSeed)));
     float body = smoothstep(uHalfLen + 1.05, uHalfLen + 0.25, abs(yy));
+    q += n * uRadius * 0.07 * sin(yy * 9.0 + uSeed) * body; // segmented body
     q += n * uRadius * uFin * fin * body;
   }
   float lump = snoise(q / max(uRadius, 0.001) * 0.5 * uLumpFreq + uSeed);
@@ -110,7 +112,7 @@ void main(){
   float m = snoise(vObj * uMottleFreq + uSeed * 3.1) * 0.6 + snoise(vObj * uMottleFreq * 2.1 - uSeed) * 0.4;
   col *= 1.0 - uMottleAmp * smoothstep(-0.2, 0.9, m) * (1.0 - fr);
   // backlit translucency: a pale band just inside the silhouette
-  float band = smoothstep(0.25, 0.75, fr) * (1.0 - smoothstep(0.85, 1.0, fr));
+  float band = smoothstep(0.0, 1.0, fr); // gradual fade from the darker centre to a lighter rim
   col = mix(col, uRimGlowColor, uRimGlow * band);
   // a thin denser outline at the very silhouette (membrane seen edge-on)
   float edge = smoothstep(0.86, 0.97, fr);

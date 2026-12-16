@@ -19,7 +19,7 @@ export const LOOK = {
   eyeEmissive: 5,
   // 3. atmosphere
   fogDensity: 0.085,
-  fogColor: "#111c52",
+  fogColor: "#0b1442",
   backGlow: 0.1, // strength of the soft back light behind the table
   hazeStrength: 0.035, // soft volumetric wash + faint light shafts behind the board
   // 4. glow / bloom (multi-scale mipmap bloom; only > 1.0 blooms)
@@ -27,8 +27,13 @@ export const LOOK = {
   bloomSmoothing: 0.25,
   bloomIntensity: 0.7,
   bloomRadius: 0.8,
-  iconEmissive: 5.0,
-  holoEmissive: 6.2,
+  iconEmissive: 4.4, // white-blue core (4-6x)
+  iconHalo: 0.62, // wide soft blue halo (below bloom threshold, so it adds no blown pixels)
+  iconFrameGlow: 0.7, // faint glow hugging the tile frame
+  hudBand: 1.6, // cyan light band at the HUD edge
+  hudSpin: 0.18, // inner HUD ring rotation (rad/s)
+  topHaze: 0.065, // soft blue haze from top-left / top-centre on the back wall
+  holoEmissive: 5.0,
   ringEmissive: 1.9,
   screenEmissive: 1.2,
   glassEdge: 0.6, // faint refractive glass edge around the board

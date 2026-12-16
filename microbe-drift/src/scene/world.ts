@@ -64,7 +64,7 @@ const buildCells = (): Cell[] => {
   };
   // opening heroes first, then the random population, then late arrivals
   // (keeps the seeded population identical when late heroes are edited)
-  for (const h of HEROES.filter((x) => !x.atEnd)) cells.push(heroCell(h));
+  for (const h of HEROES.filter((x) => !x.atEnd && !x.extra)) cells.push(heroCell(h));
   const P = POPULATION;
   const z3a = P.zMin ** 3;
   const z3b = P.zMax ** 3;
@@ -91,7 +91,7 @@ const buildCells = (): Cell[] => {
     } else if (kindRoll === "rod") {
       cells.push({ ...base, kind: "rod", p0, r: rr(P.rodRadius[0], P.rodRadius[1]), h: rr(P.rodHalfLen[0], P.rodHalfLen[1]), bend: rand() < 0.3 ? rr(0.05, 0.25) : 0 });
     } else if (kindRoll === "spiky") {
-      cells.push({ ...base, kind: "spiky", p0, r: rr(0.055, 0.075), h: rr(P.spikyHalfLen[0], P.spikyHalfLen[1]) });
+      cells.push({ ...base, kind: "spiky", p0, r: rr(0.11, 0.15), h: rr(P.spikyHalfLen[0], P.spikyHalfLen[1]) });
     } else {
       // short chain of 2-4 small cocci that travel together
       const n = 2 + Math.floor(rand() * 3);
@@ -106,7 +106,7 @@ const buildCells = (): Cell[] => {
   const kept = cells.slice(0, startLen).concat(cells.slice(startLen).filter((c) => pathClear(c, endCam)));
   cells.length = 0;
   cells.push(...kept);
-  for (const h of HEROES.filter((x) => x.atEnd)) cells.push(heroCell(h));
+  for (const h of HEROES.filter((x) => x.atEnd || x.extra)) cells.push(heroCell(h));
   return cells;
 };
 
@@ -223,7 +223,7 @@ export class MicrobeWorld {
           uLumpAmp: { value: c.kind === "spiky" ? LOOK.lumpAmp * 0.5 : LOOK.lumpAmp },
           uLumpFreq: { value: LOOK.lumpFreq },
           uFin: { value: c.kind === "spiky" ? LOOK.spikeLength : 0 },
-          uInner: { value: c.kind === "spiky" ? col(palette.cellInner).multiplyScalar(0.72) : col(palette.cellInner) },
+          uInner: { value: c.kind === "spiky" ? col(palette.cellInner).multiplyScalar(0.78) : col(palette.cellInner) },
           uRim: { value: col(palette.cellRim) },
           uFog: { value: col(palette.fog) },
           uKeyDir: { value: new THREE.Vector3(...LOOK.keyDir) },

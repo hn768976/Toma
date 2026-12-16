@@ -52,7 +52,7 @@ it is clearly the same design.
 
 - `src/config.ts`: duration, camera keys (V1 pull-back, V2 orbit), robot positions/yaw, icon
   positions, gesture timings, and the colour palette.
-- `src/look.ts`: exposure, tone mapping (ACES), RoomEnvironment tint and softbox level, per-robot blue rim light, glass-edge strength, light intensities and positions, fog, haze,
+- `src/look.ts`: icon glow (`iconEmissive` 4-6x core, `iconHalo` wide soft blue halo, `iconFrameGlow`), table HUD (`holoEmissive`, `hudBand` edge light band, `hudSpin` inner-ring rotation), background `topHaze`, exposure, tone mapping (ACES), RoomEnvironment tint and softbox level, per-robot blue rim light, glass-edge strength, light intensities and positions, fog, haze,
   bloom threshold/intensity/radius, emissive strengths (icons, hologram, ring, nodes),
   floor reflection/roughness, saturation, film grain, chromatic aberration and vignette.
 - `src/scene/world.ts`: scene build, floor reflection shader, post chain and robot gestures (`poseRobots`).
@@ -77,6 +77,6 @@ Measured on the build machine: 4 vCPU, no GPU, so WebGL ran on SwiftShader throu
 
 | Output | Time |
 |---|---|
-| 1080p (`--scale=0.5`), full 300-frame video | 310–318 s, so **≈1.05 s/frame** |
+| 1080p (`--scale=0.5`), full 300-frame video | ≈310–360 s, so **≈1.1 s/frame** |
 | 4K (`--scale=1`), single still | see `QC-report.md` (ZIP test) |
 | 4K full video (estimate) | ≈4× the pixels of 1080p, so **≈4 s/frame** (≈20 min per video) on the same machine. A real GPU is much faster. |

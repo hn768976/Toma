@@ -26,11 +26,11 @@ export const POPULATION = {
   zMin: 6.5,
   zMax: 46,
   lateralMargin: 1.35, // multiple of the frustum width
-  mix: { coccus: 0.7, rod: 0.15, spiky: 0.035, chain: 0.115 },
+  mix: { coccus: 0.665, rod: 0.15, spiky: 0.07, chain: 0.115 },
   coccusRadius: [0.16, 0.42] as [number, number],
   rodRadius: [0.13, 0.26] as [number, number],
   rodHalfLen: [0.25, 0.85] as [number, number],
-  spikyHalfLen: [0.08, 0.12] as [number, number],
+  spikyHalfLen: [0.16, 0.24] as [number, number],
   drift: 0.06, // world units / s
   spin: [0.05, 0.45] as [number, number], // rad / s
 };
@@ -54,6 +54,7 @@ export type Hero = {
   bend?: number;
   atEnd?: boolean; // u, v, z are given in the LAST frame (cells that arrive late in the shot)
   inPlane?: boolean; // tumble only in the image plane (keeps spiky cells side-on)
+  extra?: boolean; // added later: seeded after the population so the population layout is unchanged
 };
 
 export const HEROES: Hero[] = [
@@ -61,9 +62,9 @@ export const HEROES: Hero[] = [
   { kind: "coccus", u: 0.245, v: 0.105, z: 7.7, r: 0.3 },
   { kind: "coccus", u: 0.338, v: 0.21, z: 8.6, r: 0.31 },
   { kind: "rod", u: 0.265, v: 0.27, z: 12, r: 0.24, h: 0.5, a: 40, tilt: 30 },
-  { kind: "spiky", u: 0.15, v: 0.46, z: 7.0, r: 0.085, h: 0.128, a: 72, spin: 0.2, inPlane: true },
-  { kind: "spiky", u: 0.62, v: 0.31, z: 8.2, r: 0.085, h: 0.128, a: -28, spin: 0.3, inPlane: true },
-  { kind: "spiky", u: 0.41, v: 0.465, z: 8.6, r: 0.1, h: 0.150, a: 58, spin: 0.3, inPlane: true },
+  { kind: "spiky", u: 0.15, v: 0.46, z: 7.0, r: 0.170, h: 0.256, a: 72, spin: 0.2, inPlane: true },
+  { kind: "spiky", u: 0.62, v: 0.31, z: 8.2, r: 0.170, h: 0.256, a: -28, spin: 0.3, inPlane: true },
+  { kind: "spiky", u: 0.41, v: 0.465, z: 8.6, r: 0.200, h: 0.300, a: 58, spin: 0.3, inPlane: true },
   { kind: "coccus", u: 0.592, v: 0.5, z: 8, r: 0.38 },
   { kind: "rod", u: 0.715, v: 0.535, z: 8, r: 0.3, h: 0.45, a: 12, tilt: 10, bend: 0.22, spin: 0.08 },
   { kind: "coccus", u: 0.8, v: 0.555, z: 7.6, r: 0.42 },
@@ -78,7 +79,11 @@ export const HEROES: Hero[] = [
   { kind: "coccus", u: 0.12, v: 0.83, z: 8.2, r: 0.14 },
   { kind: "coccus", u: 0.875, v: 0.55, z: 8.4, r: 0.14 },
   { kind: "coccus", u: 0.215, v: 0.445, z: 9, r: 0.12 },
-  { kind: "spiky", u: 0.69, v: 0.915, z: 7, r: 0.085, h: 0.128, a: 8, spin: 0.25, inPlane: true },
+  { kind: "spiky", u: 0.08, v: 0.2, z: 11, r: 0.17, h: 0.255, a: 40, spin: 0.2, inPlane: true, extra: true },
+  { kind: "spiky", u: 0.5, v: 0.12, z: 9.5, r: 0.15, h: 0.22, a: -15, spin: 0.25, inPlane: true, extra: true },
+  { kind: "spiky", u: 0.9, v: 0.72, z: 6.0, r: 0.15, h: 0.22, a: 60, spin: 0.2, inPlane: true, extra: true },
+  { kind: "spiky", u: 0.3, v: 0.9, z: 13, r: 0.17, h: 0.255, a: -50, spin: 0.2, inPlane: true, extra: true },
+  { kind: "spiky", u: 0.69, v: 0.915, z: 7, r: 0.170, h: 0.256, a: 8, spin: 0.25, inPlane: true },
   // late arrivals, placed near the focus distance in the final frame, loosely spread
   { kind: "rod", u: 0.22, v: 0.2, z: 6.3, r: 0.3, h: 0.7, a: 38, tilt: 10, atEnd: true },
   { kind: "coccus", u: 0.06, v: 0.95, z: 3.2, r: 0.32, atEnd: true },
@@ -88,8 +93,8 @@ export const HEROES: Hero[] = [
   { kind: "coccus", u: 0.5, v: 0.62, z: 6.3, r: 0.2, atEnd: true },
   { kind: "coccus", u: 0.6, v: 0.36, z: 6.7, r: 0.24, atEnd: true },
   { kind: "coccus", u: 0.12, v: 0.72, z: 6.4, r: 0.18, atEnd: true },
-  { kind: "spiky", u: 0.42, v: 0.42, z: 6.5, r: 0.085, h: 0.128, a: 20, spin: 0.25, atEnd: true, inPlane: true },
-  { kind: "spiky", u: 0.86, v: 0.3, z: 6.5, r: 0.085, h: 0.128, a: -35, spin: 0.25, atEnd: true, inPlane: true },
+  { kind: "spiky", u: 0.42, v: 0.42, z: 6.5, r: 0.170, h: 0.256, a: 20, spin: 0.25, atEnd: true, inPlane: true },
+  { kind: "spiky", u: 0.86, v: 0.3, z: 6.5, r: 0.170, h: 0.256, a: -35, spin: 0.25, atEnd: true, inPlane: true },
 ];
 
 // Cell colours (sRGB hex). V1 matches the reference stain; V2 swaps the palette only.
@@ -102,7 +107,7 @@ export type Palette = {
 
 export const PALETTES: Record<"v1" | "v2", Palette> = {
   // sampled from the reference: bg #eae9ec, cores #3f79a9, pale edges #83a5c9, far blobs #dbdfe3
-  v1: { background: "#efeef1", cellInner: "#4277ab", cellRim: "#a7c4de", fog: "#d4e0ea" },
+  v1: { background: "#efeef1", cellInner: "#3a729f", cellRim: "#abc7dd", fog: "#d6e0e8" },
   // V2: a safranin / fuchsine stain — magenta-violet cells on a faintly warm white
   v2: { background: "#f2eeee", cellInner: "#a42f6c", cellRim: "#e0a0c2", fog: "#eddae2" },
 };

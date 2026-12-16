@@ -16,7 +16,7 @@ import { CAMERA, FPS, GESTURES, ICONS, PALETTE, ROBOTS, SCREEN, SEED, TABLE, Vec
 import { LOOK } from "../look";
 import { mulberry32 } from "../rng";
 import { ArmPose, restArm, Robot } from "./robot";
-import { makeDashboard, makeIcon, makeTableHud } from "./textures";
+import { makeDashboard, makeHudRing, makeIcon, makeTableHud } from "./textures";
 
 export type Variant = "v1" | "v2";
 
@@ -237,9 +237,10 @@ export class RobotWorld {
           uDeep: { value: new THREE.Color(PALETTE.bgDeep) },
           uNavy: { value: new THREE.Color(PALETTE.bgNavy) },
           uGlow: { value: new THREE.Color(PALETTE.backLight).multiplyScalar(LOOK.backGlow) },
+          uHaze: { value: new THREE.Color(PALETTE.hazeLight).multiplyScalar(LOOK.topHaze) },
         },
         vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
-        fragmentShader: `uniform vec3 uFogC; uniform vec3 uDeep; uniform vec3 uNavy; uniform vec3 uGlow; varying vec3 vP;
+        fragmentShader: `uniform vec3 uFogC; uniform vec3 uDeep; uniform vec3 uNavy; uniform vec3 uGlow; uniform vec3 uHaze; varying vec3 vP;
           void main(){
             vec3 c = mix(uNavy, uDeep, smoothstep(-0.03, 0.14, vP.y));
             c = mix(uFogC, c, smoothstep(-0.02, 0.22, vP.y));
@@ -248,13 +249,16 @@ export class RobotWorld {
             vec3 d = normalize(vec3(0.0, 0.18, -1.0));
             float a = max(dot(vP, d), 0.0);
             c += uGlow * (0.35 * pow(a, 14.0) + 0.35 * pow(a, 60.0));
+            // soft blue light haze from the top-left and top-centre
+            c += uHaze * (1.0 * pow(max(dot(vP, normalize(vec3(-0.42, 0.3, -0.86))), 0.0), 12.0)
+                        + 0.8 * pow(max(dot(vP, normalize(vec3(0.05, 0.3, -0.95))), 0.0), 14.0));
             // side washes left/right (light spilling on the far walls)
             c += uGlow * 0.18 * pow(max(dot(vP, normalize(vec3(-1.0, 0.25, -0.6))), 0.0), 8.0);
             c += uGlow * 0.18 * pow(max(dot(vP, normalize(vec3(1.0, 0.25, -0.6))), 0.0), 8.0);
             // faint vertical light streaks / wall panels
             float az = atan(vP.x, -vP.z);
             float streak = pow(max(cos(az * 22.0), 0.0), 60.0) * smoothstep(-0.02, 0.2, vP.y) * (1.0 - smoothstep(0.2, 0.6, vP.y));
-            c += uGlow * 0.35 * streak * smoothstep(0.15, 0.9, abs(az));
+            c += uGlow * 0.05 * streak * smoothstep(0.15, 0.9, abs(az));
             gl_FragColor = vec4(c, 1.0);
           }`,
       }),
@@ -330,8 +334,37 @@ export class RobotWorld {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    this.hud = add(new THREE.CircleGeometry(TABLE.topRadius - 0.06, 128), hudMat, TABLE.topY + 0.048);
+    const hudOuter = add(new THREE.CircleGeometry(TABLE.topRadius - 0.04, 128), hudMat, TABLE.topY + 0.072); // floats just above the rim
+    hudOuter.rotation.x = -Math.PI / 2;
+    // slowly turning inner ring (rotated per frame from useCurrentFrame time)
+    this.hud = add(
+      new THREE.CircleGeometry(TABLE.topRadius * 0.55, 128),
+      new THREE.MeshBasicMaterial({
+        map: makeHudRing(),
+        color: new THREE.Color(PALETTE.holo).multiplyScalar(LOOK.holoEmissive * 1.1),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      TABLE.topY + 0.076,
+    );
     this.hud.rotation.x = -Math.PI / 2;
+    // glowing light band at the hologram's edge so the HUD reads even from the low camera
+    const band = add(
+      new THREE.CylinderGeometry(TABLE.topRadius - 0.045, TABLE.topRadius - 0.045, 0.09, 160, 1, true),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uC: { value: new THREE.Color(PALETTE.holo).multiplyScalar(LOOK.hudBand) } },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+        fragmentShader: `uniform vec3 uC; varying vec2 vUv;
+          void main(){ float f = pow(1.0 - vUv.y, 2.2); float ticks = 0.75 + 0.25 * step(0.5, fract(vUv.x * 96.0)); gl_FragColor = vec4(uC * f * ticks, 1.0); }`,
+      }),
+      TABLE.topY + 0.115,
+    );
+    band.renderOrder = 7;
     // bright nodes on the table rim
     const nodeMat = glow(PALETTE.accentCyan, LOOK.nodeEmissive);
     for (let i = 0; i < 24; i++) {
@@ -427,7 +460,7 @@ export class RobotWorld {
         new THREE.PlaneGeometry(ic.size, ic.size),
         new THREE.MeshBasicMaterial({
           map: makeIcon(ic.glyph),
-          color: new THREE.Color("#6fb8ff").multiplyScalar(LOOK.iconEmissive),
+          color: new THREE.Color("#5aa6ff").multiplyScalar(LOOK.iconEmissive),
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -437,11 +470,40 @@ export class RobotWorld {
       m.renderOrder = 6;
       const plate = new THREE.Mesh(
         new THREE.PlaneGeometry(ic.size * 0.86, ic.size * 0.86),
-        new THREE.MeshBasicMaterial({ color: "#061433", transparent: true, opacity: 0.82, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: "#16418a", transparent: true, opacity: 0.6, depthWrite: false }),
       );
       plate.position.z = -0.002;
       plate.renderOrder = 5;
       m.add(plate);
+      // blue halo: a glow hugging the tile frame plus a wide soft halo about as wide as the icon
+      const halo = new THREE.Mesh(
+        new THREE.PlaneGeometry(ic.size * 3.0, ic.size * 3.0),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uC: { value: new THREE.Color(PALETTE.iconHalo) },
+            uFrame: { value: LOOK.iconFrameGlow },
+            uWide: { value: LOOK.iconHalo },
+          },
+          vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+          fragmentShader: `uniform vec3 uC; uniform float uFrame; uniform float uWide; varying vec2 vUv;
+            void main(){
+              vec2 p = abs(vUv - 0.5) * 3.0;           // tile spans |p| <= 0.5
+              vec2 q = p - vec2(0.36);
+              float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.1; // rounded-square distance to frame
+              float frame = exp(-abs(d) * 22.0);
+              float wide = exp(-max(d, 0.0) * 2.8);
+              // fade to exactly zero before the quad edge, so no rectangle shows
+              float edge = 1.0 - smoothstep(0.95, 1.45, max(p.x, p.y));
+              gl_FragColor = vec4(uC * (uFrame * frame + uWide * wide) * edge, 1.0);
+            }`,
+        }),
+      );
+      halo.position.z = -0.004;
+      halo.renderOrder = 4;
+      m.add(halo);
       s.add(m);
       this.icons.push(m);
     }
@@ -465,7 +527,7 @@ export class RobotWorld {
     const tableLight = new THREE.PointLight(PALETTE.holo, LOOK.fillIntensity * 0.3, 3.0, 2);
     tableLight.position.set(0, TABLE.topY + 0.25, 0);
     s.add(tableLight);
-    s.add(new THREE.HemisphereLight("#4a6cff", "#0a0f2a", LOOK.hemiIntensity));
+    s.add(new THREE.HemisphereLight("#3f8cff", "#0a142a", LOOK.hemiIntensity));
 
     // --- floor (planar reflection)
     const feet: THREE.Vector3[] = [];
@@ -615,7 +677,7 @@ export class RobotWorld {
     // hologram shimmer (frame-driven)
     const shimmer = 1 + 0.04 * Math.sin(TAU * t * 1.3) + 0.02 * Math.sin(TAU * t * 3.7);
     (this.screen.material as THREE.MeshBasicMaterial).color.setScalar(LOOK.screenEmissive * shimmer);
-    this.hud.rotation.z = t * 0.12;
+    this.hud.rotation.z = t * LOOK.hudSpin;
     (FloorShader.uniforms.uCamPos.value as THREE.Vector3).copy(this.camera.position);
     ((this.floor.material as THREE.ShaderMaterial).uniforms.uCamPos.value as THREE.Vector3).copy(this.camera.position);
     this.grain.uniforms.get("uFrame")!.value = frame;
