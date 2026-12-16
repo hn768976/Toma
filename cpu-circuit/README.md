@@ -69,6 +69,7 @@ signature of this kind of shot, so a palette swap would lose more of the concept
 | Look: exposure, tone mapping, bloom, depth of field, vignette, grain, fog, glow strengths | `src/look.ts` |
 | Trace look (dark etched metal `traceMetal`, faint blue edge `traceBase`), pulse brightness and tails (`pulseGain`, 6–10×) | `src/config.ts`, `src/look.ts`, trace shader in `src/scene.ts` |
 | Sparkle glints (count, size, HDR gain) | `src/config.ts` (`BOARD.sparkles`), `src/look.ts` (`sparkleGain`, `sparkleSize`) |
+| Black-level rise over the push-in (lift scale from 0 s to 7 s) | `src/look.ts` (`liftRamp`) |
 | Geometry, trace shader, materials, lights | `src/scene.ts` |
 | Post chain (half-float HDR → DoF → mipmap bloom → AgX → grain → dither) | `src/engine/post.ts` |
 
