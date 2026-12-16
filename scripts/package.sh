@@ -4,7 +4,7 @@
 # installed agent skills and the reference clips.
 set -e
 cd "$(dirname "$0")/.."
-OUT=$PWD/deliverables
+OUT=${1:-$PWD/deliverables} # optional output folder
 for P in server-rack cpu-circuit; do
   rm -f "$OUT/$P-project.zip"
   (cd "$P" && zip -qr "$OUT/$P-project.zip" \
