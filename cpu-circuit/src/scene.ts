@@ -125,6 +125,52 @@ const makeLayout = () => {
       traces.push({ pts, base: baseFor(rng), seed: rng(), stray: false });
     }
   }
+  // long runs reaching out towards the bottom-left and right edges of the frame (own seed, so
+  // the rest of the layout keeps its sequence)
+  const lr = mulberry32(BOARD.seed + 77);
+  for (let b = 0; b < BOARD.longRuns; b++) {
+    const toBottomLeft = b % 2 === 0;
+    const side = toBottomLeft ? sides[0] : sides[2];
+    const main = toBottomLeft ? (lr() < 0.6 ? 2 : 3) : lr() < 0.6 ? 0 : 7;
+    const k = 2 + Math.floor(lr() * 4);
+    const spacing = 0.075;
+    const along = range(lr, -0.95, 0.95 - k * spacing);
+    const pattern: { dirIdx: number; len: number }[] = [];
+    const nseg = 4 + Math.floor(lr() * 4);
+    for (let si = 0; si < nseg; si++) {
+      const bend = si % 2 === 1;
+      const dirIdx = bend ? (main + (lr() < 0.5 ? 1 : 7)) % 8 : main;
+      pattern.push({ dirIdx, len: bend ? range(lr, 0.3, 1.0) : range(lr, 1.0, 3.0) });
+    }
+    for (let i = 0; i < k; i++) {
+      const off = along + i * spacing;
+      const sx = side.n[0] * 1.3 + side.t[0] * off;
+      const sz = side.n[1] * 1.3 + side.t[1] * off;
+      const pts = walk([sx, sz], pattern.map((p) => ({ dir: DIRS[p.dirIdx], len: p.len })), 0.3);
+      if (pts.length < 2 || polyLen(pts) < 1.0) continue;
+      occupy(pts);
+      traces.push({ pts, base: baseFor(lr), seed: lr(), stray: false });
+    }
+  }
+  // extra short traces with pads in the outer bottom-left and right regions
+  for (let n = 0, made = 0; n < BOARD.outerTraces * 8 && made < BOARD.outerTraces; n++) {
+    const x = range(lr, -E * 0.9, E * 0.9);
+    const z = range(lr, -E * 0.9, E * 0.9);
+    const inBottomLeft = z > 3 && x < 2;
+    const inRight = x > 3 && z < 3;
+    if (!(inBottomLeft || inRight) || !free(x, z)) continue;
+    let di = Math.floor(lr() * 8);
+    const segs: { dir: [number, number]; len: number }[] = [];
+    for (let s = 0; s < 2 + Math.floor(lr() * 3); s++) {
+      segs.push({ dir: DIRS[di], len: range(lr, 0.3, 1.4) });
+      di = (di + (lr() < 0.5 ? 1 : -1) + 8) % 8;
+    }
+    const pts = walk([x, z], segs, 0);
+    if (pts.length < 2 || polyLen(pts) < 0.4) continue;
+    occupy(pts);
+    traces.push({ pts, base: baseFor(lr) * 0.6, seed: lr(), stray: true });
+    made++;
+  }
   // slabs
   const slabs: Slab[] = [];
   for (let n = 0; n < BOARD.blocks * 4 && slabs.length < BOARD.blocks; n++) {
@@ -549,8 +595,9 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const spPos: number[] = [];
   const spSeed: number[] = [];
   // only inside the sharp zone around the chip, so they read as crisp specular points, not bokeh
-  const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < 2.9);
-  const nearTraces = LAYOUT.traces.filter((t) => t.pts.some(([x, z]) => Math.hypot(x, z) < 2.7));
+  // spread across the whole board: block edges and trace corners out to the frame edges
+  const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < BOARD.extent * 0.9);
+  const nearTraces = LAYOUT.traces;
   for (let i = 0; i < BOARD.sparkles; i++) {
     if (sr2() < 0.5) {
       const s = nearSlabs[Math.floor(sr2() * nearSlabs.length)];
@@ -641,10 +688,10 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   lid.position.y = 0.33;
   scene.add(lid);
   const rimMat = new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain) });
-  const rimTop = new THREE.Mesh(ringFrame(2.0, 1.94, 0.12, 0.012), rimMat);
+  const rimTop = new THREE.Mesh(ringFrame(2.0, 1.975, 0.12, 0.008), rimMat);
   rimTop.position.y = 0.474;
   scene.add(rimTop);
-  const rimBase = new THREE.Mesh(ringFrame(2.06, 2.025, 0.1, 0.01), new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain * 0.6) }));
+  const rimBase = new THREE.Mesh(ringFrame(2.06, 2.04, 0.1, 0.008), new THREE.MeshBasicMaterial({ color: c(p.rim).multiplyScalar(LOOK.rimGain * 0.5) }));
   rimBase.position.y = 0.19;
   scene.add(rimBase);
   const tabMat = new THREE.MeshStandardMaterial({ color: c("#9aa6b2"), roughness: 0.35, metalness: 0.8 });

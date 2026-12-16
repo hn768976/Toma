@@ -16,7 +16,9 @@ export const BOARD = {
   buses: 190, // groups of parallel traces leaving the chip
   strayTraces: 250, // short traces elsewhere on the board
   glints: 520, // irregular blue "energy leak" patches on slab tops
-  sparkles: 2400, // flickering specular sparkle glints (slab corners, trace edges)
+  sparkles: 2400, // flickering specular sparkle glints (block edges, trace corners)
+  longRuns: 70, // groups of long traces reaching the bottom-left and right frame edges
+  outerTraces: 260, // short traces with pads in those outer regions
 };
 
 export const TIMING = {
