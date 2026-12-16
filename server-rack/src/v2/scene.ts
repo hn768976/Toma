@@ -11,7 +11,7 @@ import { GlbPart, parseGlb } from "../engine/glb";
 import caddyGlb from "../models/caddy_v2";
 import server1uGlb from "../models/server1u";
 import { CAMERA, RACK } from "../config";
-import { CABLES, DURATION_IN_FRAMES, FPS, LAYOUT, LEDS, NEIGHBOURS, PALETTE as P } from "./config";
+import { CABLES, DURATION_IN_FRAMES, FPS, LAYOUT, LEDS, NEIGHBOURS, PALETTE, RackPalette } from "./config";
 import { LOOK } from "./look";
 
 const c = (hex: string) => new THREE.Color(hex);
@@ -139,7 +139,7 @@ const planarUv = (geo: THREE.BufferGeometry, tileX: number, tileY: number) => {
 };
 
 // ---------- environment: dark cool room with an overhead strip (for bevel reflections) ----------
-const buildEnv = (renderer: THREE.WebGLRenderer) => {
+const buildEnv = (renderer: THREE.WebGLRenderer, P: RackPalette) => {
   const envScene = new THREE.Scene();
   envScene.add(
     new THREE.Mesh(
@@ -169,7 +169,7 @@ const buildEnv = (renderer: THREE.WebGLRenderer) => {
 };
 
 // deep dark gradient behind everything (not flat black)
-const backdrop = () =>
+const backdrop = (P: RackPalette) =>
   new THREE.Mesh(
     new THREE.SphereGeometry(5, 32, 16),
     new THREE.ShaderMaterial({
@@ -185,13 +185,14 @@ const backdrop = () =>
 type Led = { mesh: THREE.InstancedMesh; idx: number; col: THREE.Color; kind: "status" | "activity"; mode: number; rate: number; duty: number; phase: number; level: number };
 
 // ---------- the scene ----------
-export const makeRackBuilderV2 = (): Builder => ({ renderer }) => {
+// P: colour scheme (PALETTE = neutral dark metal under cool light; PALETTE_CRIMSON = the 02 variant)
+export const makeRackBuilderV2 = (P: RackPalette = PALETTE): Builder => ({ renderer }) => {
   const scene = new THREE.Scene();
   scene.background = c(P.bgBottom);
   scene.fog = new THREE.FogExp2(c(P.fog), LOOK.fogDensity);
-  scene.environment = buildEnv(renderer);
+  scene.environment = buildEnv(renderer, P);
   scene.environmentIntensity = LOOK.envIntensity;
-  scene.add(backdrop());
+  scene.add(backdrop(P));
 
   const camera = new THREE.PerspectiveCamera(CAMERA.fov, 16 / 9, 0.01, 6);
 

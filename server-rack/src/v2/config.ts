@@ -35,6 +35,27 @@ export const PALETTE = {
   ledAmber: "#ffa524",
 };
 
+export type RackPalette = typeof PALETTE;
+
+// 02 variant: the same revised rack with V2's colour change from V1 (crimson/magenta light and
+// haze, cyan LEDs). Tray, frame and handle metals stay neutral dark; only light and LEDs change.
+export const PALETTE_CRIMSON: RackPalette = {
+  ...PALETTE,
+  fog: "#060205",
+  bgTop: "#200814",
+  bgBottom: "#050103",
+  envTop: "#3a0c1e",
+  envBottom: "#060204",
+  key: "#9ea4b6", // neutral: the trays stay neutral dark metal; crimson is in the rim light and haze
+  rim: "#ff4a7a",
+  rimLeft: "#ff5a88",
+  card: "#a0a8bc",
+  cableAlt: "#2a1420",
+  ledGreen: "#38e8ff", // cyan (the main LED colour of this variant)
+  ledBlue: "#3a7bff",
+  ledAmber: "#ffa524",
+};
+
 export const LEDS = {
   statusIntensity: 3.2, // steady status LED, dimmer than activity (HDR multiplier; bloom only above 1.0)
   activityIntensity: 8.0, // activity LED when on

@@ -662,7 +662,9 @@ const softSprite = () => {
 };
 
 // ---------------- scene ----------------
-export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder => ({ renderer, pxH }) => {
+// orbit: the camera circles the chip (04 variant). Camera-facing details then follow the camera
+// instead of being placed for the V1 push-in view.
+export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = false): Builder => ({ renderer, pxH }) => {
   const scene = new THREE.Scene();
   scene.background = c(p.background);
   scene.fog = new THREE.FogExp2(c(p.fog), LOOK.fogDensity);
@@ -724,7 +726,8 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
   for (const s of LAYOUT.slabs) {
     // foreground components (towards the camera, in focus) get pin rows more often
     const fg = s.x * 0.54 + s.z * 0.84;
-    const share = fg > 1.8 && fg < 5.5 && Math.hypot(s.x, s.z) < 6 ? 0.8 : 0.22;
+    const rr = Math.hypot(s.x, s.z);
+    const share = orbit ? (rr > 1.8 && rr < 5.5 ? 0.6 : 0.22) : fg > 1.8 && fg < 5.5 && rr < 6 ? 0.8 : 0.22;
     if (s.h > 0.17 || Math.max(s.w, s.d) < 0.3 || Math.max(s.w, s.d) > 1.6 || pr() > share) continue;
     const alongX = s.w >= s.d;
     const L = alongX ? s.w : s.d;
@@ -918,6 +921,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
 
   const look = { ...LOOK.post, dof: { ...LOOK.post.dof } };
   const tgt = new THREE.Vector3();
+  const yAxis = new THREE.Vector3(0, 1, 0);
   const traceU = (traces.material as THREE.ShaderMaterial).uniforms;
   // The depth-of-field library blurs the whole image into the near field, which washes the
   // defocused foreground out to grey. V2 keeps the far blur as V1 and scales the near circle of
@@ -941,6 +945,14 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[]): Builder 
     tgt.set(0, k.lookY, 0);
     camera.position.set(Math.cos(el) * Math.sin(az) * k.dist, Math.sin(el) * k.dist + k.lookY, Math.cos(el) * Math.cos(az) * k.dist);
     camera.lookAt(tgt);
+    if (orbit) {
+      // the lights turn with the camera, so the lighting matches the push-in view (03) at every angle
+      wallLight.position.set(Math.sin(az) * 2.5, 0.12, Math.cos(az) * 2.5);
+      const ra = az - THREE.MathUtils.degToRad(32);
+      key.position.set(-3, 6, -6).applyAxisAngle(yAxis, ra);
+      under.position.set(0, 0.25, 9).applyAxisAngle(yAxis, ra);
+      chipRim.position.set(2, 3, -6).applyAxisAngle(yAxis, ra);
+    }
     look.dof.focusDistance = camera.position.distanceTo(new THREE.Vector3(0, 0.3, 0));
     traceU.uTime.value = tSec;
     slabNearU.value = look.dof.focusDistance - look.dof.focusRange * 0.5;
