@@ -1,17 +1,21 @@
 # Hot-swap 2.5" drive caddy (front ~1:4), Z-up, mm. Front faces -Y.
+# Top to bottom: dark LED strip (LED pair) / teal latch tab / pale head with a bevelled lip /
+# body plate with a recessed pull handle and a fine vent grille / foot with a lit edge.
 units("mm")
 W = 21.4
-# handle body: front plate with a recessed pull handle and a vent grille
-body = box(W, 9, 62, at=(0, -4.5, 0), z0=3) | mat("body", color=(0.12,0.17,0.38), metallic=0.6, roughness=0.32) | bevel(vertical, 0.6) | cut(box(9.5, 6, 25, at=(-1.2, -9, 0), z0=36)) | cut([box(12.5, 4, 1.5, at=(-1.4, -10, 0), z0=9 + i*3.3) for i in range(6)])
+# body plate: recessed pull handle with a notch at the top, fine (0.4 mm deep) vent grille
+body = box(W, 9, 60, at=(0, -4.5, 0), z0=3) | mat("body", color=(0.12,0.17,0.38), metallic=0.6, roughness=0.32) | bevel(vertical, 0.6) | cut(box(7.5, 6, 30, at=(-1.4, -9, 0), z0=28)) | cut(box(3.2, 6, 3, at=(-1.4, -9, 0), z0=57.5))
+# vent grille: a thin dark plate with slots through it (no bright ledges)
+grille = box(13, 0.5, 15.5, at=(-1.4, -9.25, 0), z0=8) | cut([box(11, 2, 1.1, at=(-1.4, -9.25, 0), z0=9.6 + i*2.7) for i in range(5)]) | mat("grille", color=(0.03,0.04,0.09), metallic=0.4, roughness=0.6)
 # pull bar inside the recess
-grip = box(8.2, 2.6, 3.2, at=(-1.2, -7.4, 0), z0=56.5) | mat("grip", color=(0.05,0.06,0.12), metallic=0.8, roughness=0.3)
-# raised head with a bevelled top lip that catches the light
-head = box(W, 13, 13.5, at=(0, -6.5, 0), z0=65.5) | mat("head", color=(0.62,0.68,0.92), metallic=0.25, roughness=0.38) | bevel(top_rim, 2.2, segs=3)
-# thin warm accent along the right edge
-edge = box(0.9, 9.4, 60, at=(W/2 - 0.55, -4.9, 0), z0=4) | mat("edge", color=(0.75,0.5,0.25), metallic=0.4, roughness=0.4)
-# small latch tab and foot
-tab = box(7, 3, 2.2, at=(2.5, -12.2, 0), z0=79.2) | mat("tab", color=(0.12,0.4,0.38), metallic=0.3, roughness=0.4)
-foot = box(W, 10.5, 2.2, at=(0, -5.2, 0), z0=0.6) | mat("foot", color=(0.3,0.5,0.9), metallic=0.85, roughness=0.25)
-# LED pair at the top: green (blinking) and a dim one
-led_g = box(2.6, 1.0, 1.5, at=(-6, -13.3, 0), z0=76.5) | mat("led_g", color=(0.3,1,0.5), emissive=(0.3,1,0.5))
-led_d = box(2.6, 1.0, 1.5, at=(-2.6, -13.3, 0), z0=76.5) | mat("led_d", color=(0.2,0.3,0.25), emissive=(0.05,0.08,0.06))
+grip = box(6.2, 2.6, 3.0, at=(-1.4, -7.2, 0), z0=53) | mat("grip", color=(0.05,0.06,0.12), metallic=0.8, roughness=0.3)
+# raised pale head with a bevelled top lip that catches the light
+head = box(W, 12.5, 12.5, at=(0, -6.25, 0), z0=63) | mat("head", color=(0.62,0.68,0.92), metallic=0.25, roughness=0.38) | bevel(top_rim, 2.6, segs=3)
+# thin warm accent on the right edge of the body
+edge = box(0.9, 9.4, 58, at=(W/2 - 0.55, -4.9, 0), z0=4) | mat("edge", color=(0.75,0.55,0.3), metallic=0.4, roughness=0.4)
+# dark strip at the top carrying the LED pair, with the teal latch tab just below the LEDs
+strip = box(W, 11, 5.2, at=(0, -5.5, 0), z0=75.5) | mat("strip", color=(0.03,0.04,0.08), metallic=0.5, roughness=0.5)
+tab = box(9, 3.2, 2.0) | rot(-25, 0, 0) | move(1.5, -11.2, 75.4) | mat("tab", color=(0.12,0.4,0.38), metallic=0.3, roughness=0.4)
+foot = box(W, 10.5, 1.4, at=(0, -5.2, 0), z0=1.2) | mat("foot", color=(0.3,0.5,0.9), metallic=0.85, roughness=0.25)
+led_g = box(2.0, 1.0, 1.2, at=(-6.5, -11.4, 0), z0=78.2) | mat("led_g", color=(0.3,1,0.5), emissive=(0.3,1,0.5))
+led_d = box(2.0, 1.0, 1.2, at=(-3.6, -11.4, 0), z0=78.2) | mat("led_d", color=(0.2,0.3,0.25), emissive=(0.05,0.08,0.06))

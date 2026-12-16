@@ -60,23 +60,23 @@ export const PALETTE_V1: Palette = {
   key: "#7cc0ff",
   keyPoint: "#c8d8ff",
   handleRim: "#ffd8e8",
-  keyIntensity: 4.5,
+  keyIntensity: 2.6,
   warm: "#ffa040",
   warmIntensity: 1.2,
   rim: "#5ab0ff",
-  plate: "#7e98e4",
-  body: "#24407e",
+  plate: "#a0acf0",
+  body: "#1c2c5e",
   tab: "#2a8a80",
   plateEmissive: "#0c1640",
-  latch: "#6e5a44",
+  latch: "#b8945a",
   latchDark: "#5a4228",
   latchEmissive: 0.0,
-  led: "#59ff8c",
+  led: "#3cff6e",
   led2: "#59ff8c",
-  ledIntensity: 10,
-  handle: "#b47c7c",
+  ledIntensity: 9,
+  handle: "#c29aa6",
   chassis: "#0c1430",
-  serverPanel: "#1a2450",
+  serverPanel: "#2a3a6e",
   amber: "#ffa030",
 };
 
@@ -113,8 +113,8 @@ export const CAMERA = {
   // 0.53 m from the rack, yawed ~62° to its face. The camera trucks parallel to the rack (+x).
   fov: 17,
   // y = 0 is the centre of the main 2U drive chassis
-  from: { pos: [0.5737, -0.0025, 0.2113], target: [0.1205, 0.0024, 0.0] },
-  to: { pos: [0.8337, -0.0025, 0.2113], target: [0.3805, 0.0024, 0.0] },
+  from: { pos: [0.5542, -0.0025, 0.2113], target: [0.1010, 0.0024, 0.0] },
+  to: { pos: [0.8532, -0.0025, 0.2113], target: [0.4000, 0.0024, 0.0] },
 };
 
 // Look-dev moments (seconds into the clip): start, middle, peak (brightest frame).

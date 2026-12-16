@@ -173,7 +173,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   // ---- materials for the rack frame ----
   const mChassis = new THREE.MeshStandardMaterial({ color: c(p.chassis), metalness: 0.85, roughness: 0.32, roughnessMap: noise, emissive: c(p.rim), emissiveIntensity: 0.05 });
   const mBack = new THREE.MeshStandardMaterial({ color: c("#020309"), metalness: 0.2, roughness: 0.9 });
-  const mHandle = new THREE.MeshStandardMaterial({ color: c(p.handle), metalness: 0.85, roughness: 0.26 });
+  const mHandle = new THREE.MeshStandardMaterial({ color: c(p.handle), metalness: 0.6, roughness: 0.42 });
   const mPost = new THREE.MeshStandardMaterial({ color: c("#8a9ac8"), map: postHolesCanvas(), metalness: 0.7, roughness: 0.35 });
 
   // ---- Sculta models: drive caddy and 1U server front (see models/*.sculta) ----
@@ -185,11 +185,13 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       case "head": return std({ color: c(p.plate), metalness: 0.3, roughness: 0.52, emissive: c(p.plateEmissive) });
       case "edge": return std({ color: c(p.latch), metalness: 0.4, roughness: 0.4 });
       case "grip": return std({ color: c("#05070f"), metalness: 0.8, roughness: 0.3 });
+      case "strip": return std({ color: c("#04060e"), metalness: 0.5, roughness: 0.5 });
       case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
-      case "foot": return std({ color: c(p.rim).multiplyScalar(0.3), metalness: 0.7, roughness: 0.45 });
-      case "rail": return std({ color: c(p.rim).multiplyScalar(0.6), metalness: 0.8, roughness: 0.35, emissive: c(p.rim), emissiveIntensity: 0.05 });
-      case "panel": return std({ color: c(p.serverPanel), metalness: 0.75, roughness: 0.3, roughnessMap: noise });
-      case "bay": return std({ color: c(p.plate).multiplyScalar(0.35), metalness: 0.4, roughness: 0.45 });
+      case "foot": return std({ color: c(p.rim).multiplyScalar(0.35), metalness: 0.5, roughness: 0.55, emissive: c(p.rim), emissiveIntensity: 0.15 });
+      case "grille": return std({ color: c("#080c1c"), metalness: 0.4, roughness: 0.6 });
+      case "rail": return std({ color: c(p.rim).multiplyScalar(0.7), metalness: 0.85, roughness: 0.3, emissive: c(p.rim), emissiveIntensity: 0.12 });
+      case "panel": return std({ color: c(p.serverPanel), metalness: 0.6, roughness: 0.35, roughnessMap: noise });
+      case "bay": return std({ color: c(p.plate).multiplyScalar(0.55), metalness: 0.4, roughness: 0.45 });
       case "latch": return std({ color: c("#d8e0f0"), metalness: 0.95, roughness: 0.18 });
       case "latch_tab": return std({ color: c(p.latch), metalness: 0.3, roughness: 0.4 });
       case "led_d": return new THREE.MeshBasicMaterial({ color: c(p.led).multiplyScalar(0.12) });
@@ -269,7 +271,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(ex, b - r, zf), new THREE.Vector3(ex, b, zf), new THREE.Vector3(ex, b, zf - r)));
       path.add(new THREE.LineCurve3(new THREE.Vector3(ex, b, zf - r), new THREE.Vector3(ex, b, 0)));
       if (side < 0) {
-        const h = new THREE.Mesh(new THREE.TubeGeometry(path as unknown as THREE.Curve<THREE.Vector3>, 64, 0.0034, 14, false), mHandle);
+        const h = new THREE.Mesh(new THREE.TubeGeometry(path as unknown as THREE.Curve<THREE.Vector3>, 64, 0.0046, 16, false), mHandle);
         scene.add(h);
       }
     }
@@ -311,7 +313,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   };
   mkPost(-0.032);
   mkPost(W + 0.032);
-  const amberMat = new THREE.MeshBasicMaterial({ color: c(p.amber).multiplyScalar(1.3) });
+  const amberMat = new THREE.MeshBasicMaterial({ color: c(p.amber).multiplyScalar(2.4) });
   for (let k = 0; k < 14; k++) {
     const a = new THREE.Mesh(box, amberMat);
     a.scale.set(0.0025, 0.002, 0.001);
@@ -342,7 +344,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   for (let k = 0; k < 30; k++) {
     const a = new THREE.Mesh(box, amberMat);
     a.scale.set(0.005, 0.004, 0.001);
-    a.position.set(-0.11 - 0.012 * (k % 2), yOff + k * 0.014 - 0.2, -0.01);
+    a.position.set(-0.075 - 0.01 * (k % 2), yOff + k * 0.014 - 0.2, 0.03);
     scene.add(a);
   }
   // soft blue haze glowing in front of the far (left) end of the rack
@@ -363,7 +365,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   haze.position.set(-0.06, 0.0, 0.05);
   scene.add(haze);
   // bright metal edge of the neighbouring cabinet frame (catches the key light)
-  const edgeMat = new THREE.MeshStandardMaterial({ color: c("#b0c0ff"), metalness: 0.95, roughness: 0.18 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: c("#b0c0ff"), metalness: 0.95, roughness: 0.18, emissive: c(p.rim), emissiveIntensity: 0.6 });
   const edge = new THREE.Mesh(box, edgeMat);
   edge.scale.set(0.004, postH, 0.004);
   edge.position.set(-0.085, yOff + yAcc / 2, 0.03);

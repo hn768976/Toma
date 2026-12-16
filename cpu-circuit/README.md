@@ -67,6 +67,8 @@ signature of this kind of shot, so a palette swap would lose more of the concept
 | Pulse speed, pulses per trace, spark share | `src/config.ts` (`TIMING`) |
 | Camera paths (V1 push-in, V2 orbit) and lens | `src/config.ts` (`CAMERA_V1`, `CAMERA_V2`, `CAMERA_FOV`) |
 | Look: exposure, tone mapping, bloom, depth of field, vignette, grain, fog, glow strengths | `src/look.ts` |
+| Trace look (dark etched metal `traceMetal`, faint blue edge `traceBase`), pulse brightness and tails (`pulseGain`, 6–10×) | `src/config.ts`, `src/look.ts`, trace shader in `src/scene.ts` |
+| Sparkle glints (count, size, HDR gain) | `src/config.ts` (`BOARD.sparkles`), `src/look.ts` (`sparkleGain`, `sparkleSize`) |
 | Geometry, trace shader, materials, lights | `src/scene.ts` |
 | Post chain (half-float HDR → DoF → mipmap bloom → AgX → grain → dither) | `src/engine/post.ts` |
 

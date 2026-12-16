@@ -4,8 +4,22 @@ A close, telephoto shot of a data-centre rack: rows of 2U 24+-bay drive chassis,
 LEDs, cool blue key light with warm amber edges, shallow depth of field. The camera trucks
 laterally along the rack face for 10.03 s (301 frames at 30 fps).
 
-All geometry, textures and lighting are procedural (three.js r187 + pmndrs `postprocessing`).
-There are no external assets, fonts, models or images.
+The drive caddy and the 1U server front are **hard-surface models built with Sculta**
+(`models/caddy.sculta`, `models/server1u.sculta`: exact watertight solids with a recessed pull
+handle, vent grille, bevelled top lip and an LED pair on the caddy; vent slots, a drive bay and a
+latch on the server). They are exported to GLB and instanced in three.js (one `InstancedMesh` per
+part, 66 caddies). Everything else (frame, lights, environment, textures) is procedural
+(three.js r187 + pmndrs `postprocessing`). There are no external images, fonts or stock assets.
+
+Rebuild the models after editing a `.sculta` file:
+
+```bash
+scripts/build-models.sh   # runs npx -y sculta-3d@0.4.7 eval --strict --scene --out models/<part>.glb models/<part>.sculta
+```
+
+The script also embeds each GLB as base64 in `src/models/<part>.ts`. A small synchronous GLB
+reader (`src/engine/glb.ts`) parses it, so the scene builds without any async loading and stays
+frame-deterministic. The `.glb` files are also kept in `models/`.
 
 | Composition | Size | Frames | What it is |
 |---|---|---|---|
@@ -69,7 +83,11 @@ swap is obvious immediately while the design stays the same.
 | Counts: bays per chassis, chassis stack, LED activity | `src/config.ts` (`RACK`) |
 | Camera path and lens | `src/config.ts` (`CAMERA`) |
 | Look: exposure, tone mapping, bloom, depth of field, vignette, grain, fog, haze | `src/look.ts` |
-| Geometry, materials, lights | `src/scene.ts` |
+| Caddy and 1U server shapes | `models/*.sculta`, then `scripts/build-models.sh` |
+| Bay count and pitch (caddy width) | `src/config.ts` (`RACK.bays`, `RACK.bayPitch`) |
+| Upper-left key (falloff across the rows), handle rim | `src/look.ts` (`keyPointIntensity`, `handleRimIntensity`), colours in the palettes |
+| LED blink rhythms (steady / heartbeat / activity, seeded per LED) | `src/scene.ts` (`ledBase`), brightness `ledIntensity` in the palettes |
+| Materials, lights, frame | `src/scene.ts` |
 | Post chain (half-float HDR → DoF → mipmap bloom → AgX → grain → dither) | `src/engine/post.ts` |
 
 ## Determinism

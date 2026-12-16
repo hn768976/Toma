@@ -4,9 +4,9 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 0.5,
+    exposure: 0.62,
     toneMapping: "agx",
-    bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.3, radius: 0.45, levels: 6 },
+    bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.25, radius: 0.35, levels: 6 },
     dof: { enabled: true, focusDistance: 0.3, focusRange: 0.12, bokehScale: 7.5 },
     vignette: { strength: 0.25, radius: 0.55, softness: 0.65 },
     grain: 0.009,
@@ -17,7 +17,7 @@ export const LOOK = {
   fogDensity: 1.6, // FogExp2 density (per metre)
   envIntensity: 0.9, // reflections from the procedural softbox environment
   hemiIntensity: 0.15,
-  keyPointIntensity: 0.32, // upper-left key (inverse-square falloff)
+  keyPointIntensity: 0.6, // upper-left key (inverse-square falloff)
   handleRimIntensity: 2.0,
   ledHalo: 1.0,
   hazeStrength: 0.01, // soft blue haze sprite over the far end of the rack
