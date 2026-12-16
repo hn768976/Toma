@@ -143,7 +143,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   key.position.set(-1.0, 0.8, 0.55);
   scene.add(key);
   const warm = new THREE.DirectionalLight(c(p.warm), p.warmIntensity);
-  warm.position.set(1.0, 0.25, -0.2); // grazing from behind-right: side faces only
+  warm.position.set(1.0, 0.0, -0.2); // grazing from behind-right: side faces only (no top faces)
   scene.add(warm);
   const warmPt = new THREE.PointLight(c(p.warm), 0, 0, 2);
   warmPt.position.set(0.75, 0.12, 0.12);
@@ -154,7 +154,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   scene.add(topLight);
   // key from the upper left: point light, so brightness falls off across the rows left -> right
   const keyPt = new THREE.PointLight(c(p.keyPoint), LOOK.keyPointIntensity, 0, 2);
-  keyPt.position.set(-0.12, 0.3, 0.32);
+  keyPt.position.set(-0.12, 0.38, 0.3);
   scene.add(keyPt);
   // rim on the handles, from behind-left
   const handleRim = new THREE.DirectionalLight(c(p.handleRim), LOOK.handleRimIntensity);
@@ -182,13 +182,13 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const materialFor = (part: GlbPart): THREE.Material => {
     switch (part.material) {
       case "body": return std({ color: c(p.body), metalness: 0.55, roughness: 0.42, roughnessMap: noise, bumpMap: noise, bumpScale: 0.4 });
-      case "head": return std({ color: c(p.plate), metalness: 0.3, roughness: 0.52, emissive: c(p.plateEmissive) });
+      case "head": return std({ color: c(p.plate), metalness: 0.15, roughness: 0.72, emissive: c(p.plateEmissive) });
       case "edge": return std({ color: c(p.latch), metalness: 0.4, roughness: 0.4 });
-      case "grip": return std({ color: c("#05070f"), metalness: 0.8, roughness: 0.3 });
+      case "grip": return std({ color: c("#05070f"), metalness: 0.3, roughness: 0.75 });
       case "strip": return std({ color: c("#04060e"), metalness: 0.5, roughness: 0.5 });
       case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
-      case "foot": return std({ color: c(p.rim).multiplyScalar(0.35), metalness: 0.5, roughness: 0.55, emissive: c(p.rim), emissiveIntensity: 0.15 });
-      case "grille": return std({ color: c("#080c1c"), metalness: 0.4, roughness: 0.6 });
+      case "foot": return std({ color: c(p.rim).multiplyScalar(0.35), metalness: 0.2, roughness: 0.8, emissive: c(p.rim), emissiveIntensity: 0.28 });
+      case "grille": return std({ color: c(p.body).multiplyScalar(0.7), metalness: 0.5, roughness: 0.5 });
       case "rail": return std({ color: c(p.rim).multiplyScalar(0.7), metalness: 0.85, roughness: 0.3, emissive: c(p.rim), emissiveIntensity: 0.12 });
       case "panel": return std({ color: c(p.serverPanel), metalness: 0.6, roughness: 0.35, roughnessMap: noise });
       case "bay": return std({ color: c(p.plate).multiplyScalar(0.55), metalness: 0.4, roughness: 0.45 });
@@ -365,7 +365,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   haze.position.set(-0.06, 0.0, 0.05);
   scene.add(haze);
   // bright metal edge of the neighbouring cabinet frame (catches the key light)
-  const edgeMat = new THREE.MeshStandardMaterial({ color: c("#b0c0ff"), metalness: 0.95, roughness: 0.18, emissive: c(p.rim), emissiveIntensity: 0.6 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: c("#b0c0ff"), metalness: 0.95, roughness: 0.18, emissive: c(p.rim), emissiveIntensity: 1.4 });
   const edge = new THREE.Mesh(box, edgeMat);
   edge.scale.set(0.004, postH, 0.004);
   edge.position.set(-0.085, yOff + yAcc / 2, 0.03);
@@ -411,14 +411,14 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     camera.position.lerpVectors(P0, P1, e);
     const tgt = new THREE.Vector3().lerpVectors(T0, T1, e);
     camera.lookAt(tgt);
-    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.86; // near-right caddies crisp
+    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.8; // middle and near-right caddies crisp
     // LED activity: deterministic per LED and per frame
     const tSec = frame / 30;
     for (const l of ledBase) {
       let on = 1;
       if (l.mode === 1) on = ((tSec / l.period + l.phase) % 1) < l.duty ? 1 : 0; // own heartbeat
       if (l.mode === 2) on = hash01(l.idx * 977 + Math.floor(tSec * (4 + 8 * l.phase) + l.phase * 50)) > 0.4 ? 1 : 0; // activity
-      leds.setColorAt(l.idx, tmpCol.copy(ledCol).multiplyScalar(p.ledIntensity * (on ? 1 : 0.06)));
+      leds.setColorAt(l.idx, tmpCol.copy(ledCol).multiplyScalar(p.ledIntensity * (on ? 0.55 + 0.45 * hash01(l.idx * 53 + 7) : 0.06)));
     }
     leds.instanceColor!.needsUpdate = true;
     for (let i = 0; i < dustN; i++) {
