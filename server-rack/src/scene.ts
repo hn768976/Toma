@@ -183,8 +183,8 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     switch (part.material) {
       case "body": return std({ color: c(p.body), metalness: 0.35, roughness: 0.5, roughnessMap: noise, bumpMap: noise, bumpScale: 0.4 });
       case "head": return std({ color: c(p.plate), metalness: 0.2, roughness: 0.62 }); // matte, no emissive glow
-      case "edge": return std({ color: c(p.latch), metalness: 0.3, roughness: 0.45, emissive: c(p.latch), emissiveIntensity: 0.25 });
-      case "grip": return std({ color: c("#05070f"), metalness: 0.3, roughness: 0.75 });
+      case "edge": return std({ color: c(p.latch), metalness: 0.35, roughness: 0.45, emissive: c(p.latch), emissiveIntensity: 0.06 });
+      case "grip": return std({ color: c("#04050a"), metalness: 0.1, roughness: 0.95 });
       case "strip": return std({ color: c("#04060e"), metalness: 0.5, roughness: 0.5 });
       case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
       case "foot": return std({ color: c(p.rim).multiplyScalar(0.35), metalness: 0.2, roughness: 0.8, emissive: c(p.rim), emissiveIntensity: 0.28 });
@@ -411,7 +411,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     camera.position.lerpVectors(P0, P1, e);
     const tgt = new THREE.Vector3().lerpVectors(T0, T1, e);
     camera.lookAt(tgt);
-    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.92; // middle rows sharp across the frame
+    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.97; // middle rows sharp; near-right edge softens slightly
     // LED activity: deterministic per LED and per frame
     const tSec = frame / 30;
     for (const l of ledBase) {
