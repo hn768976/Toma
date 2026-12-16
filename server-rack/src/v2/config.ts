@@ -1,0 +1,57 @@
+// V2 revision of V1: dark graphite trays, dark metal handles, status + activity LEDs, a cable
+// bundle on the top rail, moodier cool lighting, haze, and a second rack row in soft focus on
+// the left. Camera path and composition are V1's (../config.ts).
+
+export const FPS = 30;
+export const DURATION_IN_FRAMES = 300; // 10 s
+export const WIDTH = 3840;
+export const HEIGHT = 2160;
+
+export const PALETTE = {
+  fog: "#03060d", // haze colour (cool, very dark)
+  bgTop: "#0a1426", // background gradient behind everything (deep navy at the top)
+  bgBottom: "#010205",
+  envTop: "#203c6e",
+  envBottom: "#020306",
+  key: "#86a6d8", // soft cool front-left key
+  rim: "#5aa8ff", // cool blue rim along tray edges and rails
+  // neutral dark metals
+  graphite: "#1e2126", // powder-coated tray fronts
+  brushed: "#2a2d33", // brushed lower tray fronts
+  mesh: "#3a3e46", // perforated vent panels
+  trimDark: "#33373e", // thin side trims on the tray fronts
+  card: "#8aa4cc", // soft reflection card (environment only)
+  trim: "#5c6168", // bright metal trim and latches
+  charcoal: "#1d2024", // rack frame, rails, posts, ears, handles
+  handle: "#2c3037",
+  cable: "#0c0d0f",
+  cableAlt: "#1a2230",
+  tie: "#2a2d32",
+  // LEDs (emissive, HDR)
+  ledGreen: "#36ff74",
+  ledBlue: "#3a96ff",
+  ledAmber: "#ffa524",
+};
+
+export const LEDS = {
+  statusIntensity: 5.0, // steady status LED (HDR multiplier; bloom only above 1.0)
+  activityIntensity: 8.0, // activity LED when on
+  offLevel: 0.035, // an LED that is off still shows a dark lens
+  statusBlue: 0.14, // share of status LEDs that are blue (the rest green)
+  statusAmber: 0.03, // a few amber status LEDs
+  activityBlue: 0.38, // activity LED colours: mostly green and blue, a few amber
+  activityAmber: 0.08,
+  neighbourIntensity: 6.0, // LEDs of the rack row on the left (they become bokeh)
+};
+
+export const NEIGHBOURS = {
+  cabinets: 3, // cabinets in the row continuing to the left
+  width: 0.6,
+  chassis: 8, // 2U drive chassis per cabinet, centred on the main chassis height
+};
+
+export const CABLES = {
+  count: 7,
+  radius: 0.0016,
+  tieSpacing: 0.085,
+};
