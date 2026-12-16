@@ -7,7 +7,7 @@ export const LOOK = {
     exposure: 0.79,
     toneMapping: "agx",
     bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.22, radius: 0.25, levels: 6 },
-    dof: { enabled: true, focusDistance: 0.3, focusRange: 0.11, bokehScale: 9.0 },
+    dof: { enabled: true, focusDistance: 0.3, focusRange: 0.2, bokehScale: 5.0 },
     vignette: { strength: 0.25, radius: 0.55, softness: 0.65 },
     grain: 0.009,
     lift: [0.0, 0.0, 0.0004],
