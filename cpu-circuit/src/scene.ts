@@ -243,7 +243,7 @@ void main() {
   float flick = 0.75 + 0.5 * h11(vSeed * 211.0 + floor(uTime * 10.0));
   float a = abs(vAcross.x);
   // dark metal set into the board, with a faint blue edge glow
-  float edge = smoothstep(0.45, 0.95, a);
+  float edge = smoothstep(0.15, 0.85, a);
   vec3 base = uMetal + uTrace * uBase * vBase * breathe * flick * edge;
   vec3 col = vec3(0.0);
   // pulses running outwards along the trace
@@ -598,10 +598,10 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
       void main() {
         vec2 q = gl_PointCoord * 2.0 - 1.0;
         float r2 = dot(q, q);
-        float core = exp(-r2 * 40.0);
+        float core = exp(-r2 * 90.0);
         // elongated specular glint: a tight core and a long horizontal streak
         float streak = exp(-abs(q.y) * 22.0) * exp(-abs(q.x) * 1.6);
-        float a = (core + 0.8 * streak) * vI;
+        float a = (0.5 * core + streak) * vI;
         if (a < 0.003) discard;
         gl_FragColor = vec4(uColor * uGain * a, 1.0);
         #include <fog_fragment>
