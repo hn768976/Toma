@@ -13,10 +13,10 @@ export const BOARD = {
   grid: 0.1, // routing grid
   blocks: 6000, // raised slabs/components scattered over the board
   chipKeepOut: 2.1, // no slabs within this radius of the chip centre
-  buses: 150, // groups of parallel traces leaving the chip
+  buses: 190, // groups of parallel traces leaving the chip
   strayTraces: 250, // short traces elsewhere on the board
-  glints: 520,
-  sparkles: 1800, // flickering specular sparkle glints (slab corners, trace edges) // tiny emissive bits on far slabs (the blue glints)
+  glints: 520, // irregular blue "energy leak" patches on slab tops
+  sparkles: 2600, // flickering specular sparkle glints (slab corners, trace edges)
 };
 
 export const TIMING = {
@@ -45,15 +45,15 @@ export type Palette = {
 
 export const PALETTE: Palette = {
   background: "#070c13",
-  fog: "#05080e",
+  fog: "#04070d",
   board: "#0a1017",
   slab: "#0b1118",
   trace: "#18aaff",
-  traceMetal: "#1c2836",
+  traceMetal: "#0e151e",
   traceHot: "#d8eeff",
   sparkle: "#a8dcff",
   spark: "#ff4a7a",
-  lid: "#3a434e",
+  lid: "#3a3f46",
   rim: "#d8ecff",
   key: "#a8ccff",
   fill: "#1a3a6a",

@@ -256,7 +256,7 @@ void main() {
     float d = vDist - head;
     float isSpark = step(h11(vSeed * 51.0 + float(i) * 5.1), uSparkFrac);
     // small, very bright head with a short fading tail
-    float tl = mix(0.42, 0.08, isSpark);
+    float tl = mix(0.42, 0.03, isSpark);
     float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.025);
     vec3 pc = mix(uHot, uSpark, isSpark);
     col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.35 + 0.65 * vBase);
@@ -276,7 +276,7 @@ const buildTraceMesh = (p: Palette) => {
   const seed: number[] = [];
   const across: number[] = [];
   const idx: number[] = [];
-  const W = 0.0085; // half width (thin, etched)
+  const W = 0.006; // half width (thin, etched)
   const y = 0.004;
   for (const tr of LAYOUT.traces) {
     let acc = 0;
@@ -547,8 +547,8 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const spPos: number[] = [];
   const spSeed: number[] = [];
   // only inside the sharp zone around the chip, so they read as crisp specular points, not bokeh
-  const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < 5.5);
-  const nearTraces = LAYOUT.traces.filter((t) => t.pts.some(([x, z]) => Math.hypot(x, z) < 4.5));
+  const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < 2.9);
+  const nearTraces = LAYOUT.traces.filter((t) => t.pts.some(([x, z]) => Math.hypot(x, z) < 2.7));
   for (let i = 0; i < BOARD.sparkles; i++) {
     if (sr2() < 0.5) {
       const s = nearSlabs[Math.floor(sr2() * nearSlabs.length)];
@@ -598,9 +598,10 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
       void main() {
         vec2 q = gl_PointCoord * 2.0 - 1.0;
         float r2 = dot(q, q);
-        float core = exp(-r2 * 22.0);
-        float arms = exp(-abs(q.x) * 16.0) * exp(-abs(q.y) * 3.0) + exp(-abs(q.y) * 16.0) * exp(-abs(q.x) * 3.0);
-        float a = (core + 0.45 * arms) * vI;
+        float core = exp(-r2 * 40.0);
+        // elongated specular glint: a tight core and a long horizontal streak
+        float streak = exp(-abs(q.y) * 22.0) * exp(-abs(q.x) * 1.6);
+        float a = (core + 0.8 * streak) * vI;
         if (a < 0.003) discard;
         gl_FragColor = vec4(uColor * uGain * a, 1.0);
         #include <fog_fragment>
@@ -620,7 +621,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     const [x, z] = t.pts[t.pts.length - 1];
     m4.compose(new THREE.Vector3(x, 0.006, z), q, new THREE.Vector3(1, 1, 1));
     vias.setMatrixAt(i, m4);
-    vias.setColorAt(i, tcol.copy(c(p.trace)).multiplyScalar(LOOK.traceBase * t.base * 0.9));
+    vias.setColorAt(i, tcol.copy(c(p.trace)).multiplyScalar(LOOK.traceBase * t.base * 0.3));
   });
   scene.add(vias);
 
