@@ -52,7 +52,7 @@ it is clearly the same design.
 
 - `src/config.ts`: duration, camera keys (V1 pull-back, V2 orbit), robot positions/yaw, icon
   positions, gesture timings, and the colour palette.
-- `src/look.ts`: icon glow (`iconEmissive` 4-6x core, `iconHalo` wide soft blue halo, `iconFrameGlow`), table HUD (`holoEmissive`, `hudBand` edge light band, `hudSpin` inner-ring rotation), background `topHaze`, exposure, tone mapping (ACES), RoomEnvironment tint and softbox level, per-robot blue rim light, glass-edge strength, light intensities and positions, fog, haze,
+- `src/look.ts`: icon glow (`iconEmissive` 4-6x: only the icon outline and symbol are emissive, the tile stays dim blue; the multi-scale mipmap bloom makes the core halo; `iconHaloGain`/`iconHaloScale` set the extra circular radial-gradient halo sprite, which stays below the bloom threshold; its colour is `iconHalo` in `src/config.ts`), table HUD (`holoEmissive`, `hudBand` edge light band, `hudSpin` inner-ring rotation), background `topHaze`, exposure, tone mapping (ACES), RoomEnvironment tint and softbox level, per-robot blue rim light, glass-edge strength, light intensities and positions, fog, haze,
   bloom threshold/intensity/radius, emissive strengths (icons, hologram, ring, nodes),
   floor reflection/roughness, saturation, film grain, chromatic aberration and vignette.
 - `src/scene/world.ts`: scene build, floor reflection shader, post chain and robot gestures (`poseRobots`).

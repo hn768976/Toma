@@ -12,7 +12,7 @@ export const LOOK = {
   frontIntensity: 45,
   frontPos: [0.8, 2.6, 6.5] as [number, number, number],
   hemiIntensity: 0.62,
-  envIntensity: 0.42,
+  envIntensity: 0.38,
   envRoomTint: "#0a1236", // RoomEnvironment walls
   envSoftbox: 0.9, // RoomEnvironment softbox brightness
   robotRimIntensity: 34, // blue rim spot behind each robot
@@ -26,10 +26,10 @@ export const LOOK = {
   bloomThreshold: 1.45,
   bloomSmoothing: 0.25,
   bloomIntensity: 0.7,
-  bloomRadius: 0.8,
-  iconEmissive: 4.4, // white-blue core (4-6x)
-  iconHalo: 0.62, // wide soft blue halo (below bloom threshold, so it adds no blown pixels)
-  iconFrameGlow: 0.7, // faint glow hugging the tile frame
+  bloomRadius: 0.74,
+  iconEmissive: 4.0, // white-blue core (4-6x)
+  iconHaloGain: 0.5, // wide circular radial-gradient halo, below the bloom threshold
+  iconHaloScale: 2.6, // halo sprite diameter in icon widths (soft edge ~ one icon width out)
   hudBand: 1.6, // cyan light band at the HUD edge
   hudSpin: 0.18, // inner HUD ring rotation (rad/s)
   topHaze: 0.065, // soft blue haze from top-left / top-centre on the back wall

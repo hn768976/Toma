@@ -226,10 +226,10 @@ export const makeIcon = (glyph: Glyph) => {
   const { c, ctx } = canvas(S, S);
   rr(ctx, 30, 30, S - 60, S - 60, 70);
   ctx.lineWidth = 22;
-  ctx.strokeStyle = "rgba(150,215,255,1)";
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(210,240,255,1)";
-  ctx.fillStyle = "rgba(210,240,255,1)";
+  ctx.strokeStyle = "rgba(255,255,255,1)"; // outline + symbol are the only emissive pixels;
+  ctx.stroke(); //                             the material tints them blue-white
+  ctx.strokeStyle = "rgba(255,255,255,1)";
+  ctx.fillStyle = "rgba(255,255,255,1)";
   ctx.lineWidth = 26;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";

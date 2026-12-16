@@ -460,7 +460,7 @@ export class RobotWorld {
         new THREE.PlaneGeometry(ic.size, ic.size),
         new THREE.MeshBasicMaterial({
           map: makeIcon(ic.glyph),
-          color: new THREE.Color("#5aa6ff").multiplyScalar(LOOK.iconEmissive),
+          color: new THREE.Color(PALETTE.iconCore).multiplyScalar(LOOK.iconEmissive),
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -475,35 +475,31 @@ export class RobotWorld {
       plate.position.z = -0.002;
       plate.renderOrder = 5;
       m.add(plate);
-      // blue halo: a glow hugging the tile frame plus a wide soft halo about as wide as the icon
+      // Only the outline + symbol are emissive; the bloom makes the core halo. The extra wide
+      // halo is a CIRCULAR radial-gradient sprite (Gaussian falloff that reaches exactly 0
+      // inside the circle, so the quad's square border never shows). Kept below the bloom
+      // threshold so it adds soft blue light, not blown pixels.
       const halo = new THREE.Mesh(
-        new THREE.PlaneGeometry(ic.size * 3.0, ic.size * 3.0),
+        new THREE.PlaneGeometry(ic.size * LOOK.iconHaloScale, ic.size * LOOK.iconHaloScale),
         new THREE.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: {
-            uC: { value: new THREE.Color(PALETTE.iconHalo) },
-            uFrame: { value: LOOK.iconFrameGlow },
-            uWide: { value: LOOK.iconHalo },
-          },
-          vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
-          fragmentShader: `uniform vec3 uC; uniform float uFrame; uniform float uWide; varying vec2 vUv;
+          uniforms: { uColor: { value: new THREE.Color(PALETTE.iconHalo).multiplyScalar(LOOK.iconHaloGain) } },
+          vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+          fragmentShader: `uniform vec3 uColor; varying vec2 vUv;
             void main(){
-              vec2 p = abs(vUv - 0.5) * 3.0;           // tile spans |p| <= 0.5
-              vec2 q = p - vec2(0.36);
-              float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.1; // rounded-square distance to frame
-              float frame = exp(-abs(d) * 22.0);
-              float wide = exp(-max(d, 0.0) * 2.8);
-              // fade to exactly zero before the quad edge, so no rectangle shows
-              float edge = 1.0 - smoothstep(0.95, 1.45, max(p.x, p.y));
-              gl_FragColor = vec4(uC * (uFrame * frame + uWide * wide) * edge, 1.0);
+              float r = length(vUv - 0.5) * 2.0;           // 0 centre .. 1 circle edge
+              float g = exp(-r * r * 5.0);                  // soft Gaussian falloff
+              g *= 1.0 - smoothstep(0.55, 0.98, r);         // fades to exactly 0 before r = 1
+              gl_FragColor = vec4(uColor * g, 1.0);
             }`,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
         }),
       );
       halo.position.z = -0.004;
       halo.renderOrder = 4;
       m.add(halo);
+
       s.add(m);
       this.icons.push(m);
     }
@@ -558,6 +554,9 @@ export class RobotWorld {
       radius: LOOK.bloomRadius,
     });
     this.composer.addPass(new EffectPass(this.camera, new ExposureEffect(), bloom));
+    // icon halo: the multi-scale mipmap bloom above. Only the icon outline + symbol are
+    // emissive (white strokes x iconEmissive), so their halo is round and soft with no
+    // geometry edges; tiles are a dim non-glowing blue plate.
     this.grain = new GrainDitherEffect();
     this.composer.addPass(
       new EffectPass(

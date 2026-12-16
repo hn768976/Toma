@@ -93,7 +93,8 @@ export const PALETTE = {
   pedestal: "#8ea4cf",
   tableTop: "#0b1832",
   holo: "#00c6ff",
-  iconHalo: "#1f5cff",
+  iconCore: "#8cc6ff", // icon outline/symbol tint (white-blue core under bloom)
+  iconHalo: "#1f6bff", // colour of the circular radial halo sprite
   hazeLight: "#2a4fd0",
   holoDeep: "#1f7fe0",
   ring: "#00b2ff",
