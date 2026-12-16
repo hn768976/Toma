@@ -110,6 +110,17 @@ cables in `src/v2/config.ts`; exposure, bloom, depth of field, haze and light in
 `src/v2/look.ts`; the tray model in `models/caddy_v2.sculta` (rebuild with
 `scripts/build-models.sh`).
 
+### 02 revision (`V2rev-crimson-server-rack`)
+
+The same revised rack (same models, LEDs, cables, layout, camera and depth of field) with V2's
+colour change: a crimson/magenta rim light, haze and background, and cyan LEDs. The metals stay
+neutral dark. Palette: `PALETTE_CRIMSON` in `src/v2/config.ts`.
+
+```bash
+npx remotion render V2rev-crimson-server-rack out/02-V2-server-rack-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion still V2rev-crimson-server-rack out/02-V2-server-rack.png --frame=150 --scale=1 --gl=angle
+```
+
 ## Version 2: what changes and why
 
 **V2 changes the colour palette only.** The key light goes from cool steel blue to crimson/magenta,

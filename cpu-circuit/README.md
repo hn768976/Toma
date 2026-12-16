@@ -92,6 +92,18 @@ Where to change things (V2): everything V2-specific is in `src/v2/look.ts` (puls
 length and count, node count, edge light, haze, specks, near blur) and `src/v2/scene.ts`;
 the board layout, palette and camera path are V1's (`src/config.ts`).
 
+### 04 revision (`V2rev-orbit-cpu-circuit`)
+
+The same revised circuit (chip surface, pulses, nodes, board detail, edge light, look) with V2's
+camera move: a continuous ~90° orbit around the chip instead of the push-in. The key, front and rim
+lights and the low wall light turn with the camera, so the lighting matches the push-in view at
+every angle (`orbit` option of `makeCircuitBuilderV2`).
+
+```bash
+npx remotion render V2rev-orbit-cpu-circuit out/04-V2-cpu-circuit-4k.mp4 --codec=h264 --scale=1 --gl=angle --crf=16 --pixel-format=yuv420p
+npx remotion still V2rev-orbit-cpu-circuit out/04-V2-cpu-circuit.png --frame=300 --scale=1 --gl=angle
+```
+
 ## Version 2: what changes and why
 
 **V2 changes the camera movement only.** V1 pushes in toward the chip from far away, eases out by
