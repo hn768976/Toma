@@ -304,7 +304,7 @@ void main() {
     float d = vDist - head;
     float isSpark = step(h11(vSeed * 51.0 + float(i) * 5.1), uSparkFrac);
     // small, very bright head with a short fading tail
-    float tl = mix(0.7, 0.03, isSpark);
+    float tl = mix(0.45, 0.03, isSpark);
     float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.025);
     vec3 pc = mix(uHot, uSpark, isSpark);
     col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.35 + 0.65 * vBase);
@@ -599,7 +599,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < BOARD.extent * 0.9);
   const nearTraces = LAYOUT.traces;
   for (let i = 0; i < BOARD.sparkles; i++) {
-    if (sr2() < 0.5) {
+    if (sr2() < 0.75) {
       const s = nearSlabs[Math.floor(sr2() * nearSlabs.length)];
       spPos.push(s.x + (sr2() < 0.5 ? -1 : 1) * s.w * 0.5, s.h + 0.004, s.z + (sr2() < 0.5 ? -1 : 1) * s.d * 0.5);
     } else {
@@ -622,11 +622,11 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     blending: THREE.AdditiveBlending,
     uniforms: THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
-      { uTime: { value: 0 }, uScale: { value: 1 }, uSize: { value: LOOK.sparkleSize }, uColor: { value: c(p.sparkle) }, uGain: { value: LOOK.sparkleGain } },
+      { uTime: { value: 0 }, uScale: { value: 1 }, uMaxPx: { value: 14 * (pxH / 1080) }, uMinPx: { value: 6 * (pxH / 1080) }, uPx: { value: 14 * (pxH / 1080) }, uK: { value: pxH / 1080 }, uNear: { value: 0 }, uSize: { value: LOOK.sparkleSize }, uColor: { value: c(p.sparkle) }, uGain: { value: LOOK.sparkleGain } },
     ]),
     vertexShader: /* glsl */ `
       attribute float aSeed;
-      uniform float uTime; uniform float uScale; uniform float uSize;
+      uniform float uTime; uniform float uScale; uniform float uSize; uniform float uMaxPx; uniform float uMinPx; uniform float uNear;
       varying float vI;
       #include <fog_pars_vertex>
       void main() {
@@ -636,20 +636,31 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
         float env = x < dur ? pow(sin(3.14159265 * x / dur), 2.0) : 0.0;
         vI = env * (0.45 + 0.55 * fract(aSeed * 71.3));
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = env > 0.0 ? max(2.0, uScale * uSize / -mvPosition.z) : 0.0;
+        // size clamped to [uMinPx, uMaxPx]: never sub-sampled (no temporal aliasing as the camera
+        // moves) and never a large blob; sprites enlarged to the minimum are dimmed to keep energy
+        // fixed sprite size in pixels with a glint shape defined in pixels (see fragment), so the
+        // core is never sub-pixel: no brightness aliasing as the camera moves the point across
+        // the pixel grid. Distant sparkles are dimmed by their natural projected size.
+        float natural = uScale * uSize / -mvPosition.z;
+        float ps = uMaxPx;
+        vI *= min(1.0, (natural * natural) / (uMinPx * uMinPx));
+        // fade out in the depth-of-field near field (in front of the focus band), where one bright
+        // point would be dilated into a large disc
+        vI *= smoothstep(uNear * 0.8, uNear, -mvPosition.z);
+        gl_PointSize = env > 0.0 ? ps : 0.0;
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uGain;
+      uniform vec3 uColor; uniform float uGain; uniform float uPx; uniform float uK;
       varying float vI;
       #include <fog_pars_fragment>
       void main() {
-        vec2 q = gl_PointCoord * 2.0 - 1.0;
-        float r2 = dot(q, q);
-        float core = exp(-r2 * 90.0);
-        // elongated specular glint: a tight core and a long horizontal streak
-        float streak = exp(-abs(q.y) * 22.0) * exp(-abs(q.x) * 1.6);
+        // shape in pixel units (uPx = sprite size in px; uK = px per 1080p px)
+        vec2 qp = (gl_PointCoord - 0.5) * uPx / uK;
+        float core = exp(-dot(qp, qp) / (2.0 * 1.0 * 1.0));
+        // elongated specular glint: a tight core and a short horizontal streak
+        float streak = exp(-qp.y * qp.y / (2.0 * 0.7 * 0.7)) * exp(-abs(qp.x) / 2.2);
         float a = (0.5 * core + streak) * vI;
         if (a < 0.003) discard;
         gl_FragColor = vec4(uColor * uGain * a, 1.0);
@@ -726,10 +737,20 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     look.dof.focusDistance = camera.position.distanceTo(new THREE.Vector3(0, 0.3, 0));
     traceU.uTime.value = tSec;
     spMat.uniforms.uTime.value = tSec;
+    const lr = LOOK.liftRamp;
+    const lu = Math.min(1, tSec / lr.seconds);
+    const ls = lr.from + (lr.to - lr.from) * lu * lu * (3 - 2 * lu);
+    look.lift = [LOOK.post.lift[0] * ls, LOOK.post.lift[1] * ls, LOOK.post.lift[2] * ls];
+    spMat.uniforms.uNear.value = look.dof.focusDistance - look.dof.focusRange * 0.5;
     for (let i = 0; i < glintN; i++) {
       const g = glintInfo[i];
       const tw = 0.55 + 0.45 * Math.sin(6.2831853 * (tSec / (3 + 5 * g.ph) + g.ph * 7));
-      const flick = hash01(i * 131 + Math.floor(tSec * 4 + g.ph * 50)) > 0.85 ? 1.6 : 1.0;
+      // smooth shimmer (interpolated hash), no hard frame-to-frame switching
+      const ft = tSec * 2 + g.ph * 50;
+      const h0 = hash01(i * 131 + Math.floor(ft));
+      const h1 = hash01(i * 131 + Math.floor(ft) + 1);
+      const u = ft - Math.floor(ft);
+      const flick = 1 + 0.4 * (h0 + (h1 - h0) * u * u * (3 - 2 * u));
       glints.setColorAt(i, tcol.copy(glintCol).multiplyScalar(LOOK.glintGain * g.k * tw * flick));
     }
     glints.instanceColor!.needsUpdate = true;

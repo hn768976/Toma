@@ -4,7 +4,7 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 1.03,
+    exposure: 1.08,
     toneMapping: "agx",
     bloom: { threshold: 1.0, smoothing: 0.25, intensity: 0.7, radius: 0.68, levels: 7 },
     dof: { enabled: true, focusDistance: 10, focusRange: 2.8, bokehScale: 6.0 },
@@ -21,7 +21,9 @@ export const LOOK = {
   pulseGain: 9.0, // HDR multiplier of a pulse head (6-10x: bloom picks it up)
   rimGain: 0.9, // chip rim emissive (white-hot edge)
   glintGain: 2.5,
-  sparkleGain: 1200.0, // HDR multiplier of a sparkle at its peak
+  // the reference's black level rises slightly over the push-in: lift scale at 0 s -> at liftRamp.seconds
+  liftRamp: { from: 0.8, to: 1.07, seconds: 7 },
+  sparkleGain: 370.0, // HDR multiplier of a sparkle at its peak
   sparkleSize: 0.04, // world size of a sparkle sprite
   strayGain: 0.35, // stray traces away from the chip are dimmer
   underIntensity: 14,

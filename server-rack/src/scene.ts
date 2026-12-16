@@ -183,7 +183,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     switch (part.material) {
       case "body": return std({ color: c(p.body), metalness: 0.35, roughness: 0.5, roughnessMap: noise, bumpMap: noise, bumpScale: 0.4 });
       case "head": return std({ color: c(p.plate), metalness: 0.2, roughness: 0.62 }); // matte, no emissive glow
-      case "edge": return std({ color: c(p.latch), metalness: 0.35, roughness: 0.45, emissive: c(p.latch), emissiveIntensity: 0.06 });
+      case "edge": return std({ color: c(p.latch), metalness: 0.35, roughness: 0.55, emissive: c(p.latch), emissiveIntensity: 0.045 });
       case "grip": return std({ color: c("#04050a"), metalness: 0.1, roughness: 0.95 });
       case "strip": return std({ color: c("#04060e"), metalness: 0.5, roughness: 0.5 });
       case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
