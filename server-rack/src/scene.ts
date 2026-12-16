@@ -182,13 +182,13 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const materialFor = (part: GlbPart): THREE.Material => {
     switch (part.material) {
       case "body": return std({ color: c(p.body), metalness: 0.55, roughness: 0.42, roughnessMap: noise, bumpMap: noise, bumpScale: 0.4 });
-      case "head": return std({ color: c(p.plate), metalness: 0.15, roughness: 0.72, emissive: c(p.plateEmissive) });
+      case "head": return std({ color: c(p.plate), metalness: 0.15, roughness: 0.66, emissive: c(p.plateEmissive) });
       case "edge": return std({ color: c(p.latch), metalness: 0.4, roughness: 0.4 });
       case "grip": return std({ color: c("#05070f"), metalness: 0.3, roughness: 0.75 });
       case "strip": return std({ color: c("#04060e"), metalness: 0.5, roughness: 0.5 });
       case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
       case "foot": return std({ color: c(p.rim).multiplyScalar(0.35), metalness: 0.2, roughness: 0.8, emissive: c(p.rim), emissiveIntensity: 0.28 });
-      case "grille": return std({ color: c(p.body).multiplyScalar(0.7), metalness: 0.5, roughness: 0.5 });
+      case "grille": return std({ color: c(p.body).multiplyScalar(0.6), metalness: 0.0, roughness: 0.95 });
       case "rail": return std({ color: c(p.rim).multiplyScalar(0.7), metalness: 0.85, roughness: 0.3, emissive: c(p.rim), emissiveIntensity: 0.12 });
       case "panel": return std({ color: c(p.serverPanel), metalness: 0.6, roughness: 0.35, roughnessMap: noise });
       case "bay": return std({ color: c(p.plate).multiplyScalar(0.55), metalness: 0.4, roughness: 0.45 });
@@ -341,10 +341,10 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     a.position.set(-0.115, yOff + k * 0.016 - 0.12, 0.01);
     scene.add(a);
   }
-  for (let k = 0; k < 30; k++) {
+  for (let k = 0; k < 36; k++) {
     const a = new THREE.Mesh(box, amberMat);
-    a.scale.set(0.005, 0.004, 0.001);
-    a.position.set(-0.075 - 0.01 * (k % 2), yOff + k * 0.014 - 0.2, 0.03);
+    a.scale.set(0.006, 0.005, 0.001);
+    a.position.set(-0.06 - 0.012 * (k % 2), yOff + k * 0.012 - 0.2, 0.035);
     scene.add(a);
   }
   // soft blue haze glowing in front of the far (left) end of the rack
@@ -411,7 +411,7 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     camera.position.lerpVectors(P0, P1, e);
     const tgt = new THREE.Vector3().lerpVectors(T0, T1, e);
     camera.lookAt(tgt);
-    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.8; // middle and near-right caddies crisp
+    look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.76; // middle and near-right caddies crisp
     // LED activity: deterministic per LED and per frame
     const tSec = frame / 30;
     for (const l of ledBase) {

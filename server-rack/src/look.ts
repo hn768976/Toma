@@ -4,9 +4,9 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 0.74,
+    exposure: 0.79,
     toneMapping: "agx",
-    bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.25, radius: 0.35, levels: 6 },
+    bloom: { threshold: 1.0, smoothing: 0.3, intensity: 0.22, radius: 0.25, levels: 6 },
     dof: { enabled: true, focusDistance: 0.3, focusRange: 0.11, bokehScale: 9.0 },
     vignette: { strength: 0.25, radius: 0.55, softness: 0.65 },
     grain: 0.009,

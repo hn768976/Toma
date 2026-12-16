@@ -1,12 +1,12 @@
 # 1U server front panel (550 mm wide rack row), Z-up, mm. Front faces -Y.
 units("mm")
 L = 550
-panel = box(L, 8, 42, at=(L/2, -4, 0), z0=1) | mat("panel", color=(0.10,0.13,0.26), metallic=0.75, roughness=0.3) | bevel(vertical, 1.0) | cut([box(200, 5, 2.0, at=(118, -8, 0), z0=9 + i*4.4) for i in range(6)]) | cut([box(180, 5, 2.0, at=(390, -8, 0), z0=9 + i*4.4) for i in range(6)]) | cut(box(64, 5, 30, at=(250, -8, 0), z0=7))
+panel = box(L, 8, 40, at=(L/2, -4, 0), z0=2.2) | mat("panel", color=(0.10,0.13,0.26), metallic=0.75, roughness=0.3) | bevel(vertical, 1.0) | cut([box(90, 5, 2.0, at=(60, -8, 0), z0=10 + i*4.4) for i in range(6)]) | cut([box(150, 5, 2.0, at=(410, -8, 0), z0=10 + i*4.4) for i in range(6)]) | cut(box(64, 5, 30, at=(150, -8, 0), z0=7))
 # small drive bay inside the recess
-bay = box(60, 3, 26, at=(250, -5.6, 0), z0=9) | mat("bay", color=(0.55,0.62,0.85), metallic=0.3, roughness=0.4) | cut(box(30, 2, 6, at=(244, -7.2, 0), z0=18))
+bay = box(60, 3, 26, at=(150, -5.6, 0), z0=9) | mat("bay", color=(0.55,0.62,0.85), metallic=0.3, roughness=0.4) | cut(box(30, 2, 6, at=(144, -7.2, 0), z0=18))
 # latch: silver pull with a warm accent
-latch = box(20, 10, 24, at=(510, -9, 0), z0=10) | mat("latch", color=(0.85,0.88,0.95), metallic=0.95, roughness=0.18) | bevel(all, 4.0, segs=4)
-latch_tab = box(4, 11, 18, at=(523, -9.5, 0), z0=13) | mat("latch_tab", color=(0.8,0.45,0.15), metallic=0.3, roughness=0.4)
+latch = box(20, 10, 24, at=(290, -9, 0), z0=10) | mat("latch", color=(0.85,0.88,0.95), metallic=0.95, roughness=0.18) | bevel(all, 4.0, segs=4)
+latch_tab = box(4, 11, 18, at=(303, -9.5, 0), z0=13) | mat("latch_tab", color=(0.8,0.45,0.15), metallic=0.3, roughness=0.4)
 # rails top/bottom catch the rim light
 rail = [box(L, 10, 1.6, at=(L/2, -5, 0), z0=z) for z in [0, 42.6]] | mat("rail", color=(0.35,0.5,0.9), metallic=0.9, roughness=0.22)
-led_s = box(2.4, 1, 1.4, at=(480, -8.4, 0), z0=30) | mat("led_s", color=(0.3,1,0.5), emissive=(0.3,1,0.5))
+led_s = box(2.4, 1, 1.4, at=(20, -8.4, 0), z0=30) | mat("led_s", color=(0.3,1,0.5), emissive=(0.3,1,0.5))

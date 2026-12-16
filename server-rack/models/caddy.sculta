@@ -4,15 +4,15 @@
 units("mm")
 W = 21.4
 # body plate: recessed pull handle with a notch at the top, fine (0.4 mm deep) vent grille
-body = box(W - 1.2, 9, 60, at=(0, -4.5, 0), z0=3) | mat("body", color=(0.12,0.17,0.38), metallic=0.6, roughness=0.32) | bevel(vertical, 0.6) | cut(box(9.5, 7, 33, at=(-1.2, -9, 0), z0=29)) | cut(box(4, 7, 3, at=(-1.2, -9, 0), z0=61.2))
+body = box(W - 1.2, 9, 57, at=(0, -4.5, 0), z0=3) | mat("body", color=(0.12,0.17,0.38), metallic=0.6, roughness=0.32) | bevel(vertical, 0.6) | cut(box(9.5, 7, 31, at=(-1.2, -9, 0), z0=27)) | cut(box(4, 7, 3, at=(-1.2, -9, 0), z0=57.8))
 # vent grille: a thin dark plate with slots through it (no bright ledges)
 grille = box(13, 0.5, 15.5, at=(-1.4, -9.25, 0), z0=8) | cut([box(11, 2, 1.1, at=(-1.4, -9.25, 0), z0=9.6 + i*2.7) for i in range(5)]) | mat("grille", color=(0.03,0.04,0.09), metallic=0.4, roughness=0.6)
 # pull bar inside the recess
-grip = box(8, 2.6, 2.6, at=(-1.2, -6.2, 0), z0=56) | mat("grip", color=(0.05,0.06,0.12), metallic=0.8, roughness=0.3)
+grip = box(8, 2.6, 2.6, at=(-1.2, -6.2, 0), z0=52.5) | mat("grip", color=(0.05,0.06,0.12), metallic=0.8, roughness=0.3)
 # raised pale head with a bevelled top lip that catches the light
-head = box(W - 1.2, 12.5, 11, at=(0, -6.25, 0), z0=64.5) | mat("head", color=(0.62,0.68,0.92), metallic=0.25, roughness=0.38) | bevel(top_rim, 3.0, segs=4)
+head = box(W - 1.2, 12.5, 15.5, at=(0, -6.25, 0), z0=60) | mat("head", color=(0.62,0.68,0.92), metallic=0.25, roughness=0.38) | bevel(top_rim, 3.0, segs=4)
 # thin warm accent on the right edge of the body
-edge = box(0.8, 9.4, 58, at=(W/2 - 1.1, -4.9, 0), z0=4) | mat("edge", color=(0.75,0.55,0.3), metallic=0.4, roughness=0.4)
+edge = box(0.8, 9.4, 55, at=(W/2 - 1.1, -4.9, 0), z0=4) | mat("edge", color=(0.75,0.55,0.3), metallic=0.4, roughness=0.4)
 # dark strip at the top carrying the LED pair, with the teal latch tab just below the LEDs
 strip = box(W - 1.2, 11, 5.2, at=(0, -5.5, 0), z0=75.5) | mat("strip", color=(0.03,0.04,0.08), metallic=0.5, roughness=0.5)
 tab = box(9, 3.2, 2.0) | rot(-25, 0, 0) | move(1.5, -11.2, 75.4) | mat("tab", color=(0.12,0.4,0.38), metallic=0.3, roughness=0.4)
