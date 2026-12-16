@@ -4,6 +4,7 @@ import { Stage } from "./engine/Stage";
 import { DURATION_IN_FRAMES, FPS, HEIGHT, LOOKDEV_SECONDS, PALETTE_V1, PALETTE_V2, WIDTH } from "./config";
 import { makeRackBuilder } from "./scene";
 import { makeRackBuilderV2 } from "./v2/scene";
+import { LOOK_CRIMSON } from "./v2/look";
 import { DURATION_IN_FRAMES as DUR_REV, PALETTE_CRIMSON } from "./v2/config";
 
 const buildV1 = makeRackBuilder(PALETTE_V1);
@@ -14,7 +15,7 @@ const V2: React.FC = () => <Stage build={buildV2} />;
 // V2 revision (dark metal trays, status/activity LEDs, cable bundle, moodier light): src/v2/
 const buildRev = makeRackBuilderV2();
 // 02 revision: the same revised rack with the crimson/cyan colour scheme of V2
-const buildRevCrimson = makeRackBuilderV2(PALETTE_CRIMSON);
+const buildRevCrimson = makeRackBuilderV2(PALETTE_CRIMSON, LOOK_CRIMSON);
 const V2revCrimson: React.FC = () => <Stage build={buildRevCrimson} />;
 const V2rev: React.FC = () => <Stage build={buildRev} />;
 

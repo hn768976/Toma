@@ -342,7 +342,21 @@ void main() {
   #include <fog_fragment>
 }`;
 
-const buildTraceMesh = (p: Palette, pxH: number) => {
+// 04 (orbit) only: stronger, longer pulses near the chip; far pulses fade earlier and further
+const orbitTraceFrag = (src: string) => {
+  const t = LOOK.orbitTweaks;
+  const a = "    float tail = along < 0.0 ? 0.38 * exp(along / uTailLen) : 0.0;";
+  const b = "    col += pc * tail * ends * uPulse * (0.7 + 0.3 * s);";
+  const f = "  float farFade = mix(1.0, 0.12, smoothstep(5.0, 11.0, vRad));";
+  for (const x of [a, b, f]) if (!src.includes(x)) throw new Error("orbit trace patch: shader changed");
+  const nb = `mix(${t.nearBoost.toFixed(3)}, 1.0, smoothstep(2.4, 4.5, vRad))`;
+  return src
+    .replace(a, `    float tail = along < 0.0 ? 0.38 * exp(along / (uTailLen * ${nb})) : 0.0;`)
+    .replace(b, `    col += pc * tail * ends * uPulse * (0.7 + 0.3 * s) * ${nb};`)
+    .replace(f, "  float farFade = mix(1.0, 0.06, smoothstep(4.0, 9.0, vRad));");
+};
+
+const buildTraceMesh = (p: Palette, pxH: number, orbit = false) => {
   const pos: number[] = [];
   const dist: number[] = [];
   const len: number[] = [];
@@ -393,7 +407,7 @@ const buildTraceMesh = (p: Palette, pxH: number) => {
   g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
     vertexShader: traceVert,
-    fragmentShader: traceFrag,
+    fragmentShader: orbit ? orbitTraceFrag(traceFrag) : traceFrag,
     fog: true,
     side: THREE.DoubleSide,
     uniforms: THREE.UniformsUtils.merge([
@@ -769,14 +783,14 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
 
   // soft additive blue under-glow over the foreground board (as V1)
   const glowTex = softSprite();
-  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, color: c(p.under).multiplyScalar(LOOK.underGlow), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
+  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, color: c(p.under).multiplyScalar(LOOK.underGlow * (orbit ? LOOK.orbitTweaks.underGlow : 1)), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
   const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), glowMat);
   glowPlane.rotation.x = -Math.PI / 2;
   glowPlane.position.set(-1.1, 0.35, 3.1);
   scene.add(glowPlane);
 
   // traces + vias
-  const traces = buildTraceMesh(p, pxH);
+  const traces = buildTraceMesh(p, pxH, orbit);
   scene.add(traces);
   const viaGeo = new THREE.RingGeometry(0.035, 0.065, 20);
   viaGeo.rotateX(-Math.PI / 2);
@@ -803,12 +817,14 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
   }
   const nodeGeo = new THREE.CircleGeometry(0.028, 16);
   nodeGeo.rotateX(-Math.PI / 2);
-  const nodes = new THREE.InstancedMesh(nodeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), LOOK.nodes);
-  for (let i = 0; i < LOOK.nodes; i++) {
+  const nodeN = orbit ? LOOK.orbitTweaks.nodes : LOOK.nodes;
+  const nodes = new THREE.InstancedMesh(nodeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), nodeN);
+  for (let i = 0; i < nodeN; i++) {
     const [x, z] = cand[Math.floor(nr() * cand.length)];
     m4.compose(new THREE.Vector3(x, 0.008, z), q, new THREE.Vector3(1, 1, 1));
     nodes.setMatrixAt(i, m4);
-    nodes.setColorAt(i, tcol.copy(c(p.traceHot)).lerp(c(p.trace), 0.35).multiplyScalar(LOOK.nodeGain * (0.6 + 0.4 * nr())));
+    if (orbit) nodes.setColorAt(i, tcol.copy(c(LOOK.pulseCyan)).multiplyScalar(LOOK.orbitTweaks.nodeGain * (0.6 + 0.4 * nr())));
+    else nodes.setColorAt(i, tcol.copy(c(p.traceHot)).lerp(c(p.trace), 0.35).multiplyScalar(LOOK.nodeGain * (0.6 + 0.4 * nr())));
   }
   scene.add(nodes);
 
@@ -841,14 +857,14 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
   const { hTex, rTex } = lidTextures();
   const lidEnv = buildLidEnv(renderer, p);
   const lidMat = new THREE.MeshPhysicalMaterial({
-    color: c("#3a4048"),
+    color: c(orbit ? LOOK.orbitTweaks.lidColor : "#3a4048"),
     metalness: 0.9,
     roughness: 0.36,
     roughnessMap: rTex,
     bumpMap: hTex,
     bumpScale: 1.0,
     envMap: lidEnv,
-    envMapIntensity: LOOK.lidReflection,
+    envMapIntensity: LOOK.lidReflection * (orbit ? LOOK.orbitTweaks.lidReflection : 1),
     clearcoat: 0.25,
     clearcoatRoughness: 0.35,
   });
@@ -865,7 +881,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { col: { value: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain) } },
+      uniforms: { col: { value: edgeCol.clone().multiplyScalar(LOOK.edgeLightGain * (orbit ? LOOK.orbitTweaks.edgeLight : 1)) } },
       vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
       fragmentShader: `uniform vec3 col; varying vec2 vP;
         float sdRoundBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -880,12 +896,26 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
   wallLight.position.set(1.4, 0.12, 2.1);
   scene.add(wallLight);
   // soft halo on the board around the package
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTex, color: edgeCol.clone().multiplyScalar(LOOK.edgeHalo), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTex, color: edgeCol.clone().multiplyScalar(LOOK.edgeHalo * (orbit ? LOOK.orbitTweaks.edgeLight : 1)), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = 0.012;
   scene.add(halo);
   const tabMat = new THREE.MeshStandardMaterial({ color: c("#3c444e"), roughness: 0.4, metalness: 0.8 });
   for (const [x, z, w, d] of [[-0.55, 1.08, 0.42, 0.14], [1.08, 0.45, 0.14, 0.42]] as const) {
+    if (orbit) {
+      // SMD capacitor: dark body with metallic end caps (along the long axis)
+      const along = w > d;
+      const L = along ? w : d;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(along ? L * 0.6 : w, 0.07, along ? d : L * 0.6), new THREE.MeshStandardMaterial({ color: c("#15181c"), roughness: 0.55, metalness: 0.2 }));
+      body.position.set(x, 0.175, z);
+      scene.add(body);
+      for (const e of [-1, 1]) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(along ? L * 0.2 : w, 0.075, along ? d : L * 0.2), tabMat);
+        cap.position.set(x + (along ? e * L * 0.4 : 0), 0.177, z + (along ? 0 : e * L * 0.4));
+        scene.add(cap);
+      }
+      continue;
+    }
     const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), tabMat);
     t.position.set(x, 0.18, z);
     scene.add(t);
@@ -947,10 +977,12 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
     camera.lookAt(tgt);
     if (orbit) {
       // the lights turn with the camera, so the lighting matches the push-in view (03) at every angle
-      wallLight.position.set(Math.sin(az) * 2.5, 0.12, Math.cos(az) * 2.5);
+      // raised off the board, so it lights the lid walls without painting a pool on the board
+      wallLight.position.set(Math.sin(az) * 3.0, 0.55, Math.cos(az) * 3.0);
       const ra = az - THREE.MathUtils.degToRad(32);
       key.position.set(-3, 6, -6).applyAxisAngle(yAxis, ra);
       under.position.set(0, 0.25, 9).applyAxisAngle(yAxis, ra);
+      under.intensity = LOOK.underIntensity * 0.35 * LOOK.orbitTweaks.underLight;
       chipRim.position.set(2, 3, -6).applyAxisAngle(yAxis, ra);
     }
     look.dof.focusDistance = camera.position.distanceTo(new THREE.Vector3(0, 0.3, 0));

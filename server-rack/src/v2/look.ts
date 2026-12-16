@@ -22,4 +22,20 @@ export const LOOK = {
   rimSideIntensity: 0.35,
   rimLeftIntensity: 2.2, // grazing from the right-behind: tray side trims and handles
   hazeStrength: 0.012, // soft cool haze sprites in depth
+  neighbourAlbedo: 1.0, // brightness of the background rack row's trays
+};
+
+export type RackLook = typeof LOOK;
+
+// 02 variant (crimson/cyan scheme): the crimson light is kept to thin rims and the haze, so the
+// metals still read as neutral dark; darker overall, background rack dimmer
+export const LOOK_CRIMSON: RackLook = {
+  ...LOOK,
+  post: { ...LOOK.post, exposure: 0.56 },
+  envIntensity: 0.9,
+  hemiIntensity: 0.08,
+  rimTopIntensity: 1.4,
+  rimLeftIntensity: 1.0,
+  rimSideIntensity: 0.2,
+  neighbourAlbedo: 0.5,
 };

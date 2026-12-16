@@ -12,7 +12,7 @@ import caddyGlb from "../models/caddy_v2";
 import server1uGlb from "../models/server1u";
 import { CAMERA, RACK } from "../config";
 import { CABLES, DURATION_IN_FRAMES, FPS, LAYOUT, LEDS, NEIGHBOURS, PALETTE, RackPalette } from "./config";
-import { LOOK } from "./look";
+import { LOOK, RackLook } from "./look";
 
 const c = (hex: string) => new THREE.Color(hex);
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -186,28 +186,28 @@ type Led = { mesh: THREE.InstancedMesh; idx: number; col: THREE.Color; kind: "st
 
 // ---------- the scene ----------
 // P: colour scheme (PALETTE = neutral dark metal under cool light; PALETTE_CRIMSON = the 02 variant)
-export const makeRackBuilderV2 = (P: RackPalette = PALETTE): Builder => ({ renderer }) => {
+export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK): Builder => ({ renderer }) => {
   const scene = new THREE.Scene();
   scene.background = c(P.bgBottom);
-  scene.fog = new THREE.FogExp2(c(P.fog), LOOK.fogDensity);
+  scene.fog = new THREE.FogExp2(c(P.fog), L.fogDensity);
   scene.environment = buildEnv(renderer, P);
-  scene.environmentIntensity = LOOK.envIntensity;
+  scene.environmentIntensity = L.envIntensity;
   scene.add(backdrop(P));
 
   const camera = new THREE.PerspectiveCamera(CAMERA.fov, 16 / 9, 0.01, 6);
 
   // lights: dim cool key, cool blue rim from above-behind (lips, rails) and right-behind (trims)
-  scene.add(new THREE.HemisphereLight(c(P.envTop), c(P.envBottom), LOOK.hemiIntensity));
-  const key = new THREE.DirectionalLight(c(P.key), LOOK.keyIntensity);
+  scene.add(new THREE.HemisphereLight(c(P.envTop), c(P.envBottom), L.hemiIntensity));
+  const key = new THREE.DirectionalLight(c(P.key), L.keyIntensity);
   key.position.set(-1.0, 0.6, 0.8);
   scene.add(key);
-  const rimTop = new THREE.DirectionalLight(c(P.rim), LOOK.rimTopIntensity);
+  const rimTop = new THREE.DirectionalLight(c(P.rim), L.rimTopIntensity);
   rimTop.position.set(0.25, 1.0, -0.35);
   scene.add(rimTop);
-  const rimLeft = new THREE.DirectionalLight(c(P.rimLeft), LOOK.rimLeftIntensity);
+  const rimLeft = new THREE.DirectionalLight(c(P.rimLeft), L.rimLeftIntensity);
   rimLeft.position.set(-1.0, 0.5, 0.25); // grazing ~15-20 deg off the rack face: lips, rails, top edges
   scene.add(rimLeft);
-  const rimSide = new THREE.DirectionalLight(c(P.rim), LOOK.rimSideIntensity);
+  const rimSide = new THREE.DirectionalLight(c(P.rim), L.rimSideIntensity);
   rimSide.position.set(1.0, 0.25, -0.45);
   scene.add(rimSide);
 
@@ -431,7 +431,7 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE): Builder => ({ rende
 
   // ---- second rack row: cabinets continuing to the left, in soft focus, with blinking LEDs ----
   const nb = NEIGHBOURS;
-  const nbTrayMat = std({ color: c("#0c0e11"), metalness: 0.7, roughness: 0.5, roughnessMap: brushed }); // darker than the hero trays
+  const nbTrayMat = std({ color: c("#0c0e11").multiplyScalar(L.neighbourAlbedo), metalness: 0.7, roughness: 0.5, roughnessMap: brushed }); // darker than the hero trays
   const nbTrayGeo = new THREE.BoxGeometry(pitch * 0.9, 2 * U - 0.008, 0.012);
   const nbLedGeo = new THREE.BoxGeometry(0.002, 0.0012, 0.001);
   const trays: THREE.Matrix4[] = [];
@@ -484,7 +484,7 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE): Builder => ({ rende
   // ---- light haze in depth: soft cool sprites, very faint ----
   const dot = softDot();
   for (const [x, y, z, s] of [[-0.35, 0.05, 0.12, 0.7], [-0.9, -0.05, 0.1, 1.1], [0.2, 0.12, 0.08, 0.5], [-0.15, -0.14, 0.1, 0.6]] as const) {
-    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: c(P.rim).multiplyScalar(LOOK.hazeStrength), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: c(P.rim).multiplyScalar(L.hazeStrength), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
     h.scale.set(s, s * 0.7, 1);
     h.position.set(x, y, z);
     scene.add(h);
@@ -503,7 +503,7 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE): Builder => ({ rende
   const P1 = vFrom(CAMERA.to.pos);
   const T0 = vFrom(CAMERA.from.target);
   const T1 = vFrom(CAMERA.to.target);
-  const look = { ...LOOK.post, dof: { ...LOOK.post.dof } };
+  const look = { ...L.post, dof: { ...L.post.dof } };
   const tmp = new THREE.Color();
   const meshes = new Set(leds.map((l) => l.mesh));
 

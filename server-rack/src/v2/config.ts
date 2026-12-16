@@ -44,15 +44,15 @@ export const PALETTE_CRIMSON: RackPalette = {
   fog: "#060205",
   bgTop: "#200814",
   bgBottom: "#050103",
-  envTop: "#3a0c1e",
+  envTop: "#24121a", // muted: reflections on the metals stay near-neutral
   envBottom: "#060204",
   key: "#9ea4b6", // neutral: the trays stay neutral dark metal; crimson is in the rim light and haze
-  rim: "#ff4a7a",
-  rimLeft: "#ff5a88",
+  rim: "#e8466e",
+  rimLeft: "#f05a80",
   card: "#a0a8bc",
   cableAlt: "#2a1420",
-  ledGreen: "#38e8ff", // cyan (the main LED colour of this variant)
-  ledBlue: "#3a7bff",
+  ledGreen: "#2cffc8", // aqua (status LEDs and most activity LEDs)
+  ledBlue: "#38c0ff", // cyan
   ledAmber: "#ffa524",
 };
 
