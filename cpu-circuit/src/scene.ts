@@ -240,7 +240,9 @@ void main() {
   float breathe = 0.7 + 0.3 * sin(6.2831853 * (uTime / (6.0 + 6.0 * vSeed) + vSeed * 3.1));
   // shared slow surge, brightest around 5-6 s like the reference
   breathe *= 0.8 + 0.3 * sin(6.2831853 * (uTime - 4.0) / 9.0 + 1.0);
-  float flick = 0.75 + 0.5 * h11(vSeed * 211.0 + floor(uTime * 10.0));
+  // smooth per-trace shimmer (interpolated value noise, +-8 %): no frame-to-frame flicker
+  float ft = uTime * 3.0 + vSeed * 17.0;
+  float flick = 0.92 + 0.16 * mix(h11(vSeed * 211.0 + floor(ft)), h11(vSeed * 211.0 + floor(ft) + 1.0), smoothstep(0.0, 1.0, fract(ft)));
   float a = abs(vAcross.x);
   // dark metal set into the board, with a faint blue edge glow
   float edge = smoothstep(0.15, 0.85, a);
@@ -582,7 +584,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
       #include <fog_pars_vertex>
       void main() {
         float period = 1.2 + 3.8 * fract(aSeed * 91.7);
-        float dur = 0.1 + 0.3 * fract(aSeed * 37.3);
+        float dur = 0.25 + 0.35 * fract(aSeed * 37.3);
         float x = mod(uTime + period * fract(aSeed * 13.1), period);
         float env = x < dur ? pow(sin(3.14159265 * x / dur), 2.0) : 0.0;
         vI = env * (0.45 + 0.55 * fract(aSeed * 71.3));

@@ -4,7 +4,7 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 0.95,
+    exposure: 0.98,
     toneMapping: "agx",
     bloom: { threshold: 1.0, smoothing: 0.25, intensity: 0.7, radius: 0.68, levels: 7 },
     dof: { enabled: true, focusDistance: 10, focusRange: 2.8, bokehScale: 6.0 },
@@ -19,10 +19,10 @@ export const LOOK = {
   traceBase: 2.0, // faint blue edge glow of a trace (the light comes from the pulses)
   traceDim: 0.25, // fraction of traces that are only faintly lit
   pulseGain: 9.0, // HDR multiplier of a pulse head (6-10x: bloom picks it up)
-  rimGain: 1.6, // chip rim emissive (white-hot edge)
+  rimGain: 2.6, // chip rim emissive (white-hot edge)
   glintGain: 2.5,
-  sparkleGain: 2000.0, // HDR multiplier of a sparkle at its peak
-  sparkleSize: 0.022, // world size of a sparkle sprite
+  sparkleGain: 260.0, // HDR multiplier of a sparkle at its peak
+  sparkleSize: 0.04, // world size of a sparkle sprite
   strayGain: 0.35, // stray traces away from the chip are dimmer
   underIntensity: 14,
   underGlow: 0.06, // soft additive blue glow over the foreground board
