@@ -111,6 +111,10 @@ def measure(img, size=(640, 360)):
     corners = [L[:ch, :cw], L[:ch, -cw:], L[-ch:, :cw], L[-ch:, -cw:]]
     cen = L[int(H * 0.4):int(H * 0.6), int(W * 0.4):int(W * 0.6)]
     out["vignette_corner_center"] = float(np.mean([c.mean() for c in corners]) / max(cen.mean(), 1e-6))
+    # mean hue of the subject (saturated, non-highlight pixels): e.g. the cells' colour
+    cm = (s > 0.3) & (L < 0.75)
+    out["cell_hue"] = circ_hue(h[cm], s[cm]) if cm.any() else None
+    out["cell_pct"] = float(cm.mean() * 100)
     out["mean_rgb_hex"] = "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in rgb.reshape(-1, 3).mean(0))
     return out
 

@@ -50,8 +50,8 @@ void main(){
   // ciliated fringe: radial fins, ringed along the body
   if (uFin > 0.0) {
     float th = atan(p.z, p.x);
-    float fin = pow(max(0.0, cos(th * 9.0 + yy * 2.0)), 6.0) * (0.35 + 0.65 * pow(max(0.0, sin(yy * 22.0 + uSeed)), 2.0));
-    float body = smoothstep(uHalfLen + 0.9, uHalfLen + 0.2, abs(yy));
+    float fin = pow(max(0.0, cos(th * 26.0 + yy * 4.3 + uSeed)), 30.0) * pow(max(0.0, cos(yy * 11.0 + th * 3.0 + uSeed)), 6.0);
+    float body = smoothstep(uHalfLen + 1.05, uHalfLen + 0.25, abs(yy));
     q += n * uRadius * uFin * fin * body;
   }
   float lump = snoise(q / max(uRadius, 0.001) * 0.5 * uLumpFreq + uSeed);
@@ -115,12 +115,10 @@ void main(){
   // a thin denser outline at the very silhouette (membrane seen edge-on)
   float edge = smoothstep(0.86, 0.97, fr);
   col = mix(col, uInner * 0.85, uOutline * edge);
-  float a = mix(uAlphaCenter, uAlphaRim, fr);
-  a = mix(a, uAlphaCenter, uOutline * edge) * uOpacity;
+  float a = uOpacity; // solid body; softness comes from shading and the DOF blur only
   float depth = -vViewPos.z;
   float fog = 1.0 - exp(-uFogDensity * max(0.0, depth - uFogStart));
   col = mix(col, uFog, fog);
-  a *= 1.0 - 0.35 * fog;
   gl_FragColor = vec4(col * a, a);
 }
 `;
@@ -171,13 +169,17 @@ void main(){ gl_FragColor = vec4(uBg, 1.0); }
 export const LAYER_FRAG = /* glsl */ `
 uniform sampler2D tSrc;
 uniform float uFade; // 0..1: defocused layers dissolve into the medium
+uniform float uSolid; // 1 for near-camera layers: re-solidify blurred coverage
 uniform vec3 uFog;
 varying vec2 vUv;
 void main(){
   vec4 c = texture2D(tSrc, vUv);
-  // half of the fade tints toward the milky medium, half makes the layer thinner
-  c.rgb = mix(c.rgb, uFog * c.a, uFade * 0.6);
-  gl_FragColor = c * (1.0 - uFade * 0.75);
+  // defocused layers get lighter in colour (toward the medium); they stay solid:
+  // the blurred coverage is re-solidified so cores are opaque and only edges stay soft
+  c.rgb = mix(c.rgb, uFog * c.a, uFade);
+  float a2 = mix(c.a, smoothstep(0.0, 0.55, c.a), uSolid);
+  c = c.a > 1e-4 ? vec4(c.rgb * (a2 / c.a), a2) : vec4(0.0);
+  gl_FragColor = c;
 }
 `;
 

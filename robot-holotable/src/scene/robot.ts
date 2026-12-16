@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { parseGlb } from "./glb";
+import { ROBOT_PARTS_GLB_B64 } from "./robotPartsData";
 
-// A friendly, generic service robot built from primitives (original design):
-// round helmet head with a dark face visor, segmented white shell limbs,
-// dark joints, chunky boots with a dark side panel.
+// Original service-robot design. Rigid shell parts are modelled in Sculta
+// (models/robot-parts.sculta → embedded GLB); posing happens here in three.js.
+// Dark ball joints with visible gaps sit at shoulders, elbows, hips and knees;
+// dark panel inlays on chest, thighs and shins; a dark visor face with two eyes.
 
 export type RobotMaterials = {
   shell: THREE.Material;
@@ -25,7 +28,7 @@ export type RobotPose = {
 
 export const restArm = (): ArmPose => ({ raise: 0.05, out: 0.12, twist: 0, elbow: -0.25, wrist: 0 });
 
-const caps = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 10, 28);
+const PARTS = parseGlb(ROBOT_PARTS_GLB_B64);
 const sph = (r: number) => new THREE.SphereGeometry(r, 40, 28);
 
 export class Robot {
@@ -41,6 +44,13 @@ export class Robot {
   knees: { L: THREE.Group; R: THREE.Group };
 
   constructor(m: RobotMaterials) {
+    const matFor = (name: string) => (name === "dark" ? m.joint : m.shell);
+    const part = (name: string, pos: [number, number, number] = [0, 0, 0], mat?: THREE.Material) => {
+      const p = PARTS[name];
+      const o = new THREE.Mesh(p.geometry, mat ?? matFor(p.material));
+      o.position.set(...pos);
+      return o;
+    };
     const mesh = (g: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], scale?: [number, number, number]) => {
       const o = new THREE.Mesh(g, mat);
       o.position.set(...pos);
@@ -49,30 +59,25 @@ export class Robot {
     };
     this.root.add(this.hips);
     this.hips.position.y = 0.8;
-    this.hips.add(mesh(sph(1), m.joint, [0, 0, 0], [0.155, 0.085, 0.115]));
-    // legs
+    this.hips.add(mesh(sph(1), m.joint, [0, 0, 0], [0.15, 0.085, 0.11]));
+    // legs: dark hip ball, gap, thigh shell (+inlay), dark knee ball, gap, shin shell (+inlay), boot
     const leg = (side: 1 | -1) => {
       const hip = new THREE.Group();
-      hip.position.set(0.095 * side, -0.03, 0);
-      hip.add(mesh(sph(0.062), m.joint, [0, 0, 0]));
-      hip.add(mesh(caps(0.088, 0.12), m.shell, [0, -0.15, 0]));
-      hip.add(mesh(new THREE.TorusGeometry(0.084, 0.012, 10, 32), m.joint, [0, -0.08, 0]).rotateX(Math.PI / 2));
+      hip.position.set(0.1 * side, -0.04, 0);
+      hip.add(mesh(sph(0.06), m.joint, [0, 0, 0]));
+      hip.add(part("thigh", [0, -0.045, 0]));
+      hip.add(part("thigh_panel", [0, -0.045, 0]));
       const knee = new THREE.Group();
-      knee.position.y = -0.31;
-      knee.add(mesh(sph(0.06), m.joint, [0, 0, 0]));
-      knee.add(mesh(caps(0.095, 0.11), m.shell, [0, -0.15, 0.005], [1, 1, 1.08]));
-      knee.add(mesh(new THREE.TorusGeometry(0.098, 0.012, 10, 32), m.joint, [0, -0.06, 0]).rotateX(Math.PI / 2));
-      // dark side/front panel on the shin
-      knee.add(mesh(new THREE.BoxGeometry(0.085, 0.09, 0.03), m.joint, [0, -0.16, 0.09]));
-      knee.add(mesh(new THREE.BoxGeometry(0.03, 0.09, 0.085), m.joint, [0.09 * side, -0.16, 0]));
-      // boot
-      const boot = new THREE.Group();
-      boot.position.y = -0.33;
-      boot.add(mesh(sph(1), m.shell, [0, -0.03, 0.045], [0.105, 0.075, 0.16]));
-      boot.add(mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.03, 28), m.joint, [0, -0.085, 0.045], [1, 1, 1.75]));
-      boot.add(mesh(caps(0.098, 0.06), m.shell, [0, 0.04, 0]));
-      boot.add(mesh(new THREE.BoxGeometry(0.045, 0.06, 0.06), m.joint, [0.095 * side, 0.03, 0]));
-      knee.add(boot);
+      knee.position.y = -0.33;
+      knee.add(mesh(sph(0.056), m.joint, [0, 0, 0]));
+      knee.add(part("shin", [0, -0.04, 0]));
+      knee.add(part("shin_panel", [0, -0.04, 0]));
+      const ankle = new THREE.Group();
+      ankle.position.y = -0.315;
+      ankle.add(mesh(sph(0.045), m.joint, [0, 0.02, 0]));
+      ankle.add(part("boot", [0, 0.0, 0.01]));
+      ankle.add(part("boot_sole", [0, 0.0, 0.01]));
+      knee.add(ankle);
       hip.add(knee);
       this.hips.add(hip);
       return { hip, knee };
@@ -81,61 +86,45 @@ export class Robot {
     const lR = leg(-1);
     this.hipsJ = { L: lL.hip, R: lR.hip };
     this.knees = { L: lL.knee, R: lR.knee };
-    // torso
-    this.spine.position.y = 0.05;
+    // torso (Sculta loft with a recessed chest panel and a dark belt)
+    this.spine.position.y = 0.04;
     this.hips.add(this.spine);
-    this.spine.add(mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.09, 36), m.joint, [0, 0.03, 0]));
-    this.spine.add(mesh(sph(1), m.shell, [0, 0.25, 0], [0.215, 0.225, 0.165]));
-    this.spine.add(mesh(sph(1), m.shell, [0, 0.29, 0.05], [0.19, 0.16, 0.125]));
-    this.spine.add(mesh(new THREE.TorusGeometry(0.16, 0.028, 16, 48), m.joint, [0, 0.11, 0], [1, 1, 0.78]).rotateX(Math.PI / 2));
-    this.spine.add(mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.05, 32), m.joint, [0, 0.445, 0]));
+    this.spine.add(part("torso", [0, 0.02, 0]));
+    this.spine.add(part("torso_panel", [0, 0.02, 0]));
+    this.spine.add(part("torso_belt", [0, 0.0, 0]));
     // head
     this.neck.position.y = 0.47;
     this.spine.add(this.neck);
-    this.neck.add(mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.07, 24), m.joint, [0, 0.03, 0]));
-    this.head.position.y = 0.06;
+    this.neck.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 24), m.joint, [0, 0.02, 0]));
+    this.head.position.y = 0.02;
     this.neck.add(this.head);
-    this.head.add(mesh(sph(0.205), m.shell, [0, 0.18, 0], [1, 0.97, 1]));
-    const visor = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2085, 48, 32, Math.PI / 2 - 0.62, 1.24, Math.PI / 2 - 0.5, 0.92),
-      m.visor,
-    );
-    visor.position.y = 0.18;
-    visor.scale.set(1, 0.97, 1);
-    this.head.add(visor);
-    if (m.eye) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), m.eye);
-      eye.position.set(0.062, 0.195, 0.2);
-      eye.scale.set(1, 1, 0.4);
-      this.head.add(eye);
-    }
-    this.head.add(mesh(new THREE.TorusGeometry(0.175, 0.008, 8, 64), m.joint, [0, 0.18, 0]).rotateX(Math.PI / 2));
+    this.head.add(part("helmet", [0, 0.19, 0]));
+    this.head.add(part("visor", [0, 0.19, 0], m.visor));
     for (const s of [1, -1]) {
-      const ear = mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 32), m.joint, [0.198 * s, 0.18, -0.01]);
-      ear.rotation.z = Math.PI / 2;
-      this.head.add(ear);
-      const cap = mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.02, 32), m.shell, [0.215 * s, 0.18, -0.01]);
-      cap.rotation.z = Math.PI / 2;
-      this.head.add(cap);
+      this.head.add(part("ear", [0.2 * s, 0.19, -0.01]));
+      if (m.eye) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 12), m.eye);
+        eye.position.set(0.055 * s, 0.205, 0.186);
+        eye.scale.set(1.1, 0.8, 0.45);
+        this.head.add(eye);
+      }
     }
-    // arms
+    // arms: dark shoulder ball, gap, upper-arm shell, dark elbow ball, gap, forearm shell, hand
     const arm = (side: 1 | -1) => {
       const sh = new THREE.Group();
-      sh.position.set(0.26 * side, 0.385, 0);
-      sh.add(mesh(sph(0.085), m.shell, [0, 0, 0]));
-      sh.add(mesh(caps(0.058, 0.09), m.shell, [0, -0.13, 0]));
+      sh.position.set(0.255 * side, 0.385, 0);
+      sh.add(mesh(sph(0.07), m.joint, [0, 0, 0]));
+      sh.add(part("upperarm", [0, -0.05, 0]));
       const el = new THREE.Group();
-      el.position.y = -0.245;
-      el.add(mesh(sph(0.045), m.joint, [0, 0, 0]));
-      el.add(mesh(caps(0.075, 0.075), m.shell, [0, -0.115, 0], [1, 1, 1.05]));
-      el.add(mesh(new THREE.TorusGeometry(0.077, 0.011, 10, 32), m.joint, [0, -0.06, 0]).rotateX(Math.PI / 2));
-      el.add(mesh(new THREE.TorusGeometry(0.068, 0.011, 10, 32), m.joint, [0, -0.175, 0]).rotateX(Math.PI / 2));
+      el.position.y = -0.27;
+      el.add(mesh(sph(0.046), m.joint, [0, 0, 0]));
+      el.add(part("forearm", [0, -0.03, 0]));
       const wr = new THREE.Group();
-      wr.position.y = -0.235;
-      wr.add(mesh(sph(0.033), m.joint, [0, 0, 0]));
+      wr.position.y = -0.255;
+      wr.add(mesh(sph(0.032), m.joint, [0, 0, 0]));
       wr.add(mesh(sph(1), m.shell, [0, -0.06, 0], [0.042, 0.06, 0.028]));
       wr.add(mesh(new THREE.BoxGeometry(0.07, 0.05, 0.032), m.joint, [0, -0.11, 0]));
-      wr.add(mesh(caps(0.014, 0.03), m.joint, [0.035 * side, -0.075, 0.02]));
+      wr.add(mesh(new THREE.CapsuleGeometry(0.014, 0.03, 6, 12), m.joint, [0.035 * side, -0.075, 0.02]));
       el.add(wr);
       sh.add(el);
       this.spine.add(sh);

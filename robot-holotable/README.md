@@ -1,9 +1,17 @@
 # robot-holotable (Remotion + three.js)
 
 Four friendly service robots stand around a holographic briefing table in a dark, glossy room.
-A floating project dashboard hangs above the table, and four glowing icon tiles (lock/shield,
-pen, gears, rising chart) hover overhead. Everything is original and procedural: there are no
-models, images or fonts, and the dashboard "text" is drawn as rounded bars.
+A floating glass project dashboard hangs above the table, and four glowing icon tiles
+(lock/shield, pen, gears, rising chart) hover overhead. Everything is original. The robots'
+rigid shell parts are modelled in **Sculta** (`models/robot-parts.sculta`). The GLB is embedded in
+`src/scene/robotPartsData.ts` and read synchronously, so there is no async loading. Posing happens in
+three.js. There are no images or fonts, and the dashboard "text" is drawn as rounded bars.
+
+Rebuild the robot parts after editing `models/robot-parts.sculta`:
+
+```bash
+./scripts/build-parts.sh   # runs npx -y sculta-3d@0.4.7 eval --strict --scene ... and re-embeds the GLB
+```
 
 | Composition | Size | FPS | Frames | Duration |
 |---|---|---|---|---|
@@ -44,11 +52,13 @@ it is clearly the same design.
 
 - `src/config.ts`: duration, camera keys (V1 pull-back, V2 orbit), robot positions/yaw, icon
   positions, gesture timings, and the colour palette.
-- `src/look.ts`: exposure, tone mapping (ACES), light intensities and positions, fog, haze,
+- `src/look.ts`: exposure, tone mapping (ACES), RoomEnvironment tint and softbox level, per-robot blue rim light, glass-edge strength, light intensities and positions, fog, haze,
   bloom threshold/intensity/radius, emissive strengths (icons, hologram, ring, nodes),
   floor reflection/roughness, saturation, film grain, chromatic aberration and vignette.
 - `src/scene/world.ts`: scene build, floor reflection shader, post chain and robot gestures (`poseRobots`).
-- `src/scene/robot.ts`: robot geometry. `src/scene/textures.ts`: dashboard, icons and table HUD.
+- `models/robot-parts.sculta`: robot shell parts (torso with chest inlay, helmet and visor, limbs with thigh/shin inlays, boots).
+- `src/scene/robot.ts`: robot assembly and joints (dark ball joints with gaps, two visor eyes). `src/scene/glb.ts`: embedded GLB reader.
+- `src/scene/textures.ts`: dashboard, icons and table HUD.
 
 ## Rendering notes (determinism)
 
@@ -67,6 +77,6 @@ Measured on the build machine: 4 vCPU, no GPU, so WebGL ran on SwiftShader throu
 
 | Output | Time |
 |---|---|
-| 1080p (`--scale=0.5`), full 300-frame video | 211–224 s, so **≈0.74 s/frame** |
+| 1080p (`--scale=0.5`), full 300-frame video | 310–318 s, so **≈1.05 s/frame** |
 | 4K (`--scale=1`), single still | see `QC-report.md` (ZIP test) |
-| 4K full video (estimate) | ≈4× the pixels of 1080p, so **≈3 s/frame** (≈15 min per video) on the same machine. A real GPU is much faster. |
+| 4K full video (estimate) | ≈4× the pixels of 1080p, so **≈4 s/frame** (≈20 min per video) on the same machine. A real GPU is much faster. |

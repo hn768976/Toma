@@ -113,7 +113,7 @@ const buildCells = (): Cell[] => {
 // Keep the dolly path clear: random cells whose centre passes within CLEAR of the
 // camera path would become frame-filling blurs. (Generated first, then dropped, so
 // the seeded sequence of every other cell is unchanged.)
-const CLEAR = 1.7;
+const CLEAR = 2.3;
 const pathClear = (c: Cell, endCam: THREE.Vector3) => {
   const seg = endCam.clone();
   const t = Math.min(1, Math.max(0, c.p0.dot(seg) / seg.lengthSq()));
@@ -151,13 +151,13 @@ const quadMat = (frag: string, uniforms: Record<string, THREE.IUniform>, blendin
   return m;
 };
 
-const rt = (w: number, h: number, samples = 0) =>
+const rt = (w: number, h: number, samples = 0, depthBuffer = false) =>
   new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), {
     type: THREE.HalfFloatType,
     format: THREE.RGBAFormat,
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter,
-    depthBuffer: false,
+    depthBuffer,
     samples,
   });
 
@@ -178,7 +178,7 @@ export class MicrobeWorld {
   copyMat = quadMat(COPY_FRAG, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
   blurMat = quadMat(BLUR_FRAG, { tSrc: { value: null }, uDir: { value: new THREE.Vector2() }, uSigma: { value: 1 } });
   bgMat: THREE.ShaderMaterial;
-  layerMat = quadMat(LAYER_FRAG, { tSrc: { value: null }, uFade: { value: 0 }, uFog: { value: new THREE.Color() } }, THREE.CustomBlending);
+  layerMat = quadMat(LAYER_FRAG, { tSrc: { value: null }, uFade: { value: 0 }, uSolid: { value: 0 }, uFog: { value: new THREE.Color() } }, THREE.CustomBlending);
   finalMat = quadMat(FINAL_FRAG, {
     tSrc: { value: null },
     uExposure: { value: LOOK.exposure },
@@ -190,6 +190,8 @@ export class MicrobeWorld {
     tDiffuse: { value: null },
     uDiffusion: { value: LOOK.diffusion },
   });
+  fogBack = new THREE.Color();
+  fogFront = new THREE.Color();
   // per-cell per-layer opacity, recomputed every frame
   assign: { layer: number; op: number }[][] = [];
 
@@ -200,20 +202,19 @@ export class MicrobeWorld {
     this.quadScene.add(this.quad);
     const col = (hex: string) => new THREE.Color(hex); // sRGB hex -> linear working space
     this.bgMat = quadMat(BG_FRAG, { uBg: { value: col(palette.background) } });
-    this.layerMat.uniforms.uFog.value = col(palette.fog);
-    const geos = { coccus: makeGeo(56, 2), rod: makeGeo(56, 24), spiky: makeGeo(144, 40) };
+    this.fogBack = col(palette.fog);
+    this.fogFront = col(palette.background).lerp(col(palette.cellRim), 0.25);
+    const geos = { coccus: makeGeo(56, 2), rod: makeGeo(56, 24), spiky: makeGeo(192, 120) };
     for (const c of CELLS) {
       const mat = new THREE.ShaderMaterial({
         vertexShader: CELL_VERT,
         fragmentShader: CELL_FRAG,
-        transparent: true,
-        depthTest: false,
-        depthWrite: false,
-        blending: THREE.CustomBlending,
-        blendSrc: THREE.OneFactor,
-        blendDst: THREE.OneMinusSrcAlphaFactor,
-        blendSrcAlpha: THREE.OneFactor,
-        blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+        // Solid bodies: depth test + depth write, no blending. A front cell fully covers
+        // whatever is behind it inside a layer; layers are composited back to front.
+        transparent: false,
+        depthTest: true,
+        depthWrite: true,
+        blending: THREE.NoBlending,
         uniforms: {
           uRadius: { value: c.r },
           uHalfLen: { value: c.h / c.r },
@@ -221,8 +222,8 @@ export class MicrobeWorld {
           uSeed: { value: c.seed },
           uLumpAmp: { value: c.kind === "spiky" ? LOOK.lumpAmp * 0.5 : LOOK.lumpAmp },
           uLumpFreq: { value: LOOK.lumpFreq },
-          uFin: { value: c.kind === "spiky" ? 1.3 : 0 },
-          uInner: { value: c.kind === "spiky" ? col(palette.cellInner).multiplyScalar(0.85) : col(palette.cellInner) },
+          uFin: { value: c.kind === "spiky" ? LOOK.spikeLength : 0 },
+          uInner: { value: c.kind === "spiky" ? col(palette.cellInner).multiplyScalar(0.72) : col(palette.cellInner) },
           uRim: { value: col(palette.cellRim) },
           uFog: { value: col(palette.fog) },
           uKeyDir: { value: new THREE.Vector3(...LOOK.keyDir) },
@@ -256,7 +257,7 @@ export class MicrobeWorld {
     this.w = w;
     this.h = h;
     [this.layerRT, this.accRT, ...this.down, ...this.tmp].forEach((t) => t?.dispose());
-    this.layerRT = rt(w, h, 4);
+    this.layerRT = rt(w, h, 4, true);
     this.accRT = rt(w, h);
     this.down = [];
     this.tmp = [];
@@ -329,7 +330,7 @@ export class MicrobeWorld {
     const [hu, hv] = CAMERA.headingUV;
     const dir = new THREE.Vector3((2 * hu - 1) * tanHalf * ASPECT, (1 - 2 * hv) * tanHalf, -1).normalize();
     const s = (t / duration) * CAMERA.travel;
-    return { pos: dir.clone().multiplyScalar(s), focus: CAMERA.focusStart };
+    return { pos: dir.clone().multiplyScalar(s), focus: CAMERA.focusStart + (CAMERA.focusEnd - CAMERA.focusStart) * (t / duration) };
   }
 
   render(frame: number, durationFrames: number) {
@@ -371,7 +372,7 @@ export class MicrobeWorld {
       const lessBlur = layerIndex(side, lvl);
       const moreBlur = layerIndex(side, lvl + 1);
       // composite: the layer drawn later sits on top. Keep total coverage ~= alpha.
-      const a = 0.9;
+      const a = 1.0; // cells are opaque
       const laterIsLess = side === "back";
       const mLater = laterIsLess ? 1 - w : w;
       const mEarlier = (1 - mLater) / Math.max(1e-3, 1 - a * mLater);
@@ -395,12 +396,15 @@ export class MicrobeWorld {
         this.mats[it.mesh].uniforms.uOpacity.value = it.op;
       }
       r.setRenderTarget(this.layerRT);
-      r.clear(true, false, false);
+      r.clear(true, true, false);
       r.render(this.scene, this.camera);
       const tex = this.blurLayer(layerSigma(L) * this.h);
       this.layerMat.uniforms.tSrc.value = tex;
       // only layers behind the focus plane dissolve into the medium; foreground blur stays dense
       this.layerMat.uniforms.uFade.value = (L < NL ? LOOK.defocusFade : LOOK.frontFade) * Math.min(1, Math.sqrt(layerSigma(L) / LEVELS[NL - 1]));
+      this.layerMat.uniforms.uFog.value = L < NL ? this.fogBack : this.fogFront;
+      // in-focus and near-camera layers are solid; far bokeh keeps its natural soft coverage
+      this.layerMat.uniforms.uSolid.value = L >= NL - 1 ? 1 : 0;
       this.pass(this.layerMat, this.accRT);
     }
     this.finalMat.uniforms.tDiffuse.value = this.blurLayer(LOOK.diffusionSigma * this.h, this.accRT.texture);

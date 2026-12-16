@@ -1,7 +1,10 @@
 # microbe-drift (Remotion + three.js)
 
-A slow dolly through a milky medium full of translucent microbes: round cocci, rods, short chains
-and small ciliated cells. A deep layered depth of field melts the background into soft bokeh.
+A slow dolly through a bright, milky medium full of solid microbes: round cocci, rods, short
+chains and small spiked (ciliated) cells. A deep layered depth of field melts the background into
+soft bokeh. Cell bodies are **opaque**, with depth test and depth write on, so nothing shows through
+them. Softness comes only from shading (a slightly darker core, a lighter fresnel rim, bumpy
+texture) and from the depth-of-field blur.
 Everything is procedural, with no images or models.
 
 | Composition | Size | FPS | Frames | Duration |
@@ -51,9 +54,13 @@ also the natural variation for microscopy imagery.
 
 Every cell gets a blur size from its distance to the focus plane (thin-lens model). Cells are
 sorted into 15 blur layers (7 behind focus, 1 in focus, 7 in front), and each cell crossfades
-between its two nearest layers so that blur changes smoothly. Each layer is rendered into a
-half-float target, Gaussian-blurred at a matching downsample level, and composited back to
-front. This gives soft, correctly occluding foreground blur that a single-pass DOF cannot.
+between its two nearest layers so that blur changes smoothly.
+
+Each layer is rendered opaque, with depth testing, into an MSAA half-float target. It is then
+Gaussian-blurred at a matching downsample level and composited back to front:
+- Defocused layers are lightened in colour toward the medium, never made transparent.
+- The in-focus and near-camera layers have their blurred coverage re-solidified, so a blurred
+  foreground cell is a solid soft shape that fully covers whatever is behind it.
 
 ## Determinism
 

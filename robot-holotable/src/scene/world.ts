@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   BloomEffect,
   ChromaticAberrationEffect,
@@ -132,11 +133,11 @@ const FloorShader = {
       vec2 p = vWorld.xz;
       float r = length(p);
       // base: dark blue glossy tiles lit by a soft pool under the table + front wash
-      vec3 col = uBase * (0.62 + 0.75 * exp(-r * r * 0.09) + 0.55 * smoothstep(-1.0, 6.0, vWorld.z));
+      vec3 col = uBase * (0.95 + 0.85 * exp(-r * r * 0.09) + 0.55 * smoothstep(-1.0, 6.0, vWorld.z));
       // tile seams (1 m tiles) and a finer sub-grid
       float seams = gridLine(p / 1.0, 0.012);
       float sub = gridLine(p / 0.5, 0.006) * 0.35;
-      col += uGrid * seams * 0.16 * exp(-r * 0.22);
+      col += uGrid * seams * 0.09 * exp(-r * 0.22);
       // per-tile tonal variation (large-scale texture)
       vec2 cell = floor(p);
       float tv = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
@@ -194,26 +195,25 @@ export class RobotWorld {
     const s = this.scene;
     s.fog = new THREE.FogExp2(LOOK.fogColor, LOOK.fogDensity);
 
-    // --- environment for reflections: dark room, blue panels, bright overhead strips
-    const envScene = new THREE.Scene();
-    const envDome = new THREE.Mesh(
-      new THREE.SphereGeometry(10, 48, 24),
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        uniforms: { uLow: { value: new THREE.Color("#020208") }, uMid: { value: new THREE.Color("#0a1040") }, uHigh: { value: new THREE.Color("#2a3f9a") } },
-        vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
-        fragmentShader: `uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uHigh; varying vec3 vP;
-          void main(){ float y = vP.y; vec3 c = mix(uLow, uMid, smoothstep(-0.4, 0.1, y)); c = mix(c, uHigh, smoothstep(0.2, 0.9, y)); gl_FragColor = vec4(c, 1.0);} `,
-      }),
-    );
-    envScene.add(envDome);
+    // --- environment for reflections: three.js RoomEnvironment (walls tinted navy so the
+    // chrome reads blue, its softbox lights kept bright) plus bright strip lights.
+    const envScene = new RoomEnvironment();
+    envScene.traverse((o) => {
+      const mm = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (mm && mm instanceof THREE.MeshStandardMaterial) mm.color.set(LOOK.envRoomTint);
+      if (mm && mm instanceof THREE.MeshBasicMaterial) mm.color.multiplyScalar(LOOK.envSoftbox);
+    });
     const strip = (w: number, h: number, pos: Vec3, color: string, k: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
       m.position.set(...pos);
       m.lookAt(0, 1, 0);
       envScene.add(m);
     };
-    strip(6, 1.0, [0, 7, 2], "#d8e0ff", 2.6);
+    strip(6, 0.6, [0, 7, 2], "#d8e0ff", 1.9);
+    strip(0.35, 6, [-5, 3, 3], "#cfe0ff", 2.2);
+    strip(0.35, 6, [5, 3, 3], "#cfe0ff", 2.2);
+    strip(0.3, 6, [-3, 3, -5], "#5f7fff", 4);
+    strip(0.3, 6, [3, 3, -5], "#5f7fff", 4);
     strip(0.8, 5, [-6, 3, 2], "#c8d6ff", 3.0);
     strip(0.8, 5, [6, 3, -1], "#c8d6ff", 3.0);
     strip(4, 1.2, [0, 2, -7], "#3a5cff", 2);
@@ -221,7 +221,7 @@ export class RobotWorld {
     strip(1.2, 4, [0.6, 1.2, 7], "#d8dcff", 2.2);
     strip(0.6, 4, [-3.5, 1.2, 6], "#9fb4ff", 2.0);
     const pmrem = new THREE.PMREMGenerator(renderer);
-    s.environment = pmrem.fromScene(envScene, 0.035).texture;
+    s.environment = pmrem.fromScene(envScene, 0.03).texture;
     s.environmentIntensity = LOOK.envIntensity;
     pmrem.dispose();
 
@@ -251,6 +251,10 @@ export class RobotWorld {
             // side washes left/right (light spilling on the far walls)
             c += uGlow * 0.18 * pow(max(dot(vP, normalize(vec3(-1.0, 0.25, -0.6))), 0.0), 8.0);
             c += uGlow * 0.18 * pow(max(dot(vP, normalize(vec3(1.0, 0.25, -0.6))), 0.0), 8.0);
+            // faint vertical light streaks / wall panels
+            float az = atan(vP.x, -vP.z);
+            float streak = pow(max(cos(az * 22.0), 0.0), 60.0) * smoothstep(-0.02, 0.2, vP.y) * (1.0 - smoothstep(0.2, 0.6, vP.y));
+            c += uGlow * 0.35 * streak * smoothstep(0.15, 0.9, abs(az));
             gl_FragColor = vec4(c, 1.0);
           }`,
       }),
@@ -275,8 +279,8 @@ export class RobotWorld {
     roughTex.repeat.set(3, 3);
     const shell = new THREE.MeshPhysicalMaterial({
       color: PALETTE.robotShell,
-      metalness: 0.82,
-      roughness: 0.48,
+      metalness: 0.88,
+      roughness: 0.42,
       roughnessMap: roughTex,
       clearcoat: 0.35,
       clearcoatRoughness: 0.12,
@@ -286,16 +290,21 @@ export class RobotWorld {
 
     // --- robots
     for (const spec of ROBOTS) {
-      const r = new Robot({ shell, joint, visor, eye: new THREE.MeshBasicMaterial({ color: new THREE.Color("#bfe6ff").multiplyScalar(3) }) });
+      const r = new Robot({ shell, joint, visor, eye: new THREE.MeshBasicMaterial({ color: new THREE.Color("#8fe6ff").multiplyScalar(LOOK.eyeEmissive) }) });
       r.root.position.set(...spec.pos);
       r.root.rotation.y = (spec.yaw * Math.PI) / 180;
-      r.root.scale.setScalar(spec.scale);
+      r.root.scale.set(spec.scale * 0.9, spec.scale, spec.scale * 0.9); // slimmer silhouette
       s.add(r.root);
       this.robots.push(r);
+      // blue rim light from behind (away from camera) on every robot
+      const rimR = new THREE.SpotLight(PALETTE.rimLight, LOOK.robotRimIntensity, 0, 0.42, 0.6, 2);
+      rimR.position.set(spec.pos[0] * 1.25 + 0.0, 2.9, spec.pos[2] - 2.4);
+      rimR.target.position.set(spec.pos[0], 1.15, spec.pos[2]);
+      s.add(rimR, rimR.target);
     }
 
     // --- table
-    const steel = new THREE.MeshPhysicalMaterial({ color: PALETTE.pedestal, metalness: 0.55, roughness: 0.26, roughnessMap: roughTex, clearcoat: 0.5 });
+    const steel = new THREE.MeshPhysicalMaterial({ color: PALETTE.pedestal, metalness: 0.72, roughness: 0.3, roughnessMap: roughTex, clearcoat: 0.5 });
     const dark = new THREE.MeshPhysicalMaterial({ color: PALETTE.tableTop, metalness: 0.6, roughness: 0.2, clearcoat: 1 });
     const glow = (hex: string, k: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: true });
     const table = new THREE.Group();
@@ -313,6 +322,7 @@ export class RobotWorld {
     add(new THREE.CylinderGeometry(TABLE.topRadius, TABLE.topRadius * 0.96, 0.075, 128), steel, TABLE.topY);
     add(new THREE.TorusGeometry(TABLE.topRadius - 0.01, 0.03, 20, 160), steel, TABLE.topY + 0.035).rotation.x = Math.PI / 2;
     add(new THREE.CylinderGeometry(TABLE.topRadius - 0.05, TABLE.topRadius - 0.05, 0.02, 128), dark, TABLE.topY + 0.035);
+    add(new THREE.TorusGeometry(TABLE.topRadius + 0.015, 0.022, 16, 160), steel, TABLE.topY - 0.03).rotation.x = Math.PI / 2; // lower tier
     const hudMat = new THREE.MeshBasicMaterial({
       map: makeTableHud(),
       color: new THREE.Color(PALETTE.holo).multiplyScalar(LOOK.holoEmissive),
@@ -381,9 +391,35 @@ export class RobotWorld {
       }),
     );
     this.screen.position.set(...SCREEN.center);
-    this.screen.rotation.x = (SCREEN.tiltDeg * Math.PI) / 180;
+    this.screen.rotation.set((SCREEN.tiltDeg * Math.PI) / 180, (SCREEN.yawDeg * Math.PI) / 180, 0, "YXZ");
     this.screen.renderOrder = 5;
     s.add(this.screen);
+    // faint glass edge: a thin bright bevel with a slight RGB split (refraction look)
+    const edge = new THREE.Mesh(
+      new THREE.PlaneGeometry(SCREEN.width * 1.035, SCREEN.height * 1.06),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uK: { value: LOOK.glassEdge }, uAspect: { value: SCREEN.width / SCREEN.height } },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+        fragmentShader: `uniform float uK; uniform float uAspect; varying vec2 vUv;
+          float box(vec2 uv, float inset){ vec2 p = abs(uv - 0.5) * vec2(uAspect, 1.0); vec2 h = vec2(0.5 * uAspect, 0.5) - inset;
+            vec2 q = p - h + 0.03; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.03; }
+          void main(){
+            float r = exp(-abs(box(vUv, 0.0115)) * 260.0);
+            float g = exp(-abs(box(vUv, 0.0130)) * 260.0);
+            float b = exp(-abs(box(vUv, 0.0145)) * 260.0);
+            float halo = exp(-abs(box(vUv, 0.013)) * 45.0) * 0.25;
+            vec3 c = vec3(r * 0.7, g * 0.95, b * 1.2) + vec3(0.35, 0.75, 1.0) * halo;
+            gl_FragColor = vec4(c * uK, 1.0);
+          }`,
+      }),
+    );
+    edge.position.z = 0.003;
+    edge.renderOrder = 6;
+    this.screen.add(edge);
 
     // --- icon tiles (billboards)
     for (const ic of ICONS) {

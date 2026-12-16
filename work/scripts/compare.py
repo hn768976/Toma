@@ -9,7 +9,7 @@ spec = importlib.util.spec_from_file_location("ml", os.path.join(here, "measure-
 ref, times, ours, outdir, names = sys.argv[1], [float(x) for x in sys.argv[2].split(",")], sys.argv[3].split(","), sys.argv[4], sys.argv[5].split(",")
 os.makedirs(outdir, exist_ok=True)
 W, H = 960, 540
-keys = ["lum_p1","lum_p5","lum_p50","lum_p95","lum_p99","pct_above_90","pct_below_5","mean_sat","hue_shadows","hue_mids","hue_highs","glow_r50","glow_r25","glow_r10","contrast_top","contrast_mid","contrast_bottom","haze_ratio_far_near","grain_std","detail_lapvar","vignette_corner_center","mean_rgb_hex"]
+keys = ["lum_p1","lum_p5","lum_p50","lum_p95","lum_p99","pct_above_90","pct_below_5","mean_sat","hue_shadows","hue_mids","hue_highs","glow_r50","glow_r25","glow_r10","contrast_top","contrast_mid","contrast_bottom","haze_ratio_far_near","grain_std","detail_lapvar","vignette_corner_center","cell_hue","cell_pct","mean_rgb_hex"]
 rows = {}
 for t, o, n in zip(times, ours, names):
     a = ml.frame_from_video(ref, t).convert("RGB")

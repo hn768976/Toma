@@ -1,0 +1,25 @@
+# Robot shell parts (original design). Z-up, metres. Each part is modelled at the origin
+# with its joint pivot at z=0 (limbs hang down along -z); three.js poses them.
+pivot("origin")
+
+def ell(rx, ry, n=28) = [(rx*cos(2*pi*i/n), ry*sin(2*pi*i/n)) for i in range(n)]
+
+# --- torso: waist (z=0) to shoulders (z=0.44); chest panel recess on the front (+y)
+torso = loft([(0.0, ell(0.135,0.105)), (0.08, ell(0.165,0.12)), (0.2, ell(0.205,0.15)), (0.32, ell(0.215,0.155)), (0.4, ell(0.19,0.13)), (0.44, ell(0.12,0.09))]) | smooth(50) | cut(box(0.17,0.06,0.12), at=(0,0.16,0.25)) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+torso_panel = box(0.15,0.02,0.1) | bevel(vertical,0.015,2) | move(0,0.13,0.25) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)
+torso_belt = torus(0.15,0.022,segs=40) | scale(1,0.78,1) | move(0,0,0.06) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)
+
+# --- helmet: sphere with a front recess for the visor face
+helmet = sphere(0.205,segs=48,rings=32) | cut(sphere(0.2,segs=48,rings=32) | scale(0.8,0.6,0.62), at=(0,0.115,-0.01)) | smooth(40) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+visor = sphere(0.196,segs=48,rings=32) | intersect(box(0.31,0.2,0.24) | move(0,0.12,-0.01)) | smooth(40) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)
+ear = cyl(0.06,0.035,segs=36,axis=x) | bevel(outer_rim,0.008,2) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+
+# --- limbs (pivot at top joint, hanging along -z)
+upperarm = revolve([(0.0,-0.02),(0.045,-0.03),(0.058,-0.07),(0.06,-0.14),(0.05,-0.19),(0.0,-0.2)],segs=40) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+forearm = revolve([(0.0,-0.02),(0.055,-0.035),(0.074,-0.09),(0.07,-0.16),(0.052,-0.2),(0.0,-0.205)],segs=40) | cut(box(0.05,0.03,0.06), at=(0,0.072,-0.11)) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+thigh = revolve([(0.0,-0.02),(0.075,-0.035),(0.09,-0.09),(0.085,-0.19),(0.066,-0.245),(0.0,-0.25)],segs=40) | cut(box(0.07,0.04,0.09), at=(0,0.085,-0.13)) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+thigh_panel = box(0.06,0.02,0.08) | bevel(vertical,0.01,2) | move(0,0.072,-0.13) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)
+shin = revolve([(0.0,-0.02),(0.09,-0.04),(0.1,-0.11),(0.092,-0.22),(0.075,-0.27),(0.0,-0.275)],segs=40) | cut(box(0.08,0.05,0.1), at=(0,0.1,-0.14)) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+shin_panel = box(0.07,0.02,0.09) | bevel(vertical,0.01,2) | move(0,0.087,-0.14) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)
+boot = box(0.17,0.27,0.1) | bevel(all,0.035,3) | move(0,0.04,-0.05) | mat("shell", color=(0.82,0.85,0.9), metallic=0.85, roughness=0.3)
+boot_sole = box(0.175,0.275,0.025) | bevel(vertical,0.03,2) | move(0,0.04,-0.105) | mat("dark", color=(0.04,0.05,0.08), metallic=0.5, roughness=0.35)

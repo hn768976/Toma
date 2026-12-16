@@ -38,8 +38,8 @@ export const makeDashboard = () => {
   const rand = mulberry32(SEED + 11);
   // glass panel
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "rgba(30,125,180,0.78)");
-  g.addColorStop(1, "rgba(16,88,140,0.74)");
+  g.addColorStop(0, "rgba(40,150,210,0.5)");
+  g.addColorStop(1, "rgba(20,105,170,0.46)");
   rr(ctx, 6, 6, W - 12, H - 12, 34);
   ctx.fillStyle = g;
   ctx.fill();
@@ -106,9 +106,9 @@ export const makeDashboard = () => {
   };
   // three columns of task cards
   const cols = [
-    { x: 300, accent: "#f0a35c" },
-    { x: 760, accent: PALETTE.accentPink },
-    { x: 1220, accent: "#b58cff" },
+    { x: 300, accent: "#9fe6ff" },
+    { x: 760, accent: "#f2b8d4" },
+    { x: 1220, accent: "#7fd0ff" },
   ];
   for (const col of cols) {
     ctx.fillStyle = "rgba(10,40,85,0.5)";
@@ -352,8 +352,8 @@ export const makeTableHud = () => {
   };
   // soft inner wash
   const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, m);
-  wash.addColorStop(0, "rgba(40,140,220,0.35)");
-  wash.addColorStop(0.8, "rgba(20,90,180,0.18)");
+  wash.addColorStop(0, "rgba(20,120,220,0.12)");
+  wash.addColorStop(0.8, "rgba(10,70,170,0.08)");
   wash.addColorStop(1, "rgba(10,40,100,0)");
   ctx.fillStyle = wash;
   ctx.beginPath();
