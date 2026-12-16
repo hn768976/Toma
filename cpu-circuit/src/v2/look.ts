@@ -37,13 +37,19 @@ export const LOOK = {
   hazeTop: 0.05, // cool haze over the far board (top of frame)
   // 04 (orbit) variant only
   orbitTweaks: {
-    nearBoost: 1.5, // pulses within ~2 chip widths: 1.5x brighter and longer
+    nearBoost: 1.5,
+    pulseGain: 1.5, // brighter heads
+    pulseTail: 1.35, // longer fading tails
+    traceBase: 0.7, // dimmer idle traces: more pulse/trace contrast
+    bloom: { intensity: 1.15, radius: 0.86 }, // wider soft halo
+    nearBlur: 0.7, // more foreground blur (closer to V1)
+    noCornerParts: true, // pulses within ~2 chip widths: 1.5x brighter and longer
     nodes: 9,
     nodeGain: 1.4, // cyan, calmer
-    edgeLight: 0.65, // package edge glow and halo
+    edgeLight: 0.45, // package edge glow and halo (faint)
     underGlow: 0.0, // no soft blue pool on the board in front of the chip (the head-on view sees it directly)
     lidColor: "#2c3138", // darker heat spreader
-    lidReflection: 0.38, // the head-on view sees the whole reflection card: keep the lid dark
+    lidReflection: 0.6, // the head-on view sees the whole reflection card: keep the lid dark
     underLight: 0.4, // front point light: no light pool in front of the chip
   },
 };

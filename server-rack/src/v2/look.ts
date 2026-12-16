@@ -23,6 +23,9 @@ export const LOOK = {
   rimLeftIntensity: 2.2, // grazing from the right-behind: tray side trims and handles
   hazeStrength: 0.012, // soft cool haze sprites in depth
   neighbourAlbedo: 1.0, // brightness of the background rack row's trays
+  cableStartX: -0.9, // the cable bundle runs from here to past the right edge
+  cableRoughness: 0.42,
+  cableManager: false, // vertical cable manager at the left post (the bundle starts inside it)
 };
 
 export type RackLook = typeof LOOK;
@@ -33,9 +36,14 @@ export const LOOK_CRIMSON: RackLook = {
   ...LOOK,
   post: { ...LOOK.post, exposure: 0.56 },
   envIntensity: 0.9,
-  hemiIntensity: 0.08,
-  rimTopIntensity: 1.4,
-  rimLeftIntensity: 1.0,
-  rimSideIntensity: 0.2,
-  neighbourAlbedo: 0.5,
+  hemiIntensity: 0.05,
+  rimTopIntensity: 0.75, // hairline crimson rims, not glowing strips
+  rimLeftIntensity: 0.55,
+  rimSideIntensity: 0.0, // no crimson on the post side faces (they read as red-painted)
+  neighbourAlbedo: 0.3,
+  fogDensity: 0.3, // less haze: deep blacks
+  hazeStrength: 0.006,
+  cableStartX: -0.07,
+  cableRoughness: 0.68, // matte rubber jacket
+  cableManager: true,
 };

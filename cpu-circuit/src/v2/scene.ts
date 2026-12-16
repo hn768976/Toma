@@ -418,11 +418,11 @@ const buildTraceMesh = (p: Palette, pxH: number, orbit = false) => {
         uMetal: { value: c(p.traceMetal) },
         uHot: { value: c(p.traceHot) },
         uSpark: { value: c(p.spark) },
-        uBase: { value: LOOK.traceBase },
-        uPulse: { value: LOOK.pulseGain },
+        uBase: { value: orbit ? LOOK.traceBase * LOOK.orbitTweaks.traceBase : LOOK.traceBase },
+        uPulse: { value: orbit ? LOOK.pulseGain * LOOK.orbitTweaks.pulseGain : LOOK.pulseGain },
         uSparkFrac: { value: LOOK.warmPulseFraction },
         uSpeed: { value: new THREE.Vector2(TIMING.pulseSpeed[0], TIMING.pulseSpeed[1]) },
-        uTailLen: { value: LOOK.pulseTail },
+        uTailLen: { value: orbit ? LOOK.pulseTail * LOOK.orbitTweaks.pulseTail : LOOK.pulseTail },
         uCyan: { value: c(LOOK.pulseCyan) },
         uHalfW: { value: W },
         uPxWorld: { value: (2 * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2)) / pxH },
@@ -902,6 +902,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
   scene.add(halo);
   const tabMat = new THREE.MeshStandardMaterial({ color: c("#3c444e"), roughness: 0.4, metalness: 0.8 });
   for (const [x, z, w, d] of [[-0.55, 1.08, 0.42, 0.14], [1.08, 0.45, 0.14, 0.42]] as const) {
+    if (orbit && LOOK.orbitTweaks.noCornerParts) continue; // 04: no corner parts on the substrate
     if (orbit) {
       // SMD capacitor: dark body with metallic end caps (along the long axis)
       const along = w > d;
@@ -921,7 +922,8 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
     scene.add(t);
   }
   const padN = 4 * 14;
-  const pads = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: c("#10161d"), roughness: 0.5, metalness: 0.6 }), padN);
+  // 04: the package pins get a tin finish (03: dark pads, unchanged)
+  const pads = new THREE.InstancedMesh(box, orbit ? new THREE.MeshStandardMaterial({ color: c("#6a727c"), roughness: 0.32, metalness: 1.0 }) : new THREE.MeshStandardMaterial({ color: c("#10161d"), roughness: 0.5, metalness: 0.6 }), padN);
   let pi = 0;
   for (let s = 0; s < 4; s++) for (let k = 0; k < 14; k++) {
     const a = -0.95 + (k * 1.9) / 13;
@@ -950,6 +952,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
   scene.add(haze);
 
   const look = { ...LOOK.post, dof: { ...LOOK.post.dof } };
+  if (orbit) look.bloom = { ...look.bloom, ...LOOK.orbitTweaks.bloom }; // a wider soft halo
   const tgt = new THREE.Vector3();
   const yAxis = new THREE.Vector3(0, 1, 0);
   const traceU = (traces.material as THREE.ShaderMaterial).uniforms;
@@ -962,7 +965,7 @@ export const makeCircuitBuilderV2 = (p: Palette, camKeys: CameraKey[], orbit = f
     const m = post.dof.cocMaterial as unknown as THREE.ShaderMaterial;
     const a = "gl_FragColor.rg=magnitude*vec2(step(signedDistance,0.0),step(0.0,signedDistance));";
     if (!m.fragmentShader.includes(a)) throw new Error("depth-of-field CoC shader changed: near-blur patch not applied");
-    m.fragmentShader = m.fragmentShader.replace(a, `gl_FragColor.rg=magnitude*vec2(${LOOK.nearBlur.toFixed(3)}*step(signedDistance,0.0),step(0.0,signedDistance));`);
+    m.fragmentShader = m.fragmentShader.replace(a, `gl_FragColor.rg=magnitude*vec2(${(orbit ? LOOK.orbitTweaks.nearBlur : LOOK.nearBlur).toFixed(3)}*step(signedDistance,0.0),step(0.0,signedDistance));`);
     m.needsUpdate = true;
     cocPatched = true;
   };

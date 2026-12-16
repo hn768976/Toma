@@ -42,9 +42,9 @@ export type RackPalette = typeof PALETTE;
 export const PALETTE_CRIMSON: RackPalette = {
   ...PALETTE,
   fog: "#060205",
-  bgTop: "#200814",
+  bgTop: "#12060c", // dark crimson; the gap between racks must not read as a red post
   bgBottom: "#050103",
-  envTop: "#24121a", // muted: reflections on the metals stay near-neutral
+  envTop: "#181216", // muted: reflections on the metals stay near-neutral
   envBottom: "#060204",
   key: "#9ea4b6", // neutral: the trays stay neutral dark metal; crimson is in the rim light and haze
   rim: "#e8466e",

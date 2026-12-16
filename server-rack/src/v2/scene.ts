@@ -385,11 +385,11 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
   const bundleY = topRailY + 0.0075;
   const bundleZ = 0.0175;
   const cr = CABLES.radius;
-  const xa = -0.9; // runs on past both edges of the frame (no loose ends in view)
+  const xa = L.cableStartX; // 01: runs on past both edges of the frame; 02: starts inside a cable manager
   const xb = W + 0.9;
   const nTies = Math.floor((xb - xa) / CABLES.tieSpacing);
-  const mCable = std({ color: c(P.cable), metalness: 0.1, roughness: 0.42 });
-  const mCableAlt = std({ color: c(P.cableAlt), metalness: 0.1, roughness: 0.42 });
+  const mCable = std({ color: c(P.cable), metalness: 0.1, roughness: L.cableRoughness });
+  const mCableAlt = std({ color: c(P.cableAlt), metalness: 0.1, roughness: L.cableRoughness });
   // hexagonal bundle cross-section: centre + ring of six
   const offs: [number, number][] = [[0, 0], ...Array.from({ length: 6 }, (_, k) => [Math.cos((k * Math.PI) / 3) * 2.05 * cr, Math.sin((k * Math.PI) / 3) * 2.05 * cr] as [number, number])];
   offs.slice(0, CABLES.count).forEach(([oy, oz], k) => {
@@ -417,6 +417,13 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
 
   // ---- rack posts (charcoal) ----
   const postH = yAcc + 0.4;
+  if (L.cableManager) {
+    // vertical cable manager at the left post: the bundle drops into it instead of crossing the aisle
+    const mgr = new THREE.Mesh(box, mCharcoal);
+    mgr.scale.set(0.032, postH, 0.034);
+    mgr.position.set(xa + 0.004, yOff + yAcc / 2, 0.016);
+    scene.add(mgr);
+  }
   for (const x of [-0.032, W + 0.032]) {
     const post = new THREE.Mesh(box, mCharcoal);
     post.scale.set(0.018, postH, 0.03);
