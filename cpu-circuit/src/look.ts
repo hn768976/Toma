@@ -4,10 +4,10 @@ import type { PostLook } from "./engine/post";
 
 export const LOOK = {
   post: {
-    exposure: 0.85,
+    exposure: 0.95,
     toneMapping: "agx",
     bloom: { threshold: 1.0, smoothing: 0.25, intensity: 0.7, radius: 0.68, levels: 7 },
-    dof: { enabled: true, focusDistance: 10, focusRange: 2.6, bokehScale: 7.0 },
+    dof: { enabled: true, focusDistance: 10, focusRange: 2.8, bokehScale: 6.0 },
     vignette: { strength: 0.45, radius: 0.32, softness: 0.85 },
     grain: 0.005,
     lift: [0.0014, 0.002, 0.0033], // linear light: tiny values lift the sRGB black level noticeably
@@ -15,13 +15,13 @@ export const LOOK = {
     saturation: 1.0,
   } satisfies PostLook as PostLook,
   fogDensity: 0.03,
-  envIntensity: 0.27,
-  traceBase: 1.5, // faint blue edge glow of a trace (the light comes from the pulses)
+  envIntensity: 0.2,
+  traceBase: 2.0, // faint blue edge glow of a trace (the light comes from the pulses)
   traceDim: 0.25, // fraction of traces that are only faintly lit
-  pulseGain: 10.0, // HDR multiplier of a pulse head (6-10x: bloom picks it up)
-  rimGain: 1.8, // chip rim emissive (white-hot edge)
-  glintGain: 6.0,
-  sparkleGain: 1600.0, // HDR multiplier of a sparkle at its peak
+  pulseGain: 9.0, // HDR multiplier of a pulse head (6-10x: bloom picks it up)
+  rimGain: 1.6, // chip rim emissive (white-hot edge)
+  glintGain: 2.5,
+  sparkleGain: 2000.0, // HDR multiplier of a sparkle at its peak
   sparkleSize: 0.022, // world size of a sparkle sprite
   strayGain: 0.35, // stray traces away from the chip are dimmer
   underIntensity: 14,

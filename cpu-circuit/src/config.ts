@@ -16,13 +16,13 @@ export const BOARD = {
   buses: 190, // groups of parallel traces leaving the chip
   strayTraces: 250, // short traces elsewhere on the board
   glints: 520, // irregular blue "energy leak" patches on slab tops
-  sparkles: 1600, // flickering specular sparkle glints (slab corners, trace edges)
+  sparkles: 2400, // flickering specular sparkle glints (slab corners, trace edges)
 };
 
 export const TIMING = {
   pushInEnd: 7.0, // seconds: the dolly-in eases out by here (V1)
   pulseSpeed: [1.2, 3.2] as const, // units / second along a trace
-  pulsesPerTrace: 4,
+  pulsesPerTrace: 3,
   sparkFraction: 0.15, // fraction of pulses that are warm (orange/red) sparks
 };
 
@@ -53,7 +53,7 @@ export const PALETTE: Palette = {
   traceHot: "#d8eeff",
   sparkle: "#a8dcff",
   spark: "#ff4a7a",
-  lid: "#3a3f46",
+  lid: "#2c3036",
   rim: "#d8ecff",
   key: "#a8ccff",
   fill: "#1a3a6a",

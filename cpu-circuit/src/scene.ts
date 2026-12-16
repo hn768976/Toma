@@ -149,7 +149,7 @@ const makeLayout = () => {
       if (kk >= 0 && occ[kk] === 3) { hit = true; break; }
     }
     if (hit) continue;
-    const h = rng() < 0.12 ? range(rng, 0.14, 0.28) : range(rng, 0.02, 0.1);
+    const h = rng() < 0.18 ? range(rng, 0.16, 0.34) : range(rng, 0.04, 0.16);
     slabs.push({ x, z, w, d, h });
     markRect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 1);
   }
@@ -256,7 +256,7 @@ void main() {
     float d = vDist - head;
     float isSpark = step(h11(vSeed * 51.0 + float(i) * 5.1), uSparkFrac);
     // small, very bright head with a short fading tail
-    float tl = mix(0.42, 0.03, isSpark);
+    float tl = mix(0.7, 0.03, isSpark);
     float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.025);
     vec3 pc = mix(uHot, uSpark, isSpark);
     col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.35 + 0.65 * vBase);
