@@ -108,9 +108,9 @@ const makeLayout = () => {
     const pattern = [
       { dirIdx: d0, len: range(rng, 0.25, 0.9) },
       { dirIdx: d1, len: range(rng, 0.3, 1.6) },
-      { dirIdx: d0, len: range(rng, 0.8, 3.2) },
+      { dirIdx: d0, len: range(rng, 0.5, 1.8) },
       { dirIdx: (d0 - turn + 8) % 8, len: range(rng, 0.2, 1.4) },
-      { dirIdx: d0, len: range(rng, 0.5, 2.0) },
+      { dirIdx: d0, len: range(rng, 0.3, 1.2) },
     ].slice(0, 3 + Math.floor(rng() * 3));
     for (let i = 0; i < k; i++) {
       const off = along + i * spacing;
@@ -154,6 +154,25 @@ const makeLayout = () => {
     markRect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 1);
   }
 
+  // short branches off the bus traces, each ending in a pad
+  const trunks = traces.slice();
+  for (const t of trunks) {
+    const nb = rng() < 0.6 ? 1 + Math.floor(rng() * 2) : 0;
+    for (let b = 0; b < nb; b++) {
+      const k = 1 + Math.floor(rng() * Math.max(1, t.pts.length - 1));
+      const [ax, az] = t.pts[Math.min(k, t.pts.length - 1)];
+      const di = Math.floor(rng() * 8);
+      const segs = [
+        { dir: DIRS[di], len: range(rng, 0.15, 0.6) },
+        { dir: DIRS[(di + (rng() < 0.5 ? 1 : 7)) % 8], len: range(rng, 0.1, 0.45) },
+      ];
+      const pts = walk([ax, az], segs, 0.12);
+      if (pts.length < 2 || polyLen(pts) < 0.15) continue;
+      occupy(pts);
+      traces.push({ pts, base: baseFor(rng), seed: rng(), stray: false });
+    }
+  }
+
   // stray traces everywhere on the board
   for (let n = 0, made = 0; n < BOARD.strayTraces * 6 && made < BOARD.strayTraces; n++) {
     const x = range(rng, -E * 0.9, E * 0.9);
@@ -163,7 +182,7 @@ const makeLayout = () => {
     const segs: { dir: [number, number]; len: number }[] = [];
     const ns = 2 + Math.floor(rng() * 3);
     for (let s = 0; s < ns; s++) {
-      segs.push({ dir: DIRS[di], len: range(rng, 0.4, 2.8) });
+      segs.push({ dir: DIRS[di], len: range(rng, 0.25, 1.3) });
       di = (di + (rng() < 0.5 ? 1 : -1) + 8) % 8;
     }
     const pts = walk([x, z], segs, 0);
@@ -201,6 +220,7 @@ void main() {
 const traceFrag = /* glsl */ `
 uniform float uTime;
 uniform vec3 uTrace;
+uniform vec3 uMetal;
 uniform vec3 uHot;
 uniform vec3 uSpark;
 uniform float uBase;
@@ -220,8 +240,12 @@ void main() {
   float breathe = 0.7 + 0.3 * sin(6.2831853 * (uTime / (6.0 + 6.0 * vSeed) + vSeed * 3.1));
   // shared slow surge, brightest around 5-6 s like the reference
   breathe *= 0.8 + 0.3 * sin(6.2831853 * (uTime - 4.0) / 9.0 + 1.0);
-  float flick = 0.65 + 0.7 * h11(vSeed * 211.0 + floor(uTime * 10.0));
-  vec3 col = uTrace * uBase * vBase * breathe * flick;
+  float flick = 0.75 + 0.5 * h11(vSeed * 211.0 + floor(uTime * 10.0));
+  float a = abs(vAcross.x);
+  // dark metal set into the board, with a faint blue edge glow
+  float edge = smoothstep(0.45, 0.95, a);
+  vec3 base = uMetal + uTrace * uBase * vBase * breathe * flick * edge;
+  vec3 col = vec3(0.0);
   // pulses running outwards along the trace
   for (int i = 0; i < ${TIMING.pulsesPerTrace}; i++) {
     float s = h11(vSeed * 97.0 + float(i) * 13.7);
@@ -231,18 +255,16 @@ void main() {
     float head = tt * speed;
     float d = vDist - head;
     float isSpark = step(h11(vSeed * 51.0 + float(i) * 5.1), uSparkFrac);
-    float tl = mix(0.45, 0.08, isSpark);
-    float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.04);
+    // small, very bright head with a short fading tail
+    float tl = mix(0.42, 0.08, isSpark);
+    float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.025);
     vec3 pc = mix(uHot, uSpark, isSpark);
-    col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.25 + 0.75 * vBase);
+    col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.35 + 0.65 * vBase);
   }
-  // soft edge across the ribbon: hot core, darker edges
-  float across = 1.0 - smoothstep(0.55, 1.0, abs(vAcross.x));
-  // traces are lit hardest near the chip and fall off outwards
-  float nearChip = mix(1.7, 0.28, smoothstep(1.4, 7.5, vRad));
-  float core = 1.0 - smoothstep(0.0, 0.45, abs(vAcross.x));
-  vec3 hot = mix(col, uHot * dot(col, vec3(0.33)) * 1.4, core * 0.08);
-  gl_FragColor = vec4(hot * nearChip * (0.3 + 0.7 * across), 1.0);
+  // edges are lit hardest near the chip; pulses stay bright everywhere
+  float nearChip = mix(1.6, 0.3, smoothstep(1.4, 7.5, vRad));
+  float core = 1.0 - smoothstep(0.0, 0.8, a);
+  gl_FragColor = vec4(base * nearChip + col * core * mix(1.0, 0.55, smoothstep(2.0, 9.0, vRad)), 1.0);
   #include <fog_fragment>
 }`;
 
@@ -254,7 +276,7 @@ const buildTraceMesh = (p: Palette) => {
   const seed: number[] = [];
   const across: number[] = [];
   const idx: number[] = [];
-  const W = 0.011; // half width
+  const W = 0.0085; // half width (thin, etched)
   const y = 0.004;
   for (const tr of LAYOUT.traces) {
     let acc = 0;
@@ -302,6 +324,7 @@ const buildTraceMesh = (p: Palette) => {
       {
         uTime: { value: 0 },
         uTrace: { value: c(p.trace) },
+        uMetal: { value: c(p.traceMetal) },
         uHot: { value: c(p.traceHot) },
         uSpark: { value: c(p.spark) },
         uBase: { value: LOOK.traceBase },
@@ -399,7 +422,7 @@ const camAt = (keys: CameraKey[], tSec: number, easeFirst: boolean) => {
 };
 
 // ---------------- scene ----------------
-export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder => ({ renderer }) => {
+export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder => ({ renderer, pxH }) => {
   const scene = new THREE.Scene();
   scene.background = c(p.background);
   scene.fog = new THREE.FogExp2(c(p.fog), LOOK.fogDensity);
@@ -466,7 +489,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const glowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gcv), color: c(p.under).multiplyScalar(LOOK.underGlow), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
   const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), glowMat);
   glowPlane.rotation.x = -Math.PI / 2;
-  glowPlane.position.set(0.0, 0.35, 3.0);
+  glowPlane.position.set(-1.1, 0.35, 3.1); // lower left of the chip, as in the reference
   scene.add(glowPlane);
 
   // glints: thin emissive bits along slab top edges (they shimmer)
@@ -518,6 +541,73 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
   const glintCol = c(p.trace);
   for (let i = 0; i < glintN; i++) glints.setColorAt(i, glintCol);
   scene.add(glints);
+
+  // sparkle glints: tiny specular flashes on slab corners and trace edges that flicker in and out
+  const sr2 = mulberry32(0x5a4c1e);
+  const spPos: number[] = [];
+  const spSeed: number[] = [];
+  // only inside the sharp zone around the chip, so they read as crisp specular points, not bokeh
+  const nearSlabs = LAYOUT.slabs.filter((s) => Math.hypot(s.x, s.z) < 5.5);
+  const nearTraces = LAYOUT.traces.filter((t) => t.pts.some(([x, z]) => Math.hypot(x, z) < 4.5));
+  for (let i = 0; i < BOARD.sparkles; i++) {
+    if (sr2() < 0.5) {
+      const s = nearSlabs[Math.floor(sr2() * nearSlabs.length)];
+      spPos.push(s.x + (sr2() < 0.5 ? -1 : 1) * s.w * 0.5, s.h + 0.004, s.z + (sr2() < 0.5 ? -1 : 1) * s.d * 0.5);
+    } else {
+      const t = nearTraces[Math.floor(sr2() * nearTraces.length)];
+      const k = 1 + Math.floor(sr2() * (t.pts.length - 1));
+      const [x0, z0] = t.pts[k - 1];
+      const [x1, z1] = t.pts[k];
+      const u = sr2();
+      spPos.push(x0 + (x1 - x0) * u, 0.008, z0 + (z1 - z0) * u);
+    }
+    spSeed.push(sr2());
+  }
+  const spGeo = new THREE.BufferGeometry();
+  spGeo.setAttribute("position", new THREE.Float32BufferAttribute(spPos, 3));
+  spGeo.setAttribute("aSeed", new THREE.Float32BufferAttribute(spSeed, 1));
+  const spMat = new THREE.ShaderMaterial({
+    fog: true,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      { uTime: { value: 0 }, uScale: { value: 1 }, uSize: { value: LOOK.sparkleSize }, uColor: { value: c(p.sparkle) }, uGain: { value: LOOK.sparkleGain } },
+    ]),
+    vertexShader: /* glsl */ `
+      attribute float aSeed;
+      uniform float uTime; uniform float uScale; uniform float uSize;
+      varying float vI;
+      #include <fog_pars_vertex>
+      void main() {
+        float period = 1.2 + 3.8 * fract(aSeed * 91.7);
+        float dur = 0.1 + 0.3 * fract(aSeed * 37.3);
+        float x = mod(uTime + period * fract(aSeed * 13.1), period);
+        float env = x < dur ? pow(sin(3.14159265 * x / dur), 2.0) : 0.0;
+        vI = env * (0.45 + 0.55 * fract(aSeed * 71.3));
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = env > 0.0 ? max(2.0, uScale * uSize / -mvPosition.z) : 0.0;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform float uGain;
+      varying float vI;
+      #include <fog_pars_fragment>
+      void main() {
+        vec2 q = gl_PointCoord * 2.0 - 1.0;
+        float r2 = dot(q, q);
+        float core = exp(-r2 * 22.0);
+        float arms = exp(-abs(q.x) * 16.0) * exp(-abs(q.y) * 3.0) + exp(-abs(q.y) * 16.0) * exp(-abs(q.x) * 3.0);
+        float a = (core + 0.45 * arms) * vI;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColor * uGain * a, 1.0);
+        #include <fog_fragment>
+      }`,
+  });
+  spMat.uniforms.uScale.value = pxH / (2 * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV) / 2));
+  scene.add(new THREE.Points(spGeo, spMat));
 
   // traces + vias
   const traces = buildTraceMesh(p);
@@ -585,6 +675,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     camera.lookAt(tgt);
     look.dof.focusDistance = camera.position.distanceTo(new THREE.Vector3(0, 0.3, 0));
     traceU.uTime.value = tSec;
+    spMat.uniforms.uTime.value = tSec;
     for (let i = 0; i < glintN; i++) {
       const g = glintInfo[i];
       const tw = 0.55 + 0.45 * Math.sin(6.2831853 * (tSec / (3 + 5 * g.ph) + g.ph * 7));

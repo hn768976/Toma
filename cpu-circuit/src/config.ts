@@ -15,14 +15,15 @@ export const BOARD = {
   chipKeepOut: 2.1, // no slabs within this radius of the chip centre
   buses: 150, // groups of parallel traces leaving the chip
   strayTraces: 250, // short traces elsewhere on the board
-  glints: 520, // tiny emissive bits on far slabs (the blue glints)
+  glints: 520,
+  sparkles: 1800, // flickering specular sparkle glints (slab corners, trace edges) // tiny emissive bits on far slabs (the blue glints)
 };
 
 export const TIMING = {
   pushInEnd: 7.0, // seconds: the dolly-in eases out by here (V1)
   pulseSpeed: [1.2, 3.2] as const, // units / second along a trace
-  pulsesPerTrace: 3,
-  sparkFraction: 0.12, // fraction of pulses that are warm (orange/red) sparks
+  pulsesPerTrace: 4,
+  sparkFraction: 0.15, // fraction of pulses that are warm (orange/red) sparks
 };
 
 export type Palette = {
@@ -30,8 +31,10 @@ export type Palette = {
   fog: string;
   board: string;
   slab: string;
-  trace: string; // emissive trace colour (HDR multiplied in look.ts)
+  trace: string; // faint blue trace-edge glow colour (HDR multiplied in look.ts)
+  traceMetal: string; // dark metal of the etched traces
   traceHot: string; // pulse head colour
+  sparkle: string; // specular sparkle glints
   spark: string; // warm sparks
   lid: string;
   rim: string;
@@ -46,8 +49,10 @@ export const PALETTE: Palette = {
   board: "#0a1017",
   slab: "#0b1118",
   trace: "#18aaff",
-  traceHot: "#e6f6ff",
-  spark: "#ff7a3a",
+  traceMetal: "#1c2836",
+  traceHot: "#d8eeff",
+  sparkle: "#a8dcff",
+  spark: "#ff4a7a",
   lid: "#3a434e",
   rim: "#d8ecff",
   key: "#a8ccff",

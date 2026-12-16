@@ -5,6 +5,9 @@ import { Builder } from "./engine/Stage";
 import { hash01, mulberry32 } from "./engine/random";
 import { CAMERA, DURATION_IN_FRAMES, Palette, RACK } from "./config";
 import { LOOK } from "./look";
+import { GlbPart, parseGlb } from "./engine/glb";
+import caddyGlb from "./models/caddy";
+import server1uGlb from "./models/server1u";
 
 const rngTex = mulberry32(0x5eed01);
 
@@ -149,6 +152,14 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const topLight = new THREE.PointLight(c(p.key), 0.06, 0, 2);
   topLight.position.set(0.3, 0.22, 0.14);
   scene.add(topLight);
+  // key from the upper left: point light, so brightness falls off across the rows left -> right
+  const keyPt = new THREE.PointLight(c(p.keyPoint), LOOK.keyPointIntensity, 0, 2);
+  keyPt.position.set(-0.12, 0.3, 0.32);
+  scene.add(keyPt);
+  // rim on the handles, from behind-left
+  const handleRim = new THREE.DirectionalLight(c(p.handleRim), LOOK.handleRimIntensity);
+  handleRim.position.set(-1.0, 0.35, -0.55);
+  scene.add(handleRim);
   const rim = new THREE.DirectionalLight(c(p.rim), 1.6);
   rim.position.set(0.1, 1.0, 0.35);
   scene.add(rim);
@@ -159,35 +170,45 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
   const W = RACK.chassisWidth;
   const pitch = RACK.bayPitch;
 
-  // materials
-  const mPlate = new THREE.MeshStandardMaterial({
-    color: c(p.plate),
-    metalness: 0.1,
-    roughness: 0.55,
-    roughnessMap: noise,
-    bumpMap: noise,
-    bumpScale: 0.6,
-    emissive: c(p.plateEmissive),
-  });
-  const mBody = new THREE.MeshStandardMaterial({ color: c(p.body), metalness: 0.55, roughness: 0.28, roughnessMap: noise, bumpMap: noise, bumpScale: 0.8 });
-  const mTab = new THREE.MeshStandardMaterial({ color: c(p.tab), metalness: 0.3, roughness: 0.4 });
-  const mLip = new THREE.MeshStandardMaterial({ color: c(p.rim), metalness: 0.8, roughness: 0.25, emissive: c(p.rim), emissiveIntensity: 0.6 });
-  const mSlot = new THREE.MeshStandardMaterial({ color: c("#070c26"), metalness: 0.4, roughness: 0.5 });
-  const mLatch = new THREE.MeshStandardMaterial({
-    color: c(p.latch),
-    metalness: 0.1,
-    roughness: 0.45,
-    emissive: c(p.latch),
-    emissiveIntensity: p.latchEmissive,
-  });
+  // ---- materials for the rack frame ----
   const mChassis = new THREE.MeshStandardMaterial({ color: c(p.chassis), metalness: 0.85, roughness: 0.32, roughnessMap: noise, emissive: c(p.rim), emissiveIntensity: 0.05 });
   const mBack = new THREE.MeshStandardMaterial({ color: c("#020309"), metalness: 0.2, roughness: 0.9 });
-  const mHandle = new THREE.MeshStandardMaterial({ color: c(p.handle), metalness: 0.5, roughness: 0.4 });
-  const mLed = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const vent = ventCanvas();
-  const mVent = new THREE.MeshStandardMaterial({ color: c("#c0c8e8"), map: vent, metalness: 0.3, roughness: 0.45 });
+  const mHandle = new THREE.MeshStandardMaterial({ color: c(p.handle), metalness: 0.85, roughness: 0.26 });
   const mPost = new THREE.MeshStandardMaterial({ color: c("#8a9ac8"), map: postHolesCanvas(), metalness: 0.7, roughness: 0.35 });
-  const mSilver = new THREE.MeshStandardMaterial({ color: c("#d8e0f0"), metalness: 0.9, roughness: 0.18 });
+
+  // ---- Sculta models: drive caddy and 1U server front (see models/*.sculta) ----
+  const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
+  const ledMat = () => new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const materialFor = (part: GlbPart): THREE.Material => {
+    switch (part.material) {
+      case "body": return std({ color: c(p.body), metalness: 0.55, roughness: 0.42, roughnessMap: noise, bumpMap: noise, bumpScale: 0.4 });
+      case "head": return std({ color: c(p.plate), metalness: 0.3, roughness: 0.52, emissive: c(p.plateEmissive) });
+      case "edge": return std({ color: c(p.latch), metalness: 0.4, roughness: 0.4 });
+      case "grip": return std({ color: c("#05070f"), metalness: 0.8, roughness: 0.3 });
+      case "tab": return std({ color: c(p.tab), metalness: 0.1, roughness: 0.7 });
+      case "foot": return std({ color: c(p.rim).multiplyScalar(0.3), metalness: 0.7, roughness: 0.45 });
+      case "rail": return std({ color: c(p.rim).multiplyScalar(0.6), metalness: 0.8, roughness: 0.35, emissive: c(p.rim), emissiveIntensity: 0.05 });
+      case "panel": return std({ color: c(p.serverPanel), metalness: 0.75, roughness: 0.3, roughnessMap: noise });
+      case "bay": return std({ color: c(p.plate).multiplyScalar(0.35), metalness: 0.4, roughness: 0.45 });
+      case "latch": return std({ color: c("#d8e0f0"), metalness: 0.95, roughness: 0.18 });
+      case "latch_tab": return std({ color: c(p.latch), metalness: 0.3, roughness: 0.4 });
+      case "led_d": return new THREE.MeshBasicMaterial({ color: c(p.led).multiplyScalar(0.12) });
+      case "led_g":
+      case "led_s": return ledMat();
+      default: return std({ color: part.color, metalness: part.metallic, roughness: part.roughness });
+    }
+  };
+  const instanceParts = (parts: GlbPart[], matrices: THREE.Matrix4[]) => {
+    const byName: Record<string, THREE.InstancedMesh> = {};
+    for (const part of parts) {
+      const m = new THREE.InstancedMesh(part.geometry, materialFor(part), matrices.length);
+      matrices.forEach((mt, i) => m.setMatrixAt(i, mt));
+      m.instanceMatrix.needsUpdate = true;
+      scene.add(m);
+      byName[part.material] = m;
+    }
+    return byName;
+  };
 
   // y of the main chassis centre: everything is placed so that it sits at y = 0
   let yAcc = 0;
@@ -196,37 +217,13 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     chassisY.push(yAcc);
     yAcc += s.u * U;
   });
-  const yOff = -(chassisY[RACK.mainIndex] + U); // main 2U centre → 0
+  const yOff = -(chassisY[RACK.mainIndex] + U); // main 2U centre -> 0
 
   const box = new THREE.BoxGeometry(1, 1, 1);
   const driveStacks = RACK.stack.map((s, i) => ({ ...s, y: chassisY[i] + yOff })).filter((s) => s.type === "drives");
-  const nBays = driveStacks.length * RACK.bays;
-
-  const inst = (mat: THREE.Material, n: number, geo: THREE.BufferGeometry = box) => {
-    const m = new THREE.InstancedMesh(geo, mat, n);
-    scene.add(m);
-    return m;
-  };
-  const tops = inst(mPlate, nBays);
-  const bodies = inst(mBody, nBays);
-  const tabs = inst(mTab, nBays);
-  const lips = inst(mLip, nBays);
-  const slots = inst(mSlot, nBays);
-  const notches = inst(mTab, nBays);
-  const latches = inst(mLatch, nBays);
-  const latchesDark = inst(new THREE.MeshStandardMaterial({ color: c(p.latchDark), metalness: 0.5, roughness: 0.38, roughnessMap: noise }), nBays);
-  const leds = inst(mLed, nBays);
-  const mtx = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const tabQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.45);
-  const set = (m: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, rot = q) => {
-    mtx.compose(new THREE.Vector3(x, y, z), rot, new THREE.Vector3(sx, sy, sz));
-    m.setMatrixAt(i, mtx);
-  };
-
-  const ledBase: { idx: number; active: boolean; phase: number; rate: number }[] = [];
+  const caddyMatrices: THREE.Matrix4[] = [];
+  const ledBase: { idx: number; period: number; duty: number; phase: number; mode: number }[] = [];
   const x0 = 0.008;
-  let bi = 0;
   driveStacks.forEach((s) => {
     const H = s.u * U;
     const y0 = s.y;
@@ -241,20 +238,18 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       rail.position.set(W / 2, yy, -0.0065); // recessed behind the caddy fronts
       scene.add(rail);
     }
-    for (let i = 0; i < RACK.bays; i++, bi++) {
-      const cx = x0 + (i + 0.5) * pitch;
-      const w = pitch * 0.84;
-      // handle body (dark), raised top block (pale), recessed slot, orange right edge, lit bottom lip
-      set(bodies, bi, cx, y0 + 0.037, 0.001, w, 0.058, 0.006);
-      set(tops, bi, cx, y0 + 0.0725, 0.003, w, 0.0135, 0.01);
-      set(slots, bi, cx - 0.0008, y0 + 0.051, 0.0042, w * 0.46, 0.022, 0.0012);
-      set(notches, bi, cx - 0.0008, y0 + 0.0635, 0.0046, w * 0.3, 0.0022, 0.0012);
-      set(latches, bi, cx + w / 2 - 0.0005, y0 + 0.0725, 0.0045, 0.0011, 0.0135, 0.0092);
-      set(latchesDark, bi, cx + w / 2 - 0.0007, y0 + 0.037, 0.0026, 0.0014, 0.058, 0.0052);
-      set(lips, bi, cx, y0 + 0.0068, 0.0035, w, 0.0012, 0.006);
-      set(tabs, bi, cx - 0.001, y0 + 0.0815, 0.002, w * 0.55, 0.0032, 0.006, tabQ);
-      set(leds, bi, cx - 0.0015, y0 + 0.0855, 0.0012, 0.0026, 0.0014, 0.001);
-      ledBase.push({ idx: bi, active: hash01(bi * 7 + 3) < RACK.activeLedFraction, phase: hash01(bi * 13 + 1), rate: 0.6 + 2.4 * hash01(bi * 29 + 5) });
+    for (let i = 0; i < RACK.bays; i++) {
+      const idx = caddyMatrices.length;
+      caddyMatrices.push(new THREE.Matrix4().makeTranslation(x0 + (i + 0.5) * pitch, y0 + 0.0035, 0.0005));
+      // each LED blinks on its own seeded rhythm: steady, slow heartbeat, or fast activity
+      const r = hash01(idx * 7 + 3);
+      ledBase.push({
+        idx,
+        mode: r < 0.3 ? 0 : r < 0.7 ? 1 : 2,
+        period: 0.35 + 2.4 * hash01(idx * 29 + 5),
+        duty: 0.25 + 0.55 * hash01(idx * 31 + 11),
+        phase: hash01(idx * 13 + 1),
+      });
     }
     // rack ears at both ends; U handle on the left end only (the right end meets the cabinet frame)
     for (const side of [-1, 1]) {
@@ -274,54 +269,36 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
       path.add(new THREE.QuadraticBezierCurve3(new THREE.Vector3(ex, b - r, zf), new THREE.Vector3(ex, b, zf), new THREE.Vector3(ex, b, zf - r)));
       path.add(new THREE.LineCurve3(new THREE.Vector3(ex, b, zf - r), new THREE.Vector3(ex, b, 0)));
       if (side < 0) {
-        const h = new THREE.Mesh(new THREE.TubeGeometry(path as unknown as THREE.Curve<THREE.Vector3>, 64, 0.0028, 12, false), mHandle);
+        const h = new THREE.Mesh(new THREE.TubeGeometry(path as unknown as THREE.Curve<THREE.Vector3>, 64, 0.0034, 14, false), mHandle);
         scene.add(h);
       }
     }
   });
-  [tops, bodies, tabs, lips, slots, notches, latches, latchesDark, leds].forEach((m) => (m.instanceMatrix.needsUpdate = true));
+  const caddy = instanceParts(parseGlb(caddyGlb), caddyMatrices);
+  const leds = caddy["led_g"];
   const ledCol = c(p.led);
   const tmpCol = new THREE.Color();
-  const ledCol2 = c(p.led2);
-  for (let i = 0; i < nBays; i++) leds.setColorAt(i, ledCol);
+  for (let i = 0; i < caddyMatrices.length; i++) leds.setColorAt(i, ledCol);
 
-  // 1U servers: vent panels, a silver latch button, small LEDs
+  // 1U servers (Sculta model): vent slots, a small drive bay, a latch, rails, a status LED
+  const serverMatrices: THREE.Matrix4[] = [];
   RACK.stack.forEach((s, i) => {
     if (s.type !== "server") return;
     const y0 = chassisY[i] + yOff;
-    const H = U;
     const back = new THREE.Mesh(box, mBack);
-    back.scale.set(W, H, 0.004);
-    back.position.set(W / 2, y0 + H / 2, -0.012);
+    back.scale.set(W, U, 0.004);
+    back.position.set(W / 2, y0 + U / 2, -0.012);
     scene.add(back);
-    const ventPanel = new THREE.Mesh(box, mVent);
-    ventPanel.scale.set(W * 0.62, H * 0.5, 0.003);
-    ventPanel.position.set(W * 0.34, y0 + H * 0.5, 0.0);
-    scene.add(ventPanel);
-    const ventPanel2 = new THREE.Mesh(box, mVent);
-    ventPanel2.scale.set(W * 0.24, H * 0.62, 0.003);
-    ventPanel2.position.set(W * 0.86, y0 + H * 0.5, 0.0);
-    scene.add(ventPanel2);
-    for (const yy of [y0 + 0.002, y0 + H - 0.002]) {
-      const rail = new THREE.Mesh(box, mChassis);
-      rail.scale.set(W, 0.004, 0.012);
-      rail.position.set(W / 2, yy, -0.002);
-      scene.add(rail);
-    }
-    const btn = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.006), mSilver);
-    btn.position.set(W * 0.7, y0 + H * 0.5, 0.004);
-    scene.add(btn);
-    const tab = new THREE.Mesh(box, mLatch);
-    tab.scale.set(0.004, 0.012, 0.006);
-    tab.position.set(W * 0.7 + 0.009, y0 + H * 0.5, 0.003);
-    scene.add(tab);
+    serverMatrices.push(new THREE.Matrix4().makeTranslation(0, y0, 0));
     for (const side of [-1, 1]) {
       const ear = new THREE.Mesh(box, mChassis);
-      ear.scale.set(0.02, H - 0.001, 0.004);
-      ear.position.set(side < 0 ? -0.011 : W + 0.011, y0 + H / 2, 0);
+      ear.scale.set(0.02, U - 0.001, 0.004);
+      ear.position.set(side < 0 ? -0.011 : W + 0.011, y0 + U / 2, 0);
       scene.add(ear);
     }
   });
+  const servers = instanceParts(parseGlb(server1uGlb), serverMatrices);
+  for (let i = 0; i < serverMatrices.length; i++) servers["led_s"].setColorAt(i, c(p.led).multiplyScalar(p.ledIntensity * 0.8));
 
   // rack posts (left and right) with square holes and a few amber status lights
   const postH = yAcc + 0.4;
@@ -434,13 +411,12 @@ export const makeRackBuilder = (p: Palette): Builder => ({ renderer, pxH }) => {
     camera.lookAt(tgt);
     look.dof.focusDistance = camera.position.distanceTo(tgt) * 0.86; // near-right caddies crisp
     // LED activity: deterministic per LED and per frame
+    const tSec = frame / 30;
     for (const l of ledBase) {
-      let k = p.ledIntensity;
-      if (l.active) {
-        const ph = Math.floor((frame / 30) * l.rate * 6 + l.phase * 100);
-        k *= hash01(l.idx * 977 + ph) > 0.45 ? 1.0 : 0.25;
-      }
-      leds.setColorAt(l.idx, tmpCol.copy(hash01(l.idx * 41 + 9) < 0.28 ? ledCol2 : ledCol).multiplyScalar(k));
+      let on = 1;
+      if (l.mode === 1) on = ((tSec / l.period + l.phase) % 1) < l.duty ? 1 : 0; // own heartbeat
+      if (l.mode === 2) on = hash01(l.idx * 977 + Math.floor(tSec * (4 + 8 * l.phase) + l.phase * 50)) > 0.4 ? 1 : 0; // activity
+      leds.setColorAt(l.idx, tmpCol.copy(ledCol).multiplyScalar(p.ledIntensity * (on ? 1 : 0.06)));
     }
     leds.instanceColor!.needsUpdate = true;
     for (let i = 0; i < dustN; i++) {

@@ -8,8 +8,8 @@ export const WIDTH = 3840;
 export const HEIGHT = 2160;
 
 export const RACK = {
-  bays: 30, // drive bays per 2U chassis
-  bayPitch: 0.0178,
+  bays: 22, // drive bays per 2U chassis
+  bayPitch: 0.024, // wider bays: caddy front about 1:4 like the reference
   chassisWidth: 0.55,
   unit: 0.04445, // 1U
   // chassis stack, bottom → top (type, height in U)
@@ -31,6 +31,8 @@ export type Palette = {
   envTop: string;
   envBottom: string;
   key: string; // cool key light from the front-left
+  keyPoint: string; // upper-left key (point light) giving the left-to-right falloff
+  handleRim: string;
   keyIntensity: number;
   warm: string; // grazing warm light from the right
   warmIntensity: number;
@@ -47,6 +49,7 @@ export type Palette = {
   ledIntensity: number;
   handle: string; // rack-ear handles
   chassis: string;
+  serverPanel: string; // 1U server front panels
   amber: string; // tiny status lights on the rack post
 };
 
@@ -55,22 +58,25 @@ export const PALETTE_V1: Palette = {
   envTop: "#2a5ab0",
   envBottom: "#020410",
   key: "#7cc0ff",
+  keyPoint: "#c8d8ff",
+  handleRim: "#ffd8e8",
   keyIntensity: 4.5,
   warm: "#ffa040",
   warmIntensity: 1.2,
   rim: "#5ab0ff",
-  plate: "#8a9ce0",
-  body: "#162050",
+  plate: "#7e98e4",
+  body: "#24407e",
   tab: "#2a8a80",
   plateEmissive: "#0c1640",
-  latch: "#a07848",
+  latch: "#6e5a44",
   latchDark: "#5a4228",
   latchEmissive: 0.0,
   led: "#59ff8c",
   led2: "#59ff8c",
-  ledIntensity: 5,
-  handle: "#b0a8c8",
+  ledIntensity: 10,
+  handle: "#b47c7c",
   chassis: "#0c1430",
+  serverPanel: "#1a2450",
   amber: "#ffa030",
 };
 
@@ -82,19 +88,21 @@ export const PALETTE_V2: Palette = {
   envTop: "#5a0a2c",
   envBottom: "#0a0206",
   key: "#ff3a6a",
+  keyPoint: "#ffc8d8",
+  handleRim: "#c8f0ff",
   warm: "#2ad8ff",
   rim: "#ff6a9a",
   plate: "#f0b8c8",
   body: "#3a0c20",
   tab: "#30a0b0",
   plateEmissive: "#3a0818",
-  latch: "#2ab8e0",
+  latch: "#1d6a7a",
   latchDark: "#0a3040",
   led: "#4af0ff",
-  ledIntensity: 3.5,
   led2: "#4af0ff",
   handle: "#8a8aa0",
   chassis: "#16060e",
+  serverPanel: "#3a0c20",
   amber: "#40e0ff",
 };
 

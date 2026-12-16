@@ -12,7 +12,7 @@ ref, ours, out = sys.argv[1], sys.argv[2], sys.argv[3]
 secs = [float(x) for x in sys.argv[4:7]]
 names = sys.argv[7:10] if len(sys.argv) > 9 else ["start", "middle", "peak"]
 os.makedirs(out, exist_ok=True)
-KEYS = ["p5", "p50", "p95", "p99", "pct_above_90", "pct_below_5", "mean_sat", "hue_shadows", "hue_mids", "hue_highs",
+KEYS = ["p1", "p5", "p50", "p95", "p99", "pct_above_90", "pct_below_5", "mean_sat", "hue_shadows", "hue_mids", "hue_highs",
         "glow_r50", "glow_r25", "glow_r10", "contrast_top", "contrast_mid", "contrast_bot", "contrast_left", "contrast_right",
         "grain", "detail_lapvar", "vignette"]
 rows = []
