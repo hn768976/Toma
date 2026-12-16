@@ -424,8 +424,10 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
     mgr.position.set(xa + 0.004, yOff + yAcc / 2, 0.016);
     scene.add(mgr);
   }
+  // 02: matte near-black posts (the metallic charcoal read as a pale stripe under the crimson look)
+  const mPost = L.matteBackground ? std({ color: c("#0e0f11"), metalness: 0.3, roughness: 0.8 }) : mCharcoal;
   for (const x of [-0.032, W + 0.032]) {
-    const post = new THREE.Mesh(box, mCharcoal);
+    const post = new THREE.Mesh(box, mPost);
     post.scale.set(0.018, postH, 0.03);
     post.position.set(x, yOff + yAcc / 2, -0.004);
     scene.add(post);
@@ -438,7 +440,9 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
 
   // ---- second rack row: cabinets continuing to the left, in soft focus, with blinking LEDs ----
   const nb = NEIGHBOURS;
-  const nbTrayMat = std({ color: c("#0c0e11").multiplyScalar(L.neighbourAlbedo), metalness: 0.7, roughness: 0.5, roughnessMap: brushed }); // darker than the hero trays
+  const nbTrayMat = L.matteBackground
+    ? std({ color: c("#0c0e11").multiplyScalar(L.neighbourAlbedo), metalness: 0.2, roughness: 0.85 }) // 02: matte, so it sits behind the hero rack
+    : std({ color: c("#0c0e11").multiplyScalar(L.neighbourAlbedo), metalness: 0.7, roughness: 0.5, roughnessMap: brushed }); // darker than the hero trays
   const nbTrayGeo = new THREE.BoxGeometry(pitch * 0.9, 2 * U - 0.008, 0.012);
   const nbLedGeo = new THREE.BoxGeometry(0.002, 0.0012, 0.001);
   const trays: THREE.Matrix4[] = [];
@@ -452,7 +456,7 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
   for (const left of lefts) { // left edge of each neighbouring cabinet
     const xs = left + 0.04;
     for (const px of [left + 0.012, left + nb.width + 0.015]) {
-      const post = new THREE.Mesh(box, mCharcoal);
+      const post = new THREE.Mesh(box, mPost);
       post.scale.set(0.022, postH, 0.035);
       post.position.set(px, yOff + yAcc / 2, -0.004);
       scene.add(post);
@@ -541,7 +545,7 @@ export const makeRackBuilderV2 = (P: RackPalette = PALETTE, L: RackLook = LOOK):
     const tSec = frame / FPS;
     for (const l of leds) {
       const on = ledOn(l, tSec);
-      l.mesh.setColorAt(l.idx, tmp.copy(l.col).multiplyScalar(on ? l.level : LEDS.offLevel));
+      l.mesh.setColorAt(l.idx, tmp.copy(l.col).multiplyScalar(on ? l.level * L.ledScale : LEDS.offLevel));
     }
     for (const m of meshes) m.instanceColor!.needsUpdate = true;
     for (let i = 0; i < dustN; i++) {

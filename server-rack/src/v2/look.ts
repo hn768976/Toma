@@ -26,6 +26,8 @@ export const LOOK = {
   cableStartX: -0.9, // the cable bundle runs from here to past the right edge
   cableRoughness: 0.42,
   cableManager: false, // vertical cable manager at the left post (the bundle starts inside it)
+  matteBackground: false, // matte near-black background rack and posts
+  ledScale: 1.0, // LED intensity multiplier
 };
 
 export type RackLook = typeof LOOK;
@@ -37,7 +39,7 @@ export const LOOK_CRIMSON: RackLook = {
   post: { ...LOOK.post, exposure: 0.56 },
   envIntensity: 0.9,
   hemiIntensity: 0.05,
-  rimTopIntensity: 0.75, // hairline crimson rims, not glowing strips
+  rimTopIntensity: 0.45, // hairline crimson rims, not glowing strips
   rimLeftIntensity: 0.55,
   rimSideIntensity: 0.0, // no crimson on the post side faces (they read as red-painted)
   neighbourAlbedo: 0.3,
@@ -46,4 +48,6 @@ export const LOOK_CRIMSON: RackLook = {
   cableStartX: -0.07,
   cableRoughness: 0.68, // matte rubber jacket
   cableManager: true,
+  matteBackground: true,
+  ledScale: 0.6, // saturated LED cores (aqua/cyan wash to white when brighter)
 };
