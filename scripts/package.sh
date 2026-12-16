@@ -8,7 +8,7 @@ OUT=$PWD/deliverables
 for P in server-rack cpu-circuit; do
   rm -f "$OUT/$P-project.zip"
   (cd "$P" && zip -qr "$OUT/$P-project.zip" \
-     src public scripts package.json package-lock.json remotion.config.ts tsconfig.json eslint.config.mjs \
+     src public scripts $( [ -d models ] && echo models ) package.json package-lock.json remotion.config.ts tsconfig.json eslint.config.mjs \
      .prettierrc .gitignore README.md lookdev/compare-*.png lookdev/lookdev-metrics.json \
      -x "*.mp4" "node_modules/*" "out/*" "*/__pycache__/*")
   echo "$P-project.zip: $(du -h "$OUT/$P-project.zip" | cut -f1)"

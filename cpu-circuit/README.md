@@ -87,7 +87,7 @@ pmndrs post chain under React-Three-Fiber would need `useFrame`, which is not al
 
 | Output | Measured / estimated |
 |---|---|
-| 1080p (`--scale=0.5`), full 600-frame render | **measured 10 m 15 s – 11 m 26 s ≈ 1.0–1.15 s/frame** (default concurrency, PNG intermediates) |
+| 1080p (`--scale=0.5`), full 600-frame render | **measured 11 m 57 s – 13 m 52 s ≈ 1.2–1.4 s/frame** (with the sparkle layer) (default concurrency, PNG intermediates) |
 | 4K (`--scale=1`) | estimated **4–5 s/frame ≈ 40–50 min** for all 600 frames on this machine (about 4× the pixels of 1080p; the rack scene measured 5.4 s/frame at 4K under load) |
 | One 4K still (`remotion still`, cold) | ~8.7 s including browser start-up |
 
