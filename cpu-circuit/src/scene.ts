@@ -304,7 +304,7 @@ void main() {
     float d = vDist - head;
     float isSpark = step(h11(vSeed * 51.0 + float(i) * 5.1), uSparkFrac);
     // small, very bright head with a short fading tail
-    float tl = mix(0.45, 0.03, isSpark);
+    float tl = mix(0.3, 0.03, isSpark);
     float tail = d < 0.0 ? exp(d / tl) : exp(-d / 0.025);
     vec3 pc = mix(uHot, uSpark, isSpark);
     col += pc * tail * uPulse * (0.6 + 0.4 * s) * (0.35 + 0.65 * vBase);
@@ -622,11 +622,11 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     blending: THREE.AdditiveBlending,
     uniforms: THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
-      { uTime: { value: 0 }, uScale: { value: 1 }, uMaxPx: { value: 14 * (pxH / 1080) }, uMinPx: { value: 6 * (pxH / 1080) }, uPx: { value: 14 * (pxH / 1080) }, uK: { value: pxH / 1080 }, uNear: { value: 0 }, uSize: { value: LOOK.sparkleSize }, uColor: { value: c(p.sparkle) }, uGain: { value: LOOK.sparkleGain } },
+      { uTime: { value: 0 }, uScale: { value: 1 }, uMaxPx: { value: 14 * (pxH / 1080) }, uMinPx: { value: 6 * (pxH / 1080) }, uPx: { value: 14 * (pxH / 1080) }, uK: { value: pxH / 1080 }, uNear: { value: 0 }, uFar: { value: 1e6 }, uSize: { value: LOOK.sparkleSize }, uColor: { value: c(p.sparkle) }, uGain: { value: LOOK.sparkleGain } },
     ]),
     vertexShader: /* glsl */ `
       attribute float aSeed;
-      uniform float uTime; uniform float uScale; uniform float uSize; uniform float uMaxPx; uniform float uMinPx; uniform float uNear;
+      uniform float uTime; uniform float uScale; uniform float uSize; uniform float uMaxPx; uniform float uMinPx; uniform float uNear; uniform float uFar;
       varying float vI;
       #include <fog_pars_vertex>
       void main() {
@@ -647,6 +647,8 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
         // fade out in the depth-of-field near field (in front of the focus band), where one bright
         // point would be dilated into a large disc
         vI *= smoothstep(uNear * 0.8, uNear, -mvPosition.z);
+        // and in the far field behind it, where the same point would bloom into a round bokeh orb
+        vI *= 1.0 - smoothstep(uFar, uFar * 1.2, -mvPosition.z);
         gl_PointSize = env > 0.0 ? ps : 0.0;
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
@@ -742,6 +744,7 @@ export const makeCircuitBuilder = (p: Palette, camKeys: CameraKey[]): Builder =>
     const ls = lr.from + (lr.to - lr.from) * lu * lu * (3 - 2 * lu);
     look.lift = [LOOK.post.lift[0] * ls, LOOK.post.lift[1] * ls, LOOK.post.lift[2] * ls];
     spMat.uniforms.uNear.value = look.dof.focusDistance - look.dof.focusRange * 0.5;
+    spMat.uniforms.uFar.value = look.dof.focusDistance + look.dof.focusRange * 0.5;
     for (let i = 0; i < glintN; i++) {
       const g = glintInfo[i];
       const tw = 0.55 + 0.45 * Math.sin(6.2831853 * (tSec / (3 + 5 * g.ph) + g.ph * 7));
