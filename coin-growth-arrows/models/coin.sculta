@@ -1,0 +1,8 @@
+# Generic coin blank: thin disc, raised rim, recessed field, rounded (bevelled) outer edge
+# and a reeded (ridged) edge. No symbols, text or faces. Units: mm, Z-up. Radius 12.5, thickness 2.0.
+units("mm")
+R = 12.5
+T = 2.0
+body = revolve([(0,0.28),(10.5,0.28),(10.8,0.05),(11.9,0.0),(12.3,0.2),(R,0.55),(R,T-0.55),(12.3,T-0.2),(11.9,T),(10.8,T-0.05),(10.5,T-0.28),(0,T-0.28)], segs=96)
+ridge = box(0.5, 0.7, T, at=(R+0.07, 0, 0))
+coin = body | cut(ridge | radial(96, r=0)) | mat("silver", color=(0.86,0.88,0.92), metallic=1.0, roughness=0.22) | smooth(30)

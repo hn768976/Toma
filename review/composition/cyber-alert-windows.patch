@@ -1,0 +1,391 @@
+diff -ru backup/cyber-src/CyberWorld.ts sbx-comp/cyber-alert-windows/src/CyberWorld.ts
+--- backup/cyber-src/CyberWorld.ts	2026-12-17 17:49:14.693710039 +0000
++++ sbx-comp/cyber-alert-windows/src/CyberWorld.ts	2026-12-17 18:00:28.434387979 +0000
+@@ -37,6 +37,8 @@
+   FOV,
+   FPS,
+   HERO,
++  CAMERA_V1,
++  CAMERA_V2,
+   HERO_ALERTS,
+   HERO_NEIGHBOURS,
+   PanelKind,
+@@ -103,33 +105,69 @@
+   });
+ 
+ // ---------- camera path ----------
+-const smoothStart = (u: number, r = 0.16) => (u < r ? (u * u) / (2 * r) / (1 - r / 2) : (u - r / 2) / (1 - r / 2));
+-
+ // Positions are interpolated in polar coordinates around the hero (angle + radius + height),
+ // so a key pair far to the side becomes an arc rather than a straight line.
+ const polar = (p: [number, number, number]) => ({ a: Math.atan2(p[0], p[2]), r: Math.hypot(p[0], p[2]), y: p[1] });
+ 
++// Monotone cubic (Fritsch-Carlson) through (ts, vs): smooth speed through every key, no
++// overshoot, so dense keys measured from the reference can be followed exactly.
++const monotone = (ts: number[], vs: number[]) => {
++  const n = ts.length;
++  const d = ts.slice(1).map((t, i) => (vs[i + 1] - vs[i]) / (t - ts[i]));
++  const m = ts.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
++  for (let i = 0; i < n - 1; i++) {
++    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
++    const al = m[i] / d[i], be = m[i + 1] / d[i], h = Math.hypot(al, be);
++    if (h > 3) { m[i] = (3 * al * d[i]) / h; m[i + 1] = (3 * be * d[i]) / h; }
++  }
++  return (t: number) => {
++    if (t <= ts[0]) return vs[0];
++    if (t >= ts[n - 1]) return vs[n - 1];
++    let i = 0;
++    while (t > ts[i + 1]) i++;
++    const h = ts[i + 1] - ts[i], u = (t - ts[i]) / h;
++    const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
++    return h00 * vs[i] + h10 * h * m[i] + h01 * vs[i + 1] + h11 * h * m[i + 1];
++  };
++};
++
++const pathCache = new WeakMap<CamKey[], ((t: number) => number)[]>();
++const channels = (keys: CamKey[]) => {
++  let c = pathCache.get(keys);
++  if (!c) {
++    const ts = keys.map((k) => k.t);
++    const P = keys.map((k) => polar(k.pos));
++    // unwrap the angle so the arc never jumps across ±π
++    const ang = P.map((p) => p.a);
++    for (let i = 1; i < ang.length; i++) while (ang[i] - ang[i - 1] > Math.PI) ang[i] -= 2 * Math.PI;
++    c = [
++      monotone(ts, ang),
++      monotone(ts, P.map((p) => p.r)),
++      monotone(ts, P.map((p) => p.y)),
++      monotone(ts, keys.map((k) => k.target[0])),
++      monotone(ts, keys.map((k) => k.target[1])),
++      monotone(ts, keys.map((k) => k.target[2])),
++      monotone(ts, keys.map((k) => k.roll)),
++    ];
++    pathCache.set(keys, c);
++  }
++  return c;
++};
++
+ export const cameraAt = (keys: CamKey[], t: number) => {
+-  let i = 0;
+-  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+-  const a = keys[i];
+-  const b = keys[i + 1];
+-  const u = clamp((t - a.t) / (b.t - a.t));
+-  const e = i === 0 ? 1 - Math.pow(1 - u, 2.4) : smoothStart(u);
+-  const pa = polar(a.pos);
+-  const pb = polar(b.pos);
+-  const ang = lerp(pa.a, pb.a, e);
+-  const rad = lerp(pa.r, pb.r, e);
+-  const pos = new Vector3(Math.sin(ang) * rad, lerp(pa.y, pb.y, e), Math.cos(ang) * rad);
+-  const target = new Vector3(...a.target).lerp(new Vector3(...b.target), e);
+-  let roll = lerp(a.roll, b.roll, e);
++  const [fa, fr, fy, tx, ty, tz, fRoll] = channels(keys);
++  const ang = fa(t);
++  const rad = fr(t);
++  const pos = new Vector3(Math.sin(ang) * rad, fy(t), Math.cos(ang) * rad);
++  const target = new Vector3(tx(t), ty(t), tz(t));
++  let roll = fRoll(t);
+   // gentle hand-held drift after the settle (whole sine cycles, deterministic)
+-  if (t > keys[1].t) {
+-    const k = clamp((t - keys[1].t) / 1.5);
++  if (t > TIMING.settle) {
++    const k = clamp((t - TIMING.settle) / 1.5);
+     const w = (2 * Math.PI) / 9.7;
+-    pos.x += Math.sin(t * w) * 0.06 * k;
+-    pos.y += Math.sin(t * w * 1.3 + 1.1) * 0.04 * k;
+-    target.x += Math.sin(t * w * 0.8 + 0.4) * 0.05 * k;
++    pos.x += Math.sin(t * w) * TIMING.drift * k;
++    pos.y += Math.sin(t * w * 1.3 + 1.1) * TIMING.drift * 0.66 * k;
++    target.x += Math.sin(t * w * 0.8 + 0.4) * TIMING.drift * 0.8 * k;
+     roll += Math.sin(t * w * 0.7) * 0.004 * k;
+   }
+   return { pos, target, roll };
+@@ -189,9 +227,29 @@
+   const specs: PanelSpec[] = [];
+   specs.push({ x: 0, y: 0, z: 0, w: HERO.w, h: HERO.h, kind: "alert", yaw: 0, pitch: 0, hero: true });
+   HERO_NEIGHBOURS.forEach((n) => specs.push({ ...n, yaw: n.yaw ?? 0, pitch: 0 }));
+-  const kinds: PanelKind[] = ["alert", "alert", "alert", "alert", "alert", "alert", "code", "code", "plain", "plain", "folder", "doc", "ai", "data", "codesheet"];
++  // field mix (reference: about one window in four carries red triangles)
++  const kinds: PanelKind[] = ["alert", "alert", "alert", "code", "code", "code", "code", "plain", "plain", "plain", "plain", "folder", "ai", "codesheet"];
+   const pick = () => kinds[Math.floor(rnd() * kinds.length)];
+   const inRange = (r: [number, number]) => lerp(r[0], r[1], rnd());
++  // Version 2 opening: keep the sight line from its camera to the hero clear, so the hero
++  // can be seen from the first frame while the side field slides past
++  const v2Cams = [0, 0.3, 0.6, 0.9, 1.2, 1.5].map((t) => cameraAt(CAMERA_V2, t).pos);
++  const blocksV2 = (x: number, y: number, z: number, w: number, h: number) =>
++    v2Cams.some((c) => {
++      const p = new Vector3(x, y, z);
++      const seg = new Vector3(0, 0, 0).sub(c);
++      const u = clamp(p.clone().sub(c).dot(seg) / seg.lengthSq());
++      if (u >= 0.95) return false; // u ≈ 0: the panel is at the camera itself, also refused
++      const q = c.clone().addScaledVector(seg, u);
++      return q.distanceTo(p) < Math.max(w, h) / 2 + 1.0 + 2.2 * (1 - u); // hero half-size at the far end
++    });
++  // true when a panel at depth z lies completely outside the final (Version 1 end) framing
++  const endZ = CAMERA_V1[CAMERA_V1.length - 1].pos[2];
++  const outsideFinal = (x: number, y: number, z: number, w: number, h: number, margin: number) => {
++    const d = endZ - z;
++    if (d <= 0.5) return true; // behind the final camera
++    return Math.abs(x - FIELD.axis[0]) - w / 2 > 0.56 * d + margin || Math.abs(y - FIELD.axis[1]) - h / 2 > 0.315 * d + margin;
++  };
+   let guard = 0;
+   while (specs.length < 1 + HERO_NEIGHBOURS.length + FIELD.count && guard++ < 5000) {
+     const z = inRange(FIELD.z);
+@@ -201,40 +259,85 @@
+     const tile = kind === "folder" || kind === "doc" || kind === "ai" || kind === "data";
+     const w = tile ? lerp(1.4, 1.9, rnd()) : inRange(FIELD.width);
+     const h = tile ? w * 1.05 : w / lerp(1.35, 1.7, rnd());
+-    // keep the whole panel off the Version 1 camera path (x ≈ 1, y ≈ 0.5) so the camera
+-    // never passes through glass (that washes the whole frame out)
+-    if (Math.abs(x - 1.0) < w / 2 + FIELD.corridor && Math.abs(y - 0.5) < h / 2 + FIELD.corridor * 0.8) continue;
++    // keep the whole panel off the Version 1 camera axis (FIELD.axis) so the camera never
++    // passes through glass (that washes the whole frame out) and the hero shows at 0 s
++    if (Math.abs(x - FIELD.axis[0]) < w / 2 + FIELD.corridor && Math.abs(y - FIELD.axis[1]) < h / 2 + FIELD.corridor * 0.8) continue;
++    if (blocksV2(x, y, z, w, h)) continue;
+     specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
+   }
++  // the "wall": windows around the hero at about its depth, filling the opening frame
++  // (reference 0 s: ~18 windows, most the hero's size); they slide out of frame as the
++  // camera pushes in, so they must sit outside the final framing
++  let wallAdded = 0;
++  guard = 0;
++  while (wallAdded < FIELD.wallCount && guard++ < 5000) {
++    const kind = pick();
++    const tile = kind === "folder" || kind === "doc" || kind === "ai" || kind === "data";
++    const w = tile ? lerp(1.5, 2.0, rnd()) : inRange(FIELD.wallWidth);
++    const h = tile ? w * 1.05 : w / lerp(1.35, 1.7, rnd());
++    const x = inRange(FIELD.wallX);
++    const y = inRange(FIELD.wallY);
++    const z = inRange(FIELD.wallZ);
++    // outside the final frame at this depth (half-size 0.56 × distance by 0.315 × distance)
++    if (!outsideFinal(x, y, z, w, h, 0.4)) continue;
++    // no two wall windows overlapping much (keeps the dark gaps of the reference)
++    if (specs.some((o) => Math.abs(o.z - z) < 2.5 && Math.abs(o.x - x) < (o.w + w) * 0.42 && Math.abs(o.y - y) < (o.h + h) * 0.42)) continue;
++    specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.3, pitch: (rnd() - 0.5) * 0.12 });
++    wallAdded++;
++  }
++  // the "ring": windows between the hero and its final camera, just outside the final
++  // framing; they fill the frame edges during the push (reference 1.0-1.8 s) and slide out
++  let ringAdded = 0;
++  guard = 0;
++  while (ringAdded < FIELD.ringCount && guard++ < 5000) {
++    // plain/code only: these stay half in frame at the end as blurred corner panels
++    const kind: PanelKind = rnd() < 0.5 ? "plain" : "code";
++    const w = inRange(FIELD.ringWidth);
++    const h = w / lerp(1.35, 1.7, rnd());
++    const x = inRange(FIELD.ringX);
++    const y = inRange(FIELD.ringY);
++    const z = inRange(FIELD.ringZ);
++    if (!outsideFinal(x, y, z, w, h, 0.4)) continue;
++    if (blocksV2(x, y, z, w, h)) continue;
++    if (specs.some((o) => Math.abs(o.z - z) < 2.0 && Math.abs(o.x - x) < (o.w + w) * 0.45 && Math.abs(o.y - y) < (o.h + h) * 0.45)) continue;
++    specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.3, pitch: (rnd() - 0.5) * 0.12 });
++    ringAdded++;
++  }
+   let sideAdded = 0;
+   guard = 0;
+   while (sideAdded < FIELD.sideCount && guard++ < 5000) {
+     const kind = pick();
+     const tile = kind === "folder" || kind === "doc" || kind === "ai" || kind === "data";
+-    const w = tile ? lerp(1.4, 1.9, rnd()) : inRange(FIELD.width);
++    const w = tile ? lerp(1.4, 1.9, rnd()) : inRange(FIELD.sideWidth);
+     const h = tile ? w * 1.05 : w / lerp(1.35, 1.7, rnd());
+     const x = inRange(FIELD.sideX);
++    const y = inRange(FIELD.y);
+     const z = inRange(FIELD.sideZ);
+     // stay outside the final framing (camera near z = 11, half-width ≈ 0.56 × distance) with a margin
+     if (x - w / 2 < (11.5 - z) * 0.62 + 3.0) continue;
+-    specs.push({ x, y: inRange(FIELD.y), z, w, h, kind, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
++    // ...and outside the Version 1 opening frame (camera at z ≈ 35.8 on the axis), so only
++    // the Version 2 arc ever sees this side field
++    if (x - w / 2 < FIELD.axis[0] + 0.56 * (CAMERA_V1[0].pos[2] - z) + 0.5) continue;
++    if (blocksV2(x, y, z, w, h)) continue;
++    specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
+     sideAdded++;
+   }
+-  for (let i = 0; i < FIELD.farCount; i++) {
++  // far layer: behind the hero, but never inside the final framing
++  let farAdded = 0;
++  guard = 0;
++  while (farAdded < FIELD.farCount && guard++ < 5000) {
+     const kind = pick();
+     const w = inRange([3, 7]);
+-    specs.push({
+-      x: (rnd() < 0.5 ? -1 : 1) * lerp(9, 24, rnd()),
+-      y: lerp(-11, 11, rnd()),
+-      z: inRange(FIELD.farZ),
+-      w,
+-      h: w / lerp(1.2, 1.7, rnd()),
+-      kind,
+-      yaw: (rnd() - 0.5) * 0.4,
+-      pitch: (rnd() - 0.5) * 0.15,
+-    });
++    const h = w / lerp(1.2, 1.7, rnd());
++    const x = (rnd() < 0.5 ? -1 : 1) * lerp(9, 24, rnd());
++    const y = lerp(-11, 11, rnd());
++    const z = inRange(FIELD.farZ);
++    if (!outsideFinal(x, y, z, w, h, 0.5)) continue;
++    specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.4, pitch: (rnd() - 0.5) * 0.15 });
++    farAdded++;
+   }
+ 
++
+   // ---- textures: unique for the hand-placed panels, a small reused pool for the field ----
+   const pool = new Map<string, CanvasTexture[]>();
+   const poolTex = (kind: PanelKind, aspect: number) => {
+@@ -283,7 +386,7 @@
+     } else if (s.kind === "alert") {
+       const th = Math.min(s.h * 0.1, s.w * 0.062);
+       const bodyH = s.h - th;
+-      addAlert(mesh, 0, -th / 2, Math.min(s.w, bodyH) * 0.42, false, unique && s.z > 20 ? LOOK.flybyAlertBoost : s.z > 10 || s.x > 9 ? LOOK.fieldAlertBoost : 1);
++      addAlert(mesh, 0, -th / 2, Math.min(s.w, bodyH) * 0.42, false, unique && s.z > 10 ? LOOK.flybyAlertBoost : s.z > 10 || s.x > 9 ? LOOK.fieldAlertBoost : 1);
+       const smalls = Math.floor(rnd() * 5);
+       for (let k = 0; k < smalls; k++) {
+         addAlert(
+diff -ru backup/cyber-src/config.ts sbx-comp/cyber-alert-windows/src/config.ts
+--- backup/cyber-src/config.ts	2026-12-17 17:49:14.693678243 +0000
++++ sbx-comp/cyber-alert-windows/src/config.ts	2026-12-17 18:00:28.434770617 +0000
+@@ -31,13 +31,15 @@
+ export const HERO = { w: 7.0, h: 4.6 };
+ // Warning triangles on the hero window: [x, y, size] in hero-local units.
+ export const HERO_ALERTS: [number, number, number][] = [
+-  [0, -0.1, 1.55], // main (pulses)
+-  [-2.43, 0.89, 0.5],
+-  [-1.55, 0.16, 0.5],
+-  [-1.85, -1.1, 0.5],
+-  [2.1, 0.99, 0.5],
+-  [2.57, -0.21, 0.5],
+-  [1.79, -1.21, 0.5],
++  // y values include +0.2 so that, after the -0.18 title-bar offset in CyberWorld, the
++  // triangles land where they are in the reference (main triangle on the window centre)
++  [0, 0.1, 1.55], // main (pulses)
++  [-2.43, 1.09, 0.5],
++  [-1.55, 0.36, 0.5],
++  [-1.85, -0.9, 0.5],
++  [2.1, 1.19, 0.5],
++  [2.57, -0.01, 0.5],
++  [1.79, -1.01, 0.5],
+ ];
+ 
+ export type PanelKind = "alert" | "code" | "plain" | "folder" | "doc" | "ai" | "data" | "codesheet";
+@@ -45,17 +47,19 @@
+ // Hand-placed panels around the hero (x, y, z, width, height, kind). z > 0 is nearer the camera.
+ export const HERO_NEIGHBOURS: { x: number; y: number; z: number; w: number; h: number; kind: PanelKind; yaw?: number }[] = [
+   // icon tiles
+-  { x: -5.05, y: 0.6, z: -0.6, w: 1.65, h: 1.75, kind: "folder" },
+-  { x: 4.45, y: 2.25, z: -0.9, w: 1.65, h: 1.75, kind: "doc" },
+-  { x: 4.6, y: -0.2, z: -0.4, w: 1.6, h: 1.7, kind: "ai" },
+-  { x: -3.7, y: -2.45, z: 1.1, w: 1.65, h: 1.65, kind: "data" },
++  { x: -4.93, y: 0.69, z: -0.6, w: 1.8, h: 1.85, kind: "folder" },
++  { x: 4.9, y: 2.35, z: -0.9, w: 1.8, h: 1.85, kind: "doc" },
++  { x: 4.85, y: -0.3, z: -0.4, w: 1.75, h: 1.85, kind: "ai" },
++  { x: -3.1, y: -2.2, z: 1.1, w: 1.45, h: 1.45, kind: "data" },
+   // near, blurred (frame corners)
+   { x: -3.9, y: 2.75, z: 3.0, w: 3.6, h: 1.9, kind: "plain" },
+-  { x: 3.9, y: -2.35, z: 3.4, w: 4.2, h: 2.2, kind: "plain" },
++  { x: 4.65, y: -2.35, z: 3.4, w: 4.2, h: 2.2, kind: "plain" },
+   { x: -4.6, y: -1.75, z: 3.2, w: 2.6, h: 2.8, kind: "plain" },
+   // fly-by alert windows: pass close to the camera in the first second (big defocused red blooms)
+-  { x: -2.3, y: -0.5, z: 24.0, w: 3.6, h: 2.4, kind: "alert", yaw: 0.25 },
+-  { x: 3.0, y: 1.7, z: 30.5, w: 3.4, h: 2.3, kind: "alert", yaw: -0.2 },
++  // (placed from the reference: left at 0-0.6 s, top-right ~1.0 s, bottom-left ~1.2 s)
++  { x: -3.6, y: -0.9, z: 24.0, w: 3.6, h: 2.4, kind: "alert", yaw: 0.25 },
++  { x: 3.7, y: 1.6, z: 17.0, w: 3.4, h: 2.3, kind: "alert", yaw: -0.2 },
++  { x: -2.1, y: -2.9, z: 13.0, w: 3.4, h: 2.3, kind: "alert", yaw: 0.15 },
+   // mid-depth code columns in the dark gaps (close enough to the focus plane to stay readable as text)
+   { x: -6.6, y: 0.9, z: -1.2, w: 4.2, h: 4.6, kind: "codesheet" },
+   { x: 2.6, y: -3.3, z: -1.0, w: 4.6, h: 2.6, kind: "codesheet" },
+@@ -66,41 +70,73 @@
+ 
+ // Procedural fly-through field (seeded).
+ export const FIELD = {
+-  count: 110,
+-  x: [-15, 30] as [number, number], // wide enough for the Version 2 side arc
+-  y: [-7.5, 7.5] as [number, number],
+-  z: [13.8, 46] as [number, number], // starts behind the final camera position
+-  width: [2.6, 6.0] as [number, number],
+-  corridor: 0.4, // keep this clear around the Version 1 camera axis
+-  farCount: 6, // panels behind the hero
++  // near layer: a few windows between the camera start and the hero that rush past
++  count: 6,
++  x: [-10, 10] as [number, number],
++  y: [-6, 6] as [number, number],
++  z: [14, 27] as [number, number], // between the hero neighbours and the Version 1 start (z 35.8)
++  width: [3.6, 5.0] as [number, number],
++  // wall layer: windows around the hero at about its depth (most of the opening frame)
++  wallCount: 9,
++  wallX: [-21, 21] as [number, number],
++  wallY: [-11.5, 11.5] as [number, number],
++  wallZ: [-5, 3] as [number, number],
++  wallWidth: [5.0, 7.0] as [number, number],
++  // ring layer: between the hero and the final camera, just outside the final framing
++  ringCount: 4,
++  ringX: [-11, 11] as [number, number],
++  ringY: [-6.5, 6.5] as [number, number],
++  ringZ: [3.5, 8.5] as [number, number],
++  ringWidth: [3.5, 5.5] as [number, number],
++  corridor: 1.6, // keep this clear around the Version 1 camera axis
++  axis: [0.16, 0.0] as [number, number], // Version 1 camera axis (x, y), see CAMERA_V1
++  farCount: 4, // panels behind the hero
+   // a side field right of the hero (outside the final framing) that the Version 2 arc sweeps through
+   sideCount: 42,
+-  sideX: [9.5, 30] as [number, number],
+-  sideZ: [-5, 13] as [number, number],
++  sideX: [10, 40] as [number, number],
++  sideWidth: [2.6, 6.0] as [number, number],
++  sideZ: [-6, 24] as [number, number],
+   farZ: [-22, -7] as [number, number],
+ };
+ 
+ // Camera paths. Keys in seconds; positions and look-at targets in world units.
+ export type CamKey = { t: number; pos: [number, number, number]; target: [number, number, number]; roll: number };
+ 
+-// Version 1: fast push forward through the field, eased settle on the hero by ~2.3 s,
+-// then a slow push-in with gentle drift.
++// Version 1 (measured from the reference, hero width per frame): a straight dolly along the
++// axis through the main triangle. 0-0.3 s barely moving, fastest 0.6-1.4 s, settled ~2.0 s,
++// then a slow push-in that keeps decelerating to the end. No lateral move, no roll.
++// Keys are joined by a monotone cubic, so speed is smooth through every key.
++const AX = 0.16; // camera x: the hero sits 13 px (of 960) left of centre, as in the reference
++const dolly = (t: number, z: number): CamKey => ({ t, pos: [AX, 0.0, z], target: [AX, 0.0, 0.0], roll: 0 });
+ export const CAMERA_V1: CamKey[] = [
+-  { t: 0.0, pos: [1.6, 0.9, 38.0], target: [-1.6, 0.2, 0.0], roll: 0.07 },
+-  { t: 2.3, pos: [0.42, 0.06, 11.6], target: [0.42, 0.0, 0.0], roll: 0.0 },
+-  { t: 12.0, pos: [0.28, -0.04, 10.15], target: [0.3, -0.06, 0.0], roll: 0.0 },
++  dolly(0.0, 35.8),
++  dolly(0.3, 34.75),
++  dolly(0.6, 30.7),
++  dolly(1.0, 23.9),
++  dolly(1.4, 17.2),
++  dolly(1.8, 12.8),
++  dolly(2.3, 12.2),
++  dolly(3.5, 11.65),
++  dolly(6.0, 10.9),
++  dolly(8.0, 10.6),
++  dolly(12.0, 10.5),
+ ];
+ 
+-// Version 2: the one change. A lateral arc from the right side of the field, yawing round
+-// onto the same hero framing, then the same slow push-in.
++// Version 2: the one change. A lateral arc in from the right side of the field (same
++// speed profile, same settle time), joining the Version 1 path exactly from 2.3 s, so
++// the end framing is identical.
+ export const CAMERA_V2: CamKey[] = [
+-  { t: 0.0, pos: [27.0, 1.4, 15.0], target: [6.0, 0.3, -2.0], roll: -0.05 },
+-  { t: 2.3, pos: [0.42, 0.06, 11.6], target: [0.42, 0.0, 0.0], roll: 0.0 },
+-  { t: 12.0, pos: [0.28, -0.04, 10.15], target: [0.3, -0.06, 0.0], roll: 0.0 },
++  { t: 0.0, pos: [24.0, 1.2, 22.0], target: [5.0, 0.4, -1.5], roll: -0.04 },
++  { t: 0.6, pos: [21.0, 1.0, 20.5], target: [3.8, 0.3, -1.1], roll: -0.035 },
++  { t: 1.0, pos: [14.5, 0.7, 18.5], target: [1.4, 0.2, -0.4], roll: -0.02 },
++  { t: 1.4, pos: [7.0, 0.35, 15.0], target: [0.6, 0.08, -0.1], roll: -0.006 },
++  { t: 1.8, pos: [1.6, 0.05, 12.9], target: [0.22, 0.0, 0.0], roll: 0 },
++  ...CAMERA_V1.slice(6),
+ ];
+ 
+ export const TIMING = {
+-  settle: 2.3, // end of the fast move
++  settle: 2.3, // end of the fast move (hand-held drift fades in after this)
++  drift: 0.06, // hand-held drift amplitude after the settle (world units)
+   mainPulsePeriod: 3.4, // seconds per pulse of the main triangle
+   flickerRate: 2.2, // average small-triangle flicker events per second (per triangle ~0.35)
+ };

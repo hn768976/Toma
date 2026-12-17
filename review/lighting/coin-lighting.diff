@@ -1,0 +1,198 @@
+diff --git a/src/CoinWorld.ts b/src/CoinWorld.ts
+index ae8a838..32293a3 100644
+--- a/src/CoinWorld.ts
++++ b/src/CoinWorld.ts
+@@ -11,7 +11,9 @@ import {
+ } from "postprocessing";
+ import { staticFile } from "remotion";
+ import {
+-  AdditiveBlending,
++  CustomBlending,
++  OneFactor,
++  OneMinusSrcAlphaFactor,
+   BackSide,
+   BoxGeometry,
+   BufferGeometry,
+@@ -190,8 +192,9 @@ const slabSideMaterial = (p: Palette, shade: number) =>
+       ${FOG_GLSL}
+       void main() {
+         float y = clamp(-vWorld.y / uTh, 0.0, 1.0); // 0 at the top edge, 1 at the bottom
+-        vec3 c = uSide * mix(1.15, 0.35, pow(y, 0.7));
+-        c += uEdge * 0.25 * exp(-y * 10.0);
++        // glossy front face: a bright band just under the lit edge, darker towards the bottom
++        vec3 c = uSide * mix(1.35, 0.5, pow(y, 0.6));
++        c += uEdge * 0.35 * exp(-y * 7.0);
+         gl_FragColor = vec4(applyFog(c, vWorld), 1.0);
+       }`,
+   });
+@@ -202,7 +205,11 @@ const arrowMaterial = (p: Palette) =>
+   new ShaderMaterial({
+     transparent: true,
+     depthWrite: false,
+-    blending: AdditiveBlending,
++    // premultiplied "over": the arrow body occludes the coins behind it (solid, as in the
++    // reference) while the halo outside the silhouette (alpha 0) still adds light
++    blending: CustomBlending,
++    blendSrc: OneFactor,
++    blendDst: OneMinusSrcAlphaFactor,
+     side: DoubleSide,
+     uniforms: {
+       uCore: { value: lin(p.arrowCore, LOOK.arrowCoreHDR) },
+@@ -212,6 +219,7 @@ const arrowMaterial = (p: Palette) =>
+       uHaloWidth: { value: LOOK.arrowHaloWidth },
+       uAlpha: { value: 1 },
+       uPulse: { value: 1 },
++      uRimHDR: { value: LOOK.arrowRimHDR },
+     },
+     vertexShader: /* glsl */ `
+       varying vec2 vP;
+@@ -221,7 +229,7 @@ const arrowMaterial = (p: Palette) =>
+       }`,
+     fragmentShader: /* glsl */ `
+       uniform vec3 uCore, uShaft, uHalo;
+-      uniform float uHaloStrength, uHaloWidth, uAlpha, uPulse;
++      uniform float uHaloStrength, uHaloWidth, uAlpha, uPulse, uRimHDR;
+       varying vec2 vP;
+       // geometry (local): tip at y=0, head base at y=-0.82, head half-width 0.5,
+       // shaft half-width 0.17 from y=-0.82 to y=-2.6
+@@ -246,23 +254,25 @@ const arrowMaterial = (p: Palette) =>
+         float dHead = sdTri(vP);
+         float dShaft = sdBox(vP, vec2(0.0, -0.82 - shaftLen * 0.5 + 0.02), vec2(0.17, shaftLen * 0.5));
+         float d = min(dHead, dShaft);
+-        float aa = fwidth(d) * 1.2;
++        float aa = fwidth(d) * 1.0;
+         float fill = 1.0 - smoothstep(-aa, aa, d);
+-        // vertical fade of the shaft: solid under the head, gone at the bottom
+-        float fade = pow(smoothstep(-0.82 - shaftLen, -0.9, vP.y), 2.4);
+         float isHead = 1.0 - smoothstep(-0.02, 0.02, dHead);
+-        float headGrad = smoothstep(-0.9, -0.1, vP.y); // brighter toward the tip
+-        float rim = (1.0 - smoothstep(0.0, 0.06, abs(dHead))) * isHead;
+-        float inner = smoothstep(0.0, -0.12, dHead); // 0 at the head edge → 1 inside
+-        vec3 col = mix(uShaft * fade, uCore * (0.62 + 0.25 * headGrad) * mix(1.25, 0.85, inner), isHead);
+-        col += uCore * 0.5 * rim;
+-        vec3 c = col * fill;
+-        float halo = exp(-max(d, 0.0) / (uHaloWidth * 0.35)) * (1.0 - fill);
+-        float haloFade = mix(fade, 1.0, isHead > 0.5 ? 1.0 : smoothstep(-1.2, -0.4, vP.y));
++        // shaft: solid under the head, only the lowest part fades (it stays visible down to the coins)
++        float fade = mix(0.25, 1.0, smoothstep(-0.82 - shaftLen, -1.55, vP.y));
++        // body: light cyan at the tip of the head grading to saturated azure, then the shaft
++        float headGrad = smoothstep(-0.82, -0.05, vP.y);
++        vec3 headCol = mix(uShaft * 1.15, uCore, headGrad);
++        vec3 body = mix(uShaft * fade, headCol, isHead);
++        // neon edge: a thin hot rim just inside the silhouette (this is what blooms)
++        float rim = exp(-max(-d, 0.0) / 0.028) * fill;
++        vec3 c = body * fill + uCore * uRimHDR * rim * mix(fade * 0.45, 1.0, isHead);
++        // soft round halo outside the shape (bloom adds the wide part)
++        float halo = exp(-max(d, 0.0) / (uHaloWidth * 0.3)) * (1.0 - fill);
++        float haloFade = mix(fade, 1.0, isHead);
+         c += uHalo * halo * uHaloStrength * haloFade;
+         // fade to exactly zero before the quad's edges (no visible rectangle in dark areas)
+         float edge = smoothstep(1.4, 0.95, abs(vP.x)) * smoothstep(0.9, 0.45, vP.y) * smoothstep(-3.5, -3.05, vP.y);
+-        gl_FragColor = vec4(c * uAlpha * uPulse * edge, 1.0);
++        gl_FragColor = vec4(c * uAlpha * uPulse * edge, fill * uAlpha * edge * 0.92);
+       }`,
+   });
+ 
+@@ -466,7 +476,7 @@ export const makeCoinWorld = (palette: Palette): WorldFactory => async (renderer
+     vertexShader: `varying vec3 vWorld; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vWorld = wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp; }`,
+     fragmentShader: `uniform vec3 uC; varying vec3 vWorld; ${FOG_GLSL} void main(){ gl_FragColor = vec4(applyFog(uC, vWorld), 1.0); }`,
+   });
+-  const ew = 0.13;
++  const ew = 0.06;
+   const edgeFront = new Mesh(new BoxGeometry(sx, ew, ew), edgeMat);
+   edgeFront.position.set((SLAB.minX + SLAB.maxX) / 2, -ew / 2, SLAB.maxZ);
+   slab.add(edgeFront);
+@@ -477,7 +487,7 @@ export const makeCoinWorld = (palette: Palette): WorldFactory => async (renderer
+   edgeCorner.scale.set(1, 1, 1);
+   // right-front and corner edges carry a dimmer rim (the left-front edge is the bright one)
+   const edgeMatDim = edgeMat.clone();
+-  edgeMatDim.uniforms.uC.value = lin(palette.edgeLine, LOOK.edgeLineHDR * 0.45);
++  edgeMatDim.uniforms.uC.value = lin(palette.edgeLine, LOOK.edgeLineHDR * 0.3);
+   edgeRight.material = edgeMatDim;
+   edgeCorner.material = edgeMatDim;
+   slab.add(edgeRight);
+diff --git a/src/config.ts b/src/config.ts
+index cec7a78..c109354 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -100,25 +100,25 @@ export type Palette = {
+ // Version 1: the reference's cool single-hue blue.
+ export const PALETTE_V1: Palette = {
+   name: "blue",
+-  skyTop: "#020e1c",
+-  skyMid: "#0d2c62",
+-  skyHorizon: "#174a8c",
++  skyTop: "#000106",
++  skyMid: "#0a2558",
++  skyHorizon: "#154484",
+   horizonGlow: "#1450a0",
+-  slabTop: "#123f8c",
++  slabTop: "#16469a",
+   slabTopSheen: "#3f8ed8",
+   slabSide: "#124c9e",
+-  edgeLine: "#4fb6ff",
++  edgeLine: "#62d2ff",
+   coin: "#d3d9e3",
+   coinRoughness: 0.34,
+-  envKey: "#e6eef8",
+-  envFill: "#8fb4e8",
+-  envTop: "#dfe9f6",
+-  envSkyTop: "#141c2c",
+-  envSkyMid: "#5c6678",
+-  envSkyHorizon: "#9aa6ba",
+-  arrowCore: "#1f94ff",
+-  arrowShaft: "#0b5fe0",
+-  arrowHalo: "#1460f0",
++  envKey: "#eef5ff",
++  envFill: "#9cc8f4",
++  envTop: "#e4eefa",
++  envSkyTop: "#121c2e",
++  envSkyMid: "#4f74a6",
++  envSkyHorizon: "#9cc0e6",
++  arrowCore: "#6ad4ff",
++  arrowShaft: "#1f8ef5",
++  arrowHalo: "#1f7fff",
+ };
+ 
+ // Version 2: the one change. Violet and magenta instead of blue (silver coins kept).
+diff --git a/src/look.ts b/src/look.ts
+index 2002f8b..dc705d0 100644
+--- a/src/look.ts
++++ b/src/look.ts
+@@ -1,9 +1,9 @@
+ // Look settings shared by Version 1 and Version 2 (tuned in the LookDev stills).
+ export const LOOK = {
+-  exposure: 1.2, // linear multiplier before tone mapping
+-  toneMapping: "ACES_FILMIC" as const, // AGX desaturated the blues too much in look-dev
++  exposure: 1.0, // linear multiplier before tone mapping
++  toneMapping: "NEUTRAL" as const, // Khronos PBR Neutral: keeps the blues saturated (ACES turned the arrows milky, AgX greyed the blues)
+   // Lighting
+-  envIntensity: 1.0, // reflection environment strength on the coins
++  envIntensity: 1.7, // reflection environment strength on the coins
+   keyLight: 0.6, // HDR value of the soft key card behind/above (in the env map)
+   fillLight: 1.4,
+   topLight: 1.4, // overhead softbox seen in the coin faces
+@@ -16,15 +16,16 @@ export const LOOK = {
+     end: { horizonY: 0.26, midY: 0.66, topY: 1.02 },
+   },
+   // Atmosphere: the slab's far edge fades into the horizon colour
+-  fogDensity: 0.046,
++  fogDensity: 0.032,
+   horizonGlowStrength: 0.7,
+   // Glow (arrows): HDR multipliers > 1 are picked up by bloom
+-  arrowCoreHDR: 1.7,
+-  arrowShaftHDR: 1.2,
+-  arrowHaloStrength: 0.14, // soft halo baked into the arrow shader
+-  arrowHaloWidth: 0.9, // halo radius in arrow-widths
+-  edgeLineHDR: 1.5,
+-  bloom: { intensity: 0.45, threshold: 0.7, smoothing: 0.3, radius: 0.66, levels: 7 },
++  arrowCoreHDR: 1.0,
++  arrowShaftHDR: 1.0,
++  arrowHaloStrength: 0.3, // soft halo baked into the arrow shader
++  arrowHaloWidth: 0.6, // halo radius in arrow-widths
++  arrowRimHDR: 2.5, // hot neon rim just inside the arrow silhouette (this is what blooms)
++  edgeLineHDR: 4.0,
++  bloom: { intensity: 0.7, threshold: 0.8, smoothing: 0.3, radius: 0.7, levels: 7 },
+   // Contact shadows under each stack (0 = none, 1 = black)
+   contactShadow: 0.95,
+   // Slab reflection

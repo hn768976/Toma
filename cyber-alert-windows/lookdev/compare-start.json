@@ -1,0 +1,134 @@
+[
+ {
+  "measure": "lum_p1",
+  "ref": 0.067,
+  "mine": 0.1883,
+  "diff": 181.0
+ },
+ {
+  "measure": "lum_p5",
+  "ref": 0.0961,
+  "mine": 0.2133,
+  "diff": 122.0
+ },
+ {
+  "measure": "lum_p50",
+  "ref": 0.51,
+  "mine": 0.5363,
+  "diff": 5.2
+ },
+ {
+  "measure": "lum_p95",
+  "ref": 0.7984,
+  "mine": 0.7315,
+  "diff": -8.4
+ },
+ {
+  "measure": "lum_p99",
+  "ref": 0.9377,
+  "mine": 0.8891,
+  "diff": -5.2
+ },
+ {
+  "measure": "pct_above_90",
+  "ref": 1.496,
+  "mine": 0.007,
+  "diff": -99.5
+ },
+ {
+  "measure": "pct_below_5",
+  "ref": 0.0,
+  "mine": 0.0,
+  "diff": null
+ },
+ {
+  "measure": "mean_sat",
+  "ref": 0.5513,
+  "mine": 0.4985,
+  "diff": -9.6
+ },
+ {
+  "measure": "hue_shadows",
+  "ref": 220.68402099609375,
+  "mine": 215.3818817138672,
+  "diff": -5.3
+ },
+ {
+  "measure": "hue_mids",
+  "ref": 201.38247680664062,
+  "mine": 206.66128540039062,
+  "diff": 5.3
+ },
+ {
+  "measure": "hue_highs",
+  "ref": 212.5416259765625,
+  "mine": 221.06410217285156,
+  "diff": 8.5
+ },
+ {
+  "measure": "haze_contrast_top",
+  "ref": 0.6242,
+  "mine": 0.4851,
+  "diff": -22.3
+ },
+ {
+  "measure": "haze_contrast_mid",
+  "ref": 0.6766,
+  "mine": 0.5088,
+  "diff": -24.8
+ },
+ {
+  "measure": "haze_contrast_bottom",
+  "ref": 0.5278,
+  "mine": 0.5066,
+  "diff": -4.0
+ },
+ {
+  "measure": "haze_contrast_near",
+  "ref": 0.4553,
+  "mine": 0.449,
+  "diff": -1.4
+ },
+ {
+  "measure": "haze_contrast_far",
+  "ref": 0.6156,
+  "mine": 0.4838,
+  "diff": -21.4
+ },
+ {
+  "measure": "grain_std",
+  "ref": 0.00094,
+  "mine": 0.0024,
+  "diff": 155.3
+ },
+ {
+  "measure": "detail_laplacian_var",
+  "ref": 0.000735,
+  "mine": 0.000755,
+  "diff": 2.7
+ },
+ {
+  "measure": "vignette_corner_centre",
+  "ref": 0.9413,
+  "mine": 0.9837,
+  "diff": 4.5
+ },
+ {
+  "measure": "glow_r50_pct_w",
+  "ref": 10.245,
+  "mine": 0.668,
+  "diff": -93.5
+ },
+ {
+  "measure": "glow_r25_pct_w",
+  "ref": 12.806,
+  "mine": 0.78,
+  "diff": -93.9
+ },
+ {
+  "measure": "glow_r10_pct_w",
+  "ref": 18.151,
+  "mine": 0.891,
+  "diff": -95.1
+ }
+]

@@ -1,0 +1,23 @@
+// Version 2: the one change. Emerald and gold instead of blue.
+export const PALETTE_V2: Palette = {
+  name: "midnight-gold",
+  skyTop: "#03050b",
+  skyMid: "#0e1426",
+  skyHorizon: "#1d2742",
+  horizonGlow: "#2a3a66",
+  slabTop: "#161d30",
+  slabTopSheen: "#4a5878",
+  slabSide: "#1a2238",
+  edgeLine: "#ffc24a",
+  coin: "#f0c35c",
+  coinRoughness: 0.22,
+  envKey: "#b49a68",
+  envFill: "#ffd37a",
+  envTop: "#d4bf92",
+  envSkyTop: "#1a1408",
+  envSkyMid: "#5a4420",
+  envSkyHorizon: "#a8803c",
+  arrowCore: "#ffb83a",
+  arrowShaft: "#e88a10",
+  arrowHalo: "#ff9a1a",
+};

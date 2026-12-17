@@ -1,0 +1,249 @@
+--- /home/user/Toma/cyber-alert-windows/src/CyberWorld.ts	2026-12-17 17:22:53.176907724 +0000
++++ cyber-alert-windows/src/CyberWorld.ts	2026-12-17 17:47:13.559432838 +0000
+@@ -28,9 +28,13 @@
+   SRGBColorSpace,
+   Vector2,
+   Vector3,
++  Matrix4,
++  Euler,
+ } from "three";
+ import {
+   CamKey,
++  CAMERA_V1,
++  CAMERA_V2,
+   COLORS,
+   DURATION_IN_FRAMES,
+   FIELD,
+@@ -64,15 +68,16 @@
+     blendDst: OneMinusSrcAlphaFactor,
+     side: DoubleSide,
+     uniforms: {
+-      uColor: { value: lin(COLORS.alert, LOOK.alertHDR) },
++      uColor: { value: lin(COLORS.alertCore, LOOK.alertHDR) },
+       uHalo: { value: LOOK.alertHalo },
+       uHaloW: { value: LOOK.alertHaloWidth },
+       uIntensity: { value: 1 },
++      uUnder: { value: 1 },
+     },
+     vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+     fragmentShader: /* glsl */ `
+       uniform vec3 uColor;
+-      uniform float uHalo, uHaloW, uIntensity;
++      uniform float uHalo, uHaloW, uIntensity, uUnder;
+       varying vec2 vP; // triangle of side ~1 centred at the origin; quad is 2×2
+       float sdEqTri(vec2 p, float r) {
+         const float k = 1.7320508;
+@@ -89,8 +94,11 @@
+         float outline = abs(tri + 0.04) - 0.032;
+         float bar = sdBox(p - vec2(0.0, 0.02), vec2(0.032, 0.14)) - 0.012;
+         float dot = length(p - vec2(0.0, -0.2)) - 0.045;
+-        float under = sdBox(p - vec2(0.0, -0.36), vec2(0.4, 0.022)); // short underline bar
+-        float d = min(min(outline, under), min(bar, dot));
++        // separate underline with a clear gap below the base, a little wider than the triangle
++        // (small triangles only; the main one has none, as in the reference)
++        float under = sdBox(p - vec2(0.0, -0.45), vec2(0.52, 0.02));
++        float d = min(outline, min(bar, dot));
++        if (uUnder > 0.5) d = min(d, under);
+         float aa = fwidth(d) * 1.1;
+         float core = 1.0 - smoothstep(-aa, aa, d);
+         // round halo around the outline only (never a filled patch)
+@@ -98,7 +106,9 @@
+         vec3 c = uColor * (core + halo * uHalo * (1.0 - core));
+         float edge = smoothstep(1.0, 0.7, max(abs(p.x), abs(p.y))); // zero at the quad edges
+         float k = clamp(uIntensity, 0.0, 1.0);
+-        gl_FragColor = vec4(c * uIntensity * edge, core * k * 0.92);
++        // the halo also gets some coverage so it tints the cyan glass red instead of adding up to pink
++        float cover = clamp(core + halo * uHalo * 2.5 * (1.0 - core), 0.0, 1.0);
++        gl_FragColor = vec4(c * uIntensity * edge, cover * k * edge);
+       }`,
+   });
+ 
+@@ -192,6 +202,27 @@
+   const kinds: PanelKind[] = ["alert", "alert", "alert", "alert", "alert", "alert", "code", "code", "plain", "plain", "folder", "doc", "ai", "data", "codesheet"];
+   const pick = () => kinds[Math.floor(rnd() * kinds.length)];
+   const inRange = (r: [number, number]) => lerp(r[0], r[1], rnd());
++  // glass panels must never cut through each other: push a clashing panel back in depth
++  // (no extra random draws, so the seeded layout and textures stay the same)
++  const clashes = (c: { x: number; y: number; z: number; w: number; h: number; yaw: number }) =>
++    specs.some((o) => {
++      const depth = (Math.abs(Math.sin(c.yaw)) * c.w + Math.abs(Math.sin(o.yaw)) * o.w) / 2 + 0.35;
++      return Math.abs(c.x - o.x) < (c.w + o.w) / 2 && Math.abs(c.y - o.y) < (c.h + o.h) / 2 && Math.abs(c.z - o.z) < depth;
++    });
++  // keep every field panel clear of BOTH camera paths during the fast move (the old corridor
++  // test only knew the Version 1 axis, so the Version 2 arc flew straight through a window)
++  const pathPts = [CAMERA_V1, CAMERA_V2].flatMap((keys) => Array.from({ length: 61 }, (_, i) => cameraAt(keys, i * 0.05).pos));
++  const nearPath = (c: { x: number; y: number; z: number; w: number; h: number; yaw: number; pitch: number }) => {
++    const inv = new Matrix4().makeRotationFromEuler(new Euler(c.pitch, c.yaw, 0)).setPosition(c.x, c.y, c.z).invert();
++    return pathPts.some((p) => {
++      const q = p.clone().applyMatrix4(inv);
++      return Math.hypot(Math.max(0, Math.abs(q.x) - c.w / 2), Math.max(0, Math.abs(q.y) - c.h / 2), q.z) < FIELD.clearance;
++    });
++  };
++  const unclash = (c: { x: number; y: number; z: number; w: number; h: number; yaw: number; pitch: number }) => {
++    for (let k = 0; k < 12 && clashes(c); k++) c.z -= 0.6;
++    return c;
++  };
+   let guard = 0;
+   while (specs.length < 1 + HERO_NEIGHBOURS.length + FIELD.count && guard++ < 5000) {
+     const z = inRange(FIELD.z);
+@@ -204,7 +235,10 @@
+     // keep the whole panel off the Version 1 camera path (x ≈ 1, y ≈ 0.5) so the camera
+     // never passes through glass (that washes the whole frame out)
+     if (Math.abs(x - 1.0) < w / 2 + FIELD.corridor && Math.abs(y - 0.5) < h / 2 + FIELD.corridor * 0.8) continue;
+-    specs.push({ x, y, z, w, h, kind, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
++    const cand = unclash({ x, y, z, w, h, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
++    // move it up or down out of the way instead of re-rolling (keeps the seeded layout and textures)
++    for (let k = 0; k < 16 && nearPath(cand); k++) cand.y += cand.y >= 0.5 ? 0.4 : -0.4;
++    specs.push({ ...unclash(cand), kind });
+   }
+   let sideAdded = 0;
+   guard = 0;
+@@ -217,11 +251,16 @@
+     const z = inRange(FIELD.sideZ);
+     // stay outside the final framing (camera near z = 11, half-width ≈ 0.56 × distance) with a margin
+     if (x - w / 2 < (11.5 - z) * 0.62 + 3.0) continue;
+-    specs.push({ x, y: inRange(FIELD.y), z, w, h, kind, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
++    const cand = unclash({ x, y: inRange(FIELD.y), z, w, h, yaw: (rnd() - 0.5) * 0.7, pitch: (rnd() - 0.5) * 0.24 });
++    // move it up or down out of the way instead of re-rolling (keeps the seeded layout and textures)
++    for (let k = 0; k < 16 && nearPath(cand); k++) cand.y += cand.y >= 0.5 ? 0.4 : -0.4;
++    specs.push({ ...unclash(cand), kind });
+     sideAdded++;
+   }
+   for (let i = 0; i < FIELD.farCount; i++) {
+-    const kind = pick();
++    // no red alerts behind the hero: defocused they become stray pink blobs beside the AI tile
++    const picked = pick();
++    const kind: PanelKind = picked === "alert" ? "plain" : picked;
+     const w = inRange([3, 7]);
+     specs.push({
+       x: (rnd() < 0.5 ? -1 : 1) * lerp(9, 24, rnd()),
+@@ -253,6 +292,7 @@
+   const alertMats: { mat: ShaderMaterial; main: boolean; phase: number; rate: number; boost: number }[] = [];
+   const addAlert = (parent: Mesh, x: number, y: number, size: number, main: boolean, boost = 1) => {
+     const mat = alertMaterial();
++    mat.uniforms.uUnder.value = main ? 0 : 1;
+     const m = new Mesh(new PlaneGeometry(2, 2), mat);
+     m.scale.setScalar(size);
+     m.position.set(x, y, 0.03);
+@@ -270,8 +310,8 @@
+       map: tex,
+       color: new Color(1, 1, 1).multiplyScalar(isSheet ? LOOK.codeGain : LOOK.glassGain),
+       transparent: true,
+-      depthWrite: !isSheet,
+-      alphaTest: 0.01,
++      depthWrite: true, // code sheets too: without depth, DOF reads them as infinitely far and blurs them into blocks
++      alphaTest: isSheet ? 0.25 : 0.01,
+       side: DoubleSide,
+     });
+     const mesh = new Mesh(new PlaneGeometry(s.w, s.h), mat);
+@@ -283,7 +323,8 @@
+     } else if (s.kind === "alert") {
+       const th = Math.min(s.h * 0.1, s.w * 0.062);
+       const bodyH = s.h - th;
+-      addAlert(mesh, 0, -th / 2, Math.min(s.w, bodyH) * 0.42, false, unique && s.z > 20 ? LOOK.flybyAlertBoost : s.z > 10 || s.x > 9 ? LOOK.fieldAlertBoost : 1);
++      addAlert(mesh, 0, -th / 2, Math.min(s.w, bodyH) * 0.42, false, unique && s.z > 20 ? LOOK.flybyAlertBoost : s.z > 10 || (s.x > 9 && s.z > -5) ? LOOK.fieldAlertBoost : 1);
++      alertMats[alertMats.length - 1].mat.uniforms.uUnder.value = 0; // big field triangle: no underline
+       const smalls = Math.floor(rnd() * 5);
+       for (let k = 0; k < smalls; k++) {
+         addAlert(
+@@ -314,6 +355,10 @@
+   const tone = new ToneMappingEffect({ mode: ToneMappingMode[LOOK.toneMapping] });
+   renderer.toneMappingExposure = LOOK.exposure;
+   const grain = new GrainDitherEffect(LOOK.grain);
++  // focus on a plane (view depth), like a real lens, not on a sphere around the camera:
++  // with radial distance the hero's own corners and the code columns beside it fall out of focus
++  dof.cocMaterial.fragmentShader = dof.cocMaterial.fragmentShader.replace("#define getDistance(viewPosition) length(viewPosition)", "#define getDistance(viewPosition) (-viewPosition.z)");
++  dof.cocMaterial.needsUpdate = true;
+   composer.addPass(new EffectPass(camera, dof));
+   const vignette = LOOK.vignette > 0 ? [new VignetteEffect({ darkness: LOOK.vignette, offset: 0.3 })] : [];
+   composer.addPass(new EffectPass(camera, bloom, ...vignette, tone, grain));
+@@ -351,8 +396,9 @@
+         const cell = Math.floor(x);
+         const h = mulberry32(cell * 7919 + Math.floor(a.phase * 1000))();
+         const f = x - cell;
+-        const off = h < 0.35 ? Math.sin(Math.PI * clamp((f - 0.2) / 0.6)) : 0; // fade out and back in
+-        v = 1 - 0.92 * off;
++        // short blink (about 0.3-0.5 s) that goes fully off, never a long grey ghost outline
++        const off = h < 0.35 ? Math.sin(Math.PI * clamp((f - 0.45) / 0.12)) : 0;
++        v = 1 - off;
+       }
+       a.mat.uniforms.uIntensity.value = v * a.boost;
+     });
+@@ -374,7 +420,10 @@
+     accum.center = () => placeCamera(t);
+ 
+     // focus on the hero window
+-    dof.cocMaterial.focusDistance = c.pos.distanceTo(new Vector3(0, 0, 0)) * 0.98;
++    // view depth of the hero plane (z = 0) along the camera axis
++    const fwd = new Vector3();
++    camera.getWorldDirection(fwd);
++    dof.cocMaterial.focusDistance = new Vector3(0, 0, 0).sub(c.pos).dot(fwd);
+     dof.cocMaterial.focusRange = LOOK.dof.focusRange;
+ 
+     grain.setFrame(frame);
+--- /home/user/Toma/cyber-alert-windows/src/config.ts	2026-12-17 17:23:24.652350394 +0000
++++ cyber-alert-windows/src/config.ts	2026-12-17 17:43:51.316091720 +0000
+@@ -25,6 +25,7 @@
+   codeFar: [150, 205, 250] as [number, number, number],
+   icon: [245, 252, 255] as [number, number, number],
+   alert: "#ff3a5a",
++  alertCore: "#ff1430", // fed to the shader: ACES lifts G/B, so this lands on screen near #FF3A5A
+ };
+ 
+ // Hero window (the one the camera settles on), world units; centred at the origin, facing +z.
+@@ -48,19 +49,19 @@
+   { x: -5.05, y: 0.6, z: -0.6, w: 1.65, h: 1.75, kind: "folder" },
+   { x: 4.45, y: 2.25, z: -0.9, w: 1.65, h: 1.75, kind: "doc" },
+   { x: 4.6, y: -0.2, z: -0.4, w: 1.6, h: 1.7, kind: "ai" },
+-  { x: -3.7, y: -2.45, z: 1.1, w: 1.65, h: 1.65, kind: "data" },
++  { x: -3.35, y: -2.2, z: 2.0, w: 1.5, h: 1.5, kind: "data" }, // was z 1.1 (sharp, read as a folded corner on the hero): nearer = defocused as in the reference
+   // near, blurred (frame corners)
+   { x: -3.9, y: 2.75, z: 3.0, w: 3.6, h: 1.9, kind: "plain" },
+   { x: 3.9, y: -2.35, z: 3.4, w: 4.2, h: 2.2, kind: "plain" },
+   { x: -4.6, y: -1.75, z: 3.2, w: 2.6, h: 2.8, kind: "plain" },
+   // fly-by alert windows: pass close to the camera in the first second (big defocused red blooms)
+   { x: -2.3, y: -0.5, z: 24.0, w: 3.6, h: 2.4, kind: "alert", yaw: 0.25 },
+-  { x: 3.0, y: 1.7, z: 30.5, w: 3.4, h: 2.3, kind: "alert", yaw: -0.2 },
++  { x: 3.6, y: 2.1, z: 30.5, w: 3.4, h: 2.3, kind: "alert", yaw: -0.2 }, // was x 3.0, y 1.7: grazed the lens (0.45 units)
+   // mid-depth code columns in the dark gaps (close enough to the focus plane to stay readable as text)
+-  { x: -6.6, y: 0.9, z: -1.2, w: 4.2, h: 4.6, kind: "codesheet" },
+-  { x: 2.6, y: -3.3, z: -1.0, w: 4.6, h: 2.6, kind: "codesheet" },
+-  { x: 6.0, y: -0.6, z: -1.5, w: 3.6, h: 4.4, kind: "codesheet" },
+-  { x: 5.6, y: 3.3, z: -1.4, w: 4.0, h: 2.4, kind: "codesheet" },
++  { x: -7.9, y: 0.9, z: -1.2, w: 3.0, h: 4.6, kind: "codesheet" }, // was x -6.6, w 4.2: sat right behind the folder tile
++  { x: 2.6, y: -4.0, z: -1.0, w: 4.6, h: 2.6, kind: "codesheet" }, // was y -3.3: its top showed through the hero's bottom edge
++  { x: 7.1, y: -0.6, z: -1.5, w: 3.0, h: 4.4, kind: "codesheet" }, // was x 6.0, w 3.6: sat behind the AI tile
++  { x: 7.0, y: 3.6, z: -1.4, w: 3.2, h: 2.4, kind: "codesheet" }, // was x 5.6, y 3.3: sat behind the doc tile
+   { x: -2.6, y: 3.3, z: -1.6, w: 5.0, h: 1.6, kind: "codesheet" },
+ ];
+ 
+@@ -72,6 +73,7 @@
+   z: [13.8, 46] as [number, number], // starts behind the final camera position
+   width: [2.6, 6.0] as [number, number],
+   corridor: 0.4, // keep this clear around the Version 1 camera axis
++  clearance: 1.0, // min distance from either camera path to any field panel (world units)
+   farCount: 6, // panels behind the hero
+   // a side field right of the hero (outside the final framing) that the Version 2 arc sweeps through
+   sideCount: 42,
+--- /home/user/Toma/cyber-alert-windows/src/look.ts	2026-12-17 17:23:24.652754153 +0000
++++ cyber-alert-windows/src/look.ts	2026-12-17 17:43:51.324344580 +0000
+@@ -12,7 +12,7 @@
+   alertHaloWidth: 0.16, // halo falloff in triangle sizes
+   fieldAlertBoost: 2.4,
+   flybyAlertBoost: 6.0, // the two hand-placed fly-by alerts blow out into big pink blooms // fly-through alerts run hotter so they blow out when defocused
+-  codeGain: 2.2, // code text is emissive (blooms slightly)
++  codeGain: 1.5, // code text is emissive (blooms slightly)
+   // background
+   bgGlow: 0.12,
+   // depth of field
+--- /home/user/Toma/cyber-alert-windows/src/panelTextures.ts	2026-12-17 17:23:24.653000008 +0000
++++ cyber-alert-windows/src/panelTextures.ts	2026-12-17 17:43:51.319876680 +0000
+@@ -206,7 +206,7 @@
+     // floating code text, no panel (background layer)
+     const cols = 1 + Math.floor(rnd() * 2);
+     for (let c = 0; c < cols; c++) {
+-      drawCode(g, rnd, (c * W) / cols + W * 0.02, H * 0.02, W / cols - W * 0.04, H * 0.96, W * 0.024, COLORS.codeFar, 1.0);
++      drawCode(g, rnd, (c * W) / cols + W * 0.02, H * 0.02, W / cols - W * 0.04, H * 0.96, W * 0.017, COLORS.codeFar, 1.0);
+     }
+   } else if (kind === "folder" || kind === "doc" || kind === "ai" || kind === "data") {
+     glassBody(g, W, H, r * 2.4, 1.05);

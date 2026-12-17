@@ -1,0 +1,134 @@
+[
+ {
+  "measure": "lum_p1",
+  "ref": 0.1187,
+  "mine": 0.1813,
+  "diff": 52.7
+ },
+ {
+  "measure": "lum_p5",
+  "ref": 0.1523,
+  "mine": 0.1936,
+  "diff": 27.1
+ },
+ {
+  "measure": "lum_p50",
+  "ref": 0.4708,
+  "mine": 0.4785,
+  "diff": 1.6
+ },
+ {
+  "measure": "lum_p95",
+  "ref": 0.7161,
+  "mine": 0.6422,
+  "diff": -10.3
+ },
+ {
+  "measure": "lum_p99",
+  "ref": 0.8503,
+  "mine": 0.8654,
+  "diff": 1.8
+ },
+ {
+  "measure": "pct_above_90",
+  "ref": 0.239,
+  "mine": 0.647,
+  "diff": 170.7
+ },
+ {
+  "measure": "pct_below_5",
+  "ref": 0.0,
+  "mine": 0.0,
+  "diff": null
+ },
+ {
+  "measure": "mean_sat",
+  "ref": 0.6496,
+  "mine": 0.6407,
+  "diff": -1.4
+ },
+ {
+  "measure": "hue_shadows",
+  "ref": 211.35020446777344,
+  "mine": 213.54722595214844,
+  "diff": 2.2
+ },
+ {
+  "measure": "hue_mids",
+  "ref": 205.0002899169922,
+  "mine": 203.78558349609375,
+  "diff": -1.2
+ },
+ {
+  "measure": "hue_highs",
+  "ref": 198.48683166503906,
+  "mine": 203.65280151367188,
+  "diff": 5.2
+ },
+ {
+  "measure": "haze_contrast_top",
+  "ref": 0.5979,
+  "mine": 0.4987,
+  "diff": -16.6
+ },
+ {
+  "measure": "haze_contrast_mid",
+  "ref": 0.4293,
+  "mine": 0.4206,
+  "diff": -2.0
+ },
+ {
+  "measure": "haze_contrast_bottom",
+  "ref": 0.5453,
+  "mine": 0.406,
+  "diff": -25.5
+ },
+ {
+  "measure": "haze_contrast_near",
+  "ref": 0.3494,
+  "mine": 0.3581,
+  "diff": 2.5
+ },
+ {
+  "measure": "haze_contrast_far",
+  "ref": 0.6061,
+  "mine": 0.5027,
+  "diff": -17.1
+ },
+ {
+  "measure": "grain_std",
+  "ref": 0.00093,
+  "mine": 0.00238,
+  "diff": 155.9
+ },
+ {
+  "measure": "detail_laplacian_var",
+  "ref": 0.000906,
+  "mine": 0.002749,
+  "diff": 203.4
+ },
+ {
+  "measure": "vignette_corner_centre",
+  "ref": 1.3044,
+  "mine": 0.8215,
+  "diff": -37.0
+ },
+ {
+  "measure": "glow_r50_pct_w",
+  "ref": 1.114,
+  "mine": 3.007,
+  "diff": 169.9
+ },
+ {
+  "measure": "glow_r25_pct_w",
+  "ref": 5.791,
+  "mine": 3.341,
+  "diff": -42.3
+ },
+ {
+  "measure": "glow_r10_pct_w",
+  "ref": 8.463,
+  "mine": 6.347,
+  "diff": -25.0
+ }
+]

@@ -1,0 +1,295 @@
+diff -ru coin-orig/src/CoinWorld.ts coin-growth-arrows/src/CoinWorld.ts
+--- coin-orig/src/CoinWorld.ts	2026-12-17 17:10:31.000000000 +0000
++++ coin-growth-arrows/src/CoinWorld.ts	2026-12-17 17:45:59.642220022 +0000
+@@ -38,6 +38,7 @@
+   SRGBColorSpace,
+   Texture,
+   Vector3,
++  CatmullRomCurve3,
+   Group,
+   WebGLRenderTarget,
+ } from "three";
+@@ -266,55 +267,56 @@
+   });
+ 
+ // ---------- camera path ----------
+-const remap = (t: number) => {
+-  // keyframe-time warping: 0→0.6 s gentle, 0.6→2 s eased crane, 2→10 s slow orbit
+-  // that starts at zero speed (no jolt) and then runs at constant speed.
+-  const k = CAMERA_KEYS;
+-  for (let i = 0; i < k.length - 1; i++) {
+-    const a = k[i];
+-    const b = k[i + 1];
+-    if (t <= b.t || i === k.length - 2) {
+-      const u = clamp((t - a.t) / (b.t - a.t));
+-      let e: number;
+-      if (i === 0) e = u * u * 0.5 + u * 0.5 * u; // ease-in into the crane
+-      else if (i === 1) e = easeInOutCubic(u);
+-      else {
+-        // start at zero speed (no jolt after the crane), then ease out: most of the
+-        // orbit happens early and it slows towards the end, as in the reference
+-        const r = 0.18;
+-        const s0 = u < r ? (u * u) / (2 * r) / (1 - r / 2) : (u - r / 2) / (1 - r / 2);
+-        e = 1 - Math.pow(1 - s0, 1.6);
+-      }
+-      return { a, b, e };
+-    }
+-  }
+-  return { a: k[0], b: k[1], e: 0 };
+-};
+-
++// The reference camera never stops: one continuous, slightly decelerating orbit from
++// frame 0 to the end (measured, see review/composition-report.md). Keys are evenly
++// spaced in time and joined by a centripetal Catmull-Rom spline, so speed is smooth
++// through every key (no jolts) and fov can be keyed too.
++const camPosCurve = new CatmullRomCurve3(CAMERA_KEYS.map((k) => new Vector3(...k.pos)), false, "centripetal");
++const camTgtCurve = new CatmullRomCurve3(CAMERA_KEYS.map((k) => new Vector3(...k.target)), false, "centripetal");
+ export const cameraAt = (t: number) => {
+-  const { a, b, e } = remap(t);
+-  const pos = new Vector3(...a.pos).lerp(new Vector3(...b.pos), e);
+-  const target = new Vector3(...a.target).lerp(new Vector3(...b.target), e);
+-  const fov = lerp(a.fov, b.fov, e);
++  const k = CAMERA_KEYS;
++  const last = k.length - 1;
++  // map time to the curve parameter piecewise, so keys need not be evenly spaced
++  let i = 0;
++  while (i < last - 1 && t > k[i + 1].t) i++;
++  const u = clamp((t - k[i].t) / (k[i + 1].t - k[i].t));
++  const s = (i + u) / last;
++  const pos = camPosCurve.getPoint(s);
++  const target = camTgtCurve.getPoint(s);
++  const fov = lerp(k[i].fov, k[i + 1].fov, u);
+   return { pos, target, fov };
+ };
+ 
+ // ---------- coin timing ----------
++// Growth follows the reference: every stack grows at once with an ease-in-out, the
++// short ones finishing a little earlier, the centre stack last (~2.5 s).
++const MAX_COUNT = Math.max(...STACKS.map((s) => s.count));
++const stackStart = (order: number) => TIMING.growStart + order * TIMING.stackStagger;
++const stackDur = (count: number) => (TIMING.growEnd - TIMING.growStart) * (0.55 + 0.45 * (count / MAX_COUNT));
++const invSmooth = (f: number) => 0.5 - Math.sin(Math.asin(1 - 2 * f) / 3);
++// time at which coin k (k >= 1) of a stack has landed
++const coinLandT = (st: { count: number; order: number }, k: number) =>
++  stackStart(st.order) + stackDur(st.count) * invSmooth(k / Math.max(1, st.count - 1));
++// height of a stack's top (world units) at time t, following its coins as they land
++const stackTopAt = (st: { count: number; order: number }, t: number) => {
++  const u = clamp((t - stackStart(st.order)) / stackDur(st.count));
++  const f = u * u * (3 - 2 * u);
++  return (1 + f * (st.count - 1)) * COIN.thickness;
++};
++
+ type CoinInst = { x: number; z: number; y: number; landT: number; rot: number; tilt: number; stack: number };
+ 
+ const buildCoins = (): CoinInst[] => {
+   const rnd = mulberry32(COIN.seed);
+   const coins: CoinInst[] = [];
+   const stacks = [...STACKS].sort((a, b) => a.order - b.order);
+-  const growDur = TIMING.growEnd - TIMING.growStart;
+   stacks.forEach((s, si) => {
+-    // stacks start staggered so the last coin of the last stack lands at growEnd
+-    const lastLocal = (s.count - 2) * TIMING.coinInterval + TIMING.coinDrop;
+-    const start = TIMING.growStart + (si / Math.max(1, stacks.length - 1)) * Math.max(0, growDur - lastLocal);
++    // all stacks grow at the same time (as in the reference), each coin landing on top
++    // at a constant rate, so the tallest (centre) stack finishes last
+     for (let k = 0; k < s.count; k++) {
+       const jx = (rnd() - 0.5) * 2 * COIN.jitter;
+       const jz = (rnd() - 0.5) * 2 * COIN.jitter;
+-      const landT = k === 0 ? -1 : start + (k - 1) * TIMING.coinInterval + TIMING.coinDrop;
++      const landT = k === 0 ? -1 : coinLandT(s, k);
+       coins.push({
+         x: s.x * SPREAD + (k === 0 ? 0 : jx),
+         z: s.z * SPREAD + (k === 0 ? 0 : jz),
+@@ -531,7 +533,9 @@
+     const mesh = new Mesh(arrowGeom, mat);
+     mesh.renderOrder = 10;
+     scene.add(mesh);
+-    return { cfg: a, mesh, mat };
++    // the stack this arrow belongs to: the nearest one
++    const stack = [...STACKS].sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0];
++    return { cfg: a, mesh, mat, stack };
+   });
+ 
+   // planar reflection target for the slab top
+@@ -613,7 +617,7 @@
+         else if (u < 1) {
+           const fall = 1 - easeOutCubic(u * 1.15);
+           const bounce = u > 0.82 ? Math.sin(((u - 0.82) / 0.18) * Math.PI) * 0.06 : 0;
+-          y = c.y + Math.max(0, fall) * 1.4 + bounce;
++          y = c.y + Math.max(0, fall) * TIMING.dropHeight + bounce;
+         }
+       }
+       dummy.position.set(c.x, y, c.z);
+@@ -630,16 +634,19 @@
+     const sorted = [...arrows].sort((a, b) => a.cfg.order - b.cfg.order);
+     sorted.forEach((a, idx) => {
+       const start = TIMING.arrowsStart + idx * TIMING.arrowStagger;
+-      const p = easeOutCubic((t - start) / TIMING.arrowRise);
+-      const appear = clamp((t - start) / (TIMING.arrowRise * 0.45));
+-      const s = a.cfg.scale;
+-      const tipY = lerp(a.cfg.tip - 2.6 * s, a.cfg.tip, p);
++      const appear = clamp((t - start) / TIMING.arrowRise);
++      const fadeIn = clamp((t - start) / (TIMING.arrowRise * 0.4));
++      const grow = appear * appear * (3 - 2 * appear);
++      const s = a.cfg.scale * lerp(0.35, 1, grow);
++      // the arrow rides on top of its stack while the stack grows
++      const st = a.stack;
++      const tipY = stackTopAt(st, t) + (a.cfg.tip - st.count * COIN.thickness) * (s / a.cfg.scale);
+       a.mesh.position.set(a.cfg.x * SPREAD, tipY, a.cfg.z * SPREAD);
+       a.mesh.scale.setScalar(s);
+       // billboard around the vertical axis so arrows always read flat to the camera
+       a.mesh.rotation.set(0, Math.atan2(camera.position.x - a.cfg.x * SPREAD, camera.position.z - a.cfg.z * SPREAD), 0);
+       a.mesh.visible = appear > 0;
+-      a.mat.uniforms.uAlpha.value = appear;
++      a.mat.uniforms.uAlpha.value = fadeIn;
+       const ph = (t - start - TIMING.arrowRise) / TIMING.pulsePeriod;
+       a.mat.uniforms.uPulse.value = 1 + (t > start + TIMING.arrowRise ? 0.1 * Math.sin(ph * Math.PI * 2 + idx * 0.9) : 0);
+     });
+diff -ru coin-orig/src/config.ts coin-growth-arrows/src/config.ts
+--- coin-orig/src/config.ts	2026-12-17 17:38:43.000000000 +0000
++++ coin-growth-arrows/src/config.ts	2026-12-17 17:45:59.642729954 +0000
+@@ -9,13 +9,14 @@
+ // Beats in seconds (measured from the reference, see analysis/ANALYSIS.md).
+ // The add-on brief's slower timing would be: growStart 1.5, growEnd 4.0, arrowsStart 2.5.
+ export const TIMING = {
+-  growStart: 0.6, // first stacked coin starts to drop
+-  growEnd: 2.0, // last coin has landed
+-  coinInterval: 0.058, // seconds between coins in one stack
+-  coinDrop: 0.22, // fall + settle time of a single coin
+-  arrowsStart: 1.15, // first arrow starts to rise
+-  arrowRise: 0.75, // rise time of one arrow
+-  arrowStagger: 0.08,
++  growStart: 0.55, // all stacks start growing together (first new coins land ~0.6 s)
++  growEnd: 2.5, // the tallest (centre) stack lands its last coin; shorter stacks finish earlier
++  stackStagger: 0.02, // tiny offset between stacks (by `order`) so they don't tick in lockstep
++  coinDrop: 0.12, // fall + settle time of a single coin
++  dropHeight: 0.3, // world units a coin falls onto its stack (short: the stacks "grow", nothing hovers)
++  arrowsStart: 1.1, // first arrow appears (reference 1.1-1.2 s), riding on top of its growing stack
++  arrowRise: 0.9, // fade + scale-in time of one arrow (starts at 35 % size, low on its stack)
++  arrowStagger: 0.05,
+   pulsePeriod: 2.4, // seconds per gentle arrow pulse
+ };
+ 
+@@ -29,15 +30,15 @@
+ 
+ export const STACKS: { x: number; z: number; count: number; order: number }[] = [
+   // back row: a staircase up to the centre peak
+-  { x: 0.1, z: -2.3, count: 23, order: 0 },
++  { x: 0.1, z: -2.3, count: 26, order: 0 },
+   { x: -2.25, z: -1.6, count: 14, order: 2 },
+-  { x: 2.3, z: -1.7, count: 14, order: 1 },
+-  { x: 4.4, z: -1.0, count: 11, order: 3 },
++  { x: 2.3, z: -1.7, count: 15, order: 1 },
++  { x: 4.4, z: -1.0, count: 14, order: 3 },
+   // middle row
+   { x: -0.95, z: 0.15, count: 11, order: 4 },
+   { x: 1.35, z: 0.15, count: 8, order: 5 },
+-  { x: -3.45, z: 0.5, count: 6, order: 6 },
+-  { x: 5.9, z: 0.5, count: 7, order: 7 },
++  { x: -3.9, z: 0.0, count: 7, order: 6 },
++  { x: 5.9, z: 0.5, count: 9, order: 7 },
+   // uneven front row with low piles
+   { x: -5.3, z: 1.5, count: 5, order: 8 },
+   { x: -2.6, z: 2.3, count: 2, order: 9 },
+@@ -48,12 +49,12 @@
+ 
+ // Arrows: base position (x, z), height of the tip when fully risen, size, rise order.
+ export const ARROWS: { x: number; z: number; tip: number; scale: number; order: number }[] = [
+-  { x: 0.1, z: -2.6, tip: 6.5, scale: 1.38, order: 0 },
+-  { x: -2.25, z: -1.9, tip: 4.3, scale: 1.26, order: 1 },
+-  { x: 3.1, z: -1.9, tip: 4.5, scale: 1.26, order: 2 },
+-  { x: -5.0, z: 0.9, tip: 2.85, scale: 1.2, order: 3 },
+-  { x: 5.75, z: 0.0, tip: 3.25, scale: 1.16, order: 4 },
+-  { x: 1.05, z: 1.3, tip: 2.5, scale: 1.08, order: 5 },
++  { x: 0.15, z: -2.6, tip: 7.0, scale: 1.38, order: 0 },
++  { x: -2.6, z: -1.9, tip: 4.75, scale: 1.26, order: 1 },
++  { x: 3.6, z: -1.9, tip: 5.0, scale: 1.26, order: 2 },
++  { x: -5.9, z: 0.9, tip: 3.0, scale: 1.2, order: 3 },
++  { x: 6.0, z: 0.0, tip: 3.55, scale: 1.16, order: 4 },
++  { x: 0.65, z: 1.3, tip: 2.9, scale: 1.08, order: 5 },
+ ];
+ 
+ // Platform slab, built in its own local space (near corner at maxX/maxZ), then turned
+@@ -62,16 +63,17 @@
+   minX: -90, maxX: 0, minZ: -24, maxZ: 0,
+   thickness: 3.2,
+   yaw: -Math.PI / 4,
+-  corner: [0.8, 7.6] as [number, number],
++  corner: [-1.1, 10.5] as [number, number],
+ };
+ 
+ // Camera keyframes (seconds). Position and look-at target in world units.
+ // 0–2 s: crane up and pull back from a grazing view; 2–10 s: slow orbit to the right.
+ export const CAMERA_KEYS: { t: number; pos: [number, number, number]; target: [number, number, number]; fov: number }[] = [
+-  { t: 0.0, pos: [-3.2, 1.55, 17.8], target: [0.4, 3.6, -0.6], fov: 34 },
+-  { t: 0.6, pos: [-3.0, 1.7, 18.0], target: [0.4, 3.6, -0.6], fov: 34 },
+-  { t: 2.0, pos: [-2.6, 2.45, 19.4], target: [0.4, 3.35, -0.6], fov: 34 },
+-  { t: 10.0, pos: [3.9, 2.7, 18.6], target: [0.4, 3.35, -0.6], fov: 34 },
++  { t: 0.0, pos: [-7.75, 1.88, 25.4], target: [0.8, 3.79, -0.6], fov: 24 },
++  { t: 2.5, pos: [-5.68, 2.39, 25.97], target: [0.59, 3.56, -0.79], fov: 24 },
++  { t: 5.0, pos: [-3.69, 2.78, 26.69], target: [0.4, 3.39, -0.91], fov: 24 },
++  { t: 7.5, pos: [-1.78, 3.07, 27.53], target: [0.18, 3.26, -0.98], fov: 24 },
++  { t: 10.0, pos: [0.05, 3.25, 28.51], target: [-0.09, 3.18, -1.0], fov: 24 },
+ ];
+ 
+ export type Palette = {
+@@ -121,26 +123,26 @@
+   arrowHalo: "#1460f0",
+ };
+ 
+-// Version 2: the one change. Violet and magenta instead of blue (silver coins kept).
++// Version 2: the one change. Emerald and gold instead of blue.
+ export const PALETTE_V2: Palette = {
+-  name: "violet-magenta",
+-  skyTop: "#07020f",
+-  skyMid: "#200a42",
+-  skyHorizon: "#3e1878",
+-  horizonGlow: "#8226b8",
+-  slabTop: "#2a0f5a",
+-  slabTopSheen: "#9a5ae0",
+-  slabSide: "#381478",
+-  edgeLine: "#ff4ad0",
+-  coin: "#dcdce4",
+-  coinRoughness: 0.3,
+-  envKey: "#eee8f6",
+-  envFill: "#b8a6e4",
+-  envTop: "#e6def2",
+-  envSkyTop: "#160c24",
+-  envSkyMid: "#5a5470",
+-  envSkyHorizon: "#a8a2bc",
+-  arrowCore: "#ff1ea0",
+-  arrowShaft: "#d00a7c",
+-  arrowHalo: "#ff1690",
++  name: "emerald-gold",
++  skyTop: "#01140a",
++  skyMid: "#063d22",
++  skyHorizon: "#0a7a45",
++  horizonGlow: "#18a35c",
++  slabTop: "#085a34",
++  slabTopSheen: "#2fb06a",
++  slabSide: "#0b7a44",
++  edgeLine: "#2fbf5a",
++  coin: "#f0c35c",
++  coinRoughness: 0.2,
++  envKey: "#b49a68",
++  envFill: "#ffd37a",
++  envTop: "#d4bf92",
++  envSkyTop: "#2a1c08",
++  envSkyMid: "#6a4c1c",
++  envSkyHorizon: "#a8803c",
++  arrowCore: "#14d45c",
++  arrowShaft: "#0a9444",
++  arrowHalo: "#14a84c",
+ };
+diff -ru coin-orig/src/look.ts coin-growth-arrows/src/look.ts
+--- coin-orig/src/look.ts	2026-12-17 17:26:28.000000000 +0000
++++ coin-growth-arrows/src/look.ts	2026-12-17 17:41:01.561923048 +0000
+@@ -16,7 +16,7 @@
+     end: { horizonY: 0.26, midY: 0.66, topY: 1.02 },
+   },
+   // Atmosphere: the slab's far edge fades into the horizon colour
+-  fogDensity: 0.046,
++  fogDensity: 0.032,
+   horizonGlowStrength: 0.7,
+   // Glow (arrows): HDR multipliers > 1 are picked up by bloom
+   arrowCoreHDR: 1.7,

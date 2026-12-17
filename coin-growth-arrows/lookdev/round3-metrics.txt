@@ -1,0 +1,69 @@
+== start (frame 15, 0.5s)
+lum_p1                              0     0.0014          
+lum_p5                              0     0.0051          
+lum_p50                        0.0972     0.1324    +36.2%
+lum_p95                        0.4005     0.4229     +5.6%
+lum_p99                        0.6555      0.728    +11.1%
+pct_above_90                     0.01      0.005    -50.0%
+pct_below_5                     36.43      32.15    -11.8%
+mean_sat                       0.7791     0.9673    +24.2%
+hue_shadows                       229      232.7     +3.7°
+hue_mids                        218.3      221.1     +2.8°
+hue_highs                       215.5      214.1     -1.4°
+haze_contrast_top               0.041     0.0498    +21.5%
+haze_contrast_mid              0.1261     0.1525    +20.9%
+haze_contrast_bottom           0.3828      0.508    +32.7%
+haze_contrast_near             0.4186     0.5643    +34.8%
+haze_contrast_far              0.0169     0.0172     +1.8%
+grain_std                           0      5e-05          
+detail_laplacian_var         0.001783   0.001661     -6.8%
+vignette_corner_centre          1.522     0.4717    -69.0%
+glow_r50_pct_w                  1.002      1.782    +77.8%
+glow_r25_pct_w                  7.684      8.129     +5.8%
+glow_r10_pct_w                  14.59      13.14     -9.9%
+== mid (frame 120, 4.0s)
+lum_p1                              0     0.0014          
+lum_p5                         0.0051     0.0051     +0.0%
+lum_p50                          0.17     0.1464    -13.9%
+lum_p95                        0.5938     0.5492     -7.5%
+lum_p99                        0.7815      0.773     -1.1%
+pct_above_90                    0.077      0.028    -63.6%
+pct_below_5                     21.58      27.26    +26.3%
+mean_sat                       0.8755     0.9078     +3.7%
+hue_shadows                     224.7      231.5     +6.7°
+hue_mids                        216.6      220.3     +3.7°
+hue_highs                         213      213.5     +0.6°
+haze_contrast_top              0.0874      0.079     -9.6%
+haze_contrast_mid              0.5529     0.5405     -2.2%
+haze_contrast_bottom           0.4623      0.521    +12.7%
+haze_contrast_near             0.4553     0.5426    +19.2%
+haze_contrast_far              0.0587     0.0332    -43.4%
+grain_std                     0.00067      5e-05    -92.5%
+detail_laplacian_var         0.006934   0.004697    -32.3%
+vignette_corner_centre         0.3291     0.2134    -35.2%
+glow_r50_pct_w                  2.004       0.78    -61.1%
+glow_r25_pct_w                  2.339      1.336    -42.9%
+glow_r10_pct_w                  4.009      11.14   +177.8%
+== end (frame 297, 9.9s)
+lum_p1                         0.0332     0.0056    -83.1%
+lum_p5                         0.0447     0.0144    -67.8%
+lum_p50                        0.2096     0.1796    -14.3%
+lum_p95                        0.5524     0.5373     -2.7%
+lum_p99                        0.7425     0.7638     +2.9%
+pct_above_90                    0.034      0.023    -32.4%
+pct_below_5                     6.942      13.96   +101.1%
+mean_sat                       0.9111     0.9046     -0.7%
+hue_shadows                     219.3      226.6     +7.3°
+hue_mids                          216        218     +2.0°
+hue_highs                         212      212.2     +0.2°
+haze_contrast_top              0.1104     0.1402    +27.0%
+haze_contrast_mid              0.4669     0.4946     +5.9%
+haze_contrast_bottom           0.4063     0.4849    +19.3%
+haze_contrast_near             0.4632     0.4697     +1.4%
+haze_contrast_far               0.075     0.1032    +37.6%
+grain_std                     0.00095    0.00071    -25.3%
+detail_laplacian_var         0.005258   0.004448    -15.4%
+vignette_corner_centre         0.2873     0.2267    -21.1%
+glow_r50_pct_w                   1.67      2.004    +20.0%
+glow_r25_pct_w                  2.004      6.125   +205.6%
+glow_r10_pct_w                   2.45      15.59   +536.3%

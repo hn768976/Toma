@@ -1,0 +1,5 @@
+# reference clips (stock, watermarked) and scratch renders
+refs/
+work/
+node_modules/
+**/out/

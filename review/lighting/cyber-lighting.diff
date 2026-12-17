@@ -1,0 +1,207 @@
+diff --git a/src/CyberWorld.ts b/src/CyberWorld.ts
+index 08f806d..259abac 100644
+--- a/src/CyberWorld.ts
++++ b/src/CyberWorld.ts
+@@ -49,6 +49,7 @@ import {
+ } from "./config";
+ import { AccumRenderPass } from "./engine/AccumRenderPass";
+ import { GrainDitherEffect } from "./engine/GrainDitherEffect";
++import { HuePreservingToneEffect } from "./engine/HuePreservingToneEffect";
+ import { clamp, lerp, mulberry32 } from "./engine/random";
+ import type { World, WorldFactory } from "./engine/ThreeStage";
+ import { LOOK } from "./look";
+@@ -91,7 +92,7 @@ const alertMaterial = () =>
+       void main() {
+         vec2 p = vP;
+         float tri = sdEqTri(p - vec2(0.0, -0.04), 0.46) - 0.04; // rounded corners
+-        float outline = abs(tri + 0.04) - 0.032;
++        float outline = abs(tri + 0.04) - 0.026;
+         float bar = sdBox(p - vec2(0.0, 0.02), vec2(0.032, 0.14)) - 0.012;
+         float dot = length(p - vec2(0.0, -0.2)) - 0.045;
+         // separate underline with a clear gap below the base, a little wider than the triangle
+@@ -306,14 +307,31 @@ export const makeCyberWorld = (cameraKeys: CamKey[]): WorldFactory => async (ren
+     const tex = unique ? makePanelTexture(s.kind, aspect, rnd, aniso) : poolTex(s.kind, s.kind === "codesheet" ? 1.3 : aspect > 1.2 ? 1.52 : 0.95);
+     if (unique) textures.push(tex);
+     const isSheet = s.kind === "codesheet";
++    const isTile = s.kind === "folder" || s.kind === "doc" || s.kind === "ai" || s.kind === "data";
+     const mat = new MeshBasicMaterial({
+       map: tex,
+-      color: new Color(1, 1, 1).multiplyScalar(isSheet ? LOOK.codeGain : LOOK.glassGain),
++      color: new Color(1, 1, 1).multiplyScalar(isSheet ? LOOK.codeGain : isTile ? LOOK.glassGain * LOOK.tileGain : LOOK.glassGain),
+       transparent: true,
+       depthWrite: true, // code sheets too: without depth, DOF reads them as infinitely far and blurs them into blocks
+       alphaTest: isSheet ? 0.25 : 0.01,
+       side: DoubleSide,
+     });
++    if (!isSheet) {
++      // the brightest cyan texels (panel rims) go above 1.0 so the bloom gives the glass its
++      // soft bright edges; white icons, title bars and the glass body stay below the threshold
++      mat.onBeforeCompile = (sh) => {
++        sh.uniforms.uHot = { value: LOOK.rimHDR };
++        sh.fragmentShader = sh.fragmentShader
++          .replace("void main() {", "uniform float uHot;\nvoid main() {")
++          .replace(
++            "#include <map_fragment>",
++            `#include <map_fragment>
++            float hotL = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
++            float hot = smoothstep(0.55, 0.8, hotL) * (1.0 - smoothstep(0.45, 0.75, diffuseColor.r));
++            diffuseColor.rgb *= 1.0 + (uHot - 1.0) * hot;`,
++          );
++      };
++    }
+     const mesh = new Mesh(new PlaneGeometry(s.w, s.h), mat);
+     mesh.position.set(s.x, s.y, s.z);
+     mesh.rotation.set(s.pitch, s.yaw, 0);
+@@ -352,7 +370,10 @@ export const makeCyberWorld = (cameraKeys: CamKey[]): WorldFactory => async (ren
+     radius: LOOK.bloom.radius,
+     levels: LOOK.bloom.levels,
+   });
+-  const tone = new ToneMappingEffect({ mode: ToneMappingMode[LOOK.toneMapping] });
++  const tone =
++    LOOK.toneMapping === "HUE_PRESERVING"
++      ? new HuePreservingToneEffect({ exposure: LOOK.exposure, ...LOOK.tone })
++      : new ToneMappingEffect({ mode: ToneMappingMode[LOOK.toneMapping] });
+   renderer.toneMappingExposure = LOOK.exposure;
+   const grain = new GrainDitherEffect(LOOK.grain);
+   // focus on a plane (view depth), like a real lens, not on a sphere around the camera:
+diff --git a/src/config.ts b/src/config.ts
+index 5add896..2749a76 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -10,22 +10,22 @@ export const SEED = 1337; // change to reshuffle the fly-through field and the c
+ 
+ // Colours (sRGB hex)
+ export const COLORS = {
+-  bgTop: "#08183a",
+-  bgBottom: "#0e2c58",
+-  bgDeep: "#050f24",
+-  glass: [48, 168, 222] as [number, number, number], // frosted cyan glass body (rgb)
+-  glassLight: [98, 206, 246] as [number, number, number],
++  bgTop: "#08203d",
++  bgBottom: "#0c355b",
++  bgDeep: "#061a31",
++  glass: [22, 140, 202] as [number, number, number], // frosted cyan glass body (rgb)
++  glassLight: [64, 196, 246] as [number, number, number],
+   rim: [140, 236, 255] as [number, number, number],
+-  titleBar: [176, 184, 200] as [number, number, number],
++  titleBar: [160, 168, 186] as [number, number, number],
+   addressBar: [148, 152, 164] as [number, number, number],
+   dotRed: "#d92d4d",
+   dotAmber: "#f2af40",
+   dotGreen: "#32d692",
+-  code: [190, 230, 255] as [number, number, number],
+-  codeFar: [150, 205, 250] as [number, number, number],
++  code: [110, 200, 255] as [number, number, number],
++  codeFar: [70, 170, 255] as [number, number, number],
+   icon: [245, 252, 255] as [number, number, number],
+   alert: "#ff3a5a",
+-  alertCore: "#ff1430", // fed to the shader: ACES lifts G/B, so this lands on screen near #FF3A5A
++  alertCore: "#ff3a44", // brief #FF3A5A nudged warmer to match the reference strokes (~255,71,62); the hue-preserving curve shows it as-is
+ };
+ 
+ // Hero window (the one the camera settles on), world units; centred at the origin, facing +z.
+diff --git a/src/engine/HuePreservingToneEffect.ts b/src/engine/HuePreservingToneEffect.ts
+new file mode 100644
+index 0000000..e9c1d9a
+--- /dev/null
++++ b/src/engine/HuePreservingToneEffect.ts
+@@ -0,0 +1,42 @@
++import { BlendFunction, Effect } from "postprocessing";
++import { Uniform } from "three";
++
++// Hue-preserving tone curve. A filmic curve (ACES, AgX) or Khronos Neutral pulls every
++// bright saturated colour towards white, so a 5× emissive red shows as pink and the cyan
++// glass shifts to teal. Here the curve is applied to the brightest channel only and the
++// colour is scaled with it, so hue and saturation survive: a hot red stays red, and its
++// HDR energy still feeds the bloom (which runs before this pass). A small, late roll-off
++// to white keeps the very hottest pixels (glass rims, bloom cores) from looking flat.
++const fragmentShader = /* glsl */ `
++uniform float uExposure;
++uniform float uKnee;   // linear value where the shoulder starts (below it: identity)
++uniform float uWhite;  // 0..1, how far the hottest pixels drift towards white
++uniform float uWhiteStart;
++uniform float uWhiteEnd;
++
++void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
++  vec3 c = max(inputColor.rgb * uExposure, 0.0);
++  float m = max(max(c.r, c.g), c.b);
++  float k = uKnee;
++  // shoulder: identity up to k, then an exponential approach to 1.0
++  float t = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));
++  vec3 h = c * (t / max(m, 1e-6));
++  float w = uWhite * smoothstep(uWhiteStart, uWhiteEnd, m);
++  outputColor = vec4(mix(h, vec3(t), w), inputColor.a);
++}
++`;
++
++export class HuePreservingToneEffect extends Effect {
++  constructor({ exposure = 1, knee = 0.6, white = 0.25, whiteStart = 1.5, whiteEnd = 8.0 } = {}) {
++    super("HuePreservingToneEffect", fragmentShader, {
++      blendFunction: BlendFunction.SRC,
++      uniforms: new Map<string, Uniform>([
++        ["uExposure", new Uniform(exposure)],
++        ["uKnee", new Uniform(knee)],
++        ["uWhite", new Uniform(white)],
++        ["uWhiteStart", new Uniform(whiteStart)],
++        ["uWhiteEnd", new Uniform(whiteEnd)],
++      ]),
++    });
++  }
++}
+diff --git a/src/look.ts b/src/look.ts
+index ff8a0e3..118c2fc 100644
+--- a/src/look.ts
++++ b/src/look.ts
+@@ -1,24 +1,26 @@
+ // Look settings shared by Version 1 and Version 2 (tuned in the LookDev stills).
+ export const LOOK = {
+-  exposure: 0.88,
+-  toneMapping: "ACES_FILMIC" as const,
++  exposure: 1.08,
++  toneMapping: "HUE_PRESERVING" as "HUE_PRESERVING" | "ACES_FILMIC" | "NEUTRAL" | "AGX",
++  tone: { knee: 0.6, white: 0.7, whiteStart: 4.0, whiteEnd: 20.0 }, // hue-preserving curve (see engine/HuePreservingToneEffect.ts)
+   // glass
+-  glassAlpha: 0.5, // body opacity (0–1)
+-  glassGain: 1.15, // brightness multiplier of the glass colour
+-  rimHDR: 1.6, // bright rim around each panel (slightly above white → soft bloom)
++  glassAlpha: 0.55, // body opacity (0–1)
++  glassGain: 1.0, // brightness multiplier of the glass colour
++  tileGain: 1.2, // icon tiles read brighter than the windows
++  rimHDR: 1.8, // HDR boost of the bright cyan rim texels (> bloom threshold → soft bright edges)
+   // red alerts
+-  alertHDR: 1.6, // 5–8× washed the red to pink-white under the filmic curve; 2.8× keeps it red and still blooms // emissive multiplier of #FF3A5A
+-  alertHalo: 0.12, // strength of the round halo baked into the triangle shader
+-  alertHaloWidth: 0.16, // halo falloff in triangle sizes
+-  fieldAlertBoost: 2.4,
+-  flybyAlertBoost: 6.0, // the two hand-placed fly-by alerts blow out into big pink blooms // fly-through alerts run hotter so they blow out when defocused
+-  codeGain: 1.5, // code text is emissive (blooms slightly)
++  alertHDR: 5.0, // emissive multiplier (brief: 5–8×); the hue-preserving curve keeps it red
++  alertHalo: 0.22, // strength of the round halo baked into the triangle shader
++  alertHaloWidth: 0.22, // halo falloff in triangle sizes
++  fieldAlertBoost: 1.5,
++  flybyAlertBoost: 5.0, // the two hand-placed fly-by alerts run hotter so they blow out into big pink-white blooms when defocused
++  codeGain: 3.2, // code text is emissive (blooms slightly)
+   // background
+-  bgGlow: 0.12,
++  bgGlow: 0.25,
+   // depth of field
+   dof: { focusRange: 3.4, bokehScale: 10.0 },
+   // bloom
+-  bloom: { intensity: 1.1, threshold: 0.75, smoothing: 0.3, radius: 0.72, levels: 7 },
++  bloom: { intensity: 1.0, threshold: 0.8, smoothing: 0.3, radius: 0.75, levels: 7 },
+   // motion blur on the fast move: sub-frames per frame and shutter (fraction of a frame)
+   motionBlur: { samples: 10, shutter: 0.6, minSpeed: 0.25 },
+   // texture / lens
+diff --git a/src/panelTextures.ts b/src/panelTextures.ts
+index 2799558..febcdcf 100644
+--- a/src/panelTextures.ts
++++ b/src/panelTextures.ts
+@@ -209,7 +209,7 @@ export const makePanelTexture = (
+       drawCode(g, rnd, (c * W) / cols + W * 0.02, H * 0.02, W / cols - W * 0.04, H * 0.96, W * 0.017, COLORS.codeFar, 1.0);
+     }
+   } else if (kind === "folder" || kind === "doc" || kind === "ai" || kind === "data") {
+-    glassBody(g, W, H, r * 2.4, 1.05);
++    glassBody(g, W, H, r * 2.4, 1.6); // icon tiles: denser, brighter glass than the windows (as in the reference)
+     iconTile(g, W, H, kind);
+   } else {
+     glassBody(g, W, H, r);

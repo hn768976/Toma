@@ -1,0 +1,187 @@
+[
+ {
+  "lum_p1": 0.067,
+  "lum_p5": 0.0961,
+  "lum_p50": 0.51,
+  "lum_p95": 0.7984,
+  "lum_p99": 0.9377,
+  "pct_above_90": 1.496,
+  "pct_below_5": 0.0,
+  "mean_sat": 0.5513,
+  "hue_shadows": 220.68402099609375,
+  "hue_mids": 201.38247680664062,
+  "hue_highs": 212.5416259765625,
+  "mean_rgb": [
+   0.3304,
+   0.5113,
+   0.671
+  ],
+  "glow": {
+   "r50_pct_w": 10.245,
+   "r25_pct_w": 12.806,
+   "r10_pct_w": 18.151,
+   "peak_xy_pct": [
+    15.7,
+    57.9
+   ],
+   "peak_lum": 0.9994
+  },
+  "haze_contrast_top": 0.6242,
+  "haze_contrast_mid": 0.6766,
+  "haze_contrast_bottom": 0.5278,
+  "haze_contrast_near": 0.4553,
+  "haze_contrast_far": 0.6156,
+  "grain_std": 0.00094,
+  "detail_laplacian_var": 0.000735,
+  "vignette_corner_centre": 0.9413,
+  "source": "refs/1000117056.mp4@0.5s"
+ },
+ {
+  "lum_p1": 0.0993,
+  "lum_p5": 0.1195,
+  "lum_p50": 0.4772,
+  "lum_p95": 0.6762,
+  "lum_p99": 0.7804,
+  "pct_above_90": 0.083,
+  "pct_below_5": 0.0,
+  "mean_sat": 0.6648,
+  "hue_shadows": 213.3206787109375,
+  "hue_mids": 203.49847412109375,
+  "hue_highs": 198.45977783203125,
+  "mean_rgb": [
+   0.234,
+   0.488,
+   0.6498
+  ],
+  "glow": {
+   "r50_pct_w": 0.891,
+   "r25_pct_w": 3.563,
+   "r10_pct_w": 5.234,
+   "peak_xy_pct": [
+    20.9,
+    41.3
+   ],
+   "peak_lum": 0.9288
+  },
+  "haze_contrast_top": 0.5622,
+  "haze_contrast_mid": 0.5252,
+  "haze_contrast_bottom": 0.5033,
+  "haze_contrast_near": 0.4672,
+  "haze_contrast_far": 0.5525,
+  "grain_std": 0.00088,
+  "detail_laplacian_var": 0.000261,
+  "vignette_corner_centre": 1.0238,
+  "source": "refs/1000117056.mp4@1.5s"
+ },
+ {
+  "lum_p1": 0.1223,
+  "lum_p5": 0.1523,
+  "lum_p50": 0.4606,
+  "lum_p95": 0.706,
+  "lum_p99": 0.8233,
+  "pct_above_90": 0.245,
+  "pct_below_5": 0.0,
+  "mean_sat": 0.6463,
+  "hue_shadows": 211.45118713378906,
+  "hue_mids": 206.25628662109375,
+  "hue_highs": 198.5688934326172,
+  "mean_rgb": [
+   0.2536,
+   0.4969,
+   0.6637
+  ],
+  "glow": {
+   "r50_pct_w": 1.225,
+   "r25_pct_w": 5.234,
+   "r10_pct_w": 7.795,
+   "peak_xy_pct": [
+    12.1,
+    38.7
+   ],
+   "peak_lum": 0.9723
+  },
+  "haze_contrast_top": 0.5958,
+  "haze_contrast_mid": 0.3848,
+  "haze_contrast_bottom": 0.5259,
+  "haze_contrast_near": 0.3284,
+  "haze_contrast_far": 0.6087,
+  "grain_std": 0.00095,
+  "detail_laplacian_var": 0.000788,
+  "vignette_corner_centre": 1.3001,
+  "source": "refs/1000117056.mp4@3.0s"
+ },
+ {
+  "lum_p1": 0.1321,
+  "lum_p5": 0.1793,
+  "lum_p50": 0.4789,
+  "lum_p95": 0.7434,
+  "lum_p99": 0.8711,
+  "pct_above_90": 0.421,
+  "pct_below_5": 0.0,
+  "mean_sat": 0.6339,
+  "hue_shadows": 211.01043701171875,
+  "hue_mids": 204.6396026611328,
+  "hue_highs": 199.43374633789062,
+  "mean_rgb": [
+   0.2768,
+   0.5304,
+   0.7013
+  ],
+  "glow": {
+   "r50_pct_w": 1.336,
+   "r25_pct_w": 6.347,
+   "r10_pct_w": 9.688,
+   "peak_xy_pct": [
+    8.5,
+    37.9
+   ],
+   "peak_lum": 0.9864
+  },
+  "haze_contrast_top": 0.622,
+  "haze_contrast_mid": 0.3957,
+  "haze_contrast_bottom": 0.5502,
+  "haze_contrast_near": 0.3041,
+  "haze_contrast_far": 0.6394,
+  "grain_std": 0.001,
+  "detail_laplacian_var": 0.000837,
+  "vignette_corner_centre": 1.4026,
+  "source": "refs/1000117056.mp4@7.0s"
+ },
+ {
+  "lum_p1": 0.1378,
+  "lum_p5": 0.1793,
+  "lum_p50": 0.4813,
+  "lum_p95": 0.7559,
+  "lum_p99": 0.874,
+  "pct_above_90": 0.487,
+  "pct_below_5": 0.0,
+  "mean_sat": 0.6247,
+  "hue_shadows": 211.56837463378906,
+  "hue_mids": 204.9919891357422,
+  "hue_highs": 198.91197204589844,
+  "mean_rgb": [
+   0.2843,
+   0.5314,
+   0.6992
+  ],
+  "glow": {
+   "r50_pct_w": 1.336,
+   "r25_pct_w": 6.236,
+   "r10_pct_w": 9.131,
+   "peak_xy_pct": [
+    7.6,
+    37.0
+   ],
+   "peak_lum": 0.9846
+  },
+  "haze_contrast_top": 0.6271,
+  "haze_contrast_mid": 0.415,
+  "haze_contrast_bottom": 0.5603,
+  "haze_contrast_near": 0.3248,
+  "haze_contrast_far": 0.6454,
+  "grain_std": 0.00092,
+  "detail_laplacian_var": 0.000935,
+  "vignette_corner_centre": 1.4166,
+  "source": "refs/1000117056.mp4@11.9s"
+ }
+]
