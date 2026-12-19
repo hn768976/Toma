@@ -1,0 +1,13 @@
+{
+ "file": "/home/user/Toma/deliverables/fixround/01-V1-cyber-alert-windows_v2.mp4",
+ "composition": "V1-cyber-alert-windows-v2",
+ "frames": 360,
+ "render_s": 2707.7,
+ "s_per_frame": 7.521,
+ "width": 1280,
+ "height": 720,
+ "pix_fmt": "yuv420p",
+ "codec": "h264",
+ "lanczos_fixed": false,
+ "ok": true
+}

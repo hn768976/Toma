@@ -1,0 +1,13 @@
+=== 10:38:21 scripts/fixround/still_4k.sh V2-cyber-alert-windows-v2 270 --name 02-V2-cyber-alert-windows_v2 --out-dir deliverables/fixround
+ProtocolError: Protocol error (Runtime.callFunctionOn): Target closed. https://www.remotion.dev/docs/target-closed
+    at CDPSession._onClosed (/home/user/Toma/cyber-alert-windows/node_modules/@remotion/renderer/dist/browser/Connection.js:228:42)
+    at Connection._Connection_onMessage (/home/user/Toma/cyber-alert-windows/node_modules/@remotion/renderer/dist/browser/Connection.js:119:21)
+    at WebSocket.<anonymous> (/home/user/Toma/cyber-alert-windows/node_modules/@remotion/renderer/dist/browser/NodeWebSocketTransport.js:55:32)
+    at callListener (/home/user/Toma/cyber-alert-windows/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onMessage (/home/user/Toma/cyber-alert-windows/node_modules/ws/lib/event-target.js:209:9)
+    at WebSocket.emit (node:events:519:28)
+    at Receiver.receiverOnMessage (/home/user/Toma/cyber-alert-windows/node_modules/ws/lib/websocket.js:1282:20)
+    at Receiver.emit (node:events:519:28)
+    at Receiver.dataMessage (/home/user/Toma/cyber-alert-windows/node_modules/ws/lib/receiver.js:641:14)
+    at Receiver.getData (/home/user/Toma/cyber-alert-windows/node_modules/ws/lib/receiver.js:540:10)
+Terminated
