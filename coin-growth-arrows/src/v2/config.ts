@@ -128,6 +128,7 @@ export const LOOK2 = {
   scratchNormalScale: 0.05,
   reedNormalSoften: 1, // geometry reeds shaded smooth; the reeds are drawn by an anti-aliased procedural normal
   coinWallBarrel: 0.1, // normal tilt at the top/bottom of the coin wall
+  coinWobble: 0.18, // per-coin normal offset: reflection bands vary from coin to coin
   coinBodyScaleY: 0.985, // coin body height vs stacking pitch (COIN.thickness)
   reedCount: 120,
   reedNormalAmp: 0.35, // groove darkening (reeds are drawn in the colour, not the normal)
@@ -170,9 +171,17 @@ export const PATHTRACE_FRAME = 240;
 const KEEP_IN_GAP = new Set([2]);
 const nearestStack = (x: number, z: number) =>
   STACKS.reduce((best, s) => (Math.hypot(s.x - x, s.z - z) < Math.hypot(best.x - x, best.z - z) ? s : best));
-// User note (follow-up): in the reference the front arrow is not dead centre on its stack but a
-// little to the right of it, so it gets a small sideways offset (world units; a coin radius is 1).
-const SIDE_OFFSET: Record<number, { dx: number; dz: number }> = { 5: { dx: 0.45, dz: 0 } };
+// User note (follow-up): in the reference no arrow is dead centre on its stack; each sits a little
+// to one side. Offsets measured from the reference frame (world units; a coin radius is 1):
+// left two arrows slightly left, centre arrow slightly right, right arrow a touch left, front
+// arrow slightly right. The gap arrow (order 2) is unchanged. Approved layout — do not change.
+const SIDE_OFFSET: Record<number, { dx: number; dz: number }> = {
+  0: { dx: 0.15, dz: 0 },
+  1: { dx: -0.4, dz: 0 },
+  3: { dx: -0.38, dz: 0 },
+  4: { dx: -0.12, dz: 0 },
+  5: { dx: 0.45, dz: 0 },
+};
 export const ARROWS_V2 = ARROWS.map((a) => {
   if (KEEP_IN_GAP.has(a.order)) return a;
   const s = nearestStack(a.x, a.z);
