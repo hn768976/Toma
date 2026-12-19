@@ -127,16 +127,22 @@ export const CAMERA_V1: CamKey[] = [
   dolly(12.0, 10.5),
 ];
 
-// Version 2: the one change. A lateral arc in from the right side of the field (same
-// speed profile, same settle time), joining the Version 1 path exactly from 2.3 s, so
-// the end framing is identical.
+// Version 2: the one change, the camera movement. A lateral arc in from the right side of
+// the field (same speed profile as Version 1), which does NOT rejoin the Version 1 axis:
+// after the settle the camera keeps orbiting slowly around the hero window, from about 21
+// degrees right of the Version 1 axis to about 9 degrees at the end, so the panels are seen
+// from a slowly turning side angle for the whole clip. Same layout, timing and distances.
 export const CAMERA_V2: CamKey[] = [
   { t: 0.0, pos: [24.0, 1.2, 22.0], target: [5.0, 0.4, -1.5], roll: -0.04 },
   { t: 0.6, pos: [21.0, 1.0, 20.5], target: [3.8, 0.3, -1.1], roll: -0.035 },
   { t: 1.0, pos: [14.5, 0.7, 18.5], target: [1.4, 0.2, -0.4], roll: -0.02 },
   { t: 1.4, pos: [7.0, 0.35, 15.0], target: [0.6, 0.08, -0.1], roll: -0.006 },
-  { t: 1.8, pos: [1.6, 0.05, 12.9], target: [0.22, 0.0, 0.0], roll: 0 },
-  ...CAMERA_V1.slice(6),
+  { t: 1.8, pos: [4.992, 0.25, 11.961], target: [0.16, 0.0, 0.0], roll: 0.0 },
+  { t: 2.3, pos: [4.532, 0.3, 11.390], target: [0.16, 0.0, 0.0], roll: 0.0 },
+  { t: 3.5, pos: [4.049, 0.32, 10.982], target: [0.16, 0.0, 0.0], roll: 0.0 },
+  { t: 6.0, pos: [3.164, 0.34, 10.478], target: [0.16, 0.0, 0.0], roll: 0.0 },
+  { t: 8.0, pos: [2.544, 0.35, 10.328], target: [0.16, 0.0, 0.0], roll: 0.0 },
+  { t: 12.0, pos: [1.803, 0.36, 10.371], target: [0.16, 0.0, 0.0], roll: 0.0 },
 ];
 
 export const TIMING = {
