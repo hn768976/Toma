@@ -60,7 +60,7 @@ export const RIG_V1: RigPalette = {
   skyGlow: 0.6,
   skyBelow: "#0D3A8C",
   fog: "#0a4a9c",
-  pedTopFront: "#3466a8",
+  pedTopFront: "#28548e",
   pedTopBack: "#2a5cb0",
   pedSideTop: "#1450c0",
   pedSideBottom: "#0a3594",
@@ -112,7 +112,7 @@ export const LOOK2 = {
   keyIntensity: 1.8, // spec 2–3: lower so the coin-edge key reflection does not blow out (review r3)
   rimIntensity: 5,
   topIntensity: 1.0,
-  bounceIntensity: 0.5, // spec 0.8: lower so the coin undersides read grey-silver, not saturated blue (review r3)
+  bounceIntensity: 0.8, // spec value: blue bounce gives the coins their blue-silver tint (review r4)
   stripIntensity: 3.5, // narrow strip Lightformers (coin edge bands)
   sideFill: 0.7, // soft side fill cards: lift the coin-edge darks
   faceIntensity: 2.2, // low wide softbox behind the stacks: the coin top faces mirror it
@@ -120,7 +120,7 @@ export const LOOK2 = {
   keyLightIntensity: 3.2,
   keyLightPos: [-3, 14, 7] as [number, number, number], // high: shadows fall under the stacks, no offset blob
   shadowMapSize: 4096,
-  shadowRadius: 6,
+  shadowRadius: 22, // soft cast-shadow edges (review r4)
   contactShadow: { opacity: 0.6, blur: 2.5, far: 0.8, resolution: 512, color: "#000a2a" },
   // coins (spec)
   coinRoughness: { face: 0.32, rim: 0.15, edge: 0.3 },
@@ -130,27 +130,32 @@ export const LOOK2 = {
   reedNormalSoften: 1, // geometry reeds shaded smooth; the reeds are drawn by an anti-aliased procedural normal
   coinWallBarrel: 0.22, // normal tilt at the top/bottom of the coin wall
   coinWobble: 0.26, // per-coin normal offset: reflection bands vary from coin to coin
+  coinKnee: 0.5, // coin radiance rolls off smoothly above this (hue-preserving), toward 0.97
+  coinSeamAO: 0.45, // darkening in the thin seam between stacked coins
   coinBodyScaleY: 0.985, // coin body height vs stacking pitch (COIN.thickness)
   reedCount: 120,
-  reedNormalAmp: 0.14, // groove darkening (reeds are drawn in the colour, not the normal)
+  reedNormalAmp: 0.3, // groove darkening (reeds are drawn in the colour, not the normal)
   coinTiltMax: (1.5 * Math.PI) / 180,
   topStrip: 7, // × stripIntensity: the thin overhead strip that puts a crisp line on each top lip
   coinOffsetMax: 0.02, // × radius
-  envMapIntensityCoins: 1.5,
+  envMapIntensityCoins: 1.35,
   // pedestal
-  bevelRadius: 0.08,
+  bevelRadius: 0.16,
   bevelLineRadius: 0.024, // thin emissive line on the bevel
-  bevelEmissive: 2.4,
-  bevelEmissiveDim: 1.6,
-  // Satin reflection: a small reflection buffer blurred with one-texel steps (drei's blur
-  // 'width/height' are the texel size of the Kawase kernel: [400,100] on a 512 buffer stepped
-  // 5 texels vertically and printed stair-stepped copies of the stacks at 4K). Fully blurred
-  // (mixBlur × roughness ≥ 1) and bilinearly magnified it stays smooth at every output size,
-  // and the same buffer size at every --scale keeps the look scale-independent.
-  reflector: { metalness: 0, envMapIntensity: 0.06, mixBlur: 3, mirror: 0.45, blur: [230, 200] as [number, number], mixStrength: 3.2, roughness: 0.35, resolution: 256 },
+  bevelBand: 1.1, // soft emissive band across the top fillets (peaks on the crest)
+  bevelEmissive: 1.8,
+  bevelEmissiveDim: 1.2,
+  // Glossy-satin reflection (review r2/r4): the buffer scales with the drawing buffer
+  // (resScale × width, see CoinSceneV2), so the sharp part is magnified only ~3× and never
+  // shows blocks; the blur uses one-texel steps (drei's blur 'width/height' = texel step, the
+  // r2 stair-steps came from 5-texel steps). mixBlur 2 × roughness 0.35 = 70 % blurred,
+  // 30 % sharp: the stacks read as soft satin reflections.
+  reflector: { metalness: 0, envMapIntensity: 0.06, mixBlur: 2, mirror: 0.6, mixStrength: 5, roughness: 0.35, resScale: 0.3 },
   // arrows
   arrowEmissive: 2.4, // HDR multiplier at the tip (6–8× washes the heads to pastel under any tone curve)
   arrowDepth: 0.25, // × head width
+  arrowHalo: 0.5, // strength of the soft halo hugging each arrow outline
+  arrowHaloWidth: 0.2, // halo falloff, in arrow-head widths
   arrowShade: 0.12, // left→right emissive falloff across the arrow face
   arrowRim: 0.16, // interior dip vs the rim just inside the arrow outline (bevel read)
   arrowBreath: 0.1, // ±10 % after growth

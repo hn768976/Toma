@@ -124,7 +124,10 @@ const Scene: React.FC<Props & { post: boolean }> = ({ palette, frame, post }) =>
   const stage = useMemo(() => createStage(palette, assets), [palette, assets]);
   const sky = useMemo(() => makeSkyTexture(palette), [palette]);
   const hdriMat = useMemo(() => hdriSphereMaterial(hdri, sky), [hdri, sky]);
-  const { camera, scene, size } = useThree();
+  const { camera, scene, size, viewport } = useThree();
+  // reflection buffer ∝ drawing-buffer width (0.3×: 1152 at 4K, 288 at --scale=0.25), so the
+  // reflected stacks are never magnified into blocks; one-texel blur steps (no stair-steps)
+  const reflRes = Math.max(128, Math.round(size.width * viewport.dpr * LOOK2.reflector.resScale));
   const [topMesh, setTopMesh] = useState<Mesh | null>(null);
   const topPose = useMemo(() => {
     const pos = new Vector3(), quat = new Quaternion(), scl = new Vector3();
@@ -171,11 +174,11 @@ const Scene: React.FC<Props & { post: boolean }> = ({ palette, frame, post }) =>
           metalness={LOOK2.reflector.metalness}
           roughness={LOOK2.reflector.roughness}
           mirror={LOOK2.reflector.mirror}
-          blur={LOOK2.reflector.blur}
-          mixBlur={LOOK2.reflector.mixBlur} // drei blends blur by mixBlur × roughness (1.6 × 0.35 ≈ 0.56: soft but readable)
+          blur={[reflRes, reflRes]}
+          mixBlur={LOOK2.reflector.mixBlur} // drei blends blur by mixBlur × roughness (2 × 0.35 = 70 % blurred)
           mixStrength={LOOK2.reflector.mixStrength}
           mixContrast={1}
-          resolution={LOOK2.reflector.resolution}
+          resolution={reflRes}
           depthScale={0}
           envMapIntensity={LOOK2.reflector.envMapIntensity}
         />
