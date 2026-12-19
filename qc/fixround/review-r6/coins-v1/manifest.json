@@ -1,0 +1,14 @@
+{
+ "out": "/home/user/Toma/qc/fixround/review-r6/coins-v1",
+ "clips": [
+  {
+   "name": "coins-growth-arrows_v2",
+   "crops": [],
+   "extra": [],
+   "ref": "/home/user/Toma/refs/coins_ref.mp4",
+   "v2": "/home/user/Toma/deliverables/fixround/03-V1-coin-growth-arrows_v2.mp4",
+   "still": "/home/user/Toma/deliverables/fixround/03-V1-coin-growth-arrows_v2.png",
+   "desc": "Clip A, coins-growth-arrows (10 s): blue-silver reeded coins in stacks on a reflective deep-blue bevelled pedestal with cyan edge glow; 3D extruded glowing arrows; near-black to blue-haze background."
+  }
+ ]
+}
