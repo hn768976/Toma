@@ -28,7 +28,7 @@ import { COIN, FPS, SLAB, SPREAD, STACKS, TIMING } from "../config";
 import { ARROWS_V2 } from "./config";
 import { stackTopAt } from "../CoinWorld";
 import { clamp, easeOutCubic, lerp } from "../engine/random";
-import { makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
+import { ARROW_BOTTOM_Y, ARROW_TIP_Y, makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
 import { buildCoinsV2, CoinAssets } from "./coinAssets";
 import { LOOK2, RigPalette } from "./config";
 
@@ -254,15 +254,25 @@ const coinShader = (m: MeshPhysicalMaterial, reeds: boolean) => {
     sh.uniforms.uReedN = { value: LOOK2.reedCount };
     sh.uniforms.uReedAmp = { value: LOOK2.reedNormalAmp };
     sh.uniforms.uCoinT = { value: COIN.thickness };
+    sh.uniforms.uWobble = { value: LOOK2.coinWobble };
     sh.vertexShader = sh.vertexShader
-      .replace("void main() {", "varying vec3 vReedP;\nvoid main() {")
+      .replace("void main() {", "varying vec3 vReedP;\nvarying vec3 vWobble;\nuniform float uWobble;\nvoid main() {")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-        vReedP = position;`,
+        vReedP = position;
+        // per-coin "out of round": a small random normal offset seeded by the instance's
+        // position, so the reflected bright/dark bands sit at a different place on each coin
+        vWobble = vec3(0.0);
+        #ifdef USE_INSTANCING
+          vec3 ip = instanceMatrix[3].xyz;
+          vec3 hw = fract(sin(vec3(dot(ip, vec3(12.9898, 78.233, 37.719)), dot(ip, vec3(39.346, 11.135, 83.155)), dot(ip, vec3(73.156, 52.235, 9.151)))) * 43758.5453);
+          vWobble = normalize(normalMatrix * vec3(hw.x - 0.5, (hw.y - 0.5) * 0.35, hw.z - 0.5)) * uWobble;
+        #endif`,
       );
     sh.fragmentShader = sh.fragmentShader
-      .replace("void main() {", "uniform float uReedN, uReedAmp, uCoinT;\nvarying vec3 vReedP;\nvoid main() {")
+      .replace("void main() {", "uniform float uReedN, uReedAmp, uCoinT;\nvarying vec3 vReedP;\nvarying vec3 vWobble;\nvoid main() {")
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n        normal = normalize(normal + vWobble);")
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
@@ -356,8 +366,14 @@ export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
   // ---- arrows: extruded, bevelled, emissive tip → stem fade ----
   const arrowGeom = makeArrowGeometry();
   const emap = makeArrowEmissiveMap(p);
-  const amap = makeArrowAlphaMap();
+  const amaps: ReturnType<typeof makeArrowAlphaMap>[] = [];
   const arrows = ARROWS_V2.map((a) => {
+    const stack = [...STACKS].sort((s1, s2) => Math.hypot(s1.x - a.x, s1.z - a.z) - Math.hypot(s2.x - a.x, s2.z - a.z))[0];
+    // the stem's gradient spans only its visible part: from just above the stack top up to the head
+    const visibleLen = (a.tip - stack.count * COIN.thickness) / a.scale;
+    const vStart = clamp(1 - visibleLen / (ARROW_TIP_Y - ARROW_BOTTOM_Y) - 0.03);
+    const amap = makeArrowAlphaMap(256, vStart);
+    amaps.push(amap);
     const mat = new MeshStandardMaterial({
       color: lin(p.arrowBody), // dark body: the colour comes from the emission, not a lit pastel surface
       roughness: 0.5,
@@ -375,7 +391,6 @@ export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
     mesh.layers.set(LAYER_NO_CONTACT);
     mesh.name = `arrow-${a.order}`;
     root.add(mesh);
-    const stack = [...STACKS].sort((s1, s2) => Math.hypot(s1.x - a.x, s1.z - a.z) - Math.hypot(s2.x - a.x, s2.z - a.z))[0];
     return { cfg: a, mesh, mat, stack };
   });
   const sortedArrows = [...arrows].sort((a, b) => a.cfg.order - b.cfg.order);
@@ -440,7 +455,7 @@ export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
   const dispose = () => {
     arrowGeom.dispose();
     emap.dispose();
-    amap.dispose();
+    amaps.forEach((m) => m.dispose());
     coinMats.forEach((m) => m.dispose());
   };
   return { root, top, keyLight, update, dispose };

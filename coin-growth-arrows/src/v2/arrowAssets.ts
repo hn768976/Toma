@@ -86,7 +86,7 @@ export const makeArrowEmissiveMap = (p: RigPalette, n = 256) => {
       white = 0.55 * smooth(0.85, 1.0, u); // white-hot only in the top ~15 % of the head
     } else {
       const u = v / head;
-      k = 0.75 * Math.pow(smooth(0, 1, u), 1.2);
+      k = 0.75 * Math.pow(smooth(0, 1, u), 1.6);
       mix = 0.4 * u;
     }
     // work in linear light, store sRGB (emissiveMap is sampled as sRGB)
@@ -110,13 +110,16 @@ export const makeArrowEmissiveMap = (p: RigPalette, n = 256) => {
 
 // Opacity along the arrow (alphaMap reads the green channel): solid head and upper stem,
 // fading to exactly zero at the bottom of the stem.
-export const makeArrowAlphaMap = (n = 256) => {
+// vStart: where the visible stem begins (just above the coin stack the arrow rises from), so the
+// whole visible stem carries the gradient, not only the part hidden in the coins.
+export const makeArrowAlphaMap = (n = 256, vStart = 0) => {
   const data = new Uint8Array(4 * n * 4);
   for (let j = 0; j < n; j++) {
     const v = j / (n - 1);
-    // solid head; the shaft stays ~90 % opaque down to its lower third, then fades to zero
+    // User note: in the reference the stem below the head is a gradient: bright just under the
+    // head, fading steadily along its whole length to nothing at the bottom. Solid head.
     const head = vOf(ARROW_HEAD_BASE_Y);
-    const a = 0.9 * smooth(0.0, 0.32, v) + 0.1 * smooth(head - 0.08, head, v);
+    const a = v >= head ? 1 : Math.pow(smooth(vStart, head, v), 1.0);
     const b = Math.round(a * 255);
     for (let i = 0; i < 4; i++) {
       const o = (j * 4 + i) * 4;
