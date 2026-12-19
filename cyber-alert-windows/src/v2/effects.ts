@@ -19,4 +19,7 @@ export class ExposureEffect extends Effect {
       },
     );
   }
+  setExposure(v: number) {
+    (this.uniforms.get("uExposure") as Uniform<number>).value = v;
+  }
 }

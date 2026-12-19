@@ -43,16 +43,19 @@ import { ExposureEffect } from "./effects";
 import { bodyGradient, coatMaterial, patchTransmissionLod, slabDims, slabGeometry } from "./glass";
 import { buildLayout, isTile, PanelSpec } from "./layout";
 import { COLORS2, LOOK2 } from "./look2";
-import { codeColumnTexture, heroUITexture, loadFontsV2, warningIcon } from "./textures";
+import { codeColumnTexture, heroUITexture, loadFontsV2 } from "./textures";
+import { glyphMaterial, makeWarningGlyph } from "./warningGlyph";
 
 // Render layers: 0 = main view, 1 = "behind the glass" buffer (backdrop + code columns),
 // 2 = buffer for the near fly-through windows (everything except those windows).
 const L_B1 = 1;
 const L_B2 = 2;
+// buffer seen through the hero glass only: B1 + the DATA tile that sits behind the hero
+const L_B3 = 22;
 
 export type LookOverrides = Partial<{ tone: typeof LOOK2.tone; hdri: typeof LOOK2.hdri; exposure: number }>;
 
-type AlertRec = { mats: [MeshBasicMaterial, number][]; main: boolean; flicker: boolean; base: number; phase: number; rate: number; boost: number };
+type AlertRec = { mats: [ShaderMaterial, number][]; main: boolean; flicker: boolean; base: number; phase: number; rate: number; boost: number };
 
 // All face textures are premultiplied (./assets convention): ONE / ONE_MINUS_SRC_ALPHA "over".
 const premultMat = (map: Texture, gain = 1, opacity = 1) => {
@@ -75,8 +78,8 @@ const premultMat = (map: Texture, gain = 1, opacity = 1) => {
 
 // Gaussian-blurred copy of a premultiplied, vertically tiling canvas texture (tiles above and
 // below are drawn too, so the blur wraps and scrolling stays seamless).
-const blurredCopy = (src: Texture, px: number) => {
-  if (px < 0.35) return src;
+const blurredCopy = (src: Texture, px: number, glowPx = 0, glowA = 0) => {
+  if (px < 0.35 && glowA <= 0) return src;
   const im = src.image as HTMLCanvasElement;
   const W = im.width;
   const H = im.height;
@@ -84,7 +87,14 @@ const blurredCopy = (src: Texture, px: number) => {
   cv.width = W;
   cv.height = H;
   const g = cv.getContext("2d")!;
-  g.filter = `blur(${px.toFixed(2)}px)`;
+  if (glowA > 0) {
+    // soft glow under the text (the reference's code reads as glowing, not as crisp IDE text)
+    g.filter = `blur(${glowPx.toFixed(2)}px)`;
+    g.globalAlpha = glowA;
+    for (const dy of [-H, 0, H]) g.drawImage(im, 0, dy);
+    g.globalAlpha = 1;
+  }
+  g.filter = px >= 0.35 ? `blur(${px.toFixed(2)}px)` : "none";
   for (const dy of [-H, 0, H]) g.drawImage(im, 0, dy);
   const t = new CanvasTexture(cv);
   t.colorSpace = SRGBColorSpace;
@@ -141,35 +151,36 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
   // kinds: the hero's main triangle, its small ones (underline, soft glow, flicker), and the big
   // triangles of the fly-through windows (no "!": defocused, a blurred "!" became a bow-tie blob;
   // lower emissive so the blur never clips to a white-pink fill)
+  // kinds: the hero's main triangle, its small ones (underline, flicker), and the big triangles of
+  // the fly-through windows (same glyph; they blur together with their host panel).
   const addAlert = (parent: Group, x: number, y: number, size: number, z: number, kind: "main" | "small" | "field", boost: number, d: number, layers: number[]) => {
     const main = kind === "main";
     const tri = 0.92 * size;
-    // hero icons: hot core + tight red halo baked into the icon (only the strokes go above the
-    // bloom threshold; the glass stays out of it). Field (defocused) triangles: thicker stroke.
-    const ic = warningIcon(tri, tri * ppu(d), kind === "small", {
-      exclamation: kind !== "field",
-      glow: kind === "field" ? 0 : LOOK2.alertGlow.alpha,
-      glowRadius: LOOK2.alertGlow.radius,
-      core: kind === "field" ? undefined : LOOK2.alertGlow.core,
-      strokeScale: kind === "field" ? 1.6 : 1,
-    });
+    const triPx = tri * ppu(d);
+    const G = LOOK2.glyph;
+    const strokeRatio = (triPx < 40 ? 0.085 : triPx < 80 ? 0.075 : 0.07) * (kind === "field" ? G.fieldStroke : G.stroke);
+    const gl = makeWarningGlyph(tri, triPx, kind !== "main", { strokeRatio, exclamation: true, haloFrac: kind === "field" ? G.fieldHaloFrac : G.haloFrac });
+    const look = kind === "field" ? G.fieldLook : G.look;
     const base = kind === "main" ? LOOK2.alertHDR : kind === "small" ? LOOK2.alertSmall : LOOK2.alertField;
-    const mat = premultMat(ic.tex, base * boost);
-    const m = new Mesh(new PlaneGeometry(ic.planeW, ic.planeH), mat);
-    m.position.set(x + ic.dx, y + 0.093 * size + ic.dy, z);
+    const mat = glyphMaterial(gl.map, gl.halo, look);
+    const geo = new PlaneGeometry(gl.planeW, gl.planeH);
+    const m = new Mesh(geo, mat);
+    m.position.set(x + gl.dx, y + 0.093 * size + gl.dy, z);
     m.renderOrder = 6;
-    m.userData.alert = true;
+    // hero icons: their own (capped) depth-of-field unit; field icons blur with their panel
+    m.userData.alert = kind !== "field";
+    m.userData.pt = () => gl.pt(COLORS2.alert);
     parent.add(m);
-    const mats: [MeshBasicMaterial, number][] = [[mat, 1]];
+    const mats: [ShaderMaterial, number][] = [[mat, 1]];
     if (layers.includes(L_B2)) {
       // seen through the near fly-through glass (buffer B2) the warning runs hotter, so its red
       // still wins over that glass's own cyan glow instead of turning into a faint pink ghost
       setLayers(m, layers.filter((l) => l !== L_B2));
-      const mat2 = mat.clone();
-      const m2 = new Mesh(m.geometry, mat2);
+      const mat2 = glyphMaterial(gl.map, gl.halo, look);
+      const m2 = new Mesh(geo, mat2);
       m2.position.copy(m.position);
       m2.renderOrder = 6;
-      m2.userData.alert = true;
+      m2.userData.alert = m.userData.alert;
       setLayers(m2, [L_B2]);
       parent.add(m2);
       mats.push([mat2, LOOK2.alertThroughGlass]);
@@ -183,7 +194,7 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
     const layers = layersForTier(s.tier);
     // content (UI, warnings) of every panel is visible in the near-glass buffer, so a near window
     // shows the warnings of another near window behind it instead of cutting them off
-    const contentLayers = [0, L_B2];
+    const contentLayers = s.kind === "data" ? [0, L_B2, L_B3] : [0, L_B2];
     const { depth } = slabDims(s.w);
     const zIn = depth * 0.2; // just behind the front face (front face at depth / 2)
     const near = s.tier === "near";
@@ -218,7 +229,7 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
     coats.push(coat);
     const cm = new Mesh(slabGeometry(s.w, s.h), coat);
     cm.renderOrder = 10;
-    setLayers(cm, layers);
+    setLayers(cm, s.kind === "data" ? [...layers, L_B3] : layers);
     g.add(cm);
     extras.set(s.id, g);
   });
@@ -302,7 +313,7 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
     const glyph = (glass ? glass.glyph : L.glyph) * (bufH / 1080) * (wPx / Math.max(1, c.w * ppu(d)));
     const sharp = codeColumnTexture(SEED * 13 + i * 7 + 1, wPx, hPx, Math.max(5, glyph), Math.max(1, Math.round(c.w / L.colW)), L.density);
     const pxScale = (bufH / 1080) * (wPx / Math.max(1, c.w * ppu(d)));
-    const tex = blurredCopy(sharp, L.preBlur * pxScale);
+    const tex = blurredCopy(sharp, L.preBlur * pxScale, LOOK2.codeGlow.px * pxScale, LOOK2.codeGlow.alpha);
     // per-column opacity 0.35–1.0 (scaled by the layer's), for depth variety
     const op = Math.min(1, L.opacity * lerp(0.55, 1.25, crnd()));
     const mat = premultMat(tex, glass ? glass.gain : L.gain, glass ? L.opacity : op);
@@ -321,7 +332,7 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
     m.renderOrder = 4 - c.layer; // far layers first, nearer ones blend over them
     // only the near-hero layer shows through the frosted glass (the ref's hero shows a little code
     // in its lower right, not a busy stack of every layer)
-    setLayers(m, c.layer === 0 ? [0, L_B1, L_B2] : [0, L_B2]);
+    setLayers(m, c.layer === 0 ? [0, L_B1, L_B2, L_B3] : [0, L_B2]);
     code.add(m);
     codeCols.push({ tex, speed: LOOK2.codeScroll * (0.7 + 0.6 * crnd()), base: crnd() });
   });
@@ -348,7 +359,7 @@ export const buildWorld = (layout: PanelSpec[], ppu: (d: number) => number, maxT
   );
   backdrop.frustumCulled = false;
   backdrop.renderOrder = -100;
-  setLayers(backdrop, [0, L_B1, L_B2]);
+  setLayers(backdrop, [0, L_B1, L_B2, L_B3]);
   return { extras, code, codeCols, alerts, backdrop, sweep, coats };
 };
 
@@ -371,8 +382,8 @@ export const applyFrameState = (world: World, t: number, cameraKeys?: CamKey[]) 
     }
     const k = a.base * a.boost * v;
     a.mats.forEach(([m, mul]) => {
-      m.color.setScalar(k * mul);
-      m.opacity = clamp(v);
+      m.uniforms.uGain.value = k * mul;
+      m.uniforms.uOpacity.value = clamp(v);
     });
   });
   world.codeCols.forEach((c) => {
@@ -385,15 +396,19 @@ const GlassSlab: React.FC<{
   s: PanelSpec;
   extras: Group;
   b1: Texture;
+  b3: Texture;
   b2: Texture;
   lod: Record<"hero" | "mid" | "cheap" | "near", Uniform<number>>;
   roots: Map<number, Object3D>;
-}> = React.memo(({ s, extras, b1, b2, lod, roots }) => {
+}> = React.memo(({ s, extras, b1, b2, b3, lod, roots }) => {
   const geo = slabGeometry(s.w, s.h);
   const hq = s.tier === "hero" || s.tier === "mid";
   const P = LOOK2.mtm;
   const lodU = s.tier === "hero" ? lod.hero : s.tier === "mid" ? lod.mid : s.tier === "near" ? lod.near : lod.cheap;
-  const meshRef = useCallback((m: Mesh | null) => m && setLayers(m, layersForTier(s.tier)), [s.tier]);
+  const meshRef = useCallback(
+    (m: Mesh | null) => m && setLayers(m, s.kind === "data" ? [...layersForTier(s.tier), L_B3] : layersForTier(s.tier)),
+    [s.tier, s.kind],
+  );
   const matRef = useCallback(
     (m: unknown) => {
       if (m) patchTransmissionLod(m as never, lodU);
@@ -412,7 +427,7 @@ const GlassSlab: React.FC<{
       <mesh ref={meshRef} geometry={geo} renderOrder={0}>
         <MeshTransmissionMaterial
           ref={matRef}
-          buffer={s.tier === "near" ? b2 : b1}
+          buffer={s.hero ? b3 : s.tier === "near" ? b2 : b1}
           resolution={1}
           backsideResolution={1}
           backside={false}
@@ -449,9 +464,9 @@ const Post: React.FC<{
   composerRef: React.RefObject<PPComposer | null>;
   grain: GrainDitherEffect;
   look: Required<LookOverrides>;
-}> = React.memo(({ accum, smaaRef, composerRef, grain, look }) => {
+  exposure: ExposureEffect;
+}> = React.memo(({ accum, smaaRef, composerRef, grain, look, exposure }) => {
   const renderPass = useCallback(() => accum, [accum]);
-  const exposure = useMemo(() => new ExposureEffect(look.exposure, LOOK2.grade), [look.exposure]);
   const hue = useMemo(() => new HuePreservingToneEffect({ exposure: 1, knee: 0.6, white: 0.7, whiteStart: 4, whiteEnd: 20 }), []);
   return (
     <EffectComposer ref={composerRef} multisampling={0} frameBufferType={HalfFloatType} renderPass={renderPass}>
@@ -499,7 +514,7 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
   const world = useMemo(() => buildWorld(layout, ppu, maxTex, bufH), [layout, ppu, maxTex, bufH]);
 
   // shared transmission buffers (mipmapped; the glass reads them at an explicit LOD)
-  const { b1, b2, lod } = useMemo(() => {
+  const { b1, b2, b3, lod } = useMemo(() => {
     const mk = (w: number, h: number) =>
       new WebGLRenderTarget(Math.max(16, w), Math.max(16, h), {
         type: HalfFloatType,
@@ -509,10 +524,12 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
       });
     const B1 = mk(Math.round(bufW / 2), Math.round(bufH / 2));
     const B2 = mk(Math.round(bufW / 2), Math.round(bufH / 2));
+    const B3 = mk(Math.round(bufW / 2), Math.round(bufH / 2));
     const l = (frac: number, w: number) => new Uniform(Math.log2(Math.max(1, frac * w * 2)));
     return {
       b1: B1,
       b2: B2,
+      b3: B3,
       lod: {
         hero: l(LOOK2.frost.hero, B1.width),
         mid: l(LOOK2.frost.mid, B1.width),
@@ -535,6 +552,7 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
   const smaaRef = useRef<SMAAEffect | null>(null);
   const composerRef = useRef<PPComposer | null>(null);
   const grain = useMemo(() => new GrainDitherEffect(LOOK2.grain), []);
+  const exposure = useMemo(() => new ExposureEffect(look.exposure, LOOK2.grade), [look.exposure]);
 
   // camera placement for a time (sub-frames of the motion blur use it too)
   const place = useCallback(
@@ -557,6 +575,10 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
       renderer.setRenderTarget(b1);
       renderer.clear(true, true, false);
       renderer.render(scene, camera);
+      camera.layers.set(L_B3);
+      renderer.setRenderTarget(b3);
+      renderer.clear(true, true, false);
+      renderer.render(scene, camera);
       const fr = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       if (nearSpheres.some((sp) => fr.intersectsSphere(sp))) {
         camera.layers.set(L_B2);
@@ -566,7 +588,7 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
       }
       camera.layers.mask = mask;
     },
-    [b1, b2, camera, scene, nearSpheres],
+    [b1, b2, b3, camera, scene, nearSpheres],
   );
   accum.place = place;
   accum.prepare = prepare;
@@ -612,9 +634,13 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
     accum.centerTime = t;
     accum.subTimes = p2.distanceTo(p1) > mb.minSpeed ? Array.from({ length: mb.samples }, (_, i) => t + (i / (mb.samples - 1) - 0.5) * mb.shutter * dt) : [];
     applyFrameState(world, t, cameraKeys);
+    // exposure: the round-2 level through the fly-in (deep darks), +0.35 EV once settled
+    const e = LOOK2.exposureRamp;
+    const u = clamp((t - e.t0) / (e.t1 - e.t0));
+    exposure.setExposure(look.exposure * Math.pow(2, -e.ev * (1 - u * u * (3 - 2 * u))));
     grain.setFrame(frame);
     place(t);
-  }, [frame, accum, cameraKeys, world, grain, place]);
+  }, [frame, accum, cameraKeys, world, grain, place, exposure, look.exposure]);
 
   // ---- readiness: composer built, DOF patched, SMAA lookup images loaded ----
   useLayoutEffect(() => {
@@ -683,7 +709,7 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
       {layout
         .filter((s) => s.tier !== "code")
         .map((s) => (
-          <GlassSlab key={s.id} s={s} extras={world.extras.get(s.id)!} b1={b1.texture} b2={b2.texture} lod={lod} roots={roots} />
+          <GlassSlab key={s.id} s={s} extras={world.extras.get(s.id)!} b1={b1.texture} b2={b2.texture} b3={b3.texture} lod={lod} roots={roots} />
         ))}
       <Post
         accum={accum}
@@ -691,6 +717,7 @@ const SceneV2: React.FC<{ cameraKeys: CamKey[]; frame: number; look: Required<Lo
         composerRef={composerRef}
         grain={grain}
         look={look}
+        exposure={exposure}
       />
     </>
   );

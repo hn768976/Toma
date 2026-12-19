@@ -170,6 +170,19 @@ export const buildLayout = (): PanelSpec[] => {
     .filter((s) => s.tier === "far" && !s.unique && Math.abs(s.z) < 5.5 && !isTile(s.kind))
     .sort((a, b) => Math.hypot(a.x, a.y, a.z) - Math.hypot(b.x, b.y, b.z));
   wall.slice(0, 4).forEach((s) => (s.tier = "mid"));
+  // DATA tile behind the hero glass (as in the reference: the hero overlaps it and it is soft),
+  // scaled about the final camera so its screen position and size stay the same.
+  out.forEach((o) => {
+    if (!(o.unique && o.kind === "data")) return;
+    const camZ = 10.5;
+    const zNew = -0.5;
+    const k = (camZ - zNew) / (camZ - o.z);
+    o.x = 0.16 + (o.x - 0.16) * k;
+    o.y *= k;
+    o.w *= k;
+    o.h *= k;
+    o.z = zNew;
+  });
   // Fly-in: keep the near fly-through windows out of the centre third of the frame (V1 camera,
   // 0.4–1.6 s) and keep at most 5 of them, so the opening is not a wall of pale blocks.
   const hx = Math.tan((35 * Math.PI) / 360) * (16 / 9);

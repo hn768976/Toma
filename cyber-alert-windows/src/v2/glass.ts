@@ -53,7 +53,7 @@ export const slabGeometry = (w: number, h: number) => {
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelSegments: 4,
-    curveSegments: 10,
+    curveSegments: 32,
   });
   g.translate(0, 0, -core / 2); // centred: front face at +depth/2, back face at -depth/2
   const pos = g.getAttribute("position");

@@ -25,6 +25,7 @@ import {
   RGBAFormat,
   Scene,
   SRGBColorSpace,
+  Texture,
   Vector3,
 } from "three";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
@@ -240,6 +241,21 @@ export const PathtraceCyber: React.FC<{ samples: number; budgetMinutes?: number;
         root.traverse((o) => {
           const m = o as Mesh;
           if (!m.isMesh) return;
+          if (m.layers.isEnabled(0) && m.userData.pt) {
+            // warning glyph (shader material in the raster): red shape as emissive map
+            const g = (m.material as { uniforms?: { uGain: { value: number }; uOpacity: { value: number } } }).uniforms;
+            const map = (m.userData.pt as () => Texture)();
+            m.material = new MeshStandardMaterial({
+              color: 0x000000,
+              map,
+              emissiveMap: map,
+              emissive: new Color(1, 1, 1).multiplyScalar((g?.uGain.value ?? 1.5) * 1.6),
+              transparent: true,
+              opacity: g?.uOpacity.value ?? 1,
+              side: DoubleSide,
+            });
+            return;
+          }
           if (!m.layers.isEnabled(0) || !(m.material instanceof MeshBasicMaterial)) {
             drop.push(m); // front coats (raster shader) and the through-glass warning copies
             return;

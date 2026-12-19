@@ -54,7 +54,7 @@ export const codeColumnTexture = (seed: number, wPx: number, hPx: number, fontPx
     seed,
     columns,
     fontPx,
-    color: "#5FD8FF",
+    color: "#7FE6FF",
     opacity: 1,
     density,
     backing: 0,
