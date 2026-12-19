@@ -2,6 +2,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Camera,
+  CatmullRomCurve3,
   Color,
   CylinderGeometry,
   DataTexture,
@@ -22,13 +23,14 @@ import {
   Quaternion,
   Euler,
   Vector2,
+  TubeGeometry,
   Vector3,
 } from "three";
 import { COIN, FPS, SLAB, SPREAD, STACKS, TIMING } from "../config";
 import { ARROWS_V2 } from "./config";
 import { stackTopAt } from "../CoinWorld";
 import { clamp, easeOutCubic, lerp } from "../engine/random";
-import { ARROW_BOTTOM_Y, ARROW_TIP_Y, makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
+import { ARROW_BOTTOM_Y, ARROW_HEAD_BASE_Y, ARROW_TIP_Y, SHAFT_HW, makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
 import { buildCoinsV2, CoinAssets } from "./coinAssets";
 import { LOOK2, RigPalette } from "./config";
 
@@ -194,42 +196,51 @@ const buildPedestal = (p: RigPalette) => {
   slab.add(new Mesh(quarterTube(new Vector3(maxX - b, -b, minZ), Z, maxZ - b - minZ, Y, X, b, 8, 1), bevelMat));
   slab.add(new Mesh(quarterTube(new Vector3(maxX - b, -th, maxZ - b), Y, th - b, Z, X, b, 8, 1), bevelMat));
   slab.add(new Mesh(cornerOctant(new Vector3(maxX - b, -b, maxZ - b), b, 8), bevelMat));
-  // emissive along the line, tapering to zero over the last `fade` units before the corner so
-  // the two lines never pile up into a hot spot where they meet (review r2 #9)
-  const lineMat = (k: number, len: number, fade = 0.3) => {
-    const n = 512;
-    const data = new Uint8Array(n * 4);
-    for (let j = 0; j < n; j++) {
-      const toCorner = (1 - j / (n - 1)) * len; // v = 1 is the corner end
-      const g = Math.round(255 * smooth(0, fade, toCorner));
-      data.set([g, g, g, 255], j * 4);
-    }
-    const tex = new DataTexture(data, 1, n, RGBAFormat, UnsignedByteType);
-    tex.colorSpace = NoColorSpace;
-    tex.magFilter = tex.minFilter = LinearFilter;
-    tex.needsUpdate = true;
-    return new MeshStandardMaterial({
+  // Thin emissive lines on the bevel crests. The front-left (bright) and right (dimmer) lines
+  // are joined by a quarter-circle arc along the corner sphere's crest whose emission grades
+  // from one level to the other: one continuous line, no gap, no overlap hot spot (review r3).
+  const lineMat = (k: number, map?: DataTexture) =>
+    new MeshStandardMaterial({
       color: new Color(0, 0, 0),
       roughness: 1,
       metalness: 0,
       emissive: lin(p.bevel),
       emissiveIntensity: k,
-      emissiveMap: tex,
+      emissiveMap: map ?? null,
     });
-  };
   const lr = LOOK2.bevelLineRadius;
-  const crest = b * Math.SQRT1_2; // centred on the bevel's 45° crest: half the line stands proud of it
+  const crest = b * Math.SQRT1_2; // the bevel's 45° crest: half the line stands proud of it
   const line = (from: Vector3, axis: Vector3, len: number, k: number) => {
     const g = new CylinderGeometry(lr, lr, len, 8, 1, true);
     g.translate(0, len / 2, 0);
-    const m = new Mesh(g, lineMat(k, len));
+    const m = new Mesh(g, lineMat(k));
     m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axis);
     m.position.copy(from);
     slab.add(m);
   };
-  // long front-left edge and short right edge: the same line, the right one a touch dimmer
   line(new Vector3(minX, -b + crest, maxZ - b + crest), X, maxX - b - minX, LOOK2.bevelEmissive);
   line(new Vector3(maxX - b + crest, -b + crest, minZ), Z, maxZ - b - minZ, LOOK2.bevelEmissiveDim);
+  {
+    const c = new Vector3(maxX - b, -b + crest, maxZ - b);
+    const pts: Vector3[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = (i / 24) * (Math.PI / 2); // +z (front-left line's end) → +x (right line's end)
+      pts.push(new Vector3(c.x + crest * Math.sin(t), c.y, c.z + crest * Math.cos(t)));
+    }
+    const n = 64;
+    const data = new Uint8Array(n * 4);
+    const kEnd = LOOK2.bevelEmissiveDim / LOOK2.bevelEmissive;
+    for (let i = 0; i < n; i++) {
+      const g = Math.round(255 * (1 + (kEnd - 1) * smooth(0, 1, i / (n - 1))));
+      data.set([g, g, g, 255], i * 4);
+    }
+    const map = new DataTexture(data, n, 1, RGBAFormat, UnsignedByteType); // u runs along the arc
+    map.colorSpace = NoColorSpace;
+    map.magFilter = map.minFilter = LinearFilter;
+    map.needsUpdate = true;
+    const arc = new TubeGeometry(new CatmullRomCurve3(pts), 24, lr, 8, false);
+    slab.add(new Mesh(arc, lineMat(LOOK2.bevelEmissive, map)));
+  }
   slab.traverse((o) => {
     o.receiveShadow = true;
   });
@@ -237,8 +248,9 @@ const buildPedestal = (p: RigPalette) => {
 };
 
 // ---------- coin shader additions ----------
-// 1) Only emissives may bloom (threshold 1.0): soft-limit the coins' reflected radiance just
-//    under 1.0, hue-preserving, so chrome highlights stay crisp instead of glowing.
+// 1) Only emissives may bloom (threshold 1.0): each channel of the coins' reflected radiance
+//    rolls off above 0.72 toward a ceiling of 0.995, so chrome highlights stay crisp instead of
+//    glowing, and bright reflections whiten (the channels converge) as real highlights do.
 // 2) Edge zone: the 120 reeds are drawn as fine dark grooves in the metal colour, faded by
 //    the screen-space reed pitch (derivatives) so they read as regular grooves up close and
 //    blend to their average before they can alias or crawl. (A procedural reed *normal*
@@ -248,7 +260,7 @@ const coinShader = (m: MeshPhysicalMaterial, reeds: boolean) => {
   m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace(
       "#include <opaque_fragment>",
-      "outgoingLight /= max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 0.97);\n#include <opaque_fragment>",
+      "{ vec3 k = vec3(0.72); vec3 o = max(outgoingLight - k, 0.0); outgoingLight = min(outgoingLight, k) + 0.275 * (1.0 - exp(-o / 0.275)); }\n#include <opaque_fragment>",
     );
     if (!reeds) return;
     sh.uniforms.uReedN = { value: LOOK2.reedCount };
@@ -267,7 +279,7 @@ const coinShader = (m: MeshPhysicalMaterial, reeds: boolean) => {
         #ifdef USE_INSTANCING
           vec3 ip = instanceMatrix[3].xyz;
           vec3 hw = fract(sin(vec3(dot(ip, vec3(12.9898, 78.233, 37.719)), dot(ip, vec3(39.346, 11.135, 83.155)), dot(ip, vec3(73.156, 52.235, 9.151)))) * 43758.5453);
-          vWobble = normalize(normalMatrix * vec3(hw.x - 0.5, (hw.y - 0.5) * 0.35, hw.z - 0.5)) * uWobble;
+          vWobble = normalize(normalMatrix * vec3(hw.x - 0.5, (hw.y - 0.5) * 0.12, hw.z - 0.5)) * uWobble;
         #endif`,
       );
     sh.fragmentShader = sh.fragmentShader
@@ -293,6 +305,45 @@ const coinShader = (m: MeshPhysicalMaterial, reeds: boolean) => {
       );
   };
   m.customProgramCacheKey = () => (reeds ? "coin-reeds" : "coin-softlimit");
+};
+
+// ---------- arrow face shading (review r3) ----------
+// The emission alone read as a flat card. Add a gentle left→right falloff across the face
+// (key light from the left) and a brighter rim just inside the outline of head and stem, which
+// also lights the extruded walls and bevels: the arrow reads as a bevelled solid. The overall
+// brightness, the alpha fade and the geometry are unchanged.
+const arrowShading = (m: MeshStandardMaterial) => {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uArrowShade = { value: LOOK2.arrowShade };
+    sh.uniforms.uArrowRim = { value: LOOK2.arrowRim };
+    sh.vertexShader = sh.vertexShader
+      .replace("void main() {", "varying vec2 vArrowP;\nvoid main() {")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n  vArrowP = position.xy;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("void main() {", "uniform float uArrowShade, uArrowRim;\nvarying vec2 vArrowP;\nvoid main() {")
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        {
+          vec2 q = vec2(abs(vArrowP.x), vArrowP.y);
+          float d;
+          if (q.y >= ${ARROW_HEAD_BASE_Y.toFixed(3)}) {
+            // inside distance to the head's slanted edges and (outside the stem) its base
+            vec2 n = normalize(vec2(0.82, 0.5));
+            d = -dot(q, n);
+            if (q.x > ${SHAFT_HW.toFixed(3)}) d = min(d, q.y - (${ARROW_HEAD_BASE_Y.toFixed(3)}));
+          } else {
+            d = ${SHAFT_HW.toFixed(3)} - q.x;
+          }
+          float rim = 1.0 - smoothstep(0.0, 0.07, max(d, 0.0));
+          float shade = 1.0 - uArrowShade * (vArrowP.x + 0.5);
+          // the interior dims a little and the rim stays at full: a rim *boost* would vanish
+          // in the tone curve's shoulder, a slight interior dip survives it
+          totalEmissiveRadiance *= shade * mix(1.0 - uArrowRim, 1.04, rim);
+        }`,
+      );
+  };
+  m.customProgramCacheKey = () => "arrow-shading";
 };
 
 // ---------- the stage: everything except the pedestal top, environment and post ----------
@@ -386,6 +437,7 @@ export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
       depthWrite: false,
       envMapIntensity: 0.12,
     });
+    arrowShading(mat);
     const mesh = new Mesh(arrowGeom, mat);
     mesh.renderOrder = 10;
     mesh.layers.set(LAYER_NO_CONTACT);

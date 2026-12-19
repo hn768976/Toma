@@ -34,7 +34,8 @@ export const skyColors = (p: RigPalette): SkyColors => ({
 
 // elevation knots (degrees) of the gradient, measured on the reference: the brightest
 // haze sits right where the pedestal's far edge meets the backdrop (≈ -3°)
-const KNOTS = [-3, 2.0, 5.5, 11];
+const KNOTS = [-3, 2.0, 5.5, 10];
+const ZENITH = 12;
 
 // world direction → linear RGB radiance of the backdrop
 export const skyRadiance = (c: SkyColors, x: number, y: number, z: number, out: Color) => {
@@ -42,7 +43,9 @@ export const skyRadiance = (c: SkyColors, x: number, y: number, z: number, out: 
   const az = Math.atan2(x, -z); // 0 = straight ahead (the camera looks toward -z), + = right
   const cols = [c.horizon, c.mid, c.upper, c.top];
   if (e <= KNOTS[0]) out.copy(c.horizon).lerp(c.below, smooth(KNOTS[0], -10, e));
-  else if (e >= KNOTS[3]) out.copy(c.top);
+  // above the top stop the backdrop keeps falling to near black (the reference opens on a
+  // near-black top while the camera still looks a few degrees higher, review r3)
+  else if (e >= KNOTS[3]) out.copy(c.top).multiplyScalar(1 - 0.85 * smooth(KNOTS[3], ZENITH, e));
   else {
     let i = 0;
     while (e > KNOTS[i + 1]) i++;

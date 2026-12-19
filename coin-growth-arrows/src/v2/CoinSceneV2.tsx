@@ -146,8 +146,11 @@ const Scene: React.FC<Props & { post: boolean }> = ({ palette, frame, post }) =>
     const cam = camera as import("three").PerspectiveCamera;
     cam.layers.enable(LAYER_NO_CONTACT);
     applyCamera(cam, frame, size.width / size.height);
+    // the backdrop haze builds over the first 2 s, as in the reference's dark opening
+    const u = Math.min(1, Math.max(0, frame / FPS / LOOK2.bgRampSeconds));
+    scene.backgroundIntensity = LOOK2.bgStartIntensity + (1 - LOOK2.bgStartIntensity) * u * u * (3 - 2 * u);
     stage.update(frame, cam);
-  }, [camera, frame, stage, size]);
+  }, [camera, frame, stage, size, scene]);
 
   return (
     <>

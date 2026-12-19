@@ -40,6 +40,13 @@ export const lightformers = (p: RigPalette): Former[] => [
   { name: "STRIP-B", color: p.key, intensity: LOOK2.stripIntensity, position: [0, 0.35, -10], scale: [22, 0.45] },
   { name: "STRIP-FL", color: p.key, intensity: LOOK2.stripIntensity, position: [-6, 1.8, 8], scale: [12, 0.4] },
   { name: "STRIP-FR", color: p.rim, intensity: LOOK2.stripIntensity * 0.8, position: [6.5, -0.9, 8], scale: [12, 0.35] },
+  // SIDE FILLS (review r3): soft neutral cards to the left and right. The coin edges between
+  // their centre and silhouette reflect sideways (±x); without these they mirror the dark sky
+  // and show near-black bars. Left brighter than right, as in the reference.
+  { name: "FILL-L", color: p.top, intensity: LOOK2.sideFill, position: [-10, 1.5, 4.5], scale: [17, 7] },
+  { name: "FILL-R", color: p.top, intensity: LOOK2.sideFill * 0.6, position: [10, 1.5, 4.5], scale: [17, 7] },
+  // RIM STRIP: one thin overhead strip slightly behind: a crisp bright line on each coin's top lip
+  { name: "STRIP-TOP", color: p.key, intensity: LOOK2.stripIntensity * LOOK2.topStrip, position: [0, 9, -4], scale: [20, 0.6] },
 ];
 
 // HDRI rotation as a matrix (direction → HDRI lookup direction)

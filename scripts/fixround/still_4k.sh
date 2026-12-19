@@ -25,7 +25,7 @@ read -r fps cw ch n < <(comp_info "$tmp/bundle" "$comp" "$proj")
 [[ $frame -lt $n ]] || die "frame $frame outside $comp (0..$((n-1)))"
 cd "$proj"
 t0=$(date +%s.%N)
-npx remotion still "$tmp/bundle" "$comp" "$out.tmp.png" --frame="$frame" --scale="$scale" --gl=angle --image-format=png \
+npx remotion still "$tmp/bundle" "$comp" "$out.tmp.png" --frame="$frame" --scale="$scale" --gl=angle --timeout=${RENDER_TIMEOUT:-1200000} --image-format=png \
   --log=error >/dev/null
 mv "$out.tmp.png" "$out"
 sec=$(echo "$(date +%s.%N) - $t0" | bc)

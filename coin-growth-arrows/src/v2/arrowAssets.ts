@@ -18,7 +18,7 @@ import { LOOK2, RigPalette } from "./config";
 export const ARROW_TIP_Y = 0;
 export const ARROW_HEAD_BASE_Y = -0.82;
 export const ARROW_BOTTOM_Y = -2.6;
-const SHAFT_HW = 0.17;
+export const SHAFT_HW = 0.17;
 
 const vOf = (y: number) => (y - ARROW_BOTTOM_Y) / (ARROW_TIP_Y - ARROW_BOTTOM_Y);
 

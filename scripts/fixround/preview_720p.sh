@@ -38,7 +38,7 @@ extra=()
 echo "$comp: ${cw}x${ch} -> ${W}x${H} (scale $scale) ${frames:+frames $frames}"
 cd "$proj"
 t0=$(date +%s.%N)
-npx remotion render "$tmp/bundle" "$comp" "$tmp/raw.mp4" --codec=h264 --scale="$scale" --gl=angle --crf=18 \
+npx remotion render "$tmp/bundle" "$comp" "$tmp/raw.mp4" --codec=h264 --timeout=${RENDER_TIMEOUT:-1200000} --scale="$scale" --gl=angle --crf=18 \
   --pixel-format=yuv420p --log=error "${extra[@]}" >/dev/null
 t1=$(date +%s.%N)
 read -r gw gh nf < <(ffprobe -v error -select_streams v:0 -count_frames \
