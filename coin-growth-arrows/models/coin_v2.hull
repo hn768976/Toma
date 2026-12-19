@@ -1,0 +1,23 @@
+# coin_v2.hull -- Hullyeah-Pipe (hullyeah-3d@0.4.0) conditioning of the Sculta coin.
+#
+# The WASM CLI cannot load() from a script; the mesh is passed with --load:
+#   npx -y hullyeah-3d@0.4.0 eval --strict --load coin_v2-raw.glb --out /tmp/coin_v2-hull.glb coin_v2.hull
+# (then the crease-normal fix-up in coin_v2-notes.md turns /tmp/coin_v2-hull.glb into ../public/coin_v2.glb).
+#
+# Input: coin_v2-raw.glb from Sculta (metres, R=0.0125, T=0.0025, per-material primitives, unwelded).
+# Output: radius 1.0, thickness 0.2, bottom at y=0, centred on the Y axis, glTF Y-up, UV atlas + TANGENT,
+# the 3 materials (edge / rim / face) preserved.
+
+| scale(80)                        # 12.5 mm -> 1.0 ; 2.5 mm -> 0.2  (done first so weld eps is in final units)
+| weld(eps=1e-5)                   # Sculta exports split per-material/per-normal vertices; weld to one shell
+| repair_non_manifold()            # no-op on this mesh, kept as a guard
+| fix_normals()                    # consistent outward winding
+| fill_holes(max_edges=64)         # no-op on this mesh, kept as a guard
+| decimate(tris=13000)             # QEM: removes coplanar fan triangles (rim annulus, field around beads);
+                                   # all 120 reeds x 3 bands and the 128 bead domes survive (checked)
+| uv_pack(angle=45, margin=0.004)  # ARAP/OBB charts + MaxRects atlas in [0,1]^2, uniform texel density
+| align_z0()                       # bottom face exactly at y = 0 (z = 0 in Hullyeah's Z-up)
+| assert watertight
+| assert components == 1
+| assert self_intersections == 0
+| assert tris <= 15000

@@ -3,6 +3,7 @@ import { Composition, Still } from "remotion";
 import { CAMERA_V1, CAMERA_V2, CamKey, DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH } from "./config";
 import { makeCyberWorld } from "./CyberWorld";
 import { ThreeStage } from "./engine/ThreeStage";
+import { V2Compositions } from "./v2/compositions";
 
 const CyberAlert: React.FC<{ cameraKeys: CamKey[]; name: string; frameOverride?: number }> = ({
   cameraKeys,
@@ -29,5 +30,6 @@ export const RemotionRoot: React.FC = () => (
     {Object.entries(LOOKDEV_FRAMES).map(([name, f]) => (
       <Still key={name} id={`LookDev-cyber-${name}`} component={LookDev} defaultProps={{ atFrame: f }} width={WIDTH} height={HEIGHT} />
     ))}
+    <V2Compositions />
   </>
 );

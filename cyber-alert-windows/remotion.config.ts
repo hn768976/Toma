@@ -3,6 +3,7 @@
  * All options: https://remotion.dev/docs/config
  */
 import { existsSync } from "node:fs";
+import path from "node:path";
 import { Config } from "@remotion/cli/config";
 
 Config.setRspack(true);
@@ -20,3 +21,17 @@ const playwrightHeadlessShell =
 if (existsSync(playwrightHeadlessShell)) {
   Config.setBrowserExecutable(playwrightHeadlessShell);
 }
+
+// three-gpu-pathtracer 0.0.31 (Pathtrace-cyber still) feature-tests `THREE.GPUTimer` (three r188+)
+// on the `three/webgpu` namespace; with three r187 that missing export is a link error in
+// rspack. Alias `three/webgpu` to a shim that re-exports it and adds GPUTimer = undefined.
+Config.overrideRspackConfig((config) => ({
+  ...config,
+  resolve: {
+    ...config.resolve,
+    alias: {
+      ...(config.resolve?.alias as Record<string, string> | undefined),
+      "three/webgpu$": path.join(process.cwd(), "src/v2/shims/three-webgpu.js"),
+    },
+  },
+}));

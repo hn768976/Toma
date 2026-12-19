@@ -1,0 +1,16 @@
+{
+ "out": "/home/user/Toma/qc/fixround/review/cyber",
+ "clips": [
+  {
+   "name": "cyber-warning-windows_v2",
+   "crops": [],
+   "extra": [
+    "/home/user/Toma/fixround/triptych/cyber-triptych.png"
+   ],
+   "ref": "/home/user/Toma/refs/cyber_ref.mp4",
+   "v2": "/home/user/Toma/qc/fixround/stills/cyber-v1",
+   "still": "/home/user/Toma/deliverables/fixround/01-V1-cyber-alert-windows_v2.png",
+   "desc": "Clip B, cyber-warning-windows (12 s): thin rounded glass panels (transmission, cyan rim) over dense cyan code columns in depth layers; red warning triangles with tight glow; fly-in then slow drift."
+  }
+ ]
+}

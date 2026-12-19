@@ -1,0 +1,447 @@
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Camera,
+  Color,
+  CylinderGeometry,
+  DataTexture,
+  LinearFilter,
+  NoColorSpace,
+  RGBAFormat,
+  UnsignedByteType,
+  DirectionalLight,
+  Group,
+  InstancedMesh,
+  Material,
+  Matrix4,
+  Mesh,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  PlaneGeometry,
+  Quaternion,
+  Euler,
+  Vector2,
+  Vector3,
+} from "three";
+import { COIN, FPS, SLAB, SPREAD, STACKS, TIMING } from "../config";
+import { ARROWS_V2 } from "./config";
+import { stackTopAt } from "../CoinWorld";
+import { clamp, easeOutCubic, lerp } from "../engine/random";
+import { makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
+import { buildCoinsV2, CoinAssets } from "./coinAssets";
+import { LOOK2, RigPalette } from "./config";
+
+// Layer for objects that must not show up in <ContactShadows> (the floating arrows).
+export const LAYER_NO_CONTACT = 1;
+
+const lin = (hex: string) => new Color(hex); // three converts sRGB hex → linear working space
+
+// ---------- pedestal (built in the slab's local space, near corner at maxX / maxZ) ----------
+const quarterTube = (
+  center: Vector3, // a point on the bevel's axis
+  axis: Vector3, // unit axis
+  length: number,
+  d1: Vector3, // the two unit directions spanning the quarter circle
+  d2: Vector3,
+  r: number,
+  seg = 8,
+  steps = 1,
+) => {
+  const pos: number[] = [], nrm: number[] = [], idx: number[] = [];
+  for (let s = 0; s <= steps; s++) {
+    for (let k = 0; k <= seg; k++) {
+      const a = (k / seg) * (Math.PI / 2);
+      const n = d1.clone().multiplyScalar(Math.cos(a)).addScaledVector(d2, Math.sin(a));
+      const p = center.clone().addScaledVector(axis, (s / steps) * length).addScaledVector(n, r);
+      pos.push(p.x, p.y, p.z);
+      nrm.push(n.x, n.y, n.z);
+    }
+  }
+  for (let s = 0; s < steps; s++) {
+    for (let k = 0; k < seg; k++) {
+      const a = s * (seg + 1) + k, b = a + 1, c = a + seg + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("normal", new BufferAttribute(new Float32Array(nrm), 3));
+  g.setIndex(idx);
+  return fixWinding(g);
+};
+
+// make triangle winding agree with the supplied normals (front faces outward)
+const fixWinding = (g: BufferGeometry) => {
+  const p = g.attributes.position as BufferAttribute;
+  const n = g.attributes.normal as BufferAttribute;
+  const ix = g.index!.array as unknown as number[];
+  const a = new Vector3(), b = new Vector3(), c = new Vector3(), fn = new Vector3(), vn = new Vector3();
+  const out: number[] = [];
+  for (let t = 0; t < ix.length; t += 3) {
+    a.fromBufferAttribute(p, ix[t]);
+    b.fromBufferAttribute(p, ix[t + 1]);
+    c.fromBufferAttribute(p, ix[t + 2]);
+    fn.subVectors(b, a).cross(c.clone().sub(a));
+    vn.fromBufferAttribute(n, ix[t]);
+    if (fn.dot(vn) < 0) out.push(ix[t], ix[t + 2], ix[t + 1]);
+    else out.push(ix[t], ix[t + 1], ix[t + 2]);
+  }
+  g.setIndex(out);
+  return g;
+};
+
+const cornerOctant = (center: Vector3, r: number, seg = 8) => {
+  // the sphere patch with +x, +y, +z components
+  const pos: number[] = [], nrm: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= seg; i++) {
+    const th = (i / seg) * (Math.PI / 2); // from +y down to the equator
+    for (let k = 0; k <= seg; k++) {
+      const ph = (k / seg) * (Math.PI / 2); // +z → +x
+      const n = new Vector3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
+      const q = center.clone().addScaledVector(n, r);
+      pos.push(q.x, q.y, q.z);
+      nrm.push(n.x, n.y, n.z);
+    }
+  }
+  for (let i = 0; i < seg; i++) {
+    for (let k = 0; k < seg; k++) {
+      const a = i * (seg + 1) + k, b = a + 1, c = a + seg + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("normal", new BufferAttribute(new Float32Array(nrm), 3));
+  g.setIndex(idx);
+  return fixWinding(g);
+};
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+// a side face with a soft vertical gradient in its vertex colours
+const sideFace = (w: number, h: number, top: Color, bottom: Color) => {
+  const g = new PlaneGeometry(w, h, 1, 24);
+  g.translate(0, -h / 2, 0); // top edge at y = 0
+  const p = g.attributes.position as BufferAttribute;
+  const col = new Float32Array(p.count * 3);
+  const c = new Color();
+  for (let i = 0; i < p.count; i++) {
+    const y = -p.getY(i); // depth below the top edge
+    c.copy(top).lerp(bottom, Math.pow(smooth(0, 4.2, y), 0.75));
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute("color", new BufferAttribute(col, 3));
+  return g;
+};
+
+export type PedestalTop = { geometry: BufferGeometry; matrix: Matrix4 };
+
+const buildPedestal = (p: RigPalette) => {
+  const b = LOOK2.bevelRadius;
+  const th = SLAB.thickness;
+  const { minX, maxX, minZ, maxZ } = SLAB;
+  const slab = new Group();
+  slab.name = "pedestal";
+  slab.rotation.y = SLAB.yaw;
+  const cLocal = new Vector3(maxX, 0, maxZ).applyAxisAngle(new Vector3(0, 1, 0), SLAB.yaw);
+  slab.position.set(SLAB.corner[0] - cLocal.x, 0, SLAB.corner[1] - cLocal.z);
+  slab.updateMatrixWorld(true);
+
+  // top: deep blue, darker toward the back (vertex colours × the reflector's colour)
+  const tw = maxX - b - minX, td = maxZ - b - minZ;
+  // built in the XY plane (normal +z) because MeshReflectorMaterial takes the mirror
+  // plane's normal as the mesh's local +z; the mesh matrix turns it flat onto the slab
+  const topGeom = new PlaneGeometry(tw, td, 90, 24);
+  topGeom.translate(minX + tw / 2, -(minZ + td / 2), 0);
+  {
+    const pp = topGeom.attributes.position as BufferAttribute;
+    const col = new Float32Array(pp.count * 3);
+    const front = lin(p.pedTopFront), back = lin(p.pedTopBack);
+    const c = new Color();
+    for (let i = 0; i < pp.count; i++) {
+      const lx = pp.getX(i), lz = -pp.getY(i);
+      const d = Math.hypot(maxX - lx, (maxZ - lz) * 1.6);
+      c.copy(front).lerp(back, smooth(2, 34, d));
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    topGeom.setAttribute("color", new BufferAttribute(col, 3));
+  }
+  const top: PedestalTop = {
+    geometry: topGeom,
+    matrix: slab.matrixWorld.clone().multiply(new Matrix4().makeRotationX(-Math.PI / 2)),
+  };
+
+  const sideMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.45 });
+  const front = new Mesh(sideFace(maxX - b - minX, th - b, lin(p.pedSideTop), lin(p.pedSideBottom)), sideMat);
+  front.position.set((minX + maxX - b) / 2, -b, maxZ);
+  slab.add(front);
+  const sideMatR = sideMat.clone();
+  sideMatR.envMapIntensity = 0.5; // lit mid-blue like the reference, not crushed to black
+  const right = new Mesh(sideFace(maxZ - b - minZ, th - b, lin(p.pedSideTop), lin(p.pedSideBottom)), sideMatR);
+  right.rotation.y = Math.PI / 2;
+  right.position.set(maxX, -b, (minZ + maxZ - b) / 2);
+  slab.add(right);
+
+  // bevels: a thin rounded edge in the pedestal material (lit by the rig, specular gradient),
+  // plus a thin emissive line riding on the bevel's crest (2–3×, the soft cyan glow line)
+  const bevelMat = new MeshStandardMaterial({ color: lin(p.pedSideTop), roughness: 0.4, metalness: 0.3 });
+  const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
+  slab.add(new Mesh(quarterTube(new Vector3(minX, -b, maxZ - b), X, maxX - b - minX, Y, Z, b, 8, 1), bevelMat));
+  slab.add(new Mesh(quarterTube(new Vector3(maxX - b, -b, minZ), Z, maxZ - b - minZ, Y, X, b, 8, 1), bevelMat));
+  slab.add(new Mesh(quarterTube(new Vector3(maxX - b, -th, maxZ - b), Y, th - b, Z, X, b, 8, 1), bevelMat));
+  slab.add(new Mesh(cornerOctant(new Vector3(maxX - b, -b, maxZ - b), b, 8), bevelMat));
+  // emissive along the line, tapering to zero over the last `fade` units before the corner so
+  // the two lines never pile up into a hot spot where they meet (review r2 #9)
+  const lineMat = (k: number, len: number, fade = 0.3) => {
+    const n = 512;
+    const data = new Uint8Array(n * 4);
+    for (let j = 0; j < n; j++) {
+      const toCorner = (1 - j / (n - 1)) * len; // v = 1 is the corner end
+      const g = Math.round(255 * smooth(0, fade, toCorner));
+      data.set([g, g, g, 255], j * 4);
+    }
+    const tex = new DataTexture(data, 1, n, RGBAFormat, UnsignedByteType);
+    tex.colorSpace = NoColorSpace;
+    tex.magFilter = tex.minFilter = LinearFilter;
+    tex.needsUpdate = true;
+    return new MeshStandardMaterial({
+      color: new Color(0, 0, 0),
+      roughness: 1,
+      metalness: 0,
+      emissive: lin(p.bevel),
+      emissiveIntensity: k,
+      emissiveMap: tex,
+    });
+  };
+  const lr = LOOK2.bevelLineRadius;
+  const crest = b * Math.SQRT1_2; // centred on the bevel's 45° crest: half the line stands proud of it
+  const line = (from: Vector3, axis: Vector3, len: number, k: number) => {
+    const g = new CylinderGeometry(lr, lr, len, 8, 1, true);
+    g.translate(0, len / 2, 0);
+    const m = new Mesh(g, lineMat(k, len));
+    m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axis);
+    m.position.copy(from);
+    slab.add(m);
+  };
+  // long front-left edge and short right edge: the same line, the right one a touch dimmer
+  line(new Vector3(minX, -b + crest, maxZ - b + crest), X, maxX - b - minX, LOOK2.bevelEmissive);
+  line(new Vector3(maxX - b + crest, -b + crest, minZ), Z, maxZ - b - minZ, LOOK2.bevelEmissiveDim);
+  slab.traverse((o) => {
+    o.receiveShadow = true;
+  });
+  return { slab, top };
+};
+
+// ---------- coin shader additions ----------
+// 1) Only emissives may bloom (threshold 1.0): soft-limit the coins' reflected radiance just
+//    under 1.0, hue-preserving, so chrome highlights stay crisp instead of glowing.
+// 2) Edge zone: the 120 reeds are drawn as fine dark grooves in the metal colour, faded by
+//    the screen-space reed pitch (derivatives) so they read as regular grooves up close and
+//    blend to their average before they can alias or crawl. (A procedural reed *normal*
+//    smeared the strip reflections into streaks.) The geometry's own reed facets are shaded
+//    smooth (coinAssets.ts).
+const coinShader = (m: MeshPhysicalMaterial, reeds: boolean) => {
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "outgoingLight /= max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 0.97);\n#include <opaque_fragment>",
+    );
+    if (!reeds) return;
+    sh.uniforms.uReedN = { value: LOOK2.reedCount };
+    sh.uniforms.uReedAmp = { value: LOOK2.reedNormalAmp };
+    sh.uniforms.uCoinT = { value: COIN.thickness };
+    sh.vertexShader = sh.vertexShader
+      .replace("void main() {", "varying vec3 vReedP;\nvoid main() {")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vReedP = position;`,
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace("void main() {", "uniform float uReedN, uReedAmp, uCoinT;\nvarying vec3 vReedP;\nvoid main() {")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        {
+          // reeds as fine dark grooves in the metal colour (= its reflectance): crisp, evenly
+          // spaced lines that don't smear the reflections. Below ~3 px per reed they blend to
+          // their average darkening, so nothing can alias or crawl at preview sizes.
+          float rr = length(vReedP.xz);
+          float pitch = 6.2831853 * rr / uReedN;               // one reed, object units
+          float perPx = length(fwidth(vReedP.xz)) / pitch;     // reeds per pixel
+          float aa = 1.0 - smoothstep(0.22, 0.42, perPx);      // a pure sine: band-limited, fades near Nyquist
+          float h = vReedP.y / uCoinT;
+          float band = smoothstep(0.06, 0.14, h) * (1.0 - smoothstep(0.86, 0.94, h));
+          float ph = atan(vReedP.z, vReedP.x) * uReedN / 6.2831853;
+          float groove = 0.5 + 0.5 * cos(6.2831853 * ph);
+          diffuseColor.rgb *= 1.0 - uReedAmp * band * mix(0.5, groove, aa);
+        }`,
+      );
+  };
+  m.customProgramCacheKey = () => (reeds ? "coin-reeds" : "coin-softlimit");
+};
+
+// ---------- the stage: everything except the pedestal top, environment and post ----------
+export type Stage = {
+  root: Group;
+  top: PedestalTop;
+  keyLight: DirectionalLight;
+  update: (frame: number, camera: Camera) => void;
+  dispose: () => void;
+};
+
+export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
+  const root = new Group();
+  const { slab, top } = buildPedestal(p);
+  root.add(slab);
+
+  // the one real light: a soft shadow-casting key matched to the KEY Lightformer
+  const keyLight = new DirectionalLight(lin(p.key), LOOK2.keyLightIntensity);
+  keyLight.position.set(...LOOK2.keyLightPos);
+  keyLight.target.position.set(0.5, 1.5, -0.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(LOOK2.shadowMapSize, LOOK2.shadowMapSize);
+  keyLight.shadow.radius = LOOK2.shadowRadius;
+  keyLight.shadow.bias = -0.0003;
+  keyLight.shadow.normalBias = 0.015;
+  const sc = keyLight.shadow.camera;
+  sc.left = -9;
+  sc.right = 9;
+  sc.top = 9;
+  sc.bottom = -9;
+  sc.near = 2;
+  sc.far = 45;
+  sc.updateProjectionMatrix();
+  root.add(keyLight, keyLight.target);
+
+  // ---- coins: one InstancedMesh per roughness variant, three material groups each ----
+  const coins = buildCoinsV2();
+  const R = LOOK2.coinRoughness;
+  const variants = LOOK2.coinVariants;
+  const coinMats: Material[] = [];
+  const meshes: { mesh: InstancedMesh; ids: number[] }[] = [];
+  for (let v = 0; v < variants; v++) {
+    const dr = variants > 1 ? lerp(-LOOK2.coinRoughnessJitter, LOOK2.coinRoughnessJitter, v / (variants - 1)) : 0;
+    const mk = (rough: number, scratch: boolean) => {
+      const m = new MeshPhysicalMaterial({
+        color: lin(p.coin),
+        metalness: 1,
+        roughness: rough + dr,
+        envMapIntensity: LOOK2.envMapIntensityCoins,
+      });
+      coinShader(m, !scratch);
+      if (scratch && assets.scratch) {
+        m.normalMap = assets.scratch;
+        m.normalScale = new Vector2(LOOK2.scratchNormalScale, LOOK2.scratchNormalScale);
+      }
+      coinMats.push(m);
+      return m;
+    };
+    const mats = [mk(R.face, true), mk(R.rim, true), mk(R.edge, false)];
+    const ids = coins.map((c, i) => (c.variant === v ? i : -1)).filter((i) => i >= 0);
+    if (!ids.length) continue;
+    const mesh = new InstancedMesh(assets.geometry, mats, ids.length);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.name = `coins-v${v}`;
+    root.add(mesh);
+    meshes.push({ mesh, ids });
+  }
+
+  // ---- arrows: extruded, bevelled, emissive tip → stem fade ----
+  const arrowGeom = makeArrowGeometry();
+  const emap = makeArrowEmissiveMap(p);
+  const amap = makeArrowAlphaMap();
+  const arrows = ARROWS_V2.map((a) => {
+    const mat = new MeshStandardMaterial({
+      color: lin(p.arrowBody), // dark body: the colour comes from the emission, not a lit pastel surface
+      roughness: 0.5,
+      metalness: 0.0,
+      emissive: new Color(1, 1, 1),
+      emissiveMap: emap,
+      emissiveIntensity: LOOK2.arrowEmissive,
+      alphaMap: amap,
+      transparent: true,
+      depthWrite: false,
+      envMapIntensity: 0.12,
+    });
+    const mesh = new Mesh(arrowGeom, mat);
+    mesh.renderOrder = 10;
+    mesh.layers.set(LAYER_NO_CONTACT);
+    mesh.name = `arrow-${a.order}`;
+    root.add(mesh);
+    const stack = [...STACKS].sort((s1, s2) => Math.hypot(s1.x - a.x, s1.z - a.z) - Math.hypot(s2.x - a.x, s2.z - a.z))[0];
+    return { cfg: a, mesh, mat, stack };
+  });
+  const sortedArrows = [...arrows].sort((a, b) => a.cfg.order - b.cfg.order);
+
+  const dummy = new Object3D();
+  const q = new Quaternion();
+  const e = new Euler();
+  const up = new Vector3(0, 1, 0);
+
+  const update = (frame: number, camera: Camera) => {
+    const t = frame / FPS;
+    // coins: each drops onto its stack with a small settle bounce (as in version 1)
+    for (const { mesh, ids } of meshes) {
+      ids.forEach((ci, k) => {
+        const c = coins[ci];
+        let y = c.y;
+        let visible = true;
+        if (c.landT > 0) {
+          const u = (t - (c.landT - TIMING.coinDrop)) / TIMING.coinDrop;
+          if (u < 0) visible = false;
+          else if (u < 1) {
+            const fall = 1 - easeOutCubic(u * 1.15);
+            const bounce = u > 0.82 ? Math.sin(((u - 0.82) / 0.18) * Math.PI) * 0.06 : 0;
+            y = c.y + Math.max(0, fall) * TIMING.dropHeight + bounce;
+          }
+        }
+        // tilt about the coin's centre, lifted so the lowest rim point stays on the coin below
+        const lift = Math.sin(Math.max(Math.abs(c.tiltX), Math.abs(c.tiltZ))) * COIN.radius * 0.5;
+        dummy.position.set(c.x, y + (c.landT > 0 ? lift : 0), c.z);
+        e.set(c.tiltX, 0, c.tiltZ);
+        dummy.quaternion.setFromEuler(e).multiply(q.setFromAxisAngle(up, c.rot));
+        dummy.scale.setScalar(visible ? 1 : 1e-4);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(k, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    // arrows ride on their stacks, rise, then breathe ±10 %
+    sortedArrows.forEach((a, idx) => {
+      const start = TIMING.arrowsStart + idx * TIMING.arrowStagger;
+      const appear = clamp((t - start) / TIMING.arrowRise);
+      const fadeIn = clamp((t - start) / (TIMING.arrowRise * 0.4));
+      const grow = appear * appear * (3 - 2 * appear);
+      const s = a.cfg.scale * lerp(0.35, 1, grow);
+      const st = a.stack;
+      const tipY = stackTopAt(st, t) + (a.cfg.tip - st.count * COIN.thickness) * (s / a.cfg.scale);
+      a.mesh.position.set(a.cfg.x * SPREAD, tipY, a.cfg.z * SPREAD);
+      a.mesh.scale.setScalar(s);
+      a.mesh.rotation.set(
+        0,
+        Math.atan2(camera.position.x - a.cfg.x * SPREAD, camera.position.z - a.cfg.z * SPREAD) + LOOK2.arrowFacingOffset,
+        0,
+      );
+      a.mesh.visible = appear > 0;
+      const ph = (t - start - TIMING.arrowRise) / TIMING.pulsePeriod;
+      const breath = t > start + TIMING.arrowRise ? 1 + LOOK2.arrowBreath * Math.sin(ph * Math.PI * 2 + idx * 0.9) : 1;
+      a.mat.opacity = fadeIn;
+      a.mat.emissiveIntensity = LOOK2.arrowEmissive * breath * fadeIn;
+    });
+  };
+
+  const dispose = () => {
+    arrowGeom.dispose();
+    emap.dispose();
+    amap.dispose();
+    coinMats.forEach((m) => m.dispose());
+  };
+  return { root, top, keyLight, update, dispose };
+};

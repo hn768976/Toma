@@ -305,10 +305,10 @@ const stackStart = (order: number) => TIMING.growStart + order * TIMING.stackSta
 const stackDur = (count: number) => (TIMING.growEnd - TIMING.growStart) * (0.55 + 0.45 * (count / MAX_COUNT));
 const invSmooth = (f: number) => 0.5 - Math.sin(Math.asin(1 - 2 * f) / 3);
 // time at which coin k (k >= 1) of a stack has landed
-const coinLandT = (st: { count: number; order: number }, k: number) =>
+export const coinLandT = (st: { count: number; order: number }, k: number) =>
   stackStart(st.order) + stackDur(st.count) * invSmooth(k / Math.max(1, st.count - 1));
 // height of a stack's top (world units) at time t, following its coins as they land
-const stackTopAt = (st: { count: number; order: number }, t: number) => {
+export const stackTopAt = (st: { count: number; order: number }, t: number) => {
   const u = clamp((t - stackStart(st.order)) / stackDur(st.count));
   const f = u * u * (3 - 2 * u);
   return (1 + f * (st.count - 1)) * COIN.thickness;

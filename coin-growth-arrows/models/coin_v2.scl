@@ -1,0 +1,57 @@
+# coin_v2.scl -- generic silver coin blank for the coin-growth-arrows scenes (Sculta-Pipe, sculta-3d@0.4.7)
+#
+#   npx -y sculta-3d@0.4.7 eval --strict coin_v2.scl --out coin_v2-raw.glb
+#
+# No symbols, no lettering, nothing resembling real currency: just a blank with
+#   * 120 fine edge reeds that fade out over a small chamfer on both faces,
+#   * a flat raised rim lip (own material "rim"),
+#   * a recessed field with a beaded ring (64 dome beads) and a plain raised centre, identical on BOTH faces.
+# Built in mm, Z-up: diameter 25, thickness 2.5 (10:1). Hullyeah (coin_v2.hull) later scales x80 to
+# radius 1.0 / thickness 0.2 and converts to glTF Y-up.
+#
+# Material zones are real glTF materials (one primitive each), so a shader can vary roughness:
+#   face 0.22 (field, raised centre, beads, rim inner wall) | edge 0.30 (reeds + chamfers) | rim 0.15 (rim top)
+# Each zone gets its faces from the solid that CREATES them in the booleans:
+#   edge  = the reeded loft itself (only its side walls survive),
+#   rim   = the two slab cutters that slice the loft flat at z=0 and z=T,
+#   face  = the revolve pocket cutters + the bead domes.
+
+units("mm")
+R = 12.5          # outer radius (reed lands)
+T = 2.5           # thickness -> diameter:thickness = 10:1
+N = 120           # number of edge reeds
+D = 0.12          # reed groove depth (radial)
+FD = 0.32         # field depth below the rim top (rim lip height)
+NB = 64           # beads per face
+RB = 8.4          # bead ring radius
+
+# Reeded outline, 4 points per reed: land start, land end, groove start, groove end
+# (phases 0 / 0.42 / 0.5 / 0.92 of the reed pitch; radius rr on lands, rr-D in grooves).
+# Written inline because Sculta caps macro calls at 2048.
+def ring(rr=12.5) = [((rr - D*((i%4)//2))*cos(2*pi*((i//4) + 0.5*((i%4)//2) + 0.42*(i%2))/N), (rr - D*((i%4)//2))*sin(2*pi*((i//4) + 0.5*((i%4)//2) + 0.42*(i%2))/N)) for i in range(4*N)]
+# Same 480 angles on a plain circle, so the loft can morph reeds -> smooth chamfer.
+def plain(rr=12.2) = [(rr*cos(2*pi*((i//4) + 0.5*((i%4)//2) + 0.42*(i%2))/N), rr*sin(2*pi*((i//4) + 0.5*((i%4)//2) + 0.42*(i%2))/N)) for i in range(4*N)]
+
+# Edge band: full reeds between z=0.2 and T-0.2, chamfering to a plain circle (r = R-0.289) just past
+# each face (z=-0.01 / T+0.01). The rim cutters below slice it at z=0 / z=T, which leaves a ~0.28 mm
+# chamfer whose reeds fade out towards the face, and a dead-flat rim top.
+_edge = loft([(-0.01,plain(R-0.289)),(0.2,ring(R)),(T-0.2,ring(R)),(T+0.01,plain(R-0.289))]) | mat("edge", color=(0.86,0.88,0.92), metallic=1, roughness=0.3)
+
+# Rim-top slicers (their cut faces become material "rim").
+_rimT = cyl(14, 1, segs=8, z0=T) | mat("rim", color=(0.86,0.88,0.92), metallic=1, roughness=0.15)
+_rimB = cyl(14, 1, segs=8, z0=-1) | mat("rim", color=(0.86,0.88,0.92), metallic=1, roughness=0.15)
+
+# Face pockets (revolved (r,z) profile of the space ABOVE the finished surface):
+#   raised centre r<5.0 at 0.10 below rim, 48 deg chamfer down to the field (FD below rim),
+#   field to r=10.3, 47 deg rim inner wall up to the rim top, crossing z=T at r~10.6 (rim lip ~1.6 mm wide).
+_top = revolve([(0,T-0.10),(5.0,T-0.10),(5.18,T-FD),(10.3,T-FD),(10.55,T-0.05),(10.72,T+0.13),(10.72,T+0.5),(0,T+0.5)], segs=120) | mat("face", color=(0.86,0.88,0.92), metallic=1, roughness=0.22)
+_bot = revolve([(0,0.10),(5.0,0.10),(5.18,FD),(10.3,FD),(10.55,0.05),(10.72,-0.13),(10.72,-0.5),(0,-0.5)], segs=120) | mat("face", color=(0.86,0.88,0.92), metallic=1, roughness=0.22)
+
+# Beaded ring: low-poly revolved domes (12 segs, 2 rings, 0.2 mm high, ~0.56 mm base) sunk 0.06 mm into
+# the field so the union is clean; 64 per face. Bead tops stay below the rim top (coins stack on the rim).
+_bt = revolve([(0,0.20),(0.15,0.17),(0.25,0.09),(0.30,-0.06),(0,-0.06)], segs=12) | move(RB,0,T-FD) | radial(NB, r=0) | mat("face", color=(0.86,0.88,0.92), metallic=1, roughness=0.22)
+_bb = revolve([(0,-0.20),(0.15,-0.17),(0.25,-0.09),(0.30,0.06),(0,0.06)], segs=12) | move(RB,0,FD) | radial(NB, r=0) | mat("face", color=(0.86,0.88,0.92), metallic=1, roughness=0.22)
+
+# Assemble (watertight under --strict). smooth(38): reed/chamfer/rim/wall edges (>=47 deg) stay crisp,
+# 30 deg bead facets smooth.
+coin = _edge | cut(_rimT) | cut(_rimB) | cut(_top) | cut(_bot) | add(_bt) | add(_bb) | smooth(38)
