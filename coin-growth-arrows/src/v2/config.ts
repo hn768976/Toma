@@ -60,10 +60,10 @@ export const RIG_V1: RigPalette = {
   skyGlow: 0.6,
   skyBelow: "#0D3A8C",
   fog: "#0a4a9c",
-  pedTopFront: "#28548e",
+  pedTopFront: "#2c5488",
   pedTopBack: "#2a5cb0",
-  pedSideTop: "#1450c0",
-  pedSideBottom: "#0a3594",
+  pedSideTop: "#2c66c2",
+  pedSideBottom: "#1a469e",
   bevel: "#3fb8ff",
   coin: "#C9D3E3",
   key: "#EAF2FF",
@@ -131,7 +131,8 @@ export const LOOK2 = {
   coinWallBarrel: 0.22, // normal tilt at the top/bottom of the coin wall
   coinWobble: 0.26, // per-coin normal offset: reflection bands vary from coin to coin
   coinKnee: 0.5, // coin radiance rolls off smoothly above this (hue-preserving), toward 0.97
-  coinSeamAO: 0.45, // darkening in the thin seam between stacked coins
+  coinSeamAO: 0.45,
+  contactLine: 0.55, // thin dark contact ring where each stack meets the pedestal top // darkening in the thin seam between stacked coins
   coinBodyScaleY: 0.985, // coin body height vs stacking pitch (COIN.thickness)
   reedCount: 120,
   reedNormalAmp: 0.3, // groove darkening (reeds are drawn in the colour, not the normal)
@@ -150,12 +151,12 @@ export const LOOK2 = {
   // shows blocks; the blur uses one-texel steps (drei's blur 'width/height' = texel step, the
   // r2 stair-steps came from 5-texel steps). mixBlur 2 × roughness 0.35 = 70 % blurred,
   // 30 % sharp: the stacks read as soft satin reflections.
-  reflector: { metalness: 0, envMapIntensity: 0.06, mixBlur: 2, mirror: 0.6, mixStrength: 5, roughness: 0.35, resScale: 0.3 },
+  reflector: { metalness: 0, envMapIntensity: 0.06, mixBlur: 2, mirror: 0.5, mixStrength: 3.3, roughness: 0.35, resScale: 0.3 },
   // arrows
   arrowEmissive: 2.4, // HDR multiplier at the tip (6–8× washes the heads to pastel under any tone curve)
   arrowDepth: 0.25, // × head width
-  arrowHalo: 0.5, // strength of the soft halo hugging each arrow outline
-  arrowHaloWidth: 0.2, // halo falloff, in arrow-head widths
+  arrowHalo: 0.25, // strength of the soft halo hugging each arrow outline
+  arrowHaloWidth: 0.1, // halo falloff, in arrow-head widths
   arrowShade: 0.12, // left→right emissive falloff across the arrow face
   arrowRim: 0.16, // interior dip vs the rim just inside the arrow outline (bevel read)
   arrowBreath: 0.1, // ±10 % after growth
@@ -168,7 +169,7 @@ export const LOOK2 = {
   toneMapping: "NEUTRAL" as "AGX" | "ACES_FILMIC" | "NEUTRAL",
   exposure: 1.0,
   n8ao: { aoRadius: 0.5, distanceFalloff: 0.6, intensity: 0.8, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 6 },
-  bloom: { intensity: 1.6, threshold: 1.0, smoothing: 0.12, radius: 0.72, levels: 8 },
+  bloom: { intensity: 1.3, threshold: 1.0, smoothing: 0.12, radius: 0.72, levels: 8 },
   vignette: { offset: 0.32, darkness: 0.32 },
   grain: 0.0, // the reference has no film grain: dither only
 };

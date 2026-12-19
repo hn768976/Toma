@@ -30,7 +30,7 @@ import {
 } from "three";
 import { COIN, FPS, SLAB, SPREAD, STACKS, TIMING } from "../config";
 import { ARROWS_V2 } from "./config";
-import { stackTopAt } from "../CoinWorld";
+import { cameraAt, stackTopAt } from "../CoinWorld";
 import { clamp, easeOutCubic, lerp } from "../engine/random";
 import { ARROW_BOTTOM_Y, ARROW_HEAD_BASE_Y, ARROW_TIP_Y, SHAFT_HW, makeArrowAlphaMap, makeArrowEmissiveMap, makeArrowGeometry } from "./arrowAssets";
 import { buildCoinsV2, CoinAssets } from "./coinAssets";
@@ -183,12 +183,12 @@ const buildPedestal = (p: RigPalette) => {
     matrix: slab.matrixWorld.clone().multiply(new Matrix4().makeRotationX(-Math.PI / 2)),
   };
 
-  const sideMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.45 });
+  const sideMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.6 });
   const front = new Mesh(sideFace(maxX - b - minX, th - b, lin(p.pedSideTop), lin(p.pedSideBottom)), sideMat);
   front.position.set((minX + maxX - b) / 2, -b, maxZ);
   slab.add(front);
   const sideMatR = sideMat.clone();
-  sideMatR.envMapIntensity = 0.5; // lit mid-blue like the reference, not crushed to black
+  sideMatR.envMapIntensity = 0.95; // lit mid-blue like the reference, not crushed to black
   const right = new Mesh(sideFace(maxZ - b - minZ, th - b, lin(p.pedSideTop), lin(p.pedSideBottom)), sideMatR);
   right.rotation.y = Math.PI / 2;
   right.position.set(maxX, -b, (minZ + maxZ - b) / 2);
@@ -376,6 +376,30 @@ const arrowShading = (m: MeshStandardMaterial) => {
   m.customProgramCacheKey = () => "arrow-shading";
 };
 
+// ---------- where an arrow's stem fade must end (review r5) ----------
+const stemFadeTop = (a: { x: number; z: number; scale: number }, stack: { x: number; z: number; count: number }) => {
+  const top = stack.count * COIN.thickness;
+  const cam = cameraAt(8).pos;
+  const ax = a.x * SPREAD, az = a.z * SPREAD;
+  const dA = Math.hypot(cam.x - ax, cam.z - az);
+  let h = top;
+  for (const s2 of STACKS) {
+    if (s2 === stack) continue;
+    const sx = s2.x * SPREAD, sz = s2.z * SPREAD;
+    const dS = Math.hypot(cam.x - sx, cam.z - sz);
+    if (dS <= dA + 0.3) continue; // only stacks behind the arrow
+    // lateral offset of the stack from the camera→arrow line of sight
+    const vx = (ax - cam.x) / dA, vz = (az - cam.z) / dA;
+    const lat = Math.abs((sx - cam.x) * vz - (sz - cam.z) * vx) * (dA / dS);
+    if (lat > COIN.radius * (dA / dS) + 0.2 * a.scale) continue; // the stem does not cross it
+    // height on the arrow's plane that lines up with that stack's top rim (front edge)
+    const rimTop = s2.count * COIN.thickness;
+    const dRim = dS - COIN.radius;
+    h = Math.max(h, cam.y + (rimTop - cam.y) * (dA / dRim) + 0.05);
+  }
+  return h;
+};
+
 // ---------- arrow halo (review r4) ----------
 // The reference has a soft cyan halo hugging the whole arrowhead outline. Bloom only caught the
 // white-hot tip (raising the emission washes the heads pastel), so each arrow carries its own
@@ -486,15 +510,46 @@ export const createStage = (p: RigPalette, assets: CoinAssets): Stage => {
     meshes.push({ mesh, ids });
   }
 
+  // ---- contact line (review r5): a thin dark ring hugging each stack's base on the pedestal
+  // top, fading to exactly zero inside and outside (the coin hides the inner part) ----
+  {
+    const ringGeom = new PlaneGeometry(COIN.radius * 2.6, COIN.radius * 2.6);
+    ringGeom.rotateX(-Math.PI / 2);
+    const ringMat = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uK: { value: LOOK2.contactLine }, uR: { value: COIN.radius } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `
+        uniform float uK, uR; varying vec2 vP;
+        void main() {
+          float r = length(vP) / uR;
+          float a = smoothstep(0.9, 1.0, r) * (1.0 - smoothstep(1.0, 1.22, r));
+          gl_FragColor = vec4(0.0, 0.01, 0.04, a * uK);
+        }`,
+    });
+    for (const st of STACKS) {
+      const m = new Mesh(ringGeom, ringMat);
+      m.position.set(st.x * SPREAD, 0.004, st.z * SPREAD);
+      m.renderOrder = 2;
+      m.layers.set(LAYER_NO_CONTACT);
+      root.add(m);
+    }
+  }
+
   // ---- arrows: extruded, bevelled, emissive tip → stem fade ----
   const arrowGeom = makeArrowGeometry();
   const emap = makeArrowEmissiveMap(p);
   const amaps: ReturnType<typeof makeArrowAlphaMap>[] = [];
   const arrows = ARROWS_V2.map((a) => {
     const stack = [...STACKS].sort((s1, s2) => Math.hypot(s1.x - a.x, s1.z - a.z) - Math.hypot(s2.x - a.x, s2.z - a.z))[0];
-    // the stem's gradient spans only its visible part: from just above the stack top up to the head
-    const visibleLen = (a.tip - stack.count * COIN.thickness) / a.scale;
-    const vStart = clamp(1 - visibleLen / (ARROW_TIP_Y - ARROW_BOTTOM_Y) - 0.03);
+    // the stem's gradient spans only its visible part: it reaches exactly zero at the top surface
+    // of its own stack, or higher if the stem would otherwise be drawn across a stack standing
+    // behind it (review r5: the front arrow's stem crossed the rear stack's coin edges as a
+    // see-through rectangle). That height is where the rear stack's top lines up with the stem
+    // from the hero camera (t = 8 s): the fade then ends before the stem reaches any coin.
+    const fadeTop = stemFadeTop(a, stack);
+    const vStart = clamp(1 - (a.tip - fadeTop) / (a.scale * (ARROW_TIP_Y - ARROW_BOTTOM_Y)), 0, 0.6);
     const amap = makeArrowAlphaMap(256, vStart);
     amaps.push(amap);
     const mat = new MeshStandardMaterial({
